@@ -30,9 +30,8 @@ public class PortalItemData : AItemData
         if (!canWalkThrough || _linkedData is not PortalItemLinkedData portalData)
             return false;
 
-        Tile destination = _usedItem.CurrentPosition == portalData.portalATile ? portalData.portalATile : portalData.portalBTile;
         return portalData.portalATile != null && portalData.portalBTile != null
-            && (_isThisTurn && destination.GetEntity(true) == null || !_isThisTurn && destination.GetEntity(false) == null);
+            && (!_isThisTurn || _usedItem.CurrentPosition.GetEntity(true) == null);
     }
 
     public override void OnWalkThrough ( Entity _walkingEntityn, AItemLinkedData _linkedData, Item _usedItem, bool _isFromTeleportation )
@@ -92,4 +91,13 @@ public class PortalItemLinkedData : AItemLinkedData
 {
     public Tile portalATile;
     public Tile portalBTile;
+
+    public override void OnPlannedItemCanceled ( Item _item )
+    {
+        base.OnPlannedItemCanceled(_item);
+        if (portalATile == _item.CurrentPosition)
+            portalATile = null;
+        else if (portalBTile == _item.CurrentPosition)
+            portalBTile = null;
+    }
 }

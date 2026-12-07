@@ -21,6 +21,7 @@ public class Item : MonoBehaviour
 
     private bool m_isPlaced;
     public bool IsPlaced => m_isPlaced;
+    private bool m_isKilled;
 
     private int m_id;
     public int ID => m_id;
@@ -110,13 +111,16 @@ public class Item : MonoBehaviour
         m_data.OnWalkThrough(_enteringEntity, m_linkedData, this, _isFromTeleportation);
     }
 
-    public void Cancel ()
-	{
-        Destroy(gameObject);
-	}
-
     public void Kill ()
     {
+        if (m_isKilled)
+            return;
+
+        m_isKilled = true;
+        if (!m_isPlaced && m_linkedData != null)
+            m_linkedData.OnPlannedItemCanceled(this);
+        if (m_currentPosition != null)
+            m_currentPosition.ClearItemFromNow(this);
         Destroy(gameObject);
     }
 

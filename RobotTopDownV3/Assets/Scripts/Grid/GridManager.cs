@@ -885,15 +885,6 @@ public class GridManager : Singleton<GridManager>
 		return true;
 	}
 
-	private int GetExchangePositionID ( Entity _entity, bool _takeDepartureTile )
-	{
-		int departureID = _entity.Displacement.Coordinates.ID;
-
-		return _takeDepartureTile || TurnManager.Instance == null
-			? departureID
-			: TurnManager.Instance.GetEntityPositionAtEndOfTick(_entity.ID, departureID);
-	}
-
 	public bool IsThereBlockingWallBetween ( Tile _from, Tile _to, bool _isThisTurn, out Tile _wallTile )
 	{
 		_wallTile = null;
@@ -1123,11 +1114,9 @@ public class GridManager : Singleton<GridManager>
 		return _cover != null;
 	}
 
-	public Tile.TileDirectionType GetHitTileSide ( Entity _from, Entity _to, bool _didAttackerWinPFC, Tile _shotOrigin = null )
+	public Tile.TileDirectionType GetHitTileSide ( Entity _from, Entity _to, Tile _defenderTile, Tile _shotOrigin = null )
 	{
-		int attackerPosition = _shotOrigin != null ? _shotOrigin.coordinates.ID : GetExchangePositionID(_from, true);
-		int defenderPosition = GetExchangePositionID(_to, _didAttackerWinPFC);
-		int incomingSide = GetIncomingSide(m_tiles[attackerPosition], m_tiles[defenderPosition]);
+		int incomingSide = GetIncomingSide(_shotOrigin != null ? _shotOrigin : m_tiles[_from.Displacement.Coordinates.ID], _defenderTile);
 		if (incomingSide < 0)
 			return Tile.TileDirectionType.Front;
 
@@ -1181,9 +1170,19 @@ public class GridManager : Singleton<GridManager>
 			: _entity.Status.Contains(EntityStatusEnumID.Intangible);
 	}
 
-	private static bool IsObstacleFor ( Tile _tile, Tile _to, bool _isThisTurn, Entity _movingEntity )
+	public static bool IsObstacleFor ( Tile _tile, Tile _to, bool _isThisTurn, Entity _movingEntity, bool _isEnteredThisTick = false )
 	{
-		return _tile.IsObstacle(_isThisTurn) && (!CanPhaseThrough(_movingEntity) || _tile.GroundType == TileGroundType.Void || _tile == _to);
+		return (_tile.IsObstacle(_isThisTurn, _isEnteredThisTick) || IsPlannedObstacleFor(_tile, _isThisTurn, _movingEntity))
+			&& (!CanPhaseThrough(_movingEntity) || _tile.GroundType == TileGroundType.Void || _tile == _to);
+	}
+
+	//Planning reads the round-start slot, where no post of this round exists yet. A mover still knows the posts
+	//its own side plans this round, at any tick, but not the other side's.
+	private static bool IsPlannedObstacleFor ( Tile _tile, bool _isThisTurn, Entity _movingEntity )
+	{
+		TurnManager turnManager = TurnManager.Instance;
+		return _isThisTurn && _movingEntity != null && turnManager != null && turnManager.currentPhase == TurnManager.TurnPhase.Recording
+			&& _tile.HasPlannedObstacleOf(_movingEntity.OwnerID);
 	}
 
 	public Tile GetNearestFreeTile ( Tile _origin, Entity _mover )

@@ -82,6 +82,7 @@ public class TurnManager : Singleton<TurnManager>
 
 	public enum TurnPhase { Recording, Calculating, Playing, Off }
 	public TurnPhase currentPhase = TurnPhase.Off;
+	public bool IsResolvingConflicts { get; private set; }
 	public bool hasModActionSelected = false;
 
 	//prevision
@@ -756,6 +757,8 @@ public class TurnManager : Singleton<TurnManager>
 	private void RefreshSelectedDisplayTargets ( AEntityAction _action )
 	{
 		WriteCurrentTargetTilesInto(_action);
+		if (_action is AMovementAction movementAction)
+			movementAction.SyncEndWithPath();
 
 		PlayerController.Instance.ClearHoverPreviews();
 		RefreshActionDisplay(_action.performingEntityID, false, _action.TimeAtEnd);
@@ -824,6 +827,7 @@ public class TurnManager : Singleton<TurnManager>
 
 	private void WriteCurrentTargetTilesInto ( AEntityAction _action )
 	{
+		int[] previousTileIDs = _action.targetTileIDs;
 		List<int> entitiesIds = new();
 		List<int> tilesIds = new();
 		foreach (Tile tile in m_currentActionTargetTiles)
@@ -834,6 +838,7 @@ public class TurnManager : Singleton<TurnManager>
 		}
 		_action.targetedEntityIDs = entitiesIds.ToArray();
 		_action.targetTileIDs = tilesIds.ToArray();
+		_action.OnTargetTilesRewritten(previousTileIDs);
 	}
 
 	public bool TryRegisterActionWithoutTarget ()
@@ -1301,24 +1306,17 @@ public class TurnManager : Singleton<TurnManager>
 
 	private static int GetMovementFacingOf ( AEntityAction _action, int _orientationBefore )
 	{
+		if (_action is not (MoveToTargetAction or JumpToTarget) || _action.targetTileIDs == null || _action.targetTileIDs.Length == 0)
+			return _orientationBefore;
+
+		int walkedTileCount = Mathf.Min(_action.targetTileIDs.Length, Mathf.Max(1, _action.Data.movementSpeed));
+		int lastTileID = _action.targetTileIDs[walkedTileCount - 1];
+		int previousTileID = walkedTileCount > 1 ? _action.targetTileIDs[walkedTileCount - 2] : _action.supposedPositionAtActionStartID;
+
 		Tile[] tiles = GridManager.Instance.Tiles;
-		if (_action is MoveToTargetAction moveAction && moveAction.targetTileIDs != null && moveAction.targetTileIDs.Length > 0)
-		{
-			int walkedTileCount = Mathf.Min(moveAction.targetTileIDs.Length, Mathf.Max(1, moveAction.Data.movementSpeed));
-			int lastTileID = moveAction.targetTileIDs[walkedTileCount - 1];
-			int previousTileID = walkedTileCount > 1 ? moveAction.targetTileIDs[walkedTileCount - 2] : moveAction.supposedPositionAtActionStartID;
-
-			return IsValidTileID(lastTileID) && IsValidTileID(previousTileID) && lastTileID != previousTileID
-				? GridManager.Instance.GetClosestOrientation(tiles[previousTileID], tiles[lastTileID])
-				: _orientationBefore;
-		}
-
-		if (_action.Data.codeType == EntityActionData.ActionCodeType.JumpMove
-			&& IsValidTileID(_action.supposedPositionAtActionStartID) && IsValidTileID(_action.positionAtActionEndID)
-			&& _action.supposedPositionAtActionStartID != _action.positionAtActionEndID)
-			return GridManager.Instance.GetClosestOrientation(tiles[_action.supposedPositionAtActionStartID], tiles[_action.positionAtActionEndID]);
-
-		return _orientationBefore;
+		return IsValidTileID(lastTileID) && IsValidTileID(previousTileID) && lastTileID != previousTileID
+			? GridManager.Instance.GetClosestOrientation(tiles[previousTileID], tiles[lastTileID])
+			: _orientationBefore;
 	}
 
 	private static bool IsValidTileID ( int _tileID )
@@ -1402,20 +1400,26 @@ public class TurnManager : Singleton<TurnManager>
 	{
 		if (EntityActionDisplay.SelectedDisplay != null)
 		{
+			RecordedAction recordedAction = EntityActionDisplay.SelectedDisplay.RecordedAction;
+			AEntityAction replacedAction = hasModActionSelected ? recordedAction.freeAction : recordedAction.action;
+			if (replacedAction != null && replacedAction != _action)
+				replacedAction.CancelAction();
+
 			if (m_currentActionTargetTiles.Count > 0)
 				WriteCurrentTargetTilesInto(_action);
 			m_currentActionTargetTiles.Clear();
 			if (hasModActionSelected)
 			{
-				EntityActionDisplay.SelectedDisplay.RecordedAction.freeAction = _action;
-				EntityActionDisplay.SelectedDisplay.RecordedAction.freeActionType = _action.enumID;
+				recordedAction.freeAction = _action;
+				recordedAction.freeActionType = _action.enumID;
 			}
 			else
 			{
-				EntityActionDisplay.SelectedDisplay.RecordedAction.action = _action;
-				EntityActionDisplay.SelectedDisplay.RecordedAction.type = _action.enumID;
+				recordedAction.action = _action;
+				recordedAction.type = _action.enumID;
 			}
-			EntityActionDisplay.SelectedDisplay.RecordedAction.entityState = _state;
+			recordedAction.entityState = _state;
+			onActionTargetsChanged?.Invoke();
 		}
 		else if (hasModActionSelected)
 		{
@@ -1491,7 +1495,7 @@ public class TurnManager : Singleton<TurnManager>
 		else
 			m_recordedActionInput.Remove(_actionToStartRemoveFrom.performingEntityID);
 
-		if (m_currentEntityAction != null)
+		if (m_currentEntityAction != null && !IsQueued(m_currentEntityAction))
 			m_currentEntityAction.timeAtStart = GetNextActionStartTime(_actionToStartRemoveFrom.performingEntityID);
 
 		if (m_designationPendingAction != null && !IsQueued(m_designationPendingAction))
@@ -1517,10 +1521,16 @@ public class TurnManager : Singleton<TurnManager>
 		return (currentPhase == TurnPhase.Calculating ? queued ?? beingDone : beingDone ?? queued)?.action;
 	}
 
-	public int GetEntityPositionAtEndOfTick ( int _entityID, int _defaultTileID )
+	public int GetEntityPositionAtEndOfTick ( Entity _entity )
 	{
-		RecordedAction recordedAction = GetRecordedActionPerformedAtTick(_entityID);
-		return recordedAction == null ? _defaultTileID : recordedAction.action.positionAtActionEndID;
+		AEntityAction action = GetActionPerformedAtTick(_entity.ID);
+		if (action == null)
+			return _entity.Displacement.Coordinates.ID;
+
+		int tickStartID = _entity.GetTileAtCurrentTickStart();
+		return action.positionAtActionEndID != action.supposedPositionAtActionStartID || action.DoesLeaveTileThisTick(tickStartID)
+			? action.positionAtActionEndID
+			: tickStartID;
 	}
 
 	private RecordedAction GetRecordedActionPerformedAtTick ( int _entityID )
@@ -1619,17 +1629,21 @@ public class TurnManager : Singleton<TurnManager>
 		PlayerController.Instance.ClearGhostEntitiesAndItems();
 		PlayerController.Instance.ClearAoEPreviewOutlines();
 
-		if (_selectedEntityID.HasValue && _isResetingAction
-			&& m_remainingActionToken[_selectedEntityID.Value] >= GameAssets.current.game.entityActionsData[m_currentActionTypeSelected].GetTokenTotalCost(m_currentEntityAction, GameManager.Instance.GetEntityFromID(_selectedEntityID.Value), null))
+		if (_selectedEntityID.HasValue && _isResetingAction)
 		{
 			Entity selectedEntity = GameManager.Instance.GetEntityFromID(_selectedEntityID.Value);
-			EntityActionData movementAction = selectedEntity != null ? selectedEntity.AI.GetMovementAction() : null;
-			bool canReselect = GameAssets.current.game.entityActionsData[m_currentActionTypeSelected].CanInvokeMore(selectedEntity, m_currentEquipmentLinkedToActionTypeSelected);
-
-			if (!canReselect && movementAction != null)
-				SetCurrentActionSelected(movementAction.enumID, null, _isResetingAction);
-			else
-				SetCurrentActionSelected(m_currentActionTypeSelected, m_currentEquipmentLinkedToActionTypeSelected, _isResetingAction);
+			EntityActionData selectedActionData = GameAssets.current.game.entityActionsData[m_currentActionTypeSelected];
+			AEntityAction nextAction = GetAction(selectedActionData, _selectedEntityID.Value, m_currentEquipmentLinkedToActionTypeSelected, GetNextActionStartTime(_selectedEntityID.Value));
+			if (m_remainingActionToken[_selectedEntityID.Value] >= selectedActionData.GetTokenTotalCost(nextAction, selectedEntity, null))
+			{
+				EntityActionData movementAction = selectedEntity != null ? selectedEntity.AI.GetMovementAction() : null;
+				if (!selectedActionData.CanInvokeMore(selectedEntity, m_currentEquipmentLinkedToActionTypeSelected) && movementAction != null)
+					SetCurrentActionSelected(movementAction.enumID, null, _isResetingAction);
+				else
+					SetCurrentActionSelected(m_currentActionTypeSelected, m_currentEquipmentLinkedToActionTypeSelected, _isResetingAction);
+			}
+			else if (EntityActionDisplay.SelectedDisplay == null && selectedEntity != null && selectedEntity.AI.GetWalkingAction() is EntityActionData walkingAction)
+				SetCurrentActionSelected(walkingAction.enumID, null, _isResetingAction);
 		}
 
 		AEntityAction currentSelectedAction = EntityActionDisplay.SelectedDisplay != null ? GetSelectedDisplayAction() : m_currentEntityAction;
@@ -1698,6 +1712,7 @@ public class TurnManager : Singleton<TurnManager>
 
 		m_remainingActionToken.Clear();
 		m_recordedActionInput.Clear();
+		GameManager.Instance.DiscardPendingItems();
 		foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
 		{
 			anchor.DiscardPendingInvocations();
@@ -1745,17 +1760,22 @@ public class TurnManager : Singleton<TurnManager>
 			m_entitiesHoldingFacingOrder.Remove(_recordedAction.performingEntityID);
 	}
 
-	[Button]
-	public void EndInputPhase ()
+	public void ClosePlayerInput ()
 	{
 		EndDesignationWindow();
 		CloseFacingPicker(false);
 		m_currentEntityModAction = null;
-		currentPhase = TurnPhase.Calculating;
 
 		//A half picked action leaves its tiles here, and the next AddAction takes them for its own - which
 		//would hand the bot's first action the tiles the player was still choosing.
 		m_currentActionTargetTiles.Clear();
+	}
+
+	[Button]
+	public void EndInputPhase ()
+	{
+		ClosePlayerInput();
+		currentPhase = TurnPhase.Calculating;
 		StartTurn();
 	}
 
@@ -1805,7 +1825,8 @@ public class TurnManager : Singleton<TurnManager>
 
 		foreach (Item item in GameManager.Instance.Items)
 		{
-			item.Data.OnActionTickStart(currentTick, item.LinkedData, item);
+			if (item != null && item.IsPlaced)
+				item.Data.OnActionTickStart(currentTick, item.LinkedData, item);
 		}
 
 		foreach (int entityID in new List<int>(m_actionsToPlay.Keys))
@@ -1828,8 +1849,9 @@ public class TurnManager : Singleton<TurnManager>
 				}
 				else
 				{
-					recordedAction.action.CancelAction();
-					if (recordedAction.freeAction != null)
+					if (resultInfo.replacedAction != recordedAction.action)
+						recordedAction.action.CancelAction();
+					if (recordedAction.freeAction != null && recordedAction.freeAction != resultInfo.replacedFreeAction)
 						recordedAction.freeAction.CancelAction();
 					if (resultInfo.replacedFreeAction != null)
 						resultInfo.replacedFreeAction.OnModActionAdded(resultInfo.replacedAction);
@@ -1851,10 +1873,25 @@ public class TurnManager : Singleton<TurnManager>
 
 		StartActionsOfTick();
 
-		int currentIteration = 0;
-		m_recordedConflict = CheckForConflicts();
-		while (m_recordedConflict.Count > 0 && currentIteration++ < 20)
-			m_recordedConflict = ResolveConflicts();
+		IsResolvingConflicts = true;
+		try
+		{
+			int currentIteration = 0;
+			int maxIterations = 2 * m_actionsToPlay.Count + 2;
+			m_recordedConflict = CheckForConflicts();
+			while (m_recordedConflict.Count > 0 && currentIteration++ < maxIterations)
+			{
+				m_recordedConflict = ResolveConflicts();
+				if (m_recordedConflict.Count == 0)
+					m_recordedConflict = CheckForConflicts();
+			}
+
+			YieldClaimedTilesToMovers();
+		}
+		finally
+		{
+			IsResolvingConflicts = false;
+		}
 
 		foreach (RecordedAction actionInConflict in m_recordedConflict)
 			Debug.LogError("This action conflict cannot be resolved: " + actionInConflict.type);
@@ -1933,27 +1970,27 @@ public class TurnManager : Singleton<TurnManager>
 						wasPairedWithAnotherAction = true;
 						AEntityAction.ActionConflictResultInfo resultInfo = action.action.CheckConflict(otherAction.action);
 						if (resultInfo.isFirstActionConflicted)
-						{
-							LogConsole.AddLog("Conflict detected: [" + action.action.ToString() + "]", LogConsole.LogEventType.ActionConflict);
-							conflicts.Add(action);
-						}
+							RecordConflict(conflicts, action);
 						else if (resultInfo.isSecondActionConflicted)
-						{
-							LogConsole.AddLog("Conflict detected: [" + otherAction.action.ToString() + "]", LogConsole.LogEventType.ActionConflict);
-							conflicts.Add(otherAction);
-						}
+							RecordConflict(conflicts, otherAction);
 					}
 				}
 
 				if (!wasPairedWithAnotherAction && action.action.ConflictCheckAlone())
-				{
-					LogConsole.AddLog("Conflict detected: [" + action.action.ToString() + "]", LogConsole.LogEventType.ActionConflict);
-					conflicts.Add(action);
-				}
+					RecordConflict(conflicts, action);
 			}
 		}
 
 		return conflicts;
+	}
+
+	private static void RecordConflict ( List<RecordedAction> _conflicts, RecordedAction _conflict )
+	{
+		if (_conflicts.Contains(_conflict))
+			return;
+
+		LogConsole.AddLog("Conflict detected: [" + _conflict.action.ToString() + "]", LogConsole.LogEventType.ActionConflict);
+		_conflicts.Add(_conflict);
 	}
 
 	private List<RecordedAction> ResolveConflicts ()
@@ -1975,23 +2012,32 @@ public class TurnManager : Singleton<TurnManager>
 					wasPairedWithAnotherAction = true;
 					AEntityAction.ActionConflictResultInfo resultInfo = conflictedAction.action.CheckConflict(otherAction.action, false);
 					if (resultInfo.isFirstActionConflicted)
-					{
-						LogConsole.AddLog("Conflict detected: [" + conflictedAction.action.ToString() + "]", LogConsole.LogEventType.ActionConflict);
-						remainingConflict.Add(conflictedAction);
-					}
+						RecordConflict(remainingConflict, conflictedAction);
 					else if (resultInfo.isSecondActionConflicted)
-					{
-						LogConsole.AddLog("Conflict detected: [" + otherAction.action.ToString() + "]", LogConsole.LogEventType.ActionConflict);
-						remainingConflict.Add(otherAction);
-					}
+						RecordConflict(remainingConflict, otherAction);
 				}
 			}
 
 			if (!wasPairedWithAnotherAction && conflictedAction.action.ConflictCheckAlone(false))
-				remainingConflict.Add(conflictedAction);
+				RecordConflict(remainingConflict, conflictedAction);
 		}
 
 		return remainingConflict;
+	}
+
+	private void YieldClaimedTilesToMovers ()
+	{
+		foreach (int claimerID in m_actionsToPlay.Keys)
+		{
+			if (GetActionPerformedAtTick(claimerID) is not SpecialAction claim)
+				continue;
+
+			foreach (int moverID in m_actionsToPlay.Keys)
+			{
+				if (moverID != claimerID && GetActionPerformedAtTick(moverID) is AEntityAction mover)
+					claim.YieldTileIfEnteredBy(mover);
+			}
+		}
 	}
 
 	public void PlayThisRoundActions ()
@@ -2239,6 +2285,7 @@ public class TurnManager : Singleton<TurnManager>
 			GameAssets.current.game.entityEffects[effetID.enumID].OnDeathTrigger(deadEntity);
 		}
 		LogConsole.AddLog(deadEntity.Data.name + " died", LogConsole.LogEventType.DebugSys);
+		GameManager.Instance.DiscardPendingItems(deadEntity);
 		DropQueuedActions(_entityID);
 	}
 

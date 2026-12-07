@@ -75,7 +75,7 @@ public abstract class AItemLinkedData
         plannedInvocationCount = Mathf.Max(0, plannedInvocationCount - 1);
 	}
 
-    public void OnPlannedItemCanceled ()
+    public virtual void OnPlannedItemCanceled ( Item _item )
 	{
         currentInvocationCount = Mathf.Max(0, currentInvocationCount - 1);
         plannedInvocationCount = Mathf.Max(0, plannedInvocationCount - 1);

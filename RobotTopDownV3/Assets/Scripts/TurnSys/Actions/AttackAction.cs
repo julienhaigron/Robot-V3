@@ -92,31 +92,16 @@ public class AttackAction : AEntityAction
 			: null;
 	}
 
-	public EntityActionData.PFCResultType GetExchangeResultAgainst ( Entity _entity )
+	private bool Intercepts ( Entity _entity )
 	{
-		if (_entity == null || TurnManager.Instance == null)
-			return EntityActionData.PFCResultType.Failure;
+		AEntityAction otherAction = _entity == null || TurnManager.Instance == null ? null : TurnManager.Instance.GetActionPerformedAtTick(_entity.ID);
 
-		AEntityAction otherAction = TurnManager.Instance.GetActionPerformedAtTick(_entity.ID);
-
-		return otherAction == null
-			? EntityActionData.PFCResultType.Failure
-			: EntityActionData.PFC(Data, otherAction.Data);
-	}
-
-	public bool DoesWinExchangeAgainst ( Entity _entity )
-	{
-		return GetExchangeResultAgainst(_entity) == EntityActionData.PFCResultType.FirstWins;
+		return otherAction != null && Data.Intercepts(otherAction.Data);
 	}
 
 	public Tile GetDepartureTileOf ( Entity _entity )
 	{
-		if (_entity == null)
-			return null;
-
-		EntityDisplacementPlugin displacement = _entity.Displacement;
-
-		return displacement.DidMoveThisTick ? displacement.PreviousCoordinates.GetTile() : displacement.Coordinates.GetTile();
+		return _entity == null ? null : GridManager.Instance.Tiles[_entity.GetTileAtCurrentTickStart()];
 	}
 
 	public Tile GetExchangeTileOf ( Entity _entity )
@@ -124,10 +109,10 @@ public class AttackAction : AEntityAction
 		if (_entity == null)
 			return null;
 
-		if (DoesWinExchangeAgainst(_entity))
+		if (Intercepts(_entity))
 			return GetDepartureTileOf(_entity);
 
-		return GridManager.Instance.Tiles[TurnManager.Instance.GetEntityPositionAtEndOfTick(_entity.ID, _entity.Displacement.Coordinates.ID)];
+		return GridManager.Instance.Tiles[TurnManager.Instance.GetEntityPositionAtEndOfTick(_entity)];
 	}
 
 	public Entity GetEntityCaughtOn ( Tile _tile )
@@ -335,7 +320,7 @@ public class AttackAction : AEntityAction
 
 		Dictionary<WeaponEquipmentData.DamageType, int> damagesDealt =
 			PerformingEntity.Equipment.Weapons[linkedEquipmentId].GetDamages(PerformingEntity, targetEntity, this
-				, GetExchangeResultAgainst(targetEntity), out LogCard damageCard, attackInfo.ShotOrigin);
+				, GetExchangeTileOf(targetEntity), out LogCard damageCard, attackInfo.ShotOrigin);
 
 		if (targetEntity == null && Data.aoeType == EntityActionData.AOEType.Noone)
 			damageCard.target = GetStructureName(GetTargetTileAt(attackCount)) ?? damageCard.target;
@@ -482,7 +467,7 @@ public class AttackAction : AEntityAction
 
 		TurnManager.Instance.AddTargetTileInCurrentAction(_tile, this);
 
-		if (_tile.TryGetPlannedItemAt(timeAtStart, out Item item))
+		if (_tile.TryGetPlannedItemAt(TimeAtStartPerform, out Item item))
 			item.Data.OnRegisterInteraction(this, item);
 
 		if (TurnManager.Instance.CurrentActionTargetTiles.Count == maxTargetAmount * Data.tokenDuration)

@@ -15,14 +15,8 @@ public class InvokeItemAction : SpecialAction
 
 	public override bool TileInteractPredicate ( Tile _tile )
 	{
-		return Data.invocatedItem.InvokeItemPredicate(PerformingEntity.Equipment.Tools[linkedEquipmentId], Data) && _tile.GetItem(true) == null && _tile.GetPlannedItemAt(timeAtStart) == null
+		return Data.invocatedItem.InvokeItemPredicate(PerformingEntity.Equipment.Tools[linkedEquipmentId], Data) && !_tile.HasItemFromNow()
 			&& Data.invocatedItem.CanBePlacedOn(_tile) && base.TileInteractPredicate(_tile);
-	}
-
-	public override void RegisterInteraction ( Tile _tile )
-	{
-		PlanItemOn(_tile);
-		base.RegisterInteraction(_tile);
 	}
 
 	public void PlaceItemOn ( Tile _tile )
@@ -34,36 +28,66 @@ public class InvokeItemAction : SpecialAction
 	private void PlanItemOn ( Tile _tile )
 	{
 		Item invokedItem = GameManager.Instance.PreSpawnItem(Data.invocatedItem, PerformingEntity, PerformingEntity.Equipment.Tools[linkedEquipmentId], _tile.coordinates);
-		_tile.SetPlannedItemAt(invokedItem, timeAtStart);
+		_tile.SetPlannedItemAt(invokedItem, TimeAtStartPerform);
 		itemID = invokedItem.ID;
+	}
+
+	public override void OnTargetTilesRewritten ( int[] _previousTileIDs )
+	{
+		foreach (int tileID in _previousTileIDs ?? System.Array.Empty<int>())
+		{
+			if (System.Array.IndexOf(targetTileIDs, tileID) < 0)
+				WithdrawPlannedItemOn(GridManager.Instance.Tiles[tileID]);
+		}
+
+		foreach (int tileID in targetTileIDs)
+		{
+			Tile tile = GridManager.Instance.Tiles[tileID];
+			if (GetOwnPlannedItemOn(tile) == null)
+				PlanItemOn(tile);
+		}
 	}
 
 	public override void CancelAction ()
 	{
-		ReleasePlannedInvocation();
-
-		foreach (int tileID in targetTileIDs ?? System.Array.Empty<int>())
-			GridManager.Instance.Tiles[tileID].SetPlannedItemAt(null, timeAtStart);
-
+		WithdrawPlannedItems();
 		base.CancelAction();
 	}
 
-	private void ReleasePlannedInvocation ()
+	protected override void YieldClaimedTiles ()
 	{
-		if (itemID < 0 || GameManager.Instance == null)
-			return;
+		base.YieldClaimedTiles();
+		WithdrawPlannedItems();
+	}
 
-		Item item = GameManager.Instance.GetItemFromID(itemID);
-		itemID = -1;
-		if (item == null || item.IsPlaced || item.LinkedData == null)
-			return;
+	protected override void EndAction ()
+	{
+		WithdrawPlannedItems();
+		base.EndAction();
+	}
 
-		item.LinkedData.OnPlannedItemCanceled();
+	private void WithdrawPlannedItems ()
+	{
+		foreach (int tileID in targetTileIDs ?? System.Array.Empty<int>())
+			WithdrawPlannedItemOn(GridManager.Instance.Tiles[tileID]);
+	}
+
+	private void WithdrawPlannedItemOn ( Tile _tile )
+	{
+		Item item = GetOwnPlannedItemOn(_tile);
+		if (item != null)
+			item.Kill();
+	}
+
+	private Item GetOwnPlannedItemOn ( Tile _tile )
+	{
+		return _tile.TryGetPlannedItemAt(TimeAtStartPerform, out Item item) && !item.IsPlaced
+			&& item.Invocator != null && item.Invocator.ID == performingEntityID ? item : null;
 	}
 
 	protected override void Perform ( Entity.EntityState _state )
 	{
-		if (isActionCanceled)
+		if (isActionCanceled || PerformingEntity.Equipment.IsDead)
 		{
 			CancelAction();
 			EndTick();
@@ -73,7 +97,13 @@ public class InvokeItemAction : SpecialAction
 		foreach (int tileID in targetTileIDs)
 		{
 			Tile targetTile = GridManager.Instance.Tiles[tileID];
-			Item item = targetTile.GetPlannedItemAt(timeAtStart);
+			Item item = GetOwnPlannedItemOn(targetTile);
+			if (item == null)
+			{
+				Debug.LogError(Data.name + " of entity " + performingEntityID + " found no planned item of its own on tile " + tileID + ".");
+				continue;
+			}
+
 			targetTile.SetItem(item, true);
 			item.transform.position = targetTile.transform.position;
 			item.SetPlaced();

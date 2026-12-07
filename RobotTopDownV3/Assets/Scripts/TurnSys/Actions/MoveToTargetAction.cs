@@ -12,9 +12,8 @@ public class MoveToTargetAction : AMovementAction
 	public int finalTargetTileID = -1; //-1 means its canceled
 	public enum MoveActionMode { Coordinate, Entity }
 
-	private readonly HashSet<int> m_tilesTakenAtEndOfTurn = new();
-
 	protected override bool HasPath => base.HasPath && finalTargetTileID != -1;
+	private int MaxMovementDistance => IsAffordable ? TurnManager.Instance.RemainingActionToken[performingEntityID] * Data.movementSpeed : 0;
 
 	public override void NetworkSerialize<T> ( BufferSerializer<T> serializer )
 	{
@@ -74,29 +73,24 @@ public class MoveToTargetAction : AMovementAction
 	public override void OnSelectActionTileInteractPredicatePrewarm ()
 	{
 		base.OnSelectActionTileInteractPredicatePrewarm();
-		RefreshTilesTakenAtEndOfTurn();
+		ComputeWalkingReach();
 	}
 
-	private void RefreshTilesTakenAtEndOfTurn ()
+	private void ComputeWalkingReach ()
 	{
-		m_tilesTakenAtEndOfTurn.Clear();
-
-		foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
-		{
-			foreach (Entity entity in anchor.Entities)
-			{
-				if (entity == null || entity.ID == performingEntityID || entity.Equipment.IsDead)
-					continue;
-
-				m_tilesTakenAtEndOfTurn.Add(TurnManager.Instance.GetLastRegisteredPositionOfEntity(entity.ID));
-			}
-		}
+		GridManager.Instance.BFS(GridManager.Instance.Tiles[TurnManager.Instance.GetPlannedMoveStart(this)], MaxMovementDistance, null, true, _movingEntity: PerformingEntity);
 	}
 
 	public override bool TileInteractPredicate ( Tile _tile )
 	{
 		int distance = _tile.Distance;
-		return !_tile.IsObstacle(true) && distance >= 1 && distance <= MaxMovementDistance && !m_tilesTakenAtEndOfTurn.Contains(_tile.coordinates.ID);
+		return distance >= 1 && distance <= MaxMovementDistance && CanEndOn(_tile);
+	}
+
+	public override int GetPreviewEndTime ( Tile _hoveredTile )
+	{
+		ComputeWalkingReach();
+		return GameConfig.current.game.actionTokenPerRound - TurnManager.Instance.RemainingActionToken[performingEntityID] + _hoveredTile.Distance;
 	}
 
 	public override void RegisterInteraction ( Tile _tile )
@@ -153,14 +147,16 @@ public class MoveToTargetAction : AMovementAction
 		{
 			if (!_isCheck)
 				RefreshDestinatedTile();
-			doesSelfHaveConflict = _isCheck || finalTargetTileID == -1;
+			if (finalTargetTileID == -1)
+				return StayOnCurrentTile();
+			doesSelfHaveConflict = _isCheck;
 		}
-		else if (!IsFirstStepReachable())
+		else if (!IsFirstStepAdjacent())
 		{
 			doesSelfHaveConflict = true;
 			RefreshDestinatedTile();
 		}
-		else if (_otherAction is MoveToTargetAction otherMove && (otherMove.TargetsAnyOf(targetTileIDs) || IsSwappingTilesWith(otherMove)))
+		else if (_otherAction is MoveToTargetAction otherMove && (otherMove.TargetsAnyOf(targetTileIDs) || IsSwappingTilesWith(otherMove)) && otherMove.CanEnterTargets())
 		{
 			if (WinsTieBreak())
 			{
@@ -180,11 +176,15 @@ public class MoveToTargetAction : AMovementAction
 		return new() { isFirstActionConflicted = doesSelfHaveConflict, isSecondActionConflicted = doesOtherHaveConflict };
 	}
 
-	private bool IsFirstStepReachable ()
+	public override bool CanEnterTargets ()
+	{
+		return base.CanEnterTargets() && IsFirstStepAdjacent();
+	}
+
+	private bool IsFirstStepAdjacent ()
 	{
 		Tile from = PerformingEntity.Displacement.Coordinates.GetTile();
-		Tile firstStep = GridManager.Instance.Tiles[targetTileIDs[0]];
-		return from.coordinates.DistanceTo(firstStep.coordinates) == 1 && (!firstStep.IsObstacle(false) || GridManager.CanPhaseThrough(PerformingEntity));
+		return from.coordinates.DistanceTo(GridManager.Instance.Tiles[targetTileIDs[0]].coordinates) == 1;
 	}
 
 	public static int GetStepEnd ( List<Tile> _path, int _from, int _movementSpeed, bool _isThisTurn )
@@ -198,16 +198,10 @@ public class MoveToTargetAction : AMovementAction
 
 	private bool IsSwappingTilesWith ( MoveToTargetAction _otherAction )
 	{
-		if (targetTileIDs == null || _otherAction.targetTileIDs == null)
-			return false;
-
-		int myTileID = PerformingEntity.Displacement.Coordinates.ID;
-		int otherTileID = _otherAction.PerformingEntity.Displacement.Coordinates.ID;
-
-		return System.Array.IndexOf(targetTileIDs, otherTileID) >= 0 && System.Array.IndexOf(_otherAction.targetTileIDs, myTileID) >= 0;
+		return TargetsAnyOf(_otherAction.PerformingEntity.Displacement.Coordinates.ID) && _otherAction.TargetsAnyOf(PerformingEntity.Displacement.Coordinates.ID);
 	}
 
-	protected void RefreshDestinatedTile ()
+	protected virtual void RefreshDestinatedTile ()
 	{
 		if (finalTargetTileID == -1)
 			return;

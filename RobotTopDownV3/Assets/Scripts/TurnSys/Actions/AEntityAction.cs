@@ -131,7 +131,7 @@ public abstract class AEntityAction : INetworkSerializable
 		int maxTargetAmount = Data.GetMaxTargetAmount(this, PerformingEntity, _tile.GetEntity(true));
 		TurnManager.Instance.AddTargetTileInCurrentAction(_tile, this);
 
-		if (_tile.TryGetPlannedItemAt(timeAtStart, out Item item))
+		if (_tile.TryGetPlannedItemAt(TimeAtStartPerform, out Item item))
 			item.Data.OnRegisterInteraction(this, item);
 
 		if (TurnManager.Instance.CurrentActionTargetTiles.Count == (maxTargetAmount * Data.tokenDuration))
@@ -145,6 +145,11 @@ public abstract class AEntityAction : INetworkSerializable
 	{
 		targetTileIDs = _targetTileIDs;
 		targetedEntityIDs = _targetedEntityIDs;
+	}
+
+	public virtual void OnTargetTilesRewritten ( int[] _previousTileIDs )
+	{
+
 	}
 
 	public bool IsMissingTarget ()
@@ -281,6 +286,11 @@ public abstract class AEntityAction : INetworkSerializable
 		return false;
 	}
 
+	public virtual bool EntersAnyOf ( int[] _tileIDs )
+	{
+		return false;
+	}
+
 	/// <summary>
 	/// called at the beginning of each performing tick
 	/// </summary>
@@ -356,6 +366,14 @@ public abstract class AEntityAction : INetworkSerializable
 
 	}
 
+	//A move writes the tile slots only once it plays: a cancel while planning has nothing to restore, and would
+	//otherwise write the unit (or a drone not yet spawned) on its tile.
+	protected void RestorePerformerOnItsTile ()
+	{
+		if (TurnManager.Instance.currentPhase != TurnManager.TurnPhase.Recording)
+			PerformingEntity.Displacement.RegisterOnCurrentTile();
+	}
+
 	protected void AttachMovementTrail ()
 	{
 		DetachMovementTrail();
@@ -383,15 +401,19 @@ public abstract class AEntityAction : INetworkSerializable
 
 	}
 
+	public virtual int GetPreviewEndTime ( Tile _hoveredTile )
+	{
+		return TimeAtEnd;
+	}
+
 	public virtual void GhostDisplay ( Entity.EntityState _state )
 	{
 
 	}
 
-	protected static bool WinsTieBreak ( EntityActionData.PFCResultType _result = EntityActionData.PFCResultType.Equal )
+	protected static bool WinsTieBreak ()
 	{
-		return _result == EntityActionData.PFCResultType.FirstWins
-			|| (_result != EntityActionData.PFCResultType.SecondWins && UnityEngine.Random.Range(0, 2) == 0);
+		return UnityEngine.Random.Range(0, 2) == 0;
 	}
 
 	protected List<string> GetTargetedEntityNames ()

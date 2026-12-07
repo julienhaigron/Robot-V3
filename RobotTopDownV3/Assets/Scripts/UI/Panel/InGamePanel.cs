@@ -318,6 +318,7 @@ public sealed class InGamePanel : AUIPanel
 			}
 		}
 
+		TurnManager.Instance.ClosePlayerInput();
 		TurnManager.onEndInputPhase?.Invoke();
 		OnEntitySelected(null);
 

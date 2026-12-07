@@ -760,6 +760,12 @@ public class Entity : MonoBehaviour
 		return m_positionHistory.Count > 0 ? m_positionHistory[0].tileID : m_displacement.Coordinates.ID;
 	}
 
+	public int GetTileAtCurrentTickStart ()
+	{
+		int tick = TurnManager.Instance.AbsoluteTick(TurnManager.currentTick);
+		return m_positionHistory.Count > 0 && m_positionHistory[^1].tick == tick ? m_positionHistory[^1].tileID : m_displacement.Coordinates.ID;
+	}
+
 	public void EarnSpecialAbilityPoint ( AEntityAction _action )
 	{
 		m_specialAbility?.Earn(_action.Data, TurnManager.Instance.AbsoluteTick(TurnManager.currentTick));

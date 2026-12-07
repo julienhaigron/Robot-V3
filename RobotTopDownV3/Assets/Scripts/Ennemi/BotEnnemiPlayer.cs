@@ -138,7 +138,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 			Tile next = cableTiles[index];
 			if (position.coordinates.DistanceTo(next.coordinates) <= cableReach)
 			{
-				if (next.IsObstacle(true) || next.GetItem(true) != null || next.GetPlannedItemAt(token) != null)
+				if (next.IsObstacle(true) || next.HasItemFromNow())
 					break;
 
 				InvokeItemAction cableAction = TurnManager.Instance.GetAction(cableData, _entity.ID, cableEquipmentID, token) as InvokeItemAction;
@@ -237,7 +237,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 					continue;
 
 				bool isNetwork = network.Contains(neighbor);
-				if (!isNetwork && (neighbor.IsObstacle(true) || neighbor.GetItem(true) != null))
+				if (!isNetwork && (neighbor.IsObstacle(true) || neighbor.HasItemFromNow()))
 					continue;
 
 				int cost = costs[current] + (isNetwork ? 0 : 1);

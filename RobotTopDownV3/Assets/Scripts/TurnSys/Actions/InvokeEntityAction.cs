@@ -28,13 +28,9 @@ public class InvokeEntityAction : SpecialAction
 
 	public override void RegisterInteraction ( Tile _tile )
 	{
-		InvokeEntityAction replaced = EntityActionDisplay.SelectedDisplay != null ? EntityActionDisplay.SelectedDisplay.RecordedAction.action as InvokeEntityAction : null;
 		base.RegisterInteraction(_tile);
 		if (targetTileIDs == null || targetTileIDs.Length == 0)
 			return;
-
-		if (replaced != null && replaced != this)
-			replaced.ReleasePlannedInvocation();
 
 		ReleasePlannedInvocation();
 		newEntityID = InvokerAnchor.ReserveEntityIDs(PerformingEntity.OwnerID);

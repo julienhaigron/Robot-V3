@@ -563,8 +563,7 @@ public static class AISpecialEvaluator
 		List<Tile> candidates = new();
 		foreach (Tile tile in GridManager.Instance.GetTilesInVisionRange(_context.casterTile, minRange, maxRange, false, true, true))
 		{
-			if (!tile.IsObstacle(true) && tile.GetItem(true) == null && tile.GetPlannedItemAt(_action.timeAtStart) == null
-				&& tile.GetCurrentEntity() == null && item.CanBePlacedOn(tile))
+			if (!tile.IsObstacle(true) && !tile.HasItemFromNow() && tile.GetCurrentEntity() == null && item.CanBePlacedOn(tile))
 				candidates.Add(tile);
 		}
 

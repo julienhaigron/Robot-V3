@@ -2232,10 +2232,6 @@ MonoBehaviour:
     values:
     - '{0} rounds'
     - '{0} tours'
-  - key: tooltip/and
-    values:
-    - ' and '
-    - ' et '
   - key: tooltip/or
     values:
     - ' or '
@@ -2244,22 +2240,10 @@ MonoBehaviour:
     values:
     - Exchange
     - "\xC9change"
-  - key: exchange/class_poursuite
+  - key: exchange/class_intercept
     values:
-    - Pursuit
-    - Poursuite
-  - key: exchange/class_engagement
-    values:
-    - Engage
-    - Engagement
-  - key: exchange/class_barrage
-    values:
-    - Barrage
-    - Barrage
-  - key: exchange/class_reflexe
-    values:
-    - Reflex
-    - "R\xE9flexe"
+    - Intercept
+    - Interception
   - key: exchange/class_movement
     values:
     - Movement
@@ -2276,14 +2260,6 @@ MonoBehaviour:
     values:
     - rushes
     - "les ru\xE9es"
-  - key: exchange/movers_distance_attack
-    values:
-    - moving shots
-    - les tirs en mouvement
-  - key: exchange/movers_special
-    values:
-    - moving specials
-    - "les sp\xE9ciaux en mouvement"
   - key: exchange/verb_movement
     values:
     - moves
@@ -2310,24 +2286,16 @@ MonoBehaviour:
     - "<b>N'intercepte pas</b> \xB7 vise l'arriv\xE9e"
   - key: exchange/row_intercepted_by
     values:
-    - <b>Intercepted by</b> {0}
-    - "<b>Intercept\xE9e par</b> {0}"
+    - <b>Interceptable</b> by attacks that intercept {0}
+    - <b>Interceptable</b> par les attaques qui interceptent {0}
   - key: exchange/row_never_intercepted
     values:
     - <b>Never intercepted</b>
     - "<b>Jamais intercept\xE9e</b>"
-  - key: exchange/row_claim_hold
-    values:
-    - '<b>Holds the tile</b>: a unit walking onto it stops short'
-    - "<b>Garde la case</b> : l'unit\xE9 qui y marche s'arr\xEAte avant"
   - key: exchange/row_claim_yield
     values:
     - <b>Yields the tile</b> to a unit walking onto it
     - "<b>C\xE8de la case</b> \xE0 une unit\xE9 qui y marche"
-  - key: exchange/row_claim_coin
-    values:
-    - <b>Coin-flip tile</b> against a unit walking onto it
-    - "<b>Case au sort</b> contre une unit\xE9 qui y marche"
   - key: exchange/reach_range
     values:
     - the reach
@@ -2353,10 +2321,8 @@ MonoBehaviour:
       {1} l'esquive."
   - key: exchange/text_mover
     values:
-    - While the unit moves, {0} attacks hit it on the tile it leaves; the others
-      aim where it arrives{1}.
-    - "Pendant que l'unit\xE9 bouge, les attaques {0} la touchent sur la case qu'elle
-      quitte ; les autres la visent l\xE0 o\xF9 elle arrive{1}."
+    - While the unit moves, attacks that intercept {0} hit it on the tile it leaves; the others aim where it arrives{1}.
+    - "Pendant que l'unit\xE9 bouge, les attaques qui interceptent {0} la touchent sur la case qu'elle quitte ; les autres la visent l\xE0 o\xF9 elle arrive{1}."
   - key: exchange/text_mover_dodge
     values:
     - ': leaving their reach dodges them'
@@ -2366,24 +2332,12 @@ MonoBehaviour:
     - While the unit moves, every attack aims where it arrives.
     - "Pendant que l'unit\xE9 bouge, toutes les attaques la visent l\xE0 o\xF9 elle
       arrive."
-  - key: exchange/text_claim_hold
-    values:
-    - 'If a unit tries to walk onto the target tile during this tick, it stops short:
-      the placement happens.'
-    - "Si une unit\xE9 veut marcher sur la case vis\xE9e pendant ce tick, elle s'arr\xEAte
-      avant : la pose a lieu."
   - key: exchange/text_claim_yield
     values:
     - 'If a unit walks onto the target tile during this tick, it goes through: the
       placement is cancelled.'
     - "Si une unit\xE9 marche sur la case vis\xE9e pendant ce tick, elle passe :
       la pose est annul\xE9e."
-  - key: exchange/text_claim_coin
-    values:
-    - If a unit tries to walk onto the target tile during this tick, a coin flip
-      decides who gets it.
-    - "Si une unit\xE9 veut marcher sur la case vis\xE9e pendant ce tick, un tirage
-      au sort d\xE9cide qui l'obtient."
   - key: keyword/auto_target
     values:
     - Auto-target

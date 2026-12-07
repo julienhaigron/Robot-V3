@@ -368,7 +368,9 @@ public class ActionTooltip : TooltipCard
 
 	private Sprite IconOf ( ActionExchange _exchange )
 	{
-		return Icon(_exchange.isAttack ? _exchange.data.subType.ToString() : _exchange.movesItsUnit ? "Move" : "Place");
+		if (!_exchange.isAttack)
+			return Icon(_exchange.movesItsUnit ? "Move" : "Place");
+		return Icon("Intercept" + (_exchange.HasClass ? _exchange.data.interception : EntityActionData.Interception.None));
 	}
 
 	private Sprite Icon ( string _id )

@@ -14,8 +14,6 @@ public class EntityDisplacementPlugin : EntityPlugin
 	private TileCoordinates m_coordinate;
 	public TileCoordinates Coordinates => m_coordinate;
 
-	private TileCoordinates m_previousCoordinate;
-	public TileCoordinates PreviousCoordinates => m_previousCoordinate;
 	private int m_lastMovementTick = -1;
 	public bool DidMoveThisTick => m_lastMovementTick == TurnManager.currentTick;
 
@@ -225,7 +223,6 @@ public class EntityDisplacementPlugin : EntityPlugin
 	private void EnterTile ( Tile _tile, bool _isTeleport )
 	{
 		_tile.SetEntity(m_linkedEntity, _isThisTurn: false);
-		m_previousCoordinate = m_coordinate;
 		m_lastMovementTick = TurnManager.currentTick;
 		m_coordinate.SetCoordinate(_tile.coordinates.X, _tile.coordinates.Z, _tile.coordinates.ID);
 

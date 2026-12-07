@@ -50,19 +50,22 @@ public class SpecialAction : AEntityAction
 		isActionCanceled = false;
 	}
 
-	public override ActionConflictResultInfo CheckConflict ( AEntityAction _otherAction, bool _isCheck = true )
+	private bool IsClaimingTiles => Data.ClaimsTargetTiles && !isActionCanceled && targetTileIDs != null;
+
+	public bool ClaimsTile ( int _tileID )
 	{
-		if (!Data.ClaimsTargetTiles || isActionCanceled || _otherAction is not MoveToTargetAction otherMove || !otherMove.TargetsAnyOf(targetTileIDs))
-			return default;
+		return IsClaimingTiles && Array.IndexOf(targetTileIDs, _tileID) >= 0;
+	}
 
-		if (WinsTieBreak(EntityActionData.PFC(Data, otherMove.Data)))
-		{
-			otherMove.DropPath();
-			return new() { isSecondActionConflicted = true };
-		}
+	public void YieldTileIfEnteredBy ( AEntityAction _mover )
+	{
+		if (IsClaimingTiles && _mover.EntersAnyOf(targetTileIDs))
+			YieldClaimedTiles();
+	}
 
+	protected virtual void YieldClaimedTiles ()
+	{
 		isActionCanceled = true;
-		return new() { isFirstActionConflicted = true };
 	}
 
 	protected virtual bool DoesOwnItsCompletion => false;

@@ -1,9 +1,10 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class JumpToTarget : AMovementAction
 {
+	private Tile m_takeOffTile;
+
 	public override void Prepare ( Entity.EntityState _state )
 	{
 		if (IsDestinationOccupiedOnNextTurnAction())
@@ -34,9 +35,33 @@ public class JumpToTarget : AMovementAction
 		EndTick();
 	}
 
+	public override void OnSelectActionTileInteractPredicatePrewarm ()
+	{
+		base.OnSelectActionTileInteractPredicatePrewarm();
+		m_takeOffTile = IsAffordable ? GridManager.Instance.Tiles[TurnManager.Instance.GetPlannedMoveStart(this)] : null;
+	}
+
 	public override bool TileInteractPredicate ( Tile _tile )
 	{
-		return !_tile.IsObstacle(true) && _tile.Distance == MaxMovementDistance;
+		return m_takeOffTile != null && IsJumpLanding(m_takeOffTile, _tile) && CanEndOn(_tile);
+	}
+
+	private static bool IsJumpLanding ( Tile _takeOff, Tile _landing )
+	{
+		for (int i = 0; i < 6; i++)
+		{
+			Tile jumpedOver = _takeOff.GetNeighbor((HexDirection)i);
+			if (jumpedOver != null && jumpedOver.GetNeighbor((HexDirection)i) == _landing)
+				return true;
+		}
+
+		return false;
+	}
+
+	public override void RegisterInteraction ( Tile _tile )
+	{
+		positionAtActionEndID = _tile.coordinates.ID;
+		base.RegisterInteraction(_tile);
 	}
 
 	public override ActionConflictResultInfo CheckConflict ( AEntityAction _otherAction, bool _isCheck = true )
@@ -47,14 +72,16 @@ public class JumpToTarget : AMovementAction
 		bool doesSelfHaveConflict = false;
 		bool doesOtherHaveConflict = false;
 
-		if (IsDestinationOccupiedOnNextTurnAction()
-			|| GridManager.Instance.GetDistanceBetween(PerformingEntity.Displacement.Coordinates.GetTile(), GridManager.Instance.Tiles[targetTileIDs[0]], Data.movementSpeed, false) != Data.movementSpeed)
+		if (!CanEnterTargets())
 		{
-			doesSelfHaveConflict = true;
 			if (!_isCheck)
+			{
 				DropPath();
+				return StayOnCurrentTile();
+			}
+			doesSelfHaveConflict = true;
 		}
-		else if (_otherAction is MoveToTargetAction otherMove && otherMove.TargetsAnyOf(targetTileIDs))
+		else if (_otherAction is AMovementAction otherMove && otherMove.TargetsAnyOf(targetTileIDs) && otherMove.CanEnterTargets())
 		{
 			if (WinsTieBreak())
 			{
@@ -74,17 +101,17 @@ public class JumpToTarget : AMovementAction
 		return new() { isFirstActionConflicted = doesSelfHaveConflict, isSecondActionConflicted = doesOtherHaveConflict };
 	}
 
+	public override bool CanEnterTargets ()
+	{
+		return base.CanEnterTargets() && IsJumpLanding(PerformingEntity.Displacement.Coordinates.GetTile(), GridManager.Instance.Tiles[targetTileIDs[0]]);
+	}
+
 	public override void GhostDisplay ( Entity.EntityState _state )
 	{
-		if (positionAtActionEndID == -1)
+		if (positionAtActionEndID == -1 || positionAtActionEndID == supposedPositionAtActionStartID || TurnManager.Instance.GetSelectedDisplayAction() == this)
 			return;
 
-		Tile from = GridManager.Instance.Tiles[TurnManager.Instance.GetLastRegisteredPositionOfEntity(performingEntityID)];
-		List<Tile> path = GridManager.Instance.GetPath(from, GridManager.Instance.Tiles[positionAtActionEndID], true, false);
-		if (path == null)
-			return;
-
-		path.Reverse();
-		ActionDisplayOnTile.ShowGhost(this, path, Data.movementSpeed, _state);
+		Tile[] tiles = GridManager.Instance.Tiles;
+		ActionDisplayOnTile.ShowGhost(this, new[] { tiles[supposedPositionAtActionStartID], tiles[positionAtActionEndID] }, 1, _state);
 	}
 }

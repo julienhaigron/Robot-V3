@@ -11,6 +11,7 @@ public class MoveThenAttackAction : AttackAction
 	private Tween m_movementTween;
 
 	private bool HasDash => positionAfterMovementID != -1;
+	private int DashLength => HasDash ? GridManager.Instance.Tiles[supposedPositionAtActionStartID].coordinates.DistanceTo(GridManager.Instance.Tiles[positionAfterMovementID].coordinates) : 0;
 
 	public override void NetworkSerialize<T> ( BufferSerializer<T> serializer )
 	{
@@ -70,7 +71,7 @@ public class MoveThenAttackAction : AttackAction
 	{
 		base.CancelAction();
 
-		PerformingEntity.Displacement.RegisterOnCurrentTile();
+		RestorePerformerOnItsTile();
 		ReleaseBookedTile();
 
 		if (m_isPerforming)
@@ -112,21 +113,15 @@ public class MoveThenAttackAction : AttackAction
 	{
 		Entity performer = PerformingEntity;
 		if (!HasDash)
-		{
-			Tile currentTile = performer.Displacement.Coordinates.GetTile();
-			Entity occupant = currentTile.GetEntity(false);
-			if (occupant != null && occupant != performer)
-				Debug.LogError("CRITICAL ERROR : performing entity " + performer.Data.name + " cant go back to where it was, " + occupant.Data.name + " took it");
-			else
-				currentTile.SetEntity(performer, _isThisTurn: false);
-			return default;
-		}
+			return StayWithoutDash(performer);
 
 		bool doesSelfHaveConflict = false;
 		bool doesOtherHaveConflict = false;
 
-		if (_otherAction is MoveToTargetAction otherMove && otherMove.targetTileIDs != null
-			&& (Array.IndexOf(otherMove.targetTileIDs, positionAfterMovementID) >= 0 || IsSwappingTilesWith(otherMove)))
+		Tile destination = GridManager.Instance.Tiles[positionAfterMovementID];
+		bool canReachDestination = CanReachDashStop(destination);
+		if (canReachDestination && _otherAction is AMovementAction otherMove
+			&& (otherMove.TargetsAnyOf(positionAfterMovementID) || otherMove is MoveToTargetAction walk && IsSwappingTilesWith(walk)) && otherMove.CanEnterTargets())
 		{
 			if (WinsTieBreak())
 			{
@@ -139,28 +134,60 @@ public class MoveThenAttackAction : AttackAction
 				DropDash();
 			}
 		}
-		else if (IsDestinationOccupiedOnNextTurnAction() || IsDashTooLong())
+		else if (!canReachDestination || IsDashStopBookedByAnother(destination))
 		{
-			doesSelfHaveConflict = true;
 			if (!_isCheck)
+			{
 				DropDash();
+				return StayWithoutDash(performer);
+			}
+			doesSelfHaveConflict = true;
 		}
 
 		if (!doesSelfHaveConflict)
-			GridManager.Instance.Tiles[positionAfterMovementID].SetEntity(performer, _isThisTurn: false);
+			destination.SetEntity(performer, _isThisTurn: false);
 
 		return new() { isFirstActionConflicted = doesSelfHaveConflict, isSecondActionConflicted = doesOtherHaveConflict };
 	}
 
+	private static ActionConflictResultInfo StayWithoutDash ( Entity _performer )
+	{
+		Tile currentTile = _performer.Displacement.Coordinates.GetTile();
+		if (currentTile.GetEntity(false) == null)
+			currentTile.SetEntity(_performer, _isThisTurn: false);
+		return default;
+	}
+
+	public override bool EntersAnyOf ( int[] _tileIDs )
+	{
+		return DoesLeaveTileThisTick(PerformingEntity.Displacement.Coordinates.ID) && _tileIDs != null
+			&& Array.IndexOf(_tileIDs, positionAfterMovementID) >= 0 && CanReachDashStop(GridManager.Instance.Tiles[positionAfterMovementID]);
+	}
+
+	private bool CanReachDashStop ( Tile _stop )
+	{
+		return _stop.CanBeEnteredNextTickBy(PerformingEntity, _stop) && !IsDashTooLong();
+	}
+
+	private bool IsDashStopBookedByAnother ( Tile _stop )
+	{
+		Entity booked = _stop.GetEntity(_isThisTurn: false);
+		if (booked == null || booked == PerformingEntity)
+			return false;
+
+		bool isStaleBooking = booked.Displacement.Coordinates.ID != _stop.coordinates.ID
+			&& TurnManager.Instance.GetActionPerformedAtTick(booked.ID) is AMovementAction bookedMove && !bookedMove.CanEnterTargets();
+		return !isStaleBooking;
+	}
+
 	public override int GetOwnMovementLength ()
 	{
-		return HasDash ? GridManager.Instance.GetDistanceBetween(GridManager.Instance.Tiles[supposedPositionAtActionStartID], GridManager.Instance.Tiles[positionAfterMovementID], Data.movementSpeed, false) : 0;
+		return DashLength;
 	}
 
 	private bool IsDashTooLong ()
 	{
-		return GridManager.Instance.GetDistanceBetween(GridManager.Instance.Tiles[supposedPositionAtActionStartID], GridManager.Instance.Tiles[positionAfterMovementID], Data.movementSpeed, false)
-			> Data.GetMaxRange(this, PerformingEntity, null) - 1;
+		return DashLength > Mathf.Min(Data.movementSpeed, Data.GetMaxRange(this, PerformingEntity, null) - 1);
 	}
 
 	protected override void Perform ( Entity.EntityState _state )
@@ -193,18 +220,9 @@ public class MoveThenAttackAction : AttackAction
 		ActionDisplayOnTile.ShowGhost(this, tiles[TurnManager.Instance.GetLastRegisteredPositionOfEntity(performingEntityID)], tiles[positionAfterMovementID], _state);
 	}
 
-	private bool IsDestinationOccupiedOnNextTurnAction ()
-	{
-		Tile destination = GridManager.Instance.Tiles[positionAfterMovementID];
-		return destination.GetBlockingEntityFor(PerformingEntity) != null || destination.IsObstacle(false);
-	}
-
 	private bool IsSwappingTilesWith ( MoveToTargetAction _otherAction )
 	{
-		if (_otherAction.targetTileIDs == null)
-			return false;
-
 		return positionAfterMovementID == _otherAction.PerformingEntity.Displacement.Coordinates.ID
-			&& Array.IndexOf(_otherAction.targetTileIDs, PerformingEntity.Displacement.Coordinates.ID) >= 0;
+			&& _otherAction.TargetsAnyOf(PerformingEntity.Displacement.Coordinates.ID);
 	}
 }

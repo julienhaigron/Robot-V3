@@ -930,12 +930,11 @@ public class Weapon : MonoBehaviour
 		m_targetedTiles.Clear();
 	}
 
-	public virtual Dictionary<WeaponEquipmentData.DamageType, int> GetDamages ( Entity _user, Entity _target, AEntityAction _action, EntityActionData.PFCResultType _pfcResultType, out LogCard _card, Tile _shotOrigin = null )
+	public virtual Dictionary<WeaponEquipmentData.DamageType, int> GetDamages ( Entity _user, Entity _target, AEntityAction _action, Tile _targetTile, out LogCard _card, Tile _shotOrigin = null )
 	{
 		Dictionary<WeaponEquipmentData.DamageType, int> damages = new();
-		bool didWinPFC = _pfcResultType == EntityActionData.PFCResultType.FirstWins;
 		bool hasTarget = _target != null;
-		Tile.TileDirectionType side = hasTarget ? GridManager.Instance.GetHitTileSide(_user, _target, didWinPFC, _shotOrigin) : Tile.TileDirectionType.Front;
+		Tile.TileDirectionType side = hasTarget ? GridManager.Instance.GetHitTileSide(_user, _target, _targetTile, _shotOrigin) : Tile.TileDirectionType.Front;
 
 		LocalizationManager localization = LocalizationManager.Instance;
 		LogCard card = new(LogCard.Kind.Damage, localization.Get(LocalizationKey.log_card_damage))

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 public readonly struct ActionExchange
 {
 	public enum Tone { Up, Down, Neutral }
-	public enum TileClaim { None, Hold, Yield, CoinFlip }
 
 	public readonly struct Row
 	{
@@ -20,72 +19,57 @@ public readonly struct ActionExchange
 	public readonly EntityActionData data;
 	public readonly bool isAttack;
 	public readonly bool movesItsUnit;
+	public readonly bool yieldsTile;
 	public readonly bool hasArea;
-	public readonly List<EntityActionData.ActionType> intercepts;
+	public readonly bool isInterceptable;
+	public readonly EntityActionData.ActionType? intercepted;
 	public readonly List<EntityActionData.ActionType> aimsAtArrival;
-	public readonly List<EntityActionData.ActionSubType> interceptedBy;
-	public readonly TileClaim claim;
 
 	private ActionExchange ( EntityActionData _data )
 	{
 		data = _data;
 		isAttack = _data.GetMainActionType() == EntityActionData.MainActionType.Attack;
 		movesItsUnit = _data.MovesItsUnit;
+		yieldsTile = _data.ClaimsTargetTiles;
 		hasArea = _data.aoeType != EntityActionData.AOEType.Noone && _data.aoeType != EntityActionData.AOEType.Chain;
-		intercepts = new();
+		isInterceptable = false;
+		intercepted = null;
 		aimsAtArrival = new();
-		interceptedBy = new();
-		claim = TileClaim.None;
 
-		List<EntityActionData> classes = new();
-		List<EntityActionData> movers = new();
-		EntityActionData walker = null;
+		List<EntityActionData.ActionType> moverTypes = new();
 		foreach (EntityActionData other in GameAssets.current.game.entityActionsData.Values)
 		{
 			if (other == null)
 				continue;
 
-			if (other.GetMainActionType() == EntityActionData.MainActionType.Attack && !classes.Exists(c => c.type == other.type && c.subType == other.subType))
-				classes.Add(other);
-			if (other.MovesItsUnit && !movers.Exists(m => m.type == other.type))
-				movers.Add(other);
-			if (walker == null && other.codeType == EntityActionData.ActionCodeType.TargetTileMove)
-				walker = other;
+			if (other.MovesItsUnit && !moverTypes.Contains(other.type))
+				moverTypes.Add(other.type);
+			if (movesItsUnit && other.GetMainActionType() == EntityActionData.MainActionType.Attack && other.Intercepts(_data.type))
+				isInterceptable = true;
 		}
-		classes.Sort(( a, b ) => ClassOrder(a).CompareTo(ClassOrder(b)));
-		movers.Sort(( a, b ) => MoverOrder(a.type).CompareTo(MoverOrder(b.type)));
+		moverTypes.Sort(( a, b ) => MoverOrder(a).CompareTo(MoverOrder(b)));
 
 		if (isAttack)
 		{
-			foreach (EntityActionData mover in movers)
-				(EntityActionData.PFC(_data, mover) == EntityActionData.PFCResultType.FirstWins ? intercepts : aimsAtArrival).Add(mover.type);
-		}
-
-		if (movesItsUnit)
-		{
-			foreach (EntityActionData attackClass in classes)
-				if (EntityActionData.PFC(attackClass, _data) == EntityActionData.PFCResultType.FirstWins)
-					interceptedBy.Add(attackClass.subType);
-		}
-
-		if (_data.ClaimsTargetTiles && walker != null)
-		{
-			EntityActionData.PFCResultType result = EntityActionData.PFC(_data, walker);
-			claim = result == EntityActionData.PFCResultType.FirstWins ? TileClaim.Hold
-				: result == EntityActionData.PFCResultType.SecondWins ? TileClaim.Yield
-				: TileClaim.CoinFlip;
+			foreach (EntityActionData.ActionType moverType in moverTypes)
+			{
+				if (_data.Intercepts(moverType))
+					intercepted = moverType;
+				else
+					aimsAtArrival.Add(moverType);
+			}
 		}
 	}
 
 	public static bool TryGet ( EntityActionData _data, out ActionExchange _exchange )
 	{
 		_exchange = _data == null || _data.IsRotation ? default : new ActionExchange(_data);
-		return _exchange.data != null && (_exchange.isAttack || _exchange.movesItsUnit || _exchange.claim != TileClaim.None);
+		return _exchange.data != null && (_exchange.isAttack || _exchange.movesItsUnit || _exchange.yieldsTile);
 	}
 
-	public bool HasClass => isAttack || movesItsUnit;
+	public bool HasClass => isAttack ? intercepted.HasValue : movesItsUnit;
 
-	public string ClassName => isAttack ? data.subType.GetExchangeClassName() : movesItsUnit ? data.type.GetExchangeClassName() : "";
+	public string ClassName => !HasClass ? "" : isAttack ? LocalizationManager.Instance.Get(LocalizationKey.exchange_class_intercept) : data.type.GetExchangeClassName();
 
 	public string ClassTypeLabel => isAttack ? data.type.GetLocalizedTitle() : "";
 
@@ -95,21 +79,17 @@ public readonly struct ActionExchange
 		LocalizationManager localization = LocalizationManager.Instance;
 
 		if (isAttack)
-			_rows.Add(intercepts.Count > 0
-				? new Row(Tone.Up, string.Format(localization.Get(LocalizationKey.exchange_row_intercepts), JoinMovers(intercepts)))
+			_rows.Add(intercepted.HasValue
+				? new Row(Tone.Up, string.Format(localization.Get(LocalizationKey.exchange_row_intercepts), intercepted.Value.GetMoversLabel()))
 				: new Row(Tone.Neutral, localization.Get(LocalizationKey.exchange_row_no_intercept)));
 
 		if (movesItsUnit)
-			_rows.Add(interceptedBy.Count > 0
-				? new Row(Tone.Down, string.Format(localization.Get(LocalizationKey.exchange_row_intercepted_by), JoinClasses(interceptedBy)))
+			_rows.Add(isInterceptable
+				? new Row(Tone.Down, string.Format(localization.Get(LocalizationKey.exchange_row_intercepted_by), data.type.GetMoversLabel()))
 				: new Row(Tone.Up, localization.Get(LocalizationKey.exchange_row_never_intercepted)));
 
-		switch (claim)
-		{
-			case TileClaim.Hold: _rows.Add(new Row(Tone.Up, localization.Get(LocalizationKey.exchange_row_claim_hold))); break;
-			case TileClaim.Yield: _rows.Add(new Row(Tone.Down, localization.Get(LocalizationKey.exchange_row_claim_yield))); break;
-			case TileClaim.CoinFlip: _rows.Add(new Row(Tone.Neutral, localization.Get(LocalizationKey.exchange_row_claim_coin))); break;
-		}
+		if (yieldsTile)
+			_rows.Add(new Row(Tone.Down, localization.Get(LocalizationKey.exchange_row_claim_yield)));
 	}
 
 	public string GetDescription ()
@@ -120,32 +100,23 @@ public readonly struct ActionExchange
 		if (isAttack)
 		{
 			string reach = localization.Get(hasArea ? LocalizationKey.exchange_reach_area : LocalizationKey.exchange_reach_range);
-			if (intercepts.Count > 0)
-				sentences.Add(string.Format(localization.Get(LocalizationKey.exchange_text_intercepts), JoinVerbs(intercepts)));
+			if (intercepted.HasValue)
+				sentences.Add(string.Format(localization.Get(LocalizationKey.exchange_text_intercepts), intercepted.Value.GetMoverVerb()));
 			if (aimsAtArrival.Count > 0)
-				sentences.Add(string.Format(localization.Get(intercepts.Count > 0 ? LocalizationKey.exchange_text_misses_after : LocalizationKey.exchange_text_misses)
+				sentences.Add(string.Format(localization.Get(intercepted.HasValue ? LocalizationKey.exchange_text_misses_after : LocalizationKey.exchange_text_misses)
 					, JoinVerbs(aimsAtArrival), reach));
 		}
 
 		if (movesItsUnit)
-			sentences.Add(interceptedBy.Count > 0
-				? string.Format(localization.Get(LocalizationKey.exchange_text_mover), JoinClasses(interceptedBy)
+			sentences.Add(isInterceptable
+				? string.Format(localization.Get(LocalizationKey.exchange_text_mover), data.type.GetMoversLabel()
 					, isAttack ? "" : localization.Get(LocalizationKey.exchange_text_mover_dodge))
 				: localization.Get(LocalizationKey.exchange_text_mover_never));
 
-		switch (claim)
-		{
-			case TileClaim.Hold: sentences.Add(localization.Get(LocalizationKey.exchange_text_claim_hold)); break;
-			case TileClaim.Yield: sentences.Add(localization.Get(LocalizationKey.exchange_text_claim_yield)); break;
-			case TileClaim.CoinFlip: sentences.Add(localization.Get(LocalizationKey.exchange_text_claim_coin)); break;
-		}
+		if (yieldsTile)
+			sentences.Add(localization.Get(LocalizationKey.exchange_text_claim_yield));
 
 		return string.Join(" ", sentences);
-	}
-
-	private static int ClassOrder ( EntityActionData _data )
-	{
-		return MoverOrder(_data.type) * 100 + (int)_data.subType;
 	}
 
 	private static int MoverOrder ( EntityActionData.ActionType _type )
@@ -159,35 +130,12 @@ public readonly struct ActionExchange
 		};
 	}
 
-	private static string JoinMovers ( List<EntityActionData.ActionType> _types )
-	{
-		List<string> names = new(_types.Count);
-		foreach (EntityActionData.ActionType type in _types)
-			names.Add(type.GetMoversLabel());
-		return JoinWith(names, LocalizationKey.tooltip_and);
-	}
-
 	private static string JoinVerbs ( List<EntityActionData.ActionType> _types )
 	{
 		List<string> verbs = new(_types.Count);
 		foreach (EntityActionData.ActionType type in _types)
 			verbs.Add(type.GetMoverVerb());
-		return JoinWith(verbs, LocalizationKey.tooltip_or);
-	}
 
-	private static string JoinClasses ( List<EntityActionData.ActionSubType> _classes )
-	{
-		List<string> names = new(_classes.Count);
-		foreach (EntityActionData.ActionSubType subType in _classes)
-			names.Add(subType.GetExchangeClassName());
-		return JoinWith(names, LocalizationKey.tooltip_and);
-	}
-
-	private static string JoinWith ( List<string> _items, LocalizationKey _lastSeparator )
-	{
-		if (_items.Count <= 1)
-			return _items.Count == 0 ? "" : _items[0];
-
-		return string.Join(", ", _items.GetRange(0, _items.Count - 1)) + LocalizationManager.Instance.Get(_lastSeparator) + _items[^1];
+		return verbs.Count == 1 ? verbs[0] : string.Join(", ", verbs.GetRange(0, verbs.Count - 1)) + LocalizationManager.Instance.Get(LocalizationKey.tooltip_or) + verbs[^1];
 	}
 }

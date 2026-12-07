@@ -131,19 +131,30 @@ public class EntityActionData : AParsableScriptableObject
 
 	public bool IsRotation => IsRotationAction(enumID);
 
-	public enum ActionSubType
+	public enum Interception
 	{
-		Fuite,
-		Reflexe,
-		Esquive,
-		Barrage,
-		Engagement,
-		Poursuite,
-		TBD1,
-		TBD2
+		None,
+		Moves,
+		Rushes
 	}
-	[Parsing("Sous type")]
-	public ActionSubType subType;
+	[ShowIf("@type == ActionType.DistanceAttack || type == ActionType.MeleeAttack"), Parsing("Intercepte")]
+	[Tooltip("Une cible qui se déplace pendant le tick de l'attaque est touchée sur la case qu'elle quitte si son action est interceptée (Moves : un déplacement, Rushes : une attaque de mêlée), sinon sur sa case d'arrivée.")]
+	public Interception interception;
+
+	public bool Intercepts ( EntityActionData _targetAction )
+	{
+		return _targetAction != null && Intercepts(_targetAction.type);
+	}
+
+	public bool Intercepts ( ActionType _moverType )
+	{
+		return interception switch
+		{
+			Interception.Moves => _moverType == ActionType.Movement,
+			Interception.Rushes => _moverType == ActionType.MeleeAttack,
+			_ => false
+		};
+	}
 
 	[Parsing("CodeType")]
 	public ActionCodeType codeType = ActionCodeType.Attack;
@@ -330,99 +341,6 @@ public class EntityActionData : AParsableScriptableObject
 		}
 
 		return MainActionType.Special;
-	}
-
-	public enum PFCResultType
-	{
-		Failure,
-		FirstWins,
-		SecondWins,
-		Equal
-	}
-
-	public static PFCResultType PFC ( EntityActionData _firstAction, EntityActionData _secondAction )
-	{
-		switch (_firstAction.type)
-		{
-			case ActionType.MeleeAttack:
-				if (_firstAction.subType == ActionSubType.Poursuite)
-				{
-					if (_secondAction.type == ActionType.Movement)
-						return PFCResultType.FirstWins;
-					else if (_secondAction.type == ActionType.DistanceAttack)
-						return PFCResultType.SecondWins;
-					else if (_secondAction.type == ActionType.MeleeAttack)
-						return PFCResultType.Equal;
-				}
-				else if (_firstAction.subType == ActionSubType.Engagement)
-				{
-					if (_secondAction.type == ActionType.DistanceAttack)
-						return PFCResultType.FirstWins;
-					else if (_secondAction.type == ActionType.Movement)
-						return PFCResultType.SecondWins;
-					else if (_secondAction.type == ActionType.MeleeAttack)
-						return PFCResultType.Equal;
-				}
-				break;
-			case ActionType.DistanceAttack:
-				if (_firstAction.subType == ActionSubType.Barrage)
-				{
-					if (_secondAction.type == ActionType.Movement)
-						return PFCResultType.FirstWins;
-					else if (_secondAction.type == ActionType.MeleeAttack)
-						return PFCResultType.SecondWins;
-					else if (_secondAction.type == ActionType.DistanceAttack)
-						return PFCResultType.Equal;
-				}
-				else if (_firstAction.subType == ActionSubType.Reflexe)
-				{
-					if (_secondAction.type == ActionType.MeleeAttack)
-						return PFCResultType.FirstWins;
-					else if (_secondAction.type == ActionType.Movement)
-						return PFCResultType.SecondWins;
-					else if (_secondAction.type == ActionType.DistanceAttack)
-						return PFCResultType.Equal;
-				}
-				break;
-			case ActionType.Movement:
-				if (_firstAction.subType == ActionSubType.Esquive)
-				{
-					if (_secondAction.type == ActionType.MeleeAttack)
-						return PFCResultType.FirstWins;
-					else if (_secondAction.type == ActionType.DistanceAttack)
-						return PFCResultType.SecondWins;
-					else if (_secondAction.type == ActionType.Movement)
-						return PFCResultType.Equal;
-				}
-				else if (_firstAction.subType == ActionSubType.Fuite)
-				{
-					if (_secondAction.type == ActionType.DistanceAttack)
-						return PFCResultType.FirstWins;
-					else if (_secondAction.type == ActionType.MeleeAttack)
-						return PFCResultType.SecondWins;
-					else if (_secondAction.type == ActionType.Movement)
-						return PFCResultType.Equal;
-				}
-				break;
-			case ActionType.Special:
-				if (_firstAction.subType == ActionSubType.TBD1)
-				{
-					if (_secondAction.type != ActionType.Special)
-						return PFCResultType.FirstWins;
-					else
-						return PFCResultType.Equal;
-				}
-				else if (_firstAction.subType == ActionSubType.TBD2)
-				{
-					if (_secondAction.type != ActionType.Special)
-						return PFCResultType.SecondWins;
-					else
-						return PFCResultType.Equal;
-				}
-				break;
-		}
-
-		return PFCResultType.Failure;
 	}
 
 	#region Getters

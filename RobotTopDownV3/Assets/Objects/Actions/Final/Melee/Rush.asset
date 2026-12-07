@@ -53,7 +53,7 @@ MonoBehaviour:
   conditionType: 0
   previousActionAttackModificator: 0
   type: 1
-  subType: 5
+  interception: 1
   codeType: 2
   abilityChargeMax: 5
   abilityRatio: 3

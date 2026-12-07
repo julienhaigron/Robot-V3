@@ -276,7 +276,6 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 	public bool AttackRoll ( AttackAction _attackAction, AttackAction.SingleAttackInfo _singleAttackInfo, Entity _targetEntity, LogCard _entry, out Tile _coverTile, Tile _forcedBend = null )
 	{
-		bool doesWinPFC = _attackAction.DoesWinExchangeAgainst(_targetEntity);
 		Tile strikeTile = _singleAttackInfo.StrikeTile;
 		Tile targetTile = _attackAction.GetExchangeTileOf(_targetEntity);
 		Tile curveTile = _forcedBend;
@@ -315,7 +314,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		float targetEvasionScore = targetCamo + evationRatio + coverRatio;
 
 		float userAim = GetAimScore(_attackAction);
-		Tile.TileDirectionType side = GridManager.Instance.GetHitTileSide(m_linkedEntity, _targetEntity, doesWinPFC, _singleAttackInfo.ShotOrigin);
+		Tile.TileDirectionType side = GridManager.Instance.GetHitTileSide(m_linkedEntity, _targetEntity, targetTile, _singleAttackInfo.ShotOrigin);
 		float flankBonus = GameConfig.current.game.entityFlankRatio[side]
 			+ (side == Tile.TileDirectionType.Front ? 0f : m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.FlankBonus, _attackAction));
 		float modAction = m_linkedEntity.PreviousActionAttackModificator;

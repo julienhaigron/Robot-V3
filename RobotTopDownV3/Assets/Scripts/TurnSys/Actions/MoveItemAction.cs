@@ -7,7 +7,7 @@ public class MoveItemAction : SpecialAction
 
 	public override bool TileInteractPredicate ( Tile _tile )
 	{
-		return Data.invocatedItem != null && _tile.GetItem(true) == null && _tile.GetPlannedItemAt(timeAtStart) == null
+		return Data.invocatedItem != null && !_tile.HasItemFromNow()
 			&& Data.invocatedItem.CanBePlacedOn(_tile) && HasMovableItem() && base.TileInteractPredicate(_tile);
 	}
 
@@ -35,11 +35,11 @@ public class MoveItemAction : SpecialAction
 	{
 		Tile destination = GetDestination();
 		Item item = destination == null ? null : GetClosestMovableItem(destination, true);
-		if (item == null || destination.GetItem(true) != null || !Data.invocatedItem.CanBePlacedOn(destination))
+		if (item == null || destination.HasItemFromNow() || !Data.invocatedItem.CanBePlacedOn(destination))
 			return;
 
 		Tile origin = item.CurrentPosition;
-		origin.SetItem(null, true);
+		origin.ClearItemFromNow(item);
 		destination.SetItem(item, true);
 		item.MoveTo(destination);
 		Data.invocatedItem.OnItemMoved(item, origin, destination);

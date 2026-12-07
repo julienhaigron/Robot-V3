@@ -17,14 +17,12 @@ public class ModActionButton : ActionButton
 	private void OnEnable ()
 	{
 		TurnManager.onSpecialAbilityPlanChanged += RefreshVisual;
-		TurnManager.onActionTargetsChanged += RefreshVisual;
 		EntityActionDisplay.onSelect += OnActionDisplaySelected;
 	}
 
 	private void OnDisable ()
 	{
 		TurnManager.onSpecialAbilityPlanChanged -= RefreshVisual;
-		TurnManager.onActionTargetsChanged -= RefreshVisual;
 		EntityActionDisplay.onSelect -= OnActionDisplaySelected;
 		Watch(null);
 		SetFullPulse(false);

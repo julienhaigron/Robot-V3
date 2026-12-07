@@ -34,6 +34,7 @@ public class ActionButton : BaseButton, IPointerExitHandler
 	{
 		TurnManager.onActionAdded += OnActionAdded;
 		TurnManager.onActionRemoved += OnActionRemoved;
+		TurnManager.onActionTargetsChanged += OnActionTargetsChanged;
 		TurnManager.onActionSelected += OnSelectAction;
 		EntityActionDisplay.onSelect += OnEntityActionDisplaySelected;
 	}
@@ -42,6 +43,7 @@ public class ActionButton : BaseButton, IPointerExitHandler
 	{
 		TurnManager.onActionAdded -= OnActionAdded;
 		TurnManager.onActionRemoved -= OnActionRemoved;
+		TurnManager.onActionTargetsChanged -= OnActionTargetsChanged;
 		TurnManager.onActionSelected -= OnSelectAction;
 		EntityActionDisplay.onSelect -= OnEntityActionDisplaySelected;
 	}
@@ -160,6 +162,12 @@ public class ActionButton : BaseButton, IPointerExitHandler
 	private void OnActionRemoved ( TurnManager.RecordedAction _removedAction )
 	{
 		RefreshVisual();
+	}
+
+	private void OnActionTargetsChanged ()
+	{
+		if (isActiveAndEnabled)
+			RefreshVisual();
 	}
 
 	private void OnSelectAction (AEntityAction _action)

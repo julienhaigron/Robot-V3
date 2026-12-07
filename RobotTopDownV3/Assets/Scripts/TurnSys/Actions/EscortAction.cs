@@ -6,6 +6,7 @@ public class EscortAction : MoveToTargetAction
 	public int escortedID = -1;
 
 	private Entity Escorted => escortedID >= 0 ? GameManager.Instance.GetEntityFromID(escortedID) : null;
+	private Entity LivingEscorted => Escorted is Entity escorted && !escorted.Equipment.IsDead ? escorted : null;
 
 	public override void NetworkSerialize<T> ( BufferSerializer<T> serializer )
 	{
@@ -19,6 +20,11 @@ public class EscortAction : MoveToTargetAction
 		return ally != null && ally.ID != performingEntityID && !ally.Equipment.IsDead && ally.IsAlliedTo(PerformingEntity.OwnerID);
 	}
 
+	public override int GetPreviewEndTime ( Tile _hoveredTile )
+	{
+		return TimeAtEnd;
+	}
+
 	public override void RegisterInteraction ( Tile _tile )
 	{
 		Entity ally = _tile.GetEntity(true);
@@ -27,8 +33,7 @@ public class EscortAction : MoveToTargetAction
 
 		escortedID = ally.ID;
 		Tile from = GridManager.Instance.Tiles[TurnManager.Instance.GetPlannedMoveStart(this)];
-		Tile allyTile = GridManager.Instance.Tiles[TurnManager.Instance.GetLastRegisteredPositionOfEntity(ally.ID)];
-		PlanPathToward(from, GetEscortTile(from, allyTile, true));
+		PlanPath(from, GetEscortPath(from, ally, true));
 		Init(Data, linkedEquipmentId, performingEntityID, from.coordinates.ID, timeAtStart);
 
 		TurnManager.Instance.RegisterAction(performingEntityID, this, TurnManager.Instance.GetDefaultStateOf(performingEntityID));
@@ -39,59 +44,66 @@ public class EscortAction : MoveToTargetAction
 	{
 		base.ConflictCheckPrewarm();
 
-		Entity escorted = Escorted;
-		if (escorted == null || escorted.Equipment.IsDead)
-			return;
-
-		Tile from = PerformingEntity.Displacement.Coordinates.GetTile();
-		Tile allyTile = GridManager.Instance.Tiles[TurnManager.Instance.GetEntityPositionAtEndOfTick(escortedID, escorted.Displacement.Coordinates.ID)];
-		Tile destination = GetEscortTile(from, allyTile, false) ?? from;
-		targetTileID = finalTargetTileID = destination.coordinates.ID;
-		RefreshDestinatedTile();
+		if (LivingEscorted != null)
+			RefreshDestinatedTile();
 	}
 
-	private void PlanPathToward ( Tile _from, Tile _destination )
+	protected override void RefreshDestinatedTile ()
 	{
-		List<Tile> path = _destination == null || _destination == _from ? null
-			: GridManager.Instance.GetPath(_from, _destination, true, _movingEntity: PerformingEntity, _canTraverseAllies: true, _canEndOnOccupiedTile: false);
+		if (finalTargetTileID != -1 && LivingEscorted is Entity escorted)
+		{
+			ReleaseBookedTiles();
+			Tile from = PerformingEntity.Displacement.Coordinates.GetTile();
+			targetTileID = finalTargetTileID = (GetEscortPath(from, escorted, false)?[0] ?? from).coordinates.ID;
+		}
 
-		if (path == null || path.Count < 2)
+		base.RefreshDestinatedTile();
+	}
+
+	private void PlanPath ( Tile _from, List<Tile> _path )
+	{
+		if (_path == null)
 		{
 			targetTileIDs = null;
 			targetTileID = finalTargetTileID = _from.coordinates.ID;
 			return;
 		}
 
-		path.Reverse();
-		int stepEnd = GetStepEnd(path, 0, Data.movementSpeed, true);
+		targetTileID = finalTargetTileID = _path[0].coordinates.ID;
+		_path.Reverse();
+		int stepEnd = GetStepEnd(_path, 0, Data.movementSpeed, true);
 		targetTileIDs = new int[stepEnd];
 		for (int i = 0; i < stepEnd; i++)
-			targetTileIDs[i] = path[i + 1].coordinates.ID;
-
-		targetTileID = finalTargetTileID = _destination.coordinates.ID;
+			targetTileIDs[i] = _path[i + 1].coordinates.ID;
 	}
 
-	private Tile GetEscortTile ( Tile _from, Tile _allyTile, bool _isThisTurn )
+	private List<Tile> GetEscortPath ( Tile _from, Entity _ally, bool _isThisTurn )
 	{
-		if (_from.coordinates.DistanceTo(_allyTile.coordinates) == 1)
-			return _from;
+		Tile allyTile = GridManager.Instance.Tiles[_isThisTurn ? TurnManager.Instance.GetLastRegisteredPositionOfEntity(_ally.ID) : TurnManager.Instance.GetEntityPositionAtEndOfTick(_ally)];
+		if (_from.coordinates.DistanceTo(allyTile.coordinates) == 1)
+			return null;
 
-		Tile best = null;
-		int bestDistance = int.MaxValue;
-		foreach (Tile neighbor in _allyTile.Neighbors)
+		Entity performer = PerformingEntity;
+		Tile allyDeparture = !_isThisTurn && _from == allyTile ? _ally.Displacement.Coordinates.GetTile() : null;
+		List<Tile> best = null;
+		foreach (Tile neighbor in allyTile.Neighbors)
 		{
-			if (neighbor == null || neighbor.IsObstacle(_isThisTurn) || (neighbor.GetEntity(_isThisTurn) is Entity occupant && occupant != PerformingEntity))
+			if (neighbor == null || neighbor == allyDeparture || neighbor.IsObstacle(_isThisTurn) || IsHeldByAnother(neighbor, _isThisTurn, performer)
+				|| (best != null && _from.coordinates.DistanceTo(neighbor.coordinates) + 1 >= best.Count))
 				continue;
 
-			int distance = _from.coordinates.DistanceTo(neighbor.coordinates);
-			if (distance >= bestDistance)
-				continue;
-
-			best = neighbor;
-			bestDistance = distance;
+			List<Tile> path = GridManager.Instance.GetPath(_from, neighbor, _isThisTurn, _movingEntity: performer, _canTraverseAllies: _isThisTurn, _canEndOnOccupiedTile: false);
+			if (path != null && (best == null || path.Count < best.Count))
+				best = path;
 		}
 
 		return best;
+	}
+
+	private static bool IsHeldByAnother ( Tile _tile, bool _isThisTurn, Entity _performer )
+	{
+		Entity holder = _isThisTurn ? _tile.GetEntity(true) : _tile.GetBlockingEntityFor(_performer);
+		return holder != null && holder != _performer;
 	}
 
 	protected override void Perform ( Entity.EntityState _state )

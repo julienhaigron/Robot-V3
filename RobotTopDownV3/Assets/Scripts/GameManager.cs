@@ -374,6 +374,15 @@ public class GameManager : SingletonPersistant<GameManager>
 		return newItem;
 	}
 
+	public void DiscardPendingItems ( Entity _invocator = null )
+	{
+		foreach (Item item in m_items)
+		{
+			if (item != null && !item.IsPlaced && (_invocator == null || item.Invocator == _invocator))
+				item.Kill();
+		}
+	}
+
 	public void RespawnDeadMatchUnits ()
 	{
 		bool didRespawn = false;

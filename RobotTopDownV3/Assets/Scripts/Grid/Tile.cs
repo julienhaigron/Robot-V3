@@ -219,19 +219,23 @@ public class Tile : MonoBehaviour
 			m_wall.WallParts.Add(Instantiate(_visualPrefab, transform));
 	}
 
-	public bool IsObstacle ( bool _isThisTurn )
+	public bool IsObstacle ( bool _isThisTurn, bool _isEnteredThisTick = false )
 	{
 		int currentTick = TurnManager.currentTick;
 		if ((m_groundType == TileGroundType.Wall || m_groundType == TileGroundType.Cover || IsSabotagePoint) && (_isThisTurn ? m_wall.RegisteredHealth > 0 : m_wall.Health > 0))
 			return true;
 		else if (m_groundType == TileGroundType.Void)
 			return true;
-		else if (_isThisTurn && m_plannedContentsPerTick[currentTick].Item != null && !m_plannedContentsPerTick[currentTick].Item.Data.CanWalkThroughPredicate(m_plannedContentsPerTick[currentTick].Item.LinkedData, m_plannedContentsPerTick[currentTick].Item, _isThisTurn))
-			return true;
-		else if (!_isThisTurn && m_plannedContentsPerTick[currentTick + 1].Item != null && !m_plannedContentsPerTick[currentTick + 1].Item.Data.CanWalkThroughPredicate(m_plannedContentsPerTick[currentTick + 1].Item.LinkedData, m_plannedContentsPerTick[currentTick + 1].Item, _isThisTurn))
-			return true;
 
-		return false;
+		Item item = m_plannedContentsPerTick[_isThisTurn ? currentTick : currentTick + 1].Item;
+		return item != null && !(_isEnteredThisTick && GivesWayToMovers(item)) && !item.Data.CanWalkThroughPredicate(item.LinkedData, item, _isThisTurn);
+	}
+
+	private bool GivesWayToMovers ( Item _item )
+	{
+		TurnManager turnManager = TurnManager.Instance;
+		return turnManager != null && turnManager.IsResolvingConflicts && !_item.IsPlaced && _item.Invocator != null
+			&& turnManager.GetActionPerformedAtTick(_item.Invocator.ID) is InvokeItemAction placement && placement.ClaimsTile(coordinates.ID);
 	}
 
 	public bool CanSeeThrough ()
@@ -259,8 +263,9 @@ public class Tile : MonoBehaviour
 			_enteringEntity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback() { damages = damages });
 		}
 
-		if (m_plannedContentsPerTick[TurnManager.currentTick].Item != null)
-			m_plannedContentsPerTick[TurnManager.currentTick].Item.OnTileEnter(_enteringEntity, _isFromTeleportation);
+		Item item = m_plannedContentsPerTick[TurnManager.currentTick].Item;
+		if (item != null && item.IsPlaced)
+			item.OnTileEnter(_enteringEntity, _isFromTeleportation);
 	}
 
 	private void OnEntitySelected ( int? _entityID )
@@ -410,16 +415,34 @@ public class Tile : MonoBehaviour
 	public void SetPlannedItemAt ( Item _item, int _time )
 	{
 		for (int i = _time; i < m_plannedContentsPerTick.Length; i++)
-		{
-			if (_item == null && m_plannedContentsPerTick[i].Item != null)
-				m_plannedContentsPerTick[i].Item.Cancel();
-			m_plannedContentsPerTick[i].itemID = _item == null ? -1 : _item.ID;
-		}
+			m_plannedContentsPerTick[i].itemID = _item.ID;
 	}
 
-	public Item GetPlannedItemAt ( int _time )
+	public bool HasItemFromNow ( Func<Item, bool> _predicate = null )
 	{
-		return m_plannedContentsPerTick[_time].Item;
+		for (int i = TurnManager.currentTick; i < m_plannedContentsPerTick.Length; i++)
+		{
+			Item item = m_plannedContentsPerTick[i].itemID != -1 ? m_plannedContentsPerTick[i].Item : null;
+			if (item != null && (_predicate == null || _predicate(item)))
+				return true;
+		}
+
+		return false;
+	}
+
+	public bool HasPlannedObstacleOf ( int _ownerID )
+	{
+		return HasItemFromNow(planned => !planned.IsPlaced && planned.Invocator != null && planned.Invocator.IsAlliedTo(_ownerID)
+			&& !planned.Data.CanWalkThroughPredicate(planned.LinkedData, planned, true));
+	}
+
+	public void ClearItemFromNow ( Item _item )
+	{
+		for (int i = TurnManager.currentTick; i < m_plannedContentsPerTick.Length; i++)
+		{
+			if (m_plannedContentsPerTick[i].itemID == _item.ID)
+				m_plannedContentsPerTick[i].itemID = -1;
+		}
 	}
 
 	#endregion
@@ -512,11 +535,18 @@ public class Tile : MonoBehaviour
 
 	public Entity GetBlockingEntityFor ( Entity _mover )
 	{
-		Entity booked = GetEntity(_isThisTurn: false);
-		if (booked != null && booked != _mover)
-			return booked;
+		return GetBookingEntityOtherThan(_mover) ?? GetStayingEntityOtherThan(_mover);
+	}
 
-		return GetStayingEntityOtherThan(_mover);
+	public Entity GetBookingEntityOtherThan ( Entity _mover )
+	{
+		Entity booked = GetEntity(_isThisTurn: false);
+		return booked != null && booked != _mover ? booked : null;
+	}
+
+	public bool CanBeEnteredNextTickBy ( Entity _mover, Tile _stepEnd )
+	{
+		return !GridManager.IsObstacleFor(this, _stepEnd, false, _mover, _isEnteredThisTick: true) && GetStayingEntityOtherThan(_mover) == null;
 	}
 
 	public Entity GetStayingEntityOtherThan ( Entity _mover )

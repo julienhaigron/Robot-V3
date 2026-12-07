@@ -606,45 +606,18 @@ public class PlayerController : Singleton<PlayerController>
 		if (TurnManager.Instance.currentPhase == TurnManager.TurnPhase.Recording)
 		{
 			ClearGhostActionOnTileDisplay();
-			int totalCostSpend = 0;
-			bool didContainTile = false;
-			
-			if (m_actionDisplays.ContainsKey(m_selectedEntity.ID))
-			{
-				foreach (ActionDisplayOnTile display in m_actionDisplays[m_selectedEntity.ID])
-				{
-					if (display.DestinationTile == _tile)
-					{
-						totalCostSpend = display.RecordedAction.action.TimeAtEnd;
-						didContainTile = true;
-						break;
-					}
-				}
-			}
-			AEntityAction currentSelectedAction = EntityActionDisplay.SelectedDisplay != null
-				? (m_turnManager.hasModActionSelected ? EntityActionDisplay.SelectedDisplay.RecordedAction.freeAction : EntityActionDisplay.SelectedDisplay.RecordedAction.action)
-				: m_turnManager.CurrentActionSelected;
-
+			AEntityAction currentSelectedAction = m_turnManager.CurrentActionSelected;
 			if (currentSelectedAction == null)
 				return;
 
-			if (!didContainTile)
-				GridManager.Instance.BFS(GridManager.Instance.Tiles[m_turnManager.GetLastRegisteredPositionOfEntity(m_selectedEntity.ID)]
-					, m_turnManager.RemainingActionToken[m_selectedEntity.ID] * currentSelectedAction.Data.movementSpeed, null, true, false);
+			int previewEndTime = currentSelectedAction.GetPreviewEndTime(_tile);
+			bool movesItsUnit = currentSelectedAction.Data.MovesItsUnit;
+			if (movesItsUnit)
+				currentSelectedAction.positionAtActionEndID = _tile.coordinates.ID;
 
-			bool isTargetValid = m_turnManager.currentPhase == TurnManager.TurnPhase.Recording && _tile.CanInteract;
-			int distanceToTarget = isTargetValid ? _tile.Distance : 0;
-			int specificTokenCount = didContainTile ? totalCostSpend : (GameConfig.current.game.actionTokenPerRound - m_turnManager.RemainingActionToken[m_selectedEntity.ID]) + distanceToTarget;
+			m_turnManager.RefreshActionDisplay(m_selectedEntity.ID, false, previewEndTime);
 
-			if (isTargetValid)
-			{
-				if (currentSelectedAction.Data.codeType == EntityActionData.ActionCodeType.MoveThenAttack || currentSelectedAction.Data.codeType == EntityActionData.ActionCodeType.TargetTileMove)
-					currentSelectedAction.positionAtActionEndID = _tile.coordinates.ID;
-			}
-
-			m_turnManager.RefreshActionDisplay(m_selectedEntity.ID, false, specificTokenCount);
-
-			if (isTargetValid && currentSelectedAction.Data.MovesItsUnit)
+			if (movesItsUnit)
 				ShowVisionPreview(m_selectedEntity, _tile);
 			else
 				RangeOverlay.ClearVisionPreview();

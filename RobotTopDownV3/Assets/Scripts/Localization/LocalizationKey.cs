@@ -554,19 +554,13 @@ public enum LocalizationKey
     tooltip_duration_ticks,
     tooltip_duration_round,
     tooltip_duration_rounds,
-    tooltip_and,
     tooltip_or,
     exchange_title,
-    exchange_class_poursuite,
-    exchange_class_engagement,
-    exchange_class_barrage,
-    exchange_class_reflexe,
+    exchange_class_intercept,
     exchange_class_movement,
     exchange_class_special,
     exchange_movers_movement,
     exchange_movers_melee_attack,
-    exchange_movers_distance_attack,
-    exchange_movers_special,
     exchange_verb_movement,
     exchange_verb_melee_attack,
     exchange_verb_distance_attack,
@@ -575,9 +569,7 @@ public enum LocalizationKey
     exchange_row_no_intercept,
     exchange_row_intercepted_by,
     exchange_row_never_intercepted,
-    exchange_row_claim_hold,
     exchange_row_claim_yield,
-    exchange_row_claim_coin,
     exchange_reach_range,
     exchange_reach_area,
     exchange_text_intercepts,
@@ -586,9 +578,7 @@ public enum LocalizationKey
     exchange_text_mover,
     exchange_text_mover_dodge,
     exchange_text_mover_never,
-    exchange_text_claim_hold,
     exchange_text_claim_yield,
-    exchange_text_claim_coin,
     keyword_auto_target,
     keyword_auto_target_desc,
     keyword_multi_target,
@@ -1572,19 +1562,13 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.tooltip_duration_ticks: return "tooltip/duration_ticks";
             case LocalizationKey.tooltip_duration_round: return "tooltip/duration_round";
             case LocalizationKey.tooltip_duration_rounds: return "tooltip/duration_rounds";
-            case LocalizationKey.tooltip_and: return "tooltip/and";
             case LocalizationKey.tooltip_or: return "tooltip/or";
             case LocalizationKey.exchange_title: return "exchange/title";
-            case LocalizationKey.exchange_class_poursuite: return "exchange/class_poursuite";
-            case LocalizationKey.exchange_class_engagement: return "exchange/class_engagement";
-            case LocalizationKey.exchange_class_barrage: return "exchange/class_barrage";
-            case LocalizationKey.exchange_class_reflexe: return "exchange/class_reflexe";
+            case LocalizationKey.exchange_class_intercept: return "exchange/class_intercept";
             case LocalizationKey.exchange_class_movement: return "exchange/class_movement";
             case LocalizationKey.exchange_class_special: return "exchange/class_special";
             case LocalizationKey.exchange_movers_movement: return "exchange/movers_movement";
             case LocalizationKey.exchange_movers_melee_attack: return "exchange/movers_melee_attack";
-            case LocalizationKey.exchange_movers_distance_attack: return "exchange/movers_distance_attack";
-            case LocalizationKey.exchange_movers_special: return "exchange/movers_special";
             case LocalizationKey.exchange_verb_movement: return "exchange/verb_movement";
             case LocalizationKey.exchange_verb_melee_attack: return "exchange/verb_melee_attack";
             case LocalizationKey.exchange_verb_distance_attack: return "exchange/verb_distance_attack";
@@ -1593,9 +1577,7 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.exchange_row_no_intercept: return "exchange/row_no_intercept";
             case LocalizationKey.exchange_row_intercepted_by: return "exchange/row_intercepted_by";
             case LocalizationKey.exchange_row_never_intercepted: return "exchange/row_never_intercepted";
-            case LocalizationKey.exchange_row_claim_hold: return "exchange/row_claim_hold";
             case LocalizationKey.exchange_row_claim_yield: return "exchange/row_claim_yield";
-            case LocalizationKey.exchange_row_claim_coin: return "exchange/row_claim_coin";
             case LocalizationKey.exchange_reach_range: return "exchange/reach_range";
             case LocalizationKey.exchange_reach_area: return "exchange/reach_area";
             case LocalizationKey.exchange_text_intercepts: return "exchange/text_intercepts";
@@ -1604,9 +1586,7 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.exchange_text_mover: return "exchange/text_mover";
             case LocalizationKey.exchange_text_mover_dodge: return "exchange/text_mover_dodge";
             case LocalizationKey.exchange_text_mover_never: return "exchange/text_mover_never";
-            case LocalizationKey.exchange_text_claim_hold: return "exchange/text_claim_hold";
             case LocalizationKey.exchange_text_claim_yield: return "exchange/text_claim_yield";
-            case LocalizationKey.exchange_text_claim_coin: return "exchange/text_claim_coin";
             case LocalizationKey.keyword_auto_target: return "keyword/auto_target";
             case LocalizationKey.keyword_auto_target_desc: return "keyword/auto_target_desc";
             case LocalizationKey.keyword_multi_target: return "keyword/multi_target";

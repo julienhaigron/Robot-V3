@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 
@@ -7,19 +8,48 @@ public abstract class AMovementAction : AEntityAction
 	protected Coroutine m_performCR;
 	protected Tween m_movementTween;
 
+	private readonly HashSet<int> m_tilesTakenAtEndOfTurn = new();
+
 	protected virtual bool HasPath => targetTileIDs != null && targetTileIDs.Length > 0;
-	protected int MaxMovementDistance => TurnManager.Instance.RemainingActionToken[performingEntityID] * Data.movementSpeed;
+	protected bool IsAffordable => TurnManager.Instance.RemainingActionToken[performingEntityID] >= TotalDuration;
 
 	public override void Init ( EntityActionData _data, string _linkedEquipmentID, int _performingEntityID, int _positionAtActionStartID, int _timeAtStart )
 	{
 		base.Init(_data, _linkedEquipmentID, _performingEntityID, _positionAtActionStartID, _timeAtStart);
-		positionAtActionEndID = targetTileIDs == null || targetTileIDs.Length == 0 ? _positionAtActionStartID : targetTileIDs[^1];
+		SyncEndWithPath();
+	}
+
+	public void SyncEndWithPath ()
+	{
+		positionAtActionEndID = targetTileIDs == null || targetTileIDs.Length == 0 ? supposedPositionAtActionStartID : targetTileIDs[^1];
 	}
 
 	public override void OnSelectActionTileInteractPredicatePrewarm ()
 	{
 		base.OnSelectActionTileInteractPredicatePrewarm();
-		GridManager.Instance.BFS(GridManager.Instance.Tiles[TurnManager.Instance.GetPlannedMoveStart(this)], MaxMovementDistance, null, true, _movingEntity: PerformingEntity);
+		RefreshTilesTakenAtEndOfTurn();
+	}
+
+	private void RefreshTilesTakenAtEndOfTurn ()
+	{
+		m_tilesTakenAtEndOfTurn.Clear();
+
+		foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
+		{
+			foreach (Entity entity in anchor.Entities)
+			{
+				if (entity == null || entity.ID == performingEntityID || entity.Equipment.IsDead
+					|| !(entity.IsAlliedTo(GameManager.Instance.PlayerID) || entity.IsVisible))
+					continue;
+
+				m_tilesTakenAtEndOfTurn.Add(TurnManager.Instance.GetLastRegisteredPositionOfEntity(entity.ID));
+			}
+		}
+	}
+
+	protected bool CanEndOn ( Tile _tile )
+	{
+		return !GridManager.IsObstacleFor(_tile, _tile, true, PerformingEntity) && !m_tilesTakenAtEndOfTurn.Contains(_tile.coordinates.ID);
 	}
 
 	public override bool DoesLeaveTileThisTick ( int _tileID )
@@ -36,7 +66,7 @@ public abstract class AMovementAction : AEntityAction
 	{
 		base.CancelAction();
 
-		PerformingEntity.Displacement.RegisterOnCurrentTile();
+		RestorePerformerOnItsTile();
 		ReleaseBookedTiles();
 
 		if (!m_isPerforming)
@@ -104,17 +134,41 @@ public abstract class AMovementAction : AEntityAction
 			return false;
 
 		Entity performer = PerformingEntity;
+		Tile stepEnd = GridManager.Instance.Tiles[targetTileIDs[^1]];
 		foreach (int tileID in targetTileIDs)
 		{
-			Tile tile = GridManager.Instance.Tiles[tileID];
-			if (tile.GetStayingEntityOtherThan(performer) != null || tile.IsObstacle(false))
+			if (!GridManager.Instance.Tiles[tileID].CanBeEnteredNextTickBy(performer, stepEnd))
 				return true;
 		}
 
 		return false;
 	}
 
-	public bool TargetsAnyOf ( int[] _tileIDs )
+	public virtual bool CanEnterTargets ()
+	{
+		return HasPath && !IsDestinationOccupiedOnNextTurnAction();
+	}
+
+	public override bool EntersAnyOf ( int[] _tileIDs )
+	{
+		if (!HasPath || _tileIDs == null)
+			return false;
+
+		Entity performer = PerformingEntity;
+		Tile stepEnd = GridManager.Instance.Tiles[targetTileIDs[^1]];
+		foreach (int tileID in targetTileIDs)
+		{
+			Tile tile = GridManager.Instance.Tiles[tileID];
+			if (!tile.CanBeEnteredNextTickBy(performer, stepEnd) || tile.GetBookingEntityOtherThan(performer) != null)
+				return false;
+			if (System.Array.IndexOf(_tileIDs, tileID) >= 0)
+				return true;
+		}
+
+		return false;
+	}
+
+	public bool TargetsAnyOf ( params int[] _tileIDs )
 	{
 		if (targetTileIDs == null || _tileIDs == null)
 			return false;
