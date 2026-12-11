@@ -12,6 +12,7 @@ public class TileUIPlugin : MonoBehaviour
     [SerializeField] private TextMeshProUGUI m_positionDisplay;
 	[SerializeField] private Image m_outline;
 	[SerializeField] private MeshRenderer m_groundMeshRendered;
+	public MeshRenderer GroundRenderer => m_groundMeshRendered;
 	[SerializeField] private GameObject m_fow;
 
 	#region base

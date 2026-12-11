@@ -155,6 +155,9 @@ public class GridManager : Singleton<GridManager>
 		m_controlPoints = GroupAdjacentTiles(controlPointTiles);
 		m_commPoints = new[] { GroupAdjacentTiles(commPointTiles[0]), GroupAdjacentTiles(commPointTiles[1]) };
 
+		if (!_isEditorMode)
+			PylonWalls.Build(this);
+
 		FogOfWarRenderer.Instance.ConfigureTopDownFogCamera();
 	}
 

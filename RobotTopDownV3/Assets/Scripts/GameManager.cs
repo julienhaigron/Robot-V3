@@ -166,10 +166,15 @@ public class GameManager : SingletonPersistant<GameManager>
 
 			//StartGame();
 		}
-		, StartGame
+		, () =>
+		{
+			StartGame();
+			PylonWalls.Bury();
+		}
 		, () =>
 		{
 			UIManager.Instance.OpenPanel<InGamePanel>().Init();
+			PylonWalls.Rise(_mission.shakeOnWallRise);
 			TurnManager.Instance.StartInputPhase();
 		}
 		, briefing);
@@ -299,6 +304,8 @@ public class GameManager : SingletonPersistant<GameManager>
 	private void PrewarmMatchPools ()
 	{
 		HashSet<PoolData> pools = new() { GameAssets.current.game.deathVFXPoolData, GameAssets.current.game.doomDeathVFXPoolData };
+		if (PylonWalls.DustPool != null)
+			pools.Add(PylonWalls.DustPool);
 		foreach (EntityAnchor anchor in m_playersEntityAnchor)
 		{
 			foreach (Entity entity in anchor.Entities)

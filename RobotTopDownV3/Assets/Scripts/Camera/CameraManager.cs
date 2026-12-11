@@ -24,6 +24,7 @@ public class CameraManager : Singleton<CameraManager>
     private float m_defaultFieldOfView;
     private float m_defaultFarClipPlane;
     private Tween m_cameraMoveTween;
+    private Tween m_shakeTween;
 
     [Header("Follow Units")]
     [SerializeField] private float m_followSmoothTime = .35f;
@@ -54,6 +55,34 @@ public class CameraManager : Singleton<CameraManager>
         TurnManager.onEndInputPhase -= OnEndInputPhase;
         TurnManager.onStartInputPhase -= OnStartInputPhase;
         TurnManager.onEndLevel -= OnEndLevel;
+        StopShake();
+    }
+
+    public void Shake ( float _duration, float _amplitude, float _frequency )
+    {
+        StopShake();
+        Transform pivot = m_camera.transform.parent;
+        if (pivot == null || _duration <= 0f || _amplitude <= 0f)
+            return;
+
+        Vector3 restPosition = pivot.localPosition;
+        float seed = UnityEngine.Random.value * 100f;
+        m_shakeTween = DOVirtual.Float(0f, 1f, _duration, _progress =>
+        {
+            float envelope = Mathf.Min(1f, _progress * 6f) * (1f - _progress);
+            float time = _progress * _duration * _frequency;
+            Vector3 noise = new(Mathf.PerlinNoise(seed, time) - .5f, Mathf.PerlinNoise(seed + 31f, time) - .5f, Mathf.PerlinNoise(seed + 67f, time) - .5f);
+            pivot.localPosition = restPosition + 2f * _amplitude * envelope * noise;
+        }).SetEase(Ease.Linear).OnKill(() =>
+        {
+            pivot.localPosition = restPosition;
+            m_shakeTween = null;
+        });
+    }
+
+    public void StopShake ()
+    {
+        m_shakeTween?.Kill();
     }
 
     private void LateUpdate ()
@@ -138,6 +167,7 @@ public class CameraManager : Singleton<CameraManager>
     private void OnEndLevel ()
     {
         SetFollowState(false, false);
+        StopShake();
     }
 
     private void SetFollowState ( bool _canFollow, bool _isFollowing )

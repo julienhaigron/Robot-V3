@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfe591527c4c89babeecc3d4285cd8c5, type: 3}
+  m_Name: PylonWallSettings
+  m_EditorClassIdentifier: 
+  style: 2
+  heightVariation: 0.341
+  secondaryDensity: 0.81
+  seam: 0.05
+  seed: 93476
+  wallHeight: 2
+  coverHeight: 1
+  rippleSpread: 1.4
+  rippleAmplitude: 0.12
+  rippleFrequency: 1.8
+  rippleDamping: 0.35
+  riseDelay: 1
+  order: 1
+  motion: 0
+  columnDuration: 0.55
+  waveSpread: 1.6
+  sinkDuration: 0.45
+  dustPool: {fileID: 11400000, guid: 07e4f6a2ab5c83d010a5339a53304621, type: 2}
+  voidDepth: 1
+  voidMaterial: {fileID: 2100000, guid: 8b6e5113b3e5e51a20d1a0410083060d, type: 2}
+  shakeAmplitude: 0.12
+  shakeFrequency: 18
+  wallMaterial: {fileID: 2100000, guid: aab230c87ce32ba9a30856c5580887e3, type: 2}
+  coverMaterial: {fileID: 2100000, guid: 3a68bd55c390c345404e0e2db1c3c6b9, type: 2}
+  shaftMesh: {fileID: 0}
+  capMesh: {fileID: 0}
+  capHeight: 0.112

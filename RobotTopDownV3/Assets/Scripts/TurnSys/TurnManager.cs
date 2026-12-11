@@ -329,8 +329,7 @@ public class TurnManager : Singleton<TurnManager>
 				m_currentEntityAction = action;
 				m_currentActionTypeSelected = action.enumID;
 				m_currentEquipmentLinkedToActionTypeSelected = action.linkedEquipmentId;
-				action.OnSelectActionTileInteractPredicatePrewarm();
-				onActionSelected?.Invoke(action);
+				AnnounceSelectedAction(action);
 			}
 
 			RefreshActionDisplay(action.performingEntityID, false, action.TimeAtEnd);
@@ -461,8 +460,7 @@ public class TurnManager : Singleton<TurnManager>
 			m_currentActionTargetTiles.Clear();
 			m_currentEntityAction = GetAction(_action, performingEntityID, _linkedEquipmentID, GetNextActionStartTime(performingEntityID));
 
-			m_currentEntityAction.OnSelectActionTileInteractPredicatePrewarm();
-			onActionSelected?.Invoke(m_currentEntityAction);
+			AnnounceSelectedAction(m_currentEntityAction);
 		}
 
 		if (wasPickingFacing)
@@ -759,6 +757,9 @@ public class TurnManager : Singleton<TurnManager>
 		WriteCurrentTargetTilesInto(_action);
 		if (_action is AMovementAction movementAction)
 			movementAction.SyncEndWithPath();
+		//A withdrawn placement frees its invocation: the tiles armed at the display's selection are stale.
+		if (_action.Data.GetMainActionType() != EntityActionData.MainActionType.Movement)
+			AnnounceSelectedAction(_action);
 
 		PlayerController.Instance.ClearHoverPreviews();
 		RefreshActionDisplay(_action.performingEntityID, false, _action.TimeAtEnd);
@@ -768,6 +769,12 @@ public class TurnManager : Singleton<TurnManager>
 			EntityActionDisplay.SelectedDisplay.RefreshMissingTargetWarning();
 
 		onActionTargetsChanged?.Invoke();
+	}
+
+	private void AnnounceSelectedAction ( AEntityAction _action )
+	{
+		_action.OnSelectActionTileInteractPredicatePrewarm();
+		onActionSelected?.Invoke(_action);
 	}
 
 	public bool HasActionMissingTarget ( int _entityID )
@@ -1216,8 +1223,7 @@ public class TurnManager : Singleton<TurnManager>
 		if (m_currentEntityAction != null && PlayerController.Instance.SelectedEntity != null
 			&& m_currentEntityAction.performingEntityID == PlayerController.Instance.SelectedEntity.ID)
 		{
-			m_currentEntityAction.OnSelectActionTileInteractPredicatePrewarm();
-			onActionSelected?.Invoke(m_currentEntityAction);
+			AnnounceSelectedAction(m_currentEntityAction);
 		}
 
 		RefreshActionDisplay(PlayerController.Instance.SelectedEntity != null ? PlayerController.Instance.SelectedEntity.ID : null, false);
@@ -1494,6 +1500,9 @@ public class TurnManager : Singleton<TurnManager>
 			m_recordedActionInput[_actionToStartRemoveFrom.performingEntityID] = new Queue<RecordedAction>(actionQueue);
 		else
 			m_recordedActionInput.Remove(_actionToStartRemoveFrom.performingEntityID);
+
+		if (EntityActionDisplay.SelectedDisplay != null && !IsQueued(EntityActionDisplay.SelectedDisplay.RecordedAction.action))
+			EntityActionDisplay.SelectedDisplay.Deselect();
 
 		if (m_currentEntityAction != null && !IsQueued(m_currentEntityAction))
 			m_currentEntityAction.timeAtStart = GetNextActionStartTime(_actionToStartRemoveFrom.performingEntityID);
@@ -1831,9 +1840,13 @@ public class TurnManager : Singleton<TurnManager>
 
 		foreach (int entityID in new List<int>(m_actionsToPlay.Keys))
 		{
+			//Cancelling a replaced invocation discards its pending drone, whose queue leaves m_actionsToPlay.
+			if (!m_actionsToPlay.TryGetValue(entityID, out Queue<RecordedAction> actionsToCheck))
+				continue;
+
 			Entity entity = GameManager.Instance.GetEntityFromID(entityID);
 			Queue<RecordedAction> returnActionToPlayThisRound = new();
-			foreach (RecordedAction recordedAction in m_actionsToPlay[entityID])
+			foreach (RecordedAction recordedAction in actionsToCheck)
 			{
 				EntityAIPlugin.CheckActionResultInfo resultInfo = entity.AI.CheckAction(recordedAction);
 

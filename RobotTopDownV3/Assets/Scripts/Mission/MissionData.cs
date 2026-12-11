@@ -16,6 +16,7 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
     public DialogueData afterMissionDialogue;
 
     public GridData map;
+    public bool shakeOnWallRise;
     public UnitPreset[] enemies;
     public MissionType type;
     public enum MissionType
