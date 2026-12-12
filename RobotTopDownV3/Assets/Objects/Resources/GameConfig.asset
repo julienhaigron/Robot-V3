@@ -18,7 +18,7 @@ MonoBehaviour:
   game:
     nbOfDayInCycle: 7
     zonePointsToWin: 5
-    sabotagePointHealth: 10
+    sabotagePointHealth: 5
     demolisherSabotageHitBonus: 1
     defaultStartAction: {fileID: 0}
     actionDuration: 1
@@ -32,7 +32,7 @@ MonoBehaviour:
     cameraZoomBounds: {x: -5, y: 10.5}
     cameraPanSpeed: 0.05
     baseHitChance: 0.4
-    hitChanceBounds: {x: 0.05, y: 0.95}
+    hitChanceBounds: {x: 0, y: 1}
     aoeDefenseFactor: 1
     entityFlankRatio:
       keys: 00000000010000000200000003000000

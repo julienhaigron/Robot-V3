@@ -29,6 +29,6 @@ MonoBehaviour:
   attackAnimationSuccessId: 
   attackAnimationFailureId: 
   isTwoHanded: 0
-  hp: 10
+  hp: 5
   coveredSides: 1
   activeDuration: 0

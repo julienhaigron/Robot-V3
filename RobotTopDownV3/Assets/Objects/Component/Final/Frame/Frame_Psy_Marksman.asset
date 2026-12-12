@@ -17,7 +17,7 @@ MonoBehaviour:
   icon: {fileID: -1360359492, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Marksman
   energyCost: 70
-  knownedActions: 
+  knownedActions: 12000000
   passiveEffects:
   - enumID: 13
     conditionType: 0
@@ -31,7 +31,7 @@ MonoBehaviour:
   canDropRandomly: 1
   requiresBlueprint: 1
   prefab: {fileID: 1662925485911320753, guid: 7ceb6e00f5b3233439b61d7a1b8ce1e0, type: 3}
-  maxHealth: 200
+  maxHealth: 100
   energyCapacity: 350
   armouringSlotAvailable: 2
   occultorSlotAvailable: 4

@@ -24,7 +24,7 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 0
   requiresBlueprint: 1
-  soundCamo: -10
-  visualCamo: -10
-  thermicCamo: -10
+  soundCamo: -4
+  visualCamo: -4
+  thermicCamo: -4
   statBonuses: []

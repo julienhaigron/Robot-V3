@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 4
   icon: {fileID: -318783290, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: AIM_Sho
-  energyCost: 60
+  energyCost: 50
   knownedActions: 
   passiveEffects: []
   creditCost: 75
@@ -27,5 +27,5 @@ MonoBehaviour:
   chipsetSlotAvailable: 2
   agility: 0.15
   distanceAccuracy: 0.55
-  distanceEvasion: 0.4
+  distanceEvasion: 0.25
   meleeEvasion: 0.05

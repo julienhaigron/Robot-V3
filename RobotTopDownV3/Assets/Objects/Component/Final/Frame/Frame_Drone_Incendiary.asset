@@ -31,7 +31,7 @@ MonoBehaviour:
   canDropRandomly: 0
   requiresBlueprint: 0
   prefab: {fileID: 975633150165840247, guid: a7b197b347784094e82fec9383384256, type: 3}
-  maxHealth: 5
+  maxHealth: 3
   energyCapacity: 0
   armouringSlotAvailable: 1
   occultorSlotAvailable: 0

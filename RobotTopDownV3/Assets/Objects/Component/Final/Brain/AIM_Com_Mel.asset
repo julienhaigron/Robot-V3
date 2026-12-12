@@ -28,4 +28,4 @@ MonoBehaviour:
   agility: 0.55
   distanceAccuracy: 0.15
   distanceEvasion: 0.05
-  meleeEvasion: 0.4
+  meleeEvasion: 0.25

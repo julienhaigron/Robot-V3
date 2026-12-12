@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: -318783290, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: AIM_Off
-  energyCost: 50
+  energyCost: 45
   knownedActions: 
   passiveEffects: []
   creditCost: 75
@@ -27,5 +27,5 @@ MonoBehaviour:
   chipsetSlotAvailable: 2
   agility: 0.45
   distanceAccuracy: 0.45
-  distanceEvasion: 0.15
-  meleeEvasion: 0.15
+  distanceEvasion: 0.1
+  meleeEvasion: 0.1

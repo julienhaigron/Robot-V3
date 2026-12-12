@@ -26,5 +26,5 @@ MonoBehaviour:
   requiresBlueprint: 1
   soundCamo: 0
   visualCamo: 0
-  thermicCamo: 0.25
+  thermicCamo: 0.1
   statBonuses: []

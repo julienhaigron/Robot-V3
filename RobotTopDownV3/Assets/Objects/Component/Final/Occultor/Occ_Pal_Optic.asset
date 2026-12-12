@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: 1771874642, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Optic Occ
-  energyCost: 5
+  energyCost: 0
   knownedActions: 
   passiveEffects: []
   creditCost: 50
@@ -25,6 +25,6 @@ MonoBehaviour:
   canDropRandomly: 1
   requiresBlueprint: 0
   soundCamo: 0
-  visualCamo: 0.25
+  visualCamo: 0.1
   thermicCamo: 0
   statBonuses: []

@@ -25,6 +25,6 @@ MonoBehaviour:
   canDropRandomly: 0
   requiresBlueprint: 1
   soundCamo: 0
-  visualCamo: 0.26
+  visualCamo: 0.1
   thermicCamo: 0
   statBonuses: []

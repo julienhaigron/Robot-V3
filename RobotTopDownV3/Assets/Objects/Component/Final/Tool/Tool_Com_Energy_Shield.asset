@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 4
   icon: {fileID: -1629911396, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Energy shield
-  energyCost: 5
+  energyCost: 10
   knownedActions: 3f0000001e000000
   passiveEffects: []
   creditCost: 50
@@ -29,6 +29,6 @@ MonoBehaviour:
   attackAnimationSuccessId: 
   attackAnimationFailureId: 
   isTwoHanded: 0
-  hp: 7
+  hp: 4
   coveredSides: 3
   activeDuration: 3
