@@ -41,6 +41,7 @@ public class TeamBrain
 	private Entity m_focusTarget;
 	public Entity FocusTarget => m_focusTarget != null && !m_focusTarget.Equipment.IsDead ? m_focusTarget : null;
 	private Tile m_lastContactTile;
+	private int m_lastSearchRound = -1;
 	private Tile m_lastRingCenter;
 	private int m_lastRingInnerRadius;
 	private int m_ringTightening;
@@ -48,6 +49,19 @@ public class TeamBrain
 	public TeamBrain ( int _ownerID )
 	{
 		m_ownerID = _ownerID;
+	}
+
+	public Tile GetSearchDestination ( Entity _unit )
+	{
+		if (m_lastSearchRound != TurnManager.Instance.RoundCount)
+		{
+			m_lastSearchRound = TurnManager.Instance.RoundCount;
+			RecordTeamVision();
+		}
+
+		Tile from = GetTileOf(_unit);
+		Tile closestKnown = GetKnownEnemies().Values.OrderBy(tile => GetDistance(from, tile)).FirstOrDefault();
+		return closestKnown ?? GetSearchArea(new List<Entity> { _unit });
 	}
 
 	public Dictionary<Entity, Order> PlanRound ( MatchStrategy _strategy, List<Entity> _units )

@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: 1294142865, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Sho_Ult
-  energyCost: 0
+  energyCost: 5
   knownedActions: 3e000000
   passiveEffects: []
   creditCost: 75

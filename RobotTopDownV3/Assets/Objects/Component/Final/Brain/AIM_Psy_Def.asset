@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 2
   icon: {fileID: -318783290, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: AIM_Def
-  energyCost: 0
+  energyCost: 35
   knownedActions: 
   passiveEffects: []
   creditCost: 75

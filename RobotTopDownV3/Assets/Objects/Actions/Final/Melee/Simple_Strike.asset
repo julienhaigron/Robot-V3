@@ -76,7 +76,7 @@ MonoBehaviour:
   damageFactor: 1
   baseDamages:
     keys: 02000000
-    values: 0f000000
+    values: 16000000
   statusHitProbability: 0
   passiveEffects: []
   invocatedEntity: {fileID: 0}

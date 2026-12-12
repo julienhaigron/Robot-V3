@@ -16,8 +16,8 @@ MonoBehaviour:
   faction: 4
   icon: {fileID: -183017367, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Rapier
-  energyCost: 15
-  knownedActions: 0e0000000f00000007000000
+  energyCost: 55
+  knownedActions: 0e0000000f000000070000004c000000
   passiveEffects: []
   creditCost: 50
   recyclingDurationAmount: 1

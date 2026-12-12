@@ -60,6 +60,7 @@ public partial class GameConfig : ScriptableObject
 		[Title("Entity")]
 		[Range(0f, 1f)] public float baseHitChance = .4f;
 		[MinMaxSlider(0f, 1f, true)] public Vector2 hitChanceBounds = new(.05f, .95f);
+		[Range(0f, 2f)] public float aoeDefenseFactor = 1f;
 		public SerializableDictionary<Tile.TileDirectionType, float> entityFlankRatio = new();
 		public SerializableDictionary<TileGroundType, float> coverBonusPerGroundType;
 		//public int SerializableDictionary<EntityActionData., > maxSlotAmountPerType

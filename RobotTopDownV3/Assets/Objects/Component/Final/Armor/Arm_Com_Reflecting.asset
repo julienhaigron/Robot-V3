@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 4
   icon: {fileID: -1623959835, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Reflecting armouring
-  energyCost: 15
+  energyCost: 0
   knownedActions: 
   passiveEffects: []
   creditCost: 50

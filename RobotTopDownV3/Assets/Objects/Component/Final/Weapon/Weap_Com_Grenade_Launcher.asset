@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 4
   icon: {fileID: -183017367, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Grenade launcher
-  energyCost: 15
+  energyCost: 50
   knownedActions: 25000000160000001f000000
   passiveEffects: []
   creditCost: 50

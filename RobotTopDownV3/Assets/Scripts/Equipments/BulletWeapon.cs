@@ -209,20 +209,20 @@ public class BulletWeapon : Weapon
 				continue;
 
 			wasDesignatedTargetHit |= entity == _designatedTarget;
-			ApplyDamageAndEffects(_attackAction, entity, damages, _attackInfo);
+			ApplyDamageAndEffects(_attackAction, entity, damages, _attackInfo, _impactTile);
 		}
 
 		if (!wasDesignatedTargetHit && _designatedTarget != null && !_designatedTarget.Equipment.IsDead
 			&& impactedTiles.Contains(_attackAction.GetExchangeTileOf(_designatedTarget)))
-			ApplyDamageAndEffects(_attackAction, _designatedTarget, damages, _attackInfo);
+			ApplyDamageAndEffects(_attackAction, _designatedTarget, damages, _attackInfo, _impactTile);
 
 		if (_isLastBullet)
 			EndAttack(m_lastPerformedAction);
 	}
 
-	private void ApplyDamageAndEffects ( AttackAction _attackAction, Entity _entity, Dictionary<WeaponEquipmentData.DamageType, int> _damages, AttackAction.SingleAttackInfo _attackInfo )
+	private void ApplyDamageAndEffects ( AttackAction _attackAction, Entity _entity, Dictionary<WeaponEquipmentData.DamageType, int> _damages, AttackAction.SingleAttackInfo _attackInfo, Tile _impactTile )
 	{
-		DealDamage(_attackAction, _attackInfo, _entity, _damages);
+		DealDamage(_attackAction, _attackInfo, _entity, GetDamagesOn(_attackAction, _attackInfo, _entity, _damages, _impactTile));
 		ApplyStatuses(_entity, _attackInfo);
 
 		foreach (AEntityPassiveEffect.PassiveEffectContainer pe in m_lastPerformedAction.effects)

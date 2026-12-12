@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: -1360359492, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Knight
-  energyCost: 0
+  energyCost: 50
   knownedActions: 1200000011000000
   passiveEffects: []
   creditCost: 75

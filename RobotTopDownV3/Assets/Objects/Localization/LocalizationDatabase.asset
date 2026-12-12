@@ -2752,13 +2752,16 @@ MonoBehaviour:
       Bonus de flanc jusqu'\xE0 +{0}."
   - key: stat_tip/ranged_evasion
     values:
-    - Taken off the hit chance of enemy shots. Cover adds up to {0}.
+    - Taken off the hit chance of enemy shots. Cover adds up to {0}. Against an area
+      shot, it cuts the damage instead.
     - "Retir\xE9e \xE0 la chance de toucher des tirs ennemis. Un couvert ajoute jusqu'\xE0
-      {0}."
+      {0}. Contre un tir de zone, elle r\xE9duit les d\xE9g\xE2ts d'autant."
   - key: stat_tip/melee_evasion
     values:
-    - Taken off the hit chance of enemy melee attacks.
-    - "Retir\xE9e \xE0 la chance de toucher des attaques de m\xEAl\xE9e ennemies."
+    - Taken off the hit chance of enemy melee attacks. Against an area attack, it cuts
+      the damage instead.
+    - "Retir\xE9e \xE0 la chance de toucher des attaques de m\xEAl\xE9e ennemies. Contre
+      une attaque de zone, elle r\xE9duit les d\xE9g\xE2ts d'autant."
   - key: stat_tip/stealth
     values:
     - Taken off the enemy's hit chance, for the vision the enemy sees this unit with.
@@ -4091,3 +4094,15 @@ MonoBehaviour:
     values:
     - "Energy shield"
     - "Bouclier \xE9nerg\xE9tique"
+  - key: log/aoe_mitigation
+    values:
+    - "{0}: area damage -{1} (evasion {2}, cover {3})"
+    - "{0} : d\xE9g\xE2ts de zone -{1} (esquive {2}, couvert {3})"
+  - key: action/lunge
+    values:
+    - Lunge
+    - Fente
+  - key: action/glaive_dash
+    values:
+    - Glaive Dash
+    - "Ru\xE9e de glaive"

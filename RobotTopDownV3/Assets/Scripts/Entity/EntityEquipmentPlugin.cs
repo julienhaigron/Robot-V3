@@ -307,9 +307,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		EntityEquipmentData.SecondaryStat.StatType perceptionStat = NeuronalMembraneEquipmentData.GetPerceptionStat(perceivedWith);
 		float perception = Mathf.Clamp(m_linkedEntity.GetStatBonus(perceptionStat, _attackAction), 0f, Mathf.Max(targetCamo, 0f));
 
-		float evationRatio = _attackAction.Data.type == EntityActionData.ActionType.DistanceAttack
-				? _targetEntity.Data.BrainData.distanceEvasion + _targetEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.DistanceEvasion)
-				: _targetEntity.Data.BrainData.meleeEvasion + _targetEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.MeleeEvasion);
+		float evationRatio = _targetEntity.Equipment.GetEvasionAgainst(_attackAction);
 		float targetEvasionScore = targetCamo + evationRatio + coverRatio;
 
 		float baseChance = GameConfig.current.game.baseHitChance;
@@ -437,6 +435,28 @@ public class EntityEquipmentPlugin : EntityPlugin
 	{
 		Vector2 bounds = GameConfig.current.game.hitChanceBounds;
 		return Mathf.Clamp(_score, bounds.x, bounds.y);
+	}
+
+	public float GetHitChanceWithoutDefense ( AttackAction _attackAction )
+	{
+		return BoundHitChance(GameConfig.current.game.baseHitChance + GetAimScore(_attackAction));
+	}
+
+	public float GetEvasionAgainst ( AttackAction _attackAction )
+	{
+		return _attackAction.Data.type == EntityActionData.ActionType.DistanceAttack
+			? m_linkedEntity.Data.BrainData.distanceEvasion + m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.DistanceEvasion)
+			: m_linkedEntity.Data.BrainData.meleeEvasion + m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.MeleeEvasion);
+	}
+
+	public float GetAreaDamageFactor ( AttackAction _attackAction, Tile _origin, Tile _hitTile, out float _evasion, out float _cover )
+	{
+		_evasion = GetEvasionAgainst(_attackAction);
+		_cover = 0f;
+		if (_origin != null && _hitTile != null && _origin != _hitTile)
+			GridManager.Instance.IsThereCoverBeween(_origin, _hitTile, out _, out _cover);
+
+		return Mathf.Max(0f, 1f - GameConfig.current.game.aoeDefenseFactor * (_evasion + _cover));
 	}
 
 	private float GetAimScore ( AttackAction _attackAction )

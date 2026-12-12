@@ -84,5 +84,7 @@ public enum EntityActionEnumID
 	Drone_Offensive_Shot,
 	Apply_Thorns,
 	Protect,
+	Lunge,
+	Glaive_Dash,
 	//#END#ENTITYACTIONENUMID#//
 }

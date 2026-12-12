@@ -76,12 +76,18 @@ MonoBehaviour:
   damageFactor: 1
   baseDamages:
     keys: 02000000
-    values: 14000000
-  statusHitProbability: 0
+    values: 2d000000
+  statusHitProbability: 1
   passiveEffects:
   - enumID: 7
     conditionType: 1
     targetType: 0
+    aoeType: 0
+    centerType: 0
+    effectRange: {x: -1, y: -1}
+  - enumID: 16
+    conditionType: 0
+    targetType: 1
     aoeType: 0
     centerType: 0
     effectRange: {x: -1, y: -1}

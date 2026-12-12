@@ -10,6 +10,9 @@ public class BotEnnemiPlayer : MonoBehaviour
 	private const int c_botOwnerID = 1;
 	private TeamBrain m_teamBrain;
 	private MissionData m_teamBrainMission;
+	private readonly Dictionary<int, TeamBrain> m_searchBrains = new();
+	private MissionData m_searchBrainsMission;
+	private int m_searchBrainsRound = -1;
 
 	private void Awake ()
 	{
@@ -25,6 +28,10 @@ public class BotEnnemiPlayer : MonoBehaviour
 	{
 		if (GameManager.Instance.IsOnline)
 			return;
+
+		foreach (Entity entity in GameManager.Instance.PlayersEntityAnchor[c_botOwnerID].Entities)
+			if (!entity.Equipment.IsDead)
+				entity.AI.OrderAttacksByExpectedDamage();
 
 		MissionData mission = GameManager.Instance.CurrentMission;
 		if (mission != null && mission.TryGetTeamStrategy(out MatchStrategy strategy))
@@ -348,7 +355,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 	{
 		if (!_entity.AI.CanEngageATarget())
 		{
-			DeterminePatrolPathActions(_entity, Entity.EntityState.Patroling, Entity.EntityState.Patroling);
+			DetermineSupportActions(_entity);
 			return;
 		}
 
@@ -406,6 +413,35 @@ public class BotEnnemiPlayer : MonoBehaviour
 		DeterminePatrolPathActions(_entity, Entity.EntityState.NoAIChange, Entity.EntityState.NoAIChange);
 	}
 
+	private void DetermineSearchActions ( Entity _entity, Entity.EntityState _moveState, Entity.EntityState _idleState )
+	{
+		Tile destination = _entity.AI.CanEngageATarget()
+			? _entity.AI.GetReachableDestinationFor(GetSearchBrainOf(_entity.OwnerID).GetSearchDestination(_entity), true)
+			: null;
+
+		AddWaitActionsFrom(_entity, PlanPathTo(_entity, destination, _moveState, out bool _), _idleState);
+	}
+
+	private TeamBrain GetSearchBrainOf ( int _ownerID )
+	{
+		MissionData mission = GameManager.Instance.CurrentMission;
+		if (m_searchBrainsMission != mission || TurnManager.Instance.RoundCount < m_searchBrainsRound)
+		{
+			m_searchBrains.Clear();
+			m_searchBrainsMission = mission;
+		}
+
+		m_searchBrainsRound = TurnManager.Instance.RoundCount;
+
+		if (!m_searchBrains.TryGetValue(_ownerID, out TeamBrain brain))
+		{
+			brain = new TeamBrain(_ownerID);
+			m_searchBrains.Add(_ownerID, brain);
+		}
+
+		return brain;
+	}
+
 	private void DetermineSupportActions ( Entity _entity )
 	{
 		List<Tile> pathToEscorted = GetPathToClosestEscortedAlly(_entity);
@@ -429,18 +465,15 @@ public class BotEnnemiPlayer : MonoBehaviour
 
 	private void DeterminePatrolPathActions ( Entity _entity, Entity.EntityState _moveState, Entity.EntityState _idleState )
 	{
-		if (NodePathManager.Instance == null)
-		{
-			AddWaitActionsFrom(_entity, 0, _idleState);
-			return;
-		}
-
 		Tile from = _entity.Displacement.Coordinates.GetTile();
-		NodePath closestPath = NodePathManager.Instance.GetClosestPath(from, out Tile closestTile);
+		NodePath closestPath = null;
+		Tile closestTile = null;
+		if (NodePathManager.Instance != null)
+			closestPath = NodePathManager.Instance.GetClosestPath(from, out closestTile);
 
 		if (closestPath == null || closestTile == null)
 		{
-			AddWaitActionsFrom(_entity, 0, _idleState);
+			DetermineSearchActions(_entity, _moveState, _idleState);
 			return;
 		}
 

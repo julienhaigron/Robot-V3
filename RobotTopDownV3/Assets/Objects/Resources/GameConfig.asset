@@ -33,6 +33,7 @@ MonoBehaviour:
     cameraPanSpeed: 0.05
     baseHitChance: 0.4
     hitChanceBounds: {x: 0.05, y: 0.95}
+    aoeDefenseFactor: 1
     entityFlankRatio:
       keys: 00000000010000000200000003000000
       values:
@@ -79,15 +80,15 @@ MonoBehaviour:
     - phase: 0
       startCycle: 0
       maxUnitCount: 4
-      maxEnergy: 800
+      maxEnergy: 500
     - phase: 1
       startCycle: 3
       maxUnitCount: 6
-      maxEnergy: 1200
+      maxEnergy: 900
     - phase: 2
       startCycle: 6
       maxUnitCount: 8
-      maxEnergy: 1600
+      maxEnergy: 1300
     strategyArchetypes:
     - strategy: 0
       archetypes: 0000000002000000

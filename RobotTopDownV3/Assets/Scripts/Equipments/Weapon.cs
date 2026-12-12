@@ -342,7 +342,8 @@ public class Weapon : MonoBehaviour
 
 		PlayPerformFeedback(_attackAction, strikePoint);
 
-		Action<WeaponTarget> hit = ( target ) => HitTarget(_attackAction, _attackInfo, target, damages, hitTargets);
+		Tile aoeCenter = _attackAction.GetTargetTileAt(_attackIndex);
+		Action<WeaponTarget> hit = ( target ) => HitTarget(_attackAction, _attackInfo, target, damages, hitTargets, aoeCenter);
 		yield return PlayAttackProjectilesCR(_attackAction, targets, strikePoint, hit);
 		NotifyHits(hit, targets.ToArray());
 
@@ -361,7 +362,8 @@ public class Weapon : MonoBehaviour
 		yield return new WaitForSeconds(Paced(m_data.singleAttackAnimationDuration));
 	}
 
-	private void HitTarget ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, WeaponTarget _target, Dictionary<WeaponEquipmentData.DamageType, int> _damages, HashSet<WeaponTarget> _hitTargets )
+	private void HitTarget ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, WeaponTarget _target, Dictionary<WeaponEquipmentData.DamageType, int> _damages
+		, HashSet<WeaponTarget> _hitTargets, Tile _aoeCenter )
 	{
 		if (_target == null || !_hitTargets.Add(_target))
 			return;
@@ -378,9 +380,10 @@ public class Weapon : MonoBehaviour
 		}
 
 		int hitAmount = _attackAction.Data.GetHitAmount(_attackAction, m_user, targetEntity);
+		Dictionary<WeaponEquipmentData.DamageType, int> damages = GetDamagesOn(_attackAction, _attackInfo, targetEntity, _damages, _aoeCenter);
 		for (int i = 0; i < hitAmount; i++)
 		{
-			DealDamage(_attackAction, _attackInfo, targetEntity, _damages);
+			DealDamage(_attackAction, _attackInfo, targetEntity, damages);
 			ApplyStatuses(targetEntity, _attackInfo);
 		}
 	}
@@ -405,6 +408,27 @@ public class Weapon : MonoBehaviour
 
 		if (isFirstHitOnTarget)
 			_entity.OnHitReceived(_attackAction, m_user);
+	}
+
+	protected Dictionary<WeaponEquipmentData.DamageType, int> GetDamagesOn ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity
+		, Dictionary<WeaponEquipmentData.DamageType, int> _damages, Tile _aoeCenter )
+	{
+		if (_attackAction.Data.aoeType == EntityActionData.AOEType.Noone)
+			return _damages;
+
+		Tile hitTile = _attackAction.GetExchangeTileOf(_entity);
+		Tile origin = _attackAction.Data.aoECenterType == EntityActionData.AOECenterType.Self ? _attackInfo.StrikeTile : _aoeCenter;
+		float factor = _entity.Equipment.GetAreaDamageFactor(_attackAction, origin, hitTile, out float evasion, out float cover);
+
+		Dictionary<WeaponEquipmentData.DamageType, int> damages = GetDamages(m_user, _entity, _attackAction, hitTile, out _, _attackInfo.ShotOrigin);
+		foreach (WeaponEquipmentData.DamageType type in new List<WeaponEquipmentData.DamageType>(damages.Keys))
+			damages[type] = Mathf.RoundToInt(damages[type] * factor);
+
+		if (factor < 1f && damages.Count > 0)
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_aoe_mitigation), _entity.Data.name
+				, (1f - factor).ToPercentText(), evasion.ToPercentText(), cover.ToPercentText()), LogConsole.LogEventType.Damage);
+
+		return damages;
 	}
 
 	private void PlayHitVFX ( AttackAction _attackAction, WeaponTarget _target )

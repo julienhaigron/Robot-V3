@@ -76,7 +76,7 @@ MonoBehaviour:
   damageFactor: 1
   baseDamages:
     keys: 02000000
-    values: 0a000000
+    values: 1e000000
   statusHitProbability: 0.5
   passiveEffects:
   - enumID: 14

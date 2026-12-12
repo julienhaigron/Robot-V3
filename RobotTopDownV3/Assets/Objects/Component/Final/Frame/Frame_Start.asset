@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 6
   icon: {fileID: -1360359492, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Frame_Start
-  energyCost: 0
+  energyCost: 35
   knownedActions: 12000000
   passiveEffects: []
   creditCost: 60
@@ -26,7 +26,7 @@ MonoBehaviour:
   requiresBlueprint: 1
   prefab: {fileID: 1662925485911320753, guid: 7ceb6e00f5b3233439b61d7a1b8ce1e0, type: 3}
   maxHealth: 100
-  energyCapacity: 100
+  energyCapacity: 150
   armouringSlotAvailable: 1
   occultorSlotAvailable: 1
   statBonuses: []

@@ -25,5 +25,6 @@ MonoBehaviour:
     isSpriteOnLeft: 1
     sentence: "Le calcul est le suivant : Base + Pr\xE9cision + Angle + Action - \xC9vasion
       - Camouflage - Couvert. Le r\xE9sultat est une probabilit\xE9 de r\xE9ussite,
-      jamais nulle ni certaine. Une attaque ciblant une case touchera quoi qu'il arrive. Le d\xE9tail est visible
+      jamais nulle ni certaine. Une attaque de zone touche quoi qu'il arrive, mais l'\xE9vasion
+      et le couvert r\xE9duisent ses d\xE9g\xE2ts. Le d\xE9tail est visible
       dans les logs. Ces informations sont disponibles en d\xE9tail dans le compendium."

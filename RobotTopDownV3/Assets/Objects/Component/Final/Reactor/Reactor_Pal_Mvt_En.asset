@@ -17,7 +17,7 @@ MonoBehaviour:
   icon: {fileID: 1294142865, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Mvt_En
   energyCost: 0
-  knownedActions: 
+  knownedActions: 36000000
   passiveEffects: []
   creditCost: 75
   recyclingDurationAmount: 1

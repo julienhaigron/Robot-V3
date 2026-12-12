@@ -16,8 +16,8 @@ MonoBehaviour:
   faction: 2
   icon: {fileID: -183017367, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Glaive
-  energyCost: 15
-  knownedActions: 0d00000003000000
+  energyCost: 65
+  knownedActions: 0d000000030000004d000000
   passiveEffects: []
   creditCost: 50
   recyclingDurationAmount: 1

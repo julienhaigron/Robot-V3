@@ -1507,7 +1507,7 @@ public class GridManager : Singleton<GridManager>
 					if (IsTileSeenBy(ownerVision.Value, currentTile))
 						ownerVision.Value.lastKnownEnemyPositions[entity] = currentTile;
 					else if (ownerVision.Value.lastKnownEnemyPositions.TryGetValue(entity, out Tile lastKnownTile)
-						&& IsTileHoldingAllyOf(ownerVision.Key, lastKnownTile))
+						&& (IsTileHoldingAllyOf(ownerVision.Key, lastKnownTile) || IsTileSeenBy(ownerVision.Value, lastKnownTile)))
 						ownerVision.Value.lastKnownEnemyPositions.Remove(entity);
 				}
 			}

@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 2
   icon: {fileID: -183017367, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Spear
-  energyCost: 15
+  energyCost: 20
   knownedActions: 0b0000000c000000
   passiveEffects: []
   creditCost: 50

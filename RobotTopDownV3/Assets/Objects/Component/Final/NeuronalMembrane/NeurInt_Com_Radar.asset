@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 4
   icon: {fileID: 137580740, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Radar
-  energyCost: 0
+  energyCost: 5
   knownedActions: 
   passiveEffects: []
   creditCost: 75

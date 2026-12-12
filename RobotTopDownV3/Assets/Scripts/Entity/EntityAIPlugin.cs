@@ -210,6 +210,13 @@ public class EntityAIPlugin : EntityPlugin
 			committedTarget = CommitTo(GetClosestEnemyInVisionRangeFrom(GetActionDestination(_recordedAction.action), true));
 
 		bool isTargetVisible = IsInVisionRange(committedTarget);
+		EntityActionData preferredAttack = null;
+		bool isClosingIn = canMove && movementAction != null && isTargetVisible && _recordedAction.entityState == Entity.EntityState.Patroling
+			&& TryGetPreferredFiringTile(committedTarget, true, out Tile preferredTile, out preferredAttack)
+			&& preferredTile != m_linkedEntity.Displacement.Coordinates.GetTile() && IsWithinLeash(preferredTile);
+		if (isClosingIn && hasEnemyInWeaponRange && DelaysClosingIn(attackEnumID, preferredAttack))
+			hasEnemyInWeaponRange = false;
+
 		bool keepsPlannedMovement = !ShouldRepathTowardTarget(committedTarget) && HasPlannedMovement(_recordedAction.action);
 
 		if (hasEnemyInWeaponRange && currentActionMainType == EntityActionData.MainActionType.Movement)
@@ -244,7 +251,8 @@ public class EntityAIPlugin : EntityPlugin
 				string rotatedEquipmentID = null;
 				bool wouldReachEnemyOnceRotated = !isAtCorrectOrientation && !isTravellingThisTick
 					&& TryGetEnemiesInWeaponRangeAt(_recordedAction.action, currentTile, orientationTowardTarget
-						, out enemiesOnceRotated, out rotatedAttackEnumID, out rotatedEquipmentID);
+						, out enemiesOnceRotated, out rotatedAttackEnumID, out rotatedEquipmentID)
+					&& !(isClosingIn && DelaysClosingIn(rotatedAttackEnumID, preferredAttack));
 
 				if (wouldReachEnemyOnceRotated)
 				{
@@ -631,7 +639,47 @@ public class EntityAIPlugin : EntityPlugin
 			}
 		}
 
-		return actionEquipmentPairs;
+		List<EntityActionEnumID> priorityQueue = AttackPriorityQueue;
+		return priorityQueue == null ? actionEquipmentPairs
+			: actionEquipmentPairs.OrderBy(pair => GetPriorityIndexIn(priorityQueue, pair.Item1.enumID)).ToList();
+	}
+
+	private List<EntityActionEnumID> AttackPriorityQueue => m_actionPriorityQueues.TryGetValue(EntityActionData.MainActionType.Attack, out ActionReplacements queue) ? queue.priorityQueue : null;
+
+	private bool IsBelowInPriority ( EntityActionEnumID _attack, EntityActionData _reference )
+	{
+		List<EntityActionEnumID> priorityQueue = AttackPriorityQueue;
+		return _reference != null && priorityQueue != null && GetPriorityIndexIn(priorityQueue, _attack) > GetPriorityIndexIn(priorityQueue, _reference.enumID);
+	}
+
+	private bool DelaysClosingIn ( EntityActionEnumID _attack, EntityActionData _preferredAttack )
+	{
+		return IsBelowInPriority(_attack, _preferredAttack)
+			&& GameAssets.current.game.entityActionsData[_attack].codeType != EntityActionData.ActionCodeType.MoveThenAttack;
+	}
+
+	public void OrderAttacksByExpectedDamage ()
+	{
+		List<EntityActionEnumID> priorityQueue = AttackPriorityQueue;
+		if (priorityQueue == null)
+			return;
+
+		Dictionary<EntityActionEnumID, float> expectedDamage = priorityQueue.ToDictionary(actionID => actionID, GetExpectedDamagePerToken);
+		SetActionPriorityQueue(EntityActionData.MainActionType.Attack, priorityQueue.OrderByDescending(actionID => expectedDamage[actionID]).ToList());
+	}
+
+	private float GetExpectedDamagePerToken ( EntityActionEnumID _actionID )
+	{
+		if (!m_linkedEntity.ComponentLinkedToAction.TryGetValue(_actionID, out List<string> equipmentIDs) || equipmentIDs.Count == 0)
+			return 0f;
+
+		EntityActionData data = GameAssets.current.game.entityActionsData[_actionID];
+		if (TurnManager.Instance.GetAction(data, m_linkedEntity.ID, equipmentIDs[0], TurnManager.currentTick) is not AttackAction action || data.baseDamages == null)
+			return 0f;
+
+		float hitChance = data.aoeType == EntityActionData.AOEType.Noone ? m_linkedEntity.Equipment.GetHitChanceWithoutDefense(action) : 1f;
+		return data.baseDamages.Values.Sum() * data.damageFactor * data.GetHitAmount(action, m_linkedEntity, null) * hitChance
+			/ Mathf.Max(1, data.GetTokenTotalCost(action, m_linkedEntity, null));
 	}
 
 	public EntityActionData GetMovementAction ()
@@ -828,7 +876,7 @@ public class EntityAIPlugin : EntityPlugin
 		return closest;
 	}
 
-	private bool IsUsableFiringTile ( Tile _tile, Entity _target, bool _isThisTurn )
+	private bool IsUsableFiringTile ( Tile _tile, Entity _target, bool _isThisTurn, EntityActionData _attack = null )
 	{
 		if (_tile == null || _tile.IsObstacle(_isThisTurn))
 			return false;
@@ -837,14 +885,20 @@ public class EntityAIPlugin : EntityPlugin
 		if (occupant != null && occupant != m_linkedEntity)
 			return false;
 
-		return CanFireFrom(_tile, _target, _isThisTurn);
+		return CanFireFrom(_tile, _target, _isThisTurn, _attack);
 	}
 
 	private Tile GetStickyFiringTile ( AEntityAction _currentAction, Entity _target, bool _isThisTurn = true )
 	{
 		Tile from = m_linkedEntity.Displacement.Coordinates.GetTile();
 
-		if (CanFireFrom(from, _target, _isThisTurn))
+		if (!TryGetPreferredFiringTile(_target, _isThisTurn, out Tile preferredTile, out EntityActionData attack))
+		{
+			m_committedDestinationID = -1;
+			return null;
+		}
+
+		if (preferredTile == from)
 		{
 			m_committedDestinationID = from.coordinates.ID;
 			return from;
@@ -853,20 +907,17 @@ public class EntityAIPlugin : EntityPlugin
 		if (m_committedDestinationID >= 0 && m_committedDestinationID < GridManager.Instance.Tiles.Length)
 		{
 			Tile committed = GridManager.Instance.Tiles[m_committedDestinationID];
-			if (IsUsableFiringTile(committed, _target, _isThisTurn)
+			if (IsUsableFiringTile(committed, _target, _isThisTurn, attack)
 				&& (committed == from || GridManager.Instance.GetPath(from, committed, _isThisTurn, _movingEntity: m_linkedEntity, _canTraverseAllies: true) != null))
 				return committed;
 		}
 
-		Tile firingTile = GetCommittedFiringTile(_currentAction, _target, _isThisTurn);
-		if (firingTile == null)
-			firingTile = GetClosestFiringTile(_target, _isThisTurn);
-
-		m_committedDestinationID = firingTile == null ? -1 : firingTile.coordinates.ID;
+		Tile firingTile = GetCommittedFiringTile(_currentAction, _target, _isThisTurn, attack) ?? preferredTile;
+		m_committedDestinationID = firingTile.coordinates.ID;
 		return firingTile;
 	}
 
-	private Tile GetCommittedFiringTile ( AEntityAction _currentAction, Entity _target, bool _isThisTurn = true )
+	private Tile GetCommittedFiringTile ( AEntityAction _currentAction, Entity _target, bool _isThisTurn = true, EntityActionData _attack = null )
 	{
 		if (_currentAction is not MoveToTargetAction currentMove || currentMove.finalTargetTileID == -1)
 			return null;
@@ -879,15 +930,15 @@ public class EntityAIPlugin : EntityPlugin
 		if (occupant != null && occupant != m_linkedEntity)
 			return null;
 
-		return CanFireFrom(committed, _target, _isThisTurn) ? committed : null;
+		return CanFireFrom(committed, _target, _isThisTurn, _attack) ? committed : null;
 	}
 
-	public bool CanFireFrom ( Tile _from, Entity _target, bool _isThisTurn = true )
+	public bool CanFireFrom ( Tile _from, Entity _target, bool _isThisTurn = true, EntityActionData _attack = null )
 	{
-		return _target != null && CanFireAtTileFrom(_from, _target.Displacement.Coordinates.GetTile(), _isThisTurn);
+		return _target != null && CanFireAtTileFrom(_from, _target.Displacement.Coordinates.GetTile(), _isThisTurn, _attack);
 	}
 
-	public bool CanFireAtTileFrom ( Tile _from, Tile _targetTile, bool _isThisTurn = true )
+	public bool CanFireAtTileFrom ( Tile _from, Tile _targetTile, bool _isThisTurn = true, EntityActionData _attack = null )
 	{
 		if (_from == null || _targetTile == null)
 			return false;
@@ -895,6 +946,9 @@ public class EntityAIPlugin : EntityPlugin
 		int orientation = GridManager.Instance.GetClosestOrientation(_from, _targetTile);
 		foreach (System.Tuple<EntityActionData, string> pair in GetAvailableAttackAction(_ignoreRemainingTokens: true))
 		{
+			if (_attack != null && pair.Item1 != _attack)
+				continue;
+
 			AEntityAction attackAction = TurnManager.Instance.GetAction(pair.Item1, m_linkedEntity.ID, pair.Item2, TurnManager.currentTick);
 			if (m_linkedEntity.Equipment.IsTileInWeaponRange(attackAction, _isThisTurn, _from, orientation, _targetTile, true))
 				return true;
@@ -910,14 +964,18 @@ public class EntityAIPlugin : EntityPlugin
 
 	public Tile GetClosestFiringTileAt ( Tile _targetTile, bool _isThisTurn = true, Entity _targetEntity = null )
 	{
-		if (_targetTile == null)
-			return null;
+		return GetBestFiringTileAt(_targetTile, _targetEntity, ClosestFiringCost(_targetTile), _isThisTurn);
+	}
 
-		Tile from = m_linkedEntity.Displacement.Coordinates.GetTile();
-		if (CanFireAtTileFrom(from, _targetTile, _isThisTurn))
-			return from;
+	private System.Func<Tile, int, int> ClosestFiringCost ( Tile _targetTile )
+	{
+		return ( candidate, walkDistance ) => walkDistance * 1000 + GetRangeBetween(candidate, _targetTile);
+	}
 
-		return GetBestFiringTileAt(_targetTile, _targetEntity, ( candidate, walkDistance ) => walkDistance * 1000 + GetRangeBetween(candidate, _targetTile), _isThisTurn);
+	private bool TryGetPreferredFiringTile ( Entity _target, bool _isThisTurn, out Tile _tile, out EntityActionData _attack )
+	{
+		Tile targetTile = _target == null ? null : _target.Displacement.Coordinates.GetTile();
+		return TryGetBestFiringTileAt(targetTile, _target, ClosestFiringCost(targetTile), _isThisTurn, out _tile, out _attack);
 	}
 
 	public Tile GetBestFiringTile ( Entity _target, System.Func<Tile, int, int> _costOf, bool _isThisTurn = true )
@@ -934,17 +992,22 @@ public class EntityAIPlugin : EntityPlugin
 
 	private Tile GetBestFiringTileAt ( Tile _targetTile, Entity _target, System.Func<Tile, int, int> _costOf, bool _isThisTurn )
 	{
+		return TryGetBestFiringTileAt(_targetTile, _target, _costOf, _isThisTurn, out Tile tile, out _) ? tile : null;
+	}
+
+	private bool TryGetBestFiringTileAt ( Tile _targetTile, Entity _target, System.Func<Tile, int, int> _costOf, bool _isThisTurn, out Tile _tile, out EntityActionData _attack )
+	{
+		_tile = null;
+		_attack = null;
 		if (_targetTile == null)
-			return null;
+			return false;
 
 		Tile from = m_linkedEntity.Displacement.Coordinates.GetTile();
 		GridManager.Instance.BFS(from, -1, null, _isThisTurn);
 
-		Tile bestTile = null;
-		int bestCost = int.MaxValue;
-
 		foreach (System.Tuple<EntityActionData, string> pair in GetAvailableAttackAction(_ignoreRemainingTokens: true))
 		{
+			int bestCost = int.MaxValue;
 			AEntityAction rangeAction = TurnManager.Instance.GetAction(pair.Item1, m_linkedEntity.ID, pair.Item2, TurnManager.currentTick);
 			int maxRange = pair.Item1.GetMaxRange(rangeAction, m_linkedEntity, _target);
 			IEnumerable<Tile> candidates = m_linkedEntity.Equipment.CanCurveShot(rangeAction)
@@ -960,15 +1023,21 @@ public class EntityAIPlugin : EntityPlugin
 					continue;
 
 				int cost = _costOf(candidate, candidate.Distance);
-				if (cost >= bestCost || !CanFireAtTileFrom(candidate, _targetTile, _isThisTurn))
+				if (cost >= bestCost || !CanFireAtTileFrom(candidate, _targetTile, _isThisTurn, pair.Item1))
 					continue;
 
-				bestTile = candidate;
+				_tile = candidate;
 				bestCost = cost;
+			}
+
+			if (_tile != null)
+			{
+				_attack = pair.Item1;
+				return true;
 			}
 		}
 
-		return bestTile;
+		return false;
 	}
 
 	public void SetLeash ( Tile _center, int _radius )

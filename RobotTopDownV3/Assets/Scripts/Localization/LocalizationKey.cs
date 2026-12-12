@@ -1001,6 +1001,9 @@ public enum LocalizationKey
     effect_horde,
     effect_deathfireexplosion,
     effect_activateenergyshield,
+    log_aoe_mitigation,
+    action_lunge,
+    action_glaive_dash,
 }
 
 public static class LocalizationKeyExtensions
@@ -2009,6 +2012,9 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.effect_horde: return "effect/horde";
             case LocalizationKey.effect_deathfireexplosion: return "effect/deathfireexplosion";
             case LocalizationKey.effect_activateenergyshield: return "effect/activateenergyshield";
+            case LocalizationKey.log_aoe_mitigation: return "log/aoe_mitigation";
+            case LocalizationKey.action_lunge: return "action/lunge";
+            case LocalizationKey.action_glaive_dash: return "action/glaive_dash";
             default: return string.Empty;
         }
     }
