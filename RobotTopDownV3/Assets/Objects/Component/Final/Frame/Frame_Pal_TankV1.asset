@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e340e03f272314442a53b80f2350e240, type: 3}
   m_Name: Frame_Pal_TankV1
   m_EditorClassIdentifier: RTD::FrameEquipmentData
-  spreadsheetId: https://docs.google.com/spreadsheets/d/1AeQujaBf6YdyVQRD2gBNWazoosesi46DpAoY5b6hrt8/export?format=csv&gid=0
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw/export?format=csv&gid=0
   faction: 3
   icon: {fileID: -1360359492, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: TankV1
@@ -26,6 +26,7 @@ MonoBehaviour:
   requiresBlueprint: 1
   prefab: {fileID: 1662925485911320753, guid: 7ceb6e00f5b3233439b61d7a1b8ce1e0, type: 3}
   maxHealth: 150
+  energyCapacity: 300
   armouringSlotAvailable: 4
   occultorSlotAvailable: 2
   statBonuses: []

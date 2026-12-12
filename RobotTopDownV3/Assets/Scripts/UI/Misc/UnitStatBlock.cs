@@ -147,12 +147,11 @@ public class UnitStatBlock : MonoBehaviour
 		SetDelta(m_hpDeltaTMP, isPreview, maxHp - _data.GetMaxHealth(), false);
 		m_hpTooltip.Init(StatType.BaseHp.GetLocalizedTitle(), localization.Get(LocalizationKey.stat_tip_hp));
 
-		ReactorEquipmentData reactor = shownData.ReactorData;
-		bool hasCap = m_showEnergyCap && _areStatsVisible && reactor != null;
+		bool hasCap = m_showEnergyCap && _areStatsVisible && shownData.FrameData != null;
 		m_energyTMP.text = _areStatsVisible ? Mathf.RoundToInt(Value(shown, StatType.EnergyCost)).ToString() : "?";
 		m_energyCapTMP.gameObject.SetActive(hasCap);
 		if (hasCap)
-			m_energyCapTMP.text = "/ " + reactor.energyProduced;
+			m_energyCapTMP.text = "/ " + shownData.EnergyCapacity;
 		SetDelta(m_energyDeltaTMP, isPreview, Delta(shown, current, StatType.EnergyCost, 1f), true);
 		m_energyTooltip.Init(StatType.EnergyCost.GetLocalizedTitle(), localization.Get(LocalizationKey.stat_tip_energy));
 
@@ -161,10 +160,12 @@ public class UnitStatBlock : MonoBehaviour
 		m_visionTMP.text = membrane != null ? membrane.visionType.GetLocalizedTitle() : _areStatsVisible ? "-" : "?";
 		m_visionTooltip.Init(StatType.VisionType.GetLocalizedTitle(), membrane == null ? "" : VisionTip(membrane.visionType, shownData.GetVisionRange()));
 
-		string flank = MaxFlankRatio().ToPercentText();
-		SetCell(m_rangedAccuracy, StatType.DistanceAccuracy, string.Format(localization.Get(LocalizationKey.stat_tip_ranged_accuracy), flank), current, shown, _areStatsVisible, isPreview, animatesFills);
-		SetCell(m_rangedEvasion, StatType.DistanceEvasion, string.Format(localization.Get(LocalizationKey.stat_tip_ranged_evasion), GameConfig.current.game.entityCoverBonus.ToPercentText()), current, shown, _areStatsVisible, isPreview, animatesFills);
-		SetCell(m_meleeAccuracy, StatType.MeleeAccuracy, string.Format(localization.Get(LocalizationKey.stat_tip_melee_accuracy), flank), current, shown, _areStatsVisible, isPreview, animatesFills);
+		GameConfig.GameSettings game = GameConfig.current.game;
+		string flank = MaxOf(game.entityFlankRatio.Values).ToPercentText();
+		string baseChance = game.baseHitChance.ToPercentText();
+		SetCell(m_rangedAccuracy, StatType.DistanceAccuracy, string.Format(localization.Get(LocalizationKey.stat_tip_ranged_accuracy), flank, baseChance), current, shown, _areStatsVisible, isPreview, animatesFills);
+		SetCell(m_rangedEvasion, StatType.DistanceEvasion, string.Format(localization.Get(LocalizationKey.stat_tip_ranged_evasion), MaxOf(game.coverBonusPerGroundType.Values).ToPercentText()), current, shown, _areStatsVisible, isPreview, animatesFills);
+		SetCell(m_meleeAccuracy, StatType.MeleeAccuracy, string.Format(localization.Get(LocalizationKey.stat_tip_melee_accuracy), flank, baseChance), current, shown, _areStatsVisible, isPreview, animatesFills);
 		SetCell(m_meleeEvasion, StatType.MeleeEvasion, localization.Get(LocalizationKey.stat_tip_melee_evasion), current, shown, _areStatsVisible, isPreview, animatesFills);
 
 		StringBuilder stealthTip = new(localization.Get(LocalizationKey.stat_tip_stealth));
@@ -414,11 +415,11 @@ public class UnitStatBlock : MonoBehaviour
 		return string.Format(LocalizationManager.Instance.Get(key), _range);
 	}
 
-	private static float MaxFlankRatio ()
+	private static float MaxOf ( IEnumerable<float> _values )
 	{
 		float max = 0f;
-		foreach (float ratio in GameConfig.current.game.entityFlankRatio.Values)
-			max = Mathf.Max(max, ratio);
+		foreach (float value in _values)
+			max = Mathf.Max(max, value);
 		return max;
 	}
 

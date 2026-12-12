@@ -93,9 +93,9 @@ public class HangarEntityDisplay : MonoBehaviour
 		m_visionTMP.color = membrane == null ? m_valueColor : GameConfig.current.ui.GetVisionColor(membrane.visionType);
 
 		int energyUsed = _data.GetTotalEnergyUsed();
-		ReactorEquipmentData reactor = _data.ReactorData;
-		m_energyTMP.text = reactor == null ? energyUsed.ToString() : energyUsed + " / " + reactor.energyProduced;
-		m_energyTMP.color = reactor != null && energyUsed > reactor.energyProduced ? m_energyExceededColor : m_valueColor;
+		bool hasFrame = _data.FrameData != null;
+		m_energyTMP.text = hasFrame ? energyUsed + " / " + _data.EnergyCapacity : energyUsed.ToString();
+		m_energyTMP.color = hasFrame && energyUsed > _data.EnergyCapacity ? m_energyExceededColor : m_valueColor;
 	}
 
 	public void HideComponents ()

@@ -36,25 +36,37 @@ public static class EnemyUnitGenerator
 
 		public List<EntityEquipmentData> Armaments => slotComponents[c_armsSlot];
 		public bool IsComplete => frames.Count > 0 && reactors.Count > 0 && brains.Count > 0 && membranes.Count > 0 && Armaments.Count > 0;
-		public int MinimumUnitCost => frames.Min(data => data.energyCost) + brains.Min(data => data.energyCost)
+		public int MinimumUnitCost => frames.Min(data => data.energyCost) + reactors.Min(data => data.energyCost) + brains.Min(data => data.energyCost)
 			+ membranes.Min(data => data.energyCost) + Armaments.Min(data => data.energyCost);
 	}
 
 	private class MainComponents
 	{
 		public readonly FrameEquipmentData frame;
+		public readonly ReactorEquipmentData reactor;
 		public readonly BrainEquipmentData brain;
 		public readonly NeuronalMembraneEquipmentData membrane;
 		public readonly int[] slotCounts;
 		public readonly int fixedCost;
 
-		public MainComponents ( FrameEquipmentData _frame, BrainEquipmentData _brain, NeuronalMembraneEquipmentData _membrane )
+		public MainComponents ( FrameEquipmentData _frame, ReactorEquipmentData _reactor, BrainEquipmentData _brain, NeuronalMembraneEquipmentData _membrane )
 		{
 			frame = _frame;
+			reactor = _reactor;
 			brain = _brain;
 			membrane = _membrane;
 			slotCounts = new[] { _membrane.equipmentSlotAvailable, _frame.armouringSlotAvailable, _frame.occultorSlotAvailable, _brain.chipsetSlotAvailable };
-			fixedCost = _frame.energyCost + _brain.energyCost + _membrane.energyCost;
+			fixedCost = _frame.energyCost + _reactor.energyCost + _brain.energyCost + _membrane.energyCost;
+		}
+
+		public int GetEnergyCap ( int _maxEnergy )
+		{
+			return Mathf.Min(_maxEnergy, frame.energyCapacity);
+		}
+
+		public int GetUsableEnergy ( int _maxEnergy, int[] _maxSlotCosts )
+		{
+			return Mathf.Min(GetEnergyCap(_maxEnergy), GetCapacity(_maxSlotCosts));
 		}
 
 		public int GetCapacity ( int[] _maxSlotCosts )
@@ -145,17 +157,16 @@ public static class EnemyUnitGenerator
 
 	private static GeneratedUnitData GenerateUnit ( FactionPool _pool, int _maxEnergy, int _energyToExceed )
 	{
-		ReactorEquipmentData reactor = PickReactor(_pool, _maxEnergy);
-		int energyCap = Mathf.Min(_maxEnergy, reactor.energyProduced);
-		MainComponents main = PickMainComponents(_pool, energyCap, _energyToExceed);
+		MainComponents main = PickMainComponents(_pool, _maxEnergy, _energyToExceed);
 		if (main == null)
 			return null;
 
+		int energyCap = main.GetEnergyCap(_maxEnergy);
 		GeneratedUnitData unit = new()
 		{
 			displayName = GetDisplayName(_pool.faction, main.frame),
 			frame = main.frame.name,
-			reactor = reactor.name,
+			reactor = main.reactor.name,
 			brain = main.brain.name,
 			neuronalMembrane = main.membrane.name
 		};
@@ -190,29 +201,23 @@ public static class EnemyUnitGenerator
 		}
 	}
 
-	private static ReactorEquipmentData PickReactor ( FactionPool _pool, int _maxEnergy )
-	{
-		int bestUsableEnergy = _pool.reactors.Max(reactor => Mathf.Min(_maxEnergy, reactor.energyProduced));
-		return PickRandom(_pool.reactors.Where(reactor => Mathf.Min(_maxEnergy, reactor.energyProduced) == bestUsableEnergy).ToList());
-	}
-
-	private static MainComponents PickMainComponents ( FactionPool _pool, int _energyCap, int _energyToExceed )
+	private static MainComponents PickMainComponents ( FactionPool _pool, int _maxEnergy, int _energyToExceed )
 	{
 		int cheapestArmament = _pool.Armaments.Min(data => data.energyCost);
 		int[] maxSlotCosts = _pool.slotComponents.Select(components => components.Count == 0 ? 0 : components.Max(data => data.energyCost)).ToArray();
 		List<MainComponents> candidates = _pool.frames
-			.SelectMany(frame => _pool.brains.SelectMany(brain => _pool.membranes.Select(membrane => new MainComponents(frame, brain, membrane))))
-			.Where(main => main.slotCounts[c_armsSlot] > 0 && main.fixedCost + cheapestArmament <= _energyCap)
+			.SelectMany(frame => _pool.reactors.SelectMany(reactor => _pool.brains.SelectMany(brain => _pool.membranes.Select(membrane => new MainComponents(frame, reactor, brain, membrane)))))
+			.Where(main => main.slotCounts[c_armsSlot] > 0 && main.fixedCost + cheapestArmament <= main.GetEnergyCap(_maxEnergy))
 			.ToList();
 		if (candidates.Count == 0)
 			return null;
 
-		List<MainComponents> bigEnough = candidates.Where(main => Mathf.Min(_energyCap, main.GetCapacity(maxSlotCosts)) > _energyToExceed).ToList();
+		List<MainComponents> bigEnough = candidates.Where(main => main.GetUsableEnergy(_maxEnergy, maxSlotCosts) > _energyToExceed).ToList();
 		if (bigEnough.Count > 0)
 			return PickRandom(bigEnough);
 
-		int bestCapacity = candidates.Max(main => main.GetCapacity(maxSlotCosts));
-		return PickRandom(candidates.Where(main => main.GetCapacity(maxSlotCosts) == bestCapacity).ToList());
+		int bestUsableEnergy = candidates.Max(main => main.GetUsableEnergy(_maxEnergy, maxSlotCosts));
+		return PickRandom(candidates.Where(main => main.GetUsableEnergy(_maxEnergy, maxSlotCosts) == bestUsableEnergy).ToList());
 	}
 
 	private static List<FactionPool> BuildPools ()

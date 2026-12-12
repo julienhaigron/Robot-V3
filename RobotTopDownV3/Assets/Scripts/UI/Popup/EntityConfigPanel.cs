@@ -306,11 +306,11 @@ public class EntityConfigPanel : AUIPanel
 		AddMainComponentProblem(problems, m_entityData.neuronalMembrane, EntityEquipmentData.EquipmentType.NeuronalMembrane);
 		AddMainComponentProblem(problems, m_entityData.brain, EntityEquipmentData.EquipmentType.Brain);
 
-		if (problems.Count == 0 && m_entityData.ReactorData != null)
+		if (problems.Count == 0)
 		{
 			int energyUsed = m_entityData.GetTotalEnergyUsed();
-			if (energyUsed > m_entityData.ReactorData.energyProduced)
-				problems.Add(string.Format(LocalizationManager.Instance.Get(LocalizationKey.entity_config_energy_exceeded), energyUsed, m_entityData.ReactorData.energyProduced));
+			if (energyUsed > m_entityData.EnergyCapacity)
+				problems.Add(string.Format(LocalizationManager.Instance.Get(LocalizationKey.entity_config_energy_exceeded), energyUsed, m_entityData.EnergyCapacity));
 		}
 
 		return problems;

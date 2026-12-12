@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4eb1c374dfb5c8d42891de9c422c2eb2, type: 3}
   m_Name: Occ_Pal_Optic
   m_EditorClassIdentifier: RTD::OccultorEquipmentData
-  spreadsheetId: https://docs.google.com/spreadsheets/d/1AeQujaBf6YdyVQRD2gBNWazoosesi46DpAoY5b6hrt8/export?format=csv&gid=1085589491
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw/export?format=csv&gid=1085589491
   faction: 3
   icon: {fileID: 1771874642, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Optic Occ

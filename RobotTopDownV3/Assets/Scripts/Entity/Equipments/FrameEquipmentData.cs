@@ -13,6 +13,8 @@ public class FrameEquipmentData : EntityEquipmentData
 
 	[BoxGroup(GroupID = "Stat"), Parsing("HP")]
 	public int maxHealth;
+	[BoxGroup(GroupID = "Stat"), Parsing("Energy Capacity")]
+	public int energyCapacity;
 	[BoxGroup(GroupID = "Stat"), Parsing("Armouring Slot")]
 	public int armouringSlotAvailable = 2;
 	[BoxGroup(GroupID = "Stat"), Parsing("Occultor Slot")]
@@ -26,6 +28,7 @@ public class FrameEquipmentData : EntityEquipmentData
 	{
 		List<StatDescription> description = base.GetDesciption().ToList();
 		description.Add(new() { ID = SecondaryStat.StatType.BaseHp, floatValue = maxHealth, stringValue = maxHealth.ToString() });
+		description.Add(new() { ID = SecondaryStat.StatType.EnergyProduced, floatValue = energyCapacity, stringValue = energyCapacity.ToString() });
 		description.Add(new() { ID = SecondaryStat.StatType.ArmourySlot, floatValue = armouringSlotAvailable, stringValue = null });
 		description.Add(new() { ID = SecondaryStat.StatType.OccultorSlot, floatValue = occultorSlotAvailable, stringValue = null });
 		foreach (SecondaryStat bonus in statBonuses)
@@ -67,6 +70,7 @@ public class EntitySavedData : INetworkSerializable
 	public ReactorEquipmentData ReactorData => reactor == null ? null : reactor.GetData<ReactorEquipmentData>();
 	public NeuronalMembraneEquipmentData NeuronalMembraneData => neuronalMembrane == null ? null : neuronalMembrane.GetData<NeuronalMembraneEquipmentData>();
 	public BrainEquipmentData BrainData => brain == null ? null : brain.GetData<BrainEquipmentData>();
+	public int EnergyCapacity => FrameData == null ? 0 : FrameData.energyCapacity;
 
 	public EntitySavedData ShallowCopy () => (EntitySavedData)MemberwiseClone();
 
@@ -164,13 +168,7 @@ public class EntitySavedData : INetworkSerializable
 			|| isRepairing)
 			return false;
 
-		int remainingEnergy = ReactorData.energyProduced;
-		remainingEnergy -= GetTotalEnergyUsed();
-
-		if (remainingEnergy < 0)
-			return false;
-
-		return true;
+		return GetTotalEnergyUsed() <= EnergyCapacity;
 	}
 
 	public bool IsDamaged ()
@@ -212,6 +210,7 @@ public class EntitySavedData : INetworkSerializable
 			return totalEnergyUsed;
 
 		totalEnergyUsed += FrameData.energyCost;
+		totalEnergyUsed += ReactorData.energyCost;
 		totalEnergyUsed += BrainData.energyCost;
 		totalEnergyUsed += NeuronalMembraneData.energyCost;
 

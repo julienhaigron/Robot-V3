@@ -291,7 +291,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 		_singleAttackInfo.curveTileID = curveTile == null ? -1 : curveTile.coordinates.ID;
 
-		bool isThereCoverBetween = GridManager.Instance.IsThereCoverBeween(strikeTile, targetTile, out _coverTile, curveTile);
+		bool isThereCoverBetween = GridManager.Instance.IsThereCoverBeween(strikeTile, targetTile, out _coverTile, out float coverRatio, curveTile);
 		string coverName = isThereCoverBetween ? _coverTile.GroundType.GetLocalizedCoverName() : null;
 
 		NeuronalMembraneEquipmentData.VisionTypes seenWith = GridManager.Instance.GetBestVisionOf(m_linkedEntity.OwnerID, targetTile);
@@ -310,31 +310,33 @@ public class EntityEquipmentPlugin : EntityPlugin
 		float evationRatio = _attackAction.Data.type == EntityActionData.ActionType.DistanceAttack
 				? _targetEntity.Data.BrainData.distanceEvasion + _targetEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.DistanceEvasion)
 				: _targetEntity.Data.BrainData.meleeEvasion + _targetEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.MeleeEvasion);
-		float coverRatio = isThereCoverBetween ? GameConfig.current.game.entityCoverBonus : 0f;
 		float targetEvasionScore = targetCamo + evationRatio + coverRatio;
 
+		float baseChance = GameConfig.current.game.baseHitChance;
 		float userAim = GetAimScore(_attackAction);
 		Tile.TileDirectionType side = GridManager.Instance.GetHitTileSide(m_linkedEntity, _targetEntity, targetTile, _singleAttackInfo.ShotOrigin);
 		float flankBonus = GameConfig.current.game.entityFlankRatio[side]
 			+ (side == Tile.TileDirectionType.Front ? 0f : m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.FlankBonus, _attackAction));
 		float modAction = m_linkedEntity.PreviousActionAttackModificator;
 
-		float userHitScore = userAim + flankBonus + modAction + perception;
+		float userHitScore = baseChance + userAim + flankBonus + modAction + perception;
 
 		float finalScore = userHitScore - targetEvasionScore;
+		float hitChance = BoundHitChance(finalScore);
 
 		float roll = Random.Range(0f, 1f);
-		bool isAttackSuccessful = finalScore >= 1f || finalScore >= roll;
+		bool isAttackSuccessful = roll < hitChance;
 
-		if (isAttackSuccessful || !isThereCoverBetween || roll < (1-GameConfig.current.game.entityCoverBonus))
+		if (isAttackSuccessful || !isThereCoverBetween || roll < 1f - coverRatio)
 			_coverTile = null;
 
 		LocalizationManager localization = LocalizationManager.Instance;
-		LogCard card = LogCard.Roll(LogCard.Kind.HitRoll, LocalizationKey.log_card_hit_roll, m_linkedEntity.Data.name, _targetEntity.Data.name, finalScore, roll, isAttackSuccessful
+		LogCard card = LogCard.Roll(LogCard.Kind.HitRoll, LocalizationKey.log_card_hit_roll, m_linkedEntity.Data.name, _targetEntity.Data.name, hitChance, roll, isAttackSuccessful
 			, LocalizationKey.log_card_hit, LocalizationKey.log_card_miss);
-		card.equation = string.Format(localization.Get(LocalizationKey.log_card_hit_equation), userHitScore.ToPercentText(), targetEvasionScore.ToPercentText(), Mathf.Clamp01(finalScore).ToPercentText());
+		card.equation = string.Format(localization.Get(LocalizationKey.log_card_hit_equation), userHitScore.ToPercentText(), targetEvasionScore.ToPercentText(), finalScore.ToPercentText());
 
 		LogCard.Column attack = card.AddColumn(LogCard.ColumnKind.Attack, LocalizationKey.log_card_attack, userHitScore);
+		attack.Add(LocalizationKey.log_card_base_chance, baseChance);
 		attack.Add(LocalizationKey.log_card_accuracy, userAim);
 		attack.Add(string.Format(localization.Get(LocalizationKey.log_card_flank), side.GetLocalizedTitle()), flankBonus);
 		attack.Add(LocalizationKey.log_card_previous_action, modAction);
@@ -431,6 +433,12 @@ public class EntityEquipmentPlugin : EntityPlugin
 		return strongest;
 	}
 
+	private static float BoundHitChance ( float _score )
+	{
+		Vector2 bounds = GameConfig.current.game.hitChanceBounds;
+		return Mathf.Clamp(_score, bounds.x, bounds.y);
+	}
+
 	private float GetAimScore ( AttackAction _attackAction )
 	{
 		return _attackAction.Data.type == EntityActionData.ActionType.DistanceAttack
@@ -456,17 +464,20 @@ public class EntityEquipmentPlugin : EntityPlugin
 			_coverTile = null;
 		}
 
+		float baseChance = GameConfig.current.game.baseHitChance;
 		float userAim = GetAimScore(_attackAction);
 		float modAction = m_linkedEntity.PreviousActionAttackModificator;
 		float demolisherBonus = isSabotagePoint && m_linkedEntity.MatchRole == Entity.MatchRoleType.Demolisher ? GameConfig.current.game.demolisherSabotageHitBonus : 0f;
-		float finalScore = userAim + modAction + demolisherBonus;
+		float finalScore = baseChance + userAim + modAction + demolisherBonus;
+		float hitChance = BoundHitChance(finalScore);
 
 		float roll = Random.Range(0f, 1f);
-		bool isAttackSuccessful = finalScore >= 1f || finalScore >= roll;
+		bool isAttackSuccessful = roll < hitChance;
 
-		LogCard card = LogCard.Roll(LogCard.Kind.HitRoll, LocalizationKey.log_card_hit_roll, m_linkedEntity.Data.name, pointName, finalScore, roll, isAttackSuccessful
+		LogCard card = LogCard.Roll(LogCard.Kind.HitRoll, LocalizationKey.log_card_hit_roll, m_linkedEntity.Data.name, pointName, hitChance, roll, isAttackSuccessful
 			, LocalizationKey.log_card_hit, LocalizationKey.log_card_miss);
 		LogCard.Column attack = card.AddColumn(LogCard.ColumnKind.Attack, LocalizationKey.log_card_attack, finalScore);
+		attack.Add(LocalizationKey.log_card_base_chance, baseChance);
 		attack.Add(LocalizationKey.log_card_accuracy, userAim);
 		attack.Add(LocalizationKey.log_card_previous_action, modAction);
 		attack.Add(LocalizationKey.log_card_demolisher, demolisherBonus);

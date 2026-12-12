@@ -558,7 +558,7 @@ public class ComponentTestLabLayout
 	{
 		return _components.OfType<ReactorEquipmentData>()
 			.OrderBy(reactor => reactor.faction == EntityEquipmentData.EntityFaction.Starting ? 0 : 1)
-			.ThenByDescending(reactor => reactor.energyProduced)
+			.ThenBy(reactor => reactor.energyCost)
 			.ThenBy(reactor => reactor.name, StringComparer.Ordinal)
 			.FirstOrDefault();
 	}

@@ -58,8 +58,9 @@ public partial class GameConfig : ScriptableObject
 		public float cameraPanSpeed = .05f;
 
 		[Title("Entity")]
+		[Range(0f, 1f)] public float baseHitChance = .4f;
+		[MinMaxSlider(0f, 1f, true)] public Vector2 hitChanceBounds = new(.05f, .95f);
 		public SerializableDictionary<Tile.TileDirectionType, float> entityFlankRatio = new();
-		public float entityCoverBonus = .2f;
 		public SerializableDictionary<TileGroundType, float> coverBonusPerGroundType;
 		//public int SerializableDictionary<EntityActionData., > maxSlotAmountPerType
 		public SerializableDictionary<NeuronalMembraneEquipmentData.VisionTypes, int> rangePerVisionType;
@@ -205,10 +206,10 @@ public partial class GameConfig : ScriptableObject
 	public class Parsing
 	{
 		public SerializableDictionary<string, AParsableScriptableObject> baseParsableScriptablePerType = new();
-		public string componentsSpreadSheetID = "1AeQujaBf6YdyVQRD2gBNWazoosesi46DpAoY5b6hrt8";
+		public string componentsSpreadSheetID = "1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw";
 		public SerializableDictionary<EntityEquipmentData.EquipmentType, string> componentGUIDPerPage;
-		public string unitSpreadSheetID = "1PpT7zhUyvnxNfQoW6Z8a4ntcJ83OzwLOVkCfgDB5bX0";
-		public string actionSpreadSheetID = "1quAn64T5zuE6npFmDzjOhNFFvw4UJaXSoWxX-uvy3gI";
+		public string unitSpreadSheetID = "1VPTLW1OzGi5roeEoKv5m_Snyd7L1KLC6NpavAElOX9g";
+		public string actionSpreadSheetID = "1gWB84SxvMiAjTSE5vd_Hw6hnH3x50StHQw8tKQ9_fi8";
 		public SerializableDictionary<EntityActionData.ActionType, string> actionGUIDPerPage;
 	}
 

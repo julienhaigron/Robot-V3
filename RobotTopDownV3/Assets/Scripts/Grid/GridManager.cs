@@ -1099,19 +1099,18 @@ public class GridManager : Singleton<GridManager>
 		return Vector2.Distance(_point, _start + segment * t);
 	}
 
-	public bool IsThereCoverBeween ( Tile _from, Tile _to, out Tile _cover, Tile _curveTile = null )
+	public bool IsThereCoverBeween ( Tile _from, Tile _to, out Tile _cover, out float _coverBonus, Tile _curveTile = null )
 	{
 		_cover = null;
-		float highestCoverValue = -1;
+		_coverBonus = 0f;
 
 		foreach (Tile tile in GetShotPath(_from, _to, _curveTile))
 		{
-			if (tile.Wall == null || tile.Wall.RegisteredHealth <= 0 || !GameConfig.current.game.coverBonusPerGroundType.TryGetValue(tile.GroundType, out float coverValue))
+			if (tile.Wall == null || tile.Wall.RegisteredHealth <= 0 || !GameConfig.current.game.coverBonusPerGroundType.TryGetValue(tile.GroundType, out float coverValue) || coverValue <= _coverBonus)
 				continue;
 
-			highestCoverValue = Mathf.Max(highestCoverValue, coverValue);
-			if (_cover == null || UnityEngine.Random.Range(0f, 1f) >= highestCoverValue / coverValue)
-				_cover = tile;
+			_cover = tile;
+			_coverBonus = coverValue;
 		}
 
 		return _cover != null;

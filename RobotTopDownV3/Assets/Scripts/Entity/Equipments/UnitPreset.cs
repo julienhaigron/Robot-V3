@@ -41,26 +41,13 @@ public class UnitPreset : AParsableScriptableObject
     [Button]
     private void RefreshTotalEnergyCostRemaining ()
 	{
-        if(reactor != null)
-            m_totalEnergyCostRemaining = reactor.energyProduced;
-        if(frame != null)
-            m_totalEnergyCostRemaining -= frame.energyCost;
-        if(brain != null)
-            m_totalEnergyCostRemaining -= brain.energyCost;
-        if(neuronalMembrane != null)
-            m_totalEnergyCostRemaining -= neuronalMembrane.energyCost;
-        foreach (EntityEquipmentData equipment in arms)
-            m_totalEnergyCostRemaining -= equipment.energyCost;
-        foreach (EntityEquipmentData equipment in auxiliary)
-            m_totalEnergyCostRemaining -= equipment.energyCost;
-        foreach (EntityEquipmentData equipment in chipsets)
-            m_totalEnergyCostRemaining -= equipment.energyCost;
+        m_totalEnergyCostRemaining = (frame != null ? frame.energyCapacity : 0) - GetEnergyCost();
     }
 
     public int GetEnergyCost ()
 	{
         int energyCost = 0;
-        foreach (EntityEquipmentData component in new EntityEquipmentData[] { frame, brain, neuronalMembrane })
+        foreach (EntityEquipmentData component in new EntityEquipmentData[] { frame, reactor, brain, neuronalMembrane })
             if (component != null)
                 energyCost += component.energyCost;
 

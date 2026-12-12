@@ -31,6 +31,8 @@ MonoBehaviour:
     cameraZoomSpeed: 5
     cameraZoomBounds: {x: -5, y: 10.5}
     cameraPanSpeed: 0.05
+    baseHitChance: 0.4
+    hitChanceBounds: {x: 0.05, y: 0.95}
     entityFlankRatio:
       keys: 00000000010000000200000003000000
       values:
@@ -38,7 +40,6 @@ MonoBehaviour:
       - 0.1
       - 0.2
       - 0.4
-    entityCoverBonus: 0.2
     coverBonusPerGroundType:
       keys: 060000000a0000000b000000
       values:
@@ -154,7 +155,7 @@ MonoBehaviour:
     baseParsableScriptablePerType:
       keys: []
       values: []
-    componentsSpreadSheetID: 1AeQujaBf6YdyVQRD2gBNWazoosesi46DpAoY5b6hrt8
+    componentsSpreadSheetID: 1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw
     componentGUIDPerPage:
       keys: 000000000100000002000000030000000400000005000000060000000700000008000000
       values:
@@ -167,8 +168,8 @@ MonoBehaviour:
       - 1532817546
       - 286759946
       - 1887781930
-    unitSpreadSheetID: 1PpT7zhUyvnxNfQoW6Z8a4ntcJ83OzwLOVkCfgDB5bX0
-    actionSpreadSheetID: 1quAn64T5zuE6npFmDzjOhNFFvw4UJaXSoWxX-uvy3gI
+    unitSpreadSheetID: 1VPTLW1OzGi5roeEoKv5m_Snyd7L1KLC6NpavAElOX9g
+    actionSpreadSheetID: 1gWB84SxvMiAjTSE5vd_Hw6hnH3x50StHQw8tKQ9_fi8
     actionGUIDPerPage:
       keys: 00000000010000000200000003000000
       values:

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0bd4350348c78f4e89080417667cc11, type: 3}
   m_Name: Cummy Radar
   m_EditorClassIdentifier: RTD::UnitPreset
-  spreadsheetId: https://docs.google.com/spreadsheets/d/1PpT7zhUyvnxNfQoW6Z8a4ntcJ83OzwLOVkCfgDB5bX0/export?format=csv&gid=0
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1VPTLW1OzGi5roeEoKv5m_Snyd7L1KLC6NpavAElOX9g/export?format=csv&gid=0
   displayName: Cummy Radar
   frame: {fileID: 11400000, guid: 73df68e9701d6e641a10d6a53bf449f7, type: 2}
   reactor: {fileID: 11400000, guid: 3ac6affda30deee4e8b82cd8c469bd25, type: 2}

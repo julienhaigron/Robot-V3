@@ -496,8 +496,8 @@ MonoBehaviour:
     - "Co\xFBt en \xE9nergie"
   - key: stat/energy_produced
     values:
-    - Energy Produced
-    - "\xC9nergie produite"
+    - Energy Capacity
+    - "Capacit\xE9 d'\xE9nergie"
   - key: stat/base_damage
     values:
     - Base damage
@@ -2719,9 +2719,9 @@ MonoBehaviour:
     - "Points de structure de l'unit\xE9. \xC0 0, elle est d\xE9truite."
   - key: stat_tip/energy
     values:
-    - Sum of the components' energy costs. It must stay within the reactor's output.
+    - Sum of the components' energy costs. It must stay within the frame's energy capacity.
     - "Somme des co\xFBts en \xE9nergie des composants. Elle doit rester sous la
-      production du r\xE9acteur."
+      capacit\xE9 d'\xE9nergie du ch\xE2ssis."
   - key: stat_tip/vision_optic
     values:
     - Sees units in full, up to {0} tiles. Walls and smoke block it.
@@ -2740,18 +2740,21 @@ MonoBehaviour:
       des \xE9chos."
   - key: stat_tip/ranged_accuracy
     values:
-    - Chance to hit with shots, before the target's evasion. Flank bonus up to +{0}.
-    - "Chance de toucher en tir, avant l'esquive de la cible. Bonus de flanc jusqu'\xE0
-      +{0}."
+    - Added to the base hit chance ({1}) for shots, before the target's evasion. Flank
+      bonus up to +{0}.
+    - "S'ajoute \xE0 la chance de base ({1}) en tir, avant l'esquive de la cible. Bonus
+      de flanc jusqu'\xE0 +{0}."
   - key: stat_tip/melee_accuracy
     values:
-    - Chance to hit in melee, before the target's evasion. Flank bonus up to +{0}.
-    - "Chance de toucher en m\xEAl\xE9e, avant l'esquive de la cible. Bonus de flanc
-      jusqu'\xE0 +{0}."
+    - Added to the base hit chance ({1}) in melee, before the target's evasion. Flank
+      bonus up to +{0}.
+    - "S'ajoute \xE0 la chance de base ({1}) en m\xEAl\xE9e, avant l'esquive de la cible.
+      Bonus de flanc jusqu'\xE0 +{0}."
   - key: stat_tip/ranged_evasion
     values:
-    - Taken off the hit chance of enemy shots. Cover adds {0}.
-    - "Retir\xE9e \xE0 la chance de toucher des tirs ennemis. Un couvert ajoute {0}."
+    - Taken off the hit chance of enemy shots. Cover adds up to {0}.
+    - "Retir\xE9e \xE0 la chance de toucher des tirs ennemis. Un couvert ajoute jusqu'\xE0
+      {0}."
   - key: stat_tip/melee_evasion
     values:
     - Taken off the hit chance of enemy melee attacks.
@@ -2999,8 +3002,8 @@ MonoBehaviour:
     - "R\xE9sistance de la cible"
   - key: log_card/hit_equation
     values:
-    - Hit chance {0} - {1} = {2}
-    - Chance de toucher {0} - {1} = {2}
+    - Hit score {0} - {1} = {2}
+    - Score de touche {0} - {1} = {2}
   - key: log_card/chance
     values:
     - Chance {0}

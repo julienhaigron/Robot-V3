@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e73bc741ebbdc840b41c9a3b0e4d4b6, type: 3}
   m_Name: NeurInt_Pal_Optic
   m_EditorClassIdentifier: RTD::NeuronalMembraneEquipmentData
-  spreadsheetId: https://docs.google.com/spreadsheets/d/1AeQujaBf6YdyVQRD2gBNWazoosesi46DpAoY5b6hrt8/export?format=csv&gid=916485654
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw/export?format=csv&gid=916485654
   faction: 3
   icon: {fileID: 137580740, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Optic

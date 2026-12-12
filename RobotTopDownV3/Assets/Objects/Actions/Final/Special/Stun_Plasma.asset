@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a743e40aeafc0445b10e59cec8dfa98, type: 3}
   m_Name: Stun_Plasma
   m_EditorClassIdentifier: RTD::EntityActionData
-  spreadsheetId: https://docs.google.com/spreadsheets/d/1quAn64T5zuE6npFmDzjOhNFFvw4UJaXSoWxX-uvy3gI/export?format=csv&gid=1776854952
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1gWB84SxvMiAjTSE5vd_Hw6hnH3x50StHQw8tKQ9_fi8/export?format=csv&gid=1776854952
   displayName: Stun_Plasma
   enumID: 44
   icon: {fileID: 21300000, guid: 470b384d4e5355f43a214c6995681751, type: 3}

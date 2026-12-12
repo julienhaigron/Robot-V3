@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a743e40aeafc0445b10e59cec8dfa98, type: 3}
   m_Name: Activate_Energy_Shield
   m_EditorClassIdentifier: RTD::EntityActionData
-  spreadsheetId: https://docs.google.com/spreadsheets/d/1quAn64T5zuE6npFmDzjOhNFFvw4UJaXSoWxX-uvy3gI/export?format=csv&gid=1776854952
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1gWB84SxvMiAjTSE5vd_Hw6hnH3x50StHQw8tKQ9_fi8/export?format=csv&gid=1776854952
   displayName: "Bouclier \xE9nerg\xE9tique"
   enumID: 63
   icon: {fileID: 21300000, guid: bc8f395fbbcd7624c9a136ad3035aa14, type: 3}

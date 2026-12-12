@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a743e40aeafc0445b10e59cec8dfa98, type: 3}
   m_Name: Perforate
   m_EditorClassIdentifier: RTD::EntityActionData
-  spreadsheetId: https://docs.google.com/spreadsheets/d/1quAn64T5zuE6npFmDzjOhNFFvw4UJaXSoWxX-uvy3gI/export?format=csv&gid=709140422
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1gWB84SxvMiAjTSE5vd_Hw6hnH3x50StHQw8tKQ9_fi8/export?format=csv&gid=709140422
   displayName: Perforate
   enumID: 7
   icon: {fileID: 21300000, guid: c756b03adf260e044b64fe75bb9664f0, type: 3}

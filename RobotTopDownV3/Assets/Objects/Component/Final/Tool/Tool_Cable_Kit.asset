@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3be6976ce71a11d45bc16b9a311a29a7, type: 3}
   m_Name: Tool_Cable_Kit
   m_EditorClassIdentifier: RTD::ToolEquipmentData
-  spreadsheetId: https://docs.google.com/spreadsheets/d/1AeQujaBf6YdyVQRD2gBNWazoosesi46DpAoY5b6hrt8/export?format=csv&gid=1532817546
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw/export?format=csv&gid=1532817546
   faction: 4
   icon: {fileID: -1629911396, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Cable kit
