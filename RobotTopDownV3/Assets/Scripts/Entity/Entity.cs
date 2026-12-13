@@ -95,6 +95,9 @@ public class Entity : MonoBehaviour
 
 	private bool m_isVisible = false;
 	public bool IsVisible => m_isVisible;
+	private bool m_isVisibilityApplied = false;
+	private int m_heatTick = -1;
+	public bool IsHot => TurnManager.Instance != null && TurnManager.Instance.IsWithinLastTicks(m_heatTick, GameConfig.current.game.heatDuration);
 	private NeuronalMembraneEquipmentData.VisionTypes m_howIsUnitVisible = NeuronalMembraneEquipmentData.VisionTypes.Radar;
 	public NeuronalMembraneEquipmentData.VisionTypes HowIsUnitVisible => m_howIsUnitVisible;
 	public bool IsShownToLocalPlayer => IsAlliedTo(GameManager.Instance.PlayerID)
@@ -318,6 +321,12 @@ public class Entity : MonoBehaviour
 
 		m_state = _state;
 		onStartPerformAction?.Invoke(_action);
+
+		if (_action.Data.HeatsItsUnit && TurnManager.Instance != null && GridManager.Instance != null)
+		{
+			m_heatTick = TurnManager.Instance.CurrentAbsoluteTick;
+			GridManager.Instance.RefreshDetections();
+		}
 	}
 
 	public void StartActionTick ( AEntityAction _action )
@@ -443,14 +452,18 @@ public class Entity : MonoBehaviour
 	public void SetVisibility ( bool _isVisible, NeuronalMembraneEquipmentData.VisionTypes _visionType )
 	{
 		bool wasVisible = m_isVisible;
-		m_isVisible = _isVisible;
-		if (_isVisible)
-			m_howIsUnitVisible = _visionType;
-		m_ui.gameObject.SetActive(m_isVisible && (int)m_howIsUnitVisible < (int)NeuronalMembraneEquipmentData.VisionTypes.Radar);
-		if (m_isVisible)
-			m_skin.Show(m_howIsUnitVisible);
-		else
-			m_skin.Hide();
+		if (!m_isVisibilityApplied || _isVisible != m_isVisible || (_isVisible && _visionType != m_howIsUnitVisible))
+		{
+			m_isVisibilityApplied = true;
+			m_isVisible = _isVisible;
+			if (_isVisible)
+				m_howIsUnitVisible = _visionType;
+			m_ui.ShowDetection(m_isVisible, m_howIsUnitVisible);
+			if (m_isVisible)
+				m_skin.Show(m_howIsUnitVisible);
+			else
+				m_skin.Hide();
+		}
 
 		LastSeenMarkers.Instance.OnVisibilityChanged(this, wasVisible);
 	}

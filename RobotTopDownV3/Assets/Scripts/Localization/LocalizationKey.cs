@@ -1004,6 +1004,10 @@ public enum LocalizationKey
     log_aoe_mitigation,
     action_lunge,
     action_glaive_dash,
+    log_card_radar_target,
+    log_card_not_detected,
+    log_target_not_detected,
+    log_card_detection,
 }
 
 public static class LocalizationKeyExtensions
@@ -2015,6 +2019,10 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.log_aoe_mitigation: return "log/aoe_mitigation";
             case LocalizationKey.action_lunge: return "action/lunge";
             case LocalizationKey.action_glaive_dash: return "action/glaive_dash";
+            case LocalizationKey.log_card_radar_target: return "log_card/radar_target";
+            case LocalizationKey.log_card_not_detected: return "log_card/not_detected";
+            case LocalizationKey.log_target_not_detected: return "log/target_not_detected";
+            case LocalizationKey.log_card_detection: return "log_card/detection";
             default: return string.Empty;
         }
     }

@@ -175,9 +175,10 @@ public class EntityAIPlugin : EntityPlugin
 
 		bool isExecutingOrders = _recordedAction.entityState == Entity.EntityState.NoAIChange || isFleeing;
 		bool needsTarget = _recordedAction.action.Data.DoesResolveItsOwnTarget();
+		string failureReason = null;
 		if (needsTarget)
 		{
-			if (TryResolveEntityTarget(_recordedAction, ref resultInfo, out string failureReason))
+			if (TryResolveEntityTarget(_recordedAction, ref resultInfo, out failureReason))
 				return resultInfo;
 
 			if (isExecutingOrders)
@@ -202,8 +203,7 @@ public class EntityAIPlugin : EntityPlugin
 		EntityActionData.MainActionType currentActionMainType = _recordedAction.action.Data.GetMainActionType();
 
 		Entity committedTarget = GetCommittedTarget();
-		if (committedTarget != null && (!CanEngageATarget()
-			|| (!IsInVisionRange(committedTarget) && !TryGetLastKnownTileOf(committedTarget, out Tile _))))
+		if (committedTarget != null && (!CanEngageATarget() || IsTrailCold(committedTarget)))
 			committedTarget = CommitTo(null);
 
 		if (committedTarget == null && hasEnemyInVisionRange && CanEngageATarget())
@@ -223,7 +223,7 @@ public class EntityAIPlugin : EntityPlugin
 		{
 			if (!TryReplaceActionWithAttack(_recordedAction, enemies, attackEnumID, equipmentID
 				, "Has enemy in range, action replaced with " + attackEnumID, ref resultInfo))
-				return resultInfo;
+				return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
 		}
 		else if (canMove && !isTargetVisible && !keepsPlannedMovement && committedTarget != null
 			&& TryGetLastKnownTileOf(committedTarget, out Tile lastKnownTargetTile) && IsWithinLeash(lastKnownTargetTile))
@@ -273,11 +273,11 @@ public class EntityAIPlugin : EntityPlugin
 					if (firingTile == null)
 					{
 						if (HasLeash)
-							return resultInfo;
+							return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
 
 						firingTile = GetClosestFreeNeighborOf(targetTile, true);
 						if (firingTile == null)
-							return resultInfo;
+							return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
 					}
 
 					List<int> tileIDs = new();
@@ -285,7 +285,7 @@ public class EntityAIPlugin : EntityPlugin
 					{
 						List<Tile> pathToFiringTile = GridManager.Instance.GetPath(from, firingTile, true, _movingEntity: m_linkedEntity, _canTraverseAllies: true);
 						if (pathToFiringTile == null || pathToFiringTile.Count < 2)
-							return resultInfo;
+							return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
 
 						pathToFiringTile.Reverse();
 						for (int i = 0; i < movementAction.movementSpeed && i + 1 < pathToFiringTile.Count; i++)
@@ -332,10 +332,15 @@ public class EntityAIPlugin : EntityPlugin
 			resultInfo.ReplaceAction(GetWaitActionFor(_recordedAction), "Unit cannot move", _keepsFacingOrder: true);
 		}
 
-		if (needsTarget && resultInfo.replacedAction == _recordedAction.action)
-			resultInfo.ReplaceAction(GetWaitActionFor(_recordedAction), "No target in reach for " + _recordedAction.type);
+		return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
+	}
 
-		return resultInfo;
+	private CheckActionResultInfo WaitIfStillUntargeted ( TurnManager.RecordedAction _recordedAction, CheckActionResultInfo _resultInfo, string _failureReason )
+	{
+		if (_recordedAction.action.Data.DoesResolveItsOwnTarget() && _resultInfo.replacedAction == _recordedAction.action)
+			_resultInfo.ReplaceAction(GetWaitActionFor(_recordedAction), _failureReason ?? "No target in reach for " + _recordedAction.type);
+
+		return _resultInfo;
 	}
 
 	public void SetTeamTactics ( MatchStrategy _strategy, Entity _focus, Tile _orderDestination )
@@ -465,9 +470,10 @@ public class EntityAIPlugin : EntityPlugin
 		for (int i = 0; i < maxAmount; i++)
 		{
 			Entity target = m_lastEntitiesTargeted[i % m_lastEntitiesTargeted.Count];
+			Tile targetTile = GetAimTileOf(target);
 			targetTilesID[i] = shouldAddTileInDirectionToTarget
-				? from.GetNeighbor((HexDirection)GridManager.Instance.GetClosestOrientation(from, target.Displacement.Coordinates.GetTile())).coordinates.ID
-				: target.Displacement.Coordinates.ID;
+				? from.GetNeighbor((HexDirection)GridManager.Instance.GetClosestOrientation(from, targetTile)).coordinates.ID
+				: targetTile.coordinates.ID;
 			targetEntitiesID[i] = target.ID;
 		}
 
@@ -514,17 +520,12 @@ public class EntityAIPlugin : EntityPlugin
 
 			HashSet<Tile> tilesInRange = m_linkedEntity.Equipment.GetTilesInWeaponRange(relatedAction, _isThisTurn, _from, _orientation, true).ToHashSet();
 			List<Entity> enemiesInCone = new();
-			foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
+			foreach (Entity entity in GetLivingEnemies())
 			{
-				foreach (Entity entity in anchor.Entities)
-				{
-					if (entity == m_linkedEntity || entity.Equipment.IsDead
-						|| entity.IsAlliedTo(m_linkedEntity.OwnerID) || enemiesInCone.Contains(entity))
-						continue;
-
-					if (tilesInRange.Contains(GetResolutionTileOf(relatedAction, entity)))
-						enemiesInCone.Add(entity);
-				}
+				Tile aimTile = IsDetectedByTeam(entity) ? GetResolutionTileOf(relatedAction, entity)
+					: !pair.Item1.NeedsDetectedTarget && TryGetLastKnownTileOf(entity, out Tile lastKnownTile) ? lastKnownTile : null;
+				if (aimTile != null && tilesInRange.Contains(aimTile))
+					enemiesInCone.Add(entity);
 			}
 
 			if (enemiesInCone.Count == 0)
@@ -612,7 +613,7 @@ public class EntityAIPlugin : EntityPlugin
 
 	public void DOAllPrewarmCheck ( AEntityAction _action, bool _includeAlliesVision = false )
 	{
-		VisionCheck(_action, true, _includeAlliesVision);
+		RefreshEnemiesInVisionRange(_includeAlliesVision);
 		WeaponCheck(_action);
 	}
 
@@ -740,49 +741,64 @@ public class EntityAIPlugin : EntityPlugin
 
 	#region Vision
 
-	private List<Entity> VisionCheck ( AEntityAction _action, bool _isThisTurn = true, bool _includeAlliesVision = false )
-	{
-		return RefreshEnemiesInVisionRange(_isThisTurn, _includeAlliesVision);
-	}
-
-	public List<Entity> RefreshEnemiesInVisionRange ( bool _isThisTurn = true, bool _includeAlliesVision = false )
+	public List<Entity> RefreshEnemiesInVisionRange ( bool _includeAlliesVision = false )
 	{
 		m_entitiesInVisionRange.Clear();
 
-		Dictionary<Entity, HashSet<Tile>> visionPerAlly = GridManager.Instance.EntitiesVisions[m_linkedEntity.OwnerID].entitiesVisionRange;
-
-		if (!_includeAlliesVision)
+		foreach (Entity entity in GetLivingEnemies())
 		{
-			if (visionPerAlly.TryGetValue(m_linkedEntity, out HashSet<Tile> tilesInRange))
-				AddEnemiesInTiles(tilesInRange, _isThisTurn);
-
-			return m_entitiesInVisionRange;
-		}
-
-		foreach (KeyValuePair<Entity, HashSet<Tile>> allyVision in visionPerAlly)
-		{
-			if (allyVision.Key == null || allyVision.Key.Equipment.IsDead)
-				continue;
-
-			AddEnemiesInTiles(allyVision.Value, _isThisTurn);
+			bool isDetected = _includeAlliesVision
+				? IsDetectedByTeam(entity)
+				: GridManager.Instance.CanDetect(m_linkedEntity, m_linkedEntity.Displacement.Coordinates.GetTile(), entity, entity.Displacement.Coordinates.GetTile(), out _);
+			if (isDetected)
+				m_entitiesInVisionRange.Add(entity);
 		}
 
 		return m_entitiesInVisionRange;
 	}
 
-	private void AddEnemiesInTiles ( HashSet<Tile> _tiles, bool _isThisTurn )
+	private IEnumerable<Entity> GetLivingEnemies ()
 	{
-		foreach (Tile tile in _tiles)
+		foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
 		{
-			int entityID = tile.GetEntityId(_isThisTurn);
-			if (entityID == -1 || !GameManager.Instance.GetEntityFromID(out Entity entity, entityID))
-				continue;
-
-			if (entity.IsAlliedTo(m_linkedEntity.OwnerID) || m_entitiesInVisionRange.Contains(entity))
-				continue;
-
-			m_entitiesInVisionRange.Add(entity);
+			foreach (Entity entity in anchor.Entities)
+			{
+				if (entity != null && !entity.Equipment.IsDead && !entity.IsAlliedTo(m_linkedEntity.OwnerID))
+					yield return entity;
+			}
 		}
+	}
+
+	private bool TryGetAimTileOf ( Entity _enemy, bool _needsDetection, out Tile _aimTile )
+	{
+		_aimTile = null;
+		if (IsDetectedByTeam(_enemy))
+			_aimTile = _enemy.Displacement.Coordinates.GetTile();
+		else if (!_needsDetection)
+			TryGetLastKnownTileOf(_enemy, out _aimTile);
+
+		return _aimTile != null;
+	}
+
+	private Tile GetAimTileOf ( Entity _enemy )
+	{
+		return TryGetAimTileOf(_enemy, false, out Tile aimTile) ? aimTile : _enemy.Displacement.Coordinates.GetTile();
+	}
+
+	private bool IsDetectedByTeam ( Entity _enemy )
+	{
+		return GridManager.Instance.IsDetectedBy(m_linkedEntity.OwnerID, _enemy);
+	}
+
+	private bool WillDetectFrom ( Tile _from, Entity _target )
+	{
+		return GridManager.Instance.TryGetDetectionOf(m_linkedEntity.OwnerID, _target, out _, m_linkedEntity)
+			|| GridManager.Instance.CanDetect(m_linkedEntity, _from, _target, _target.Displacement.Coordinates.GetTile(), out _);
+	}
+
+	private bool HasReached ( Tile _tile )
+	{
+		return _tile != null && GetRangeTo(_tile) <= 1;
 	}
 
 	private bool HasEnemyInVisionRange ()
@@ -803,12 +819,11 @@ public class EntityAIPlugin : EntityPlugin
 		{
 			AEntityAction relatedAction = _action.enumID == pair.Item1.enumID ? _action : TurnManager.Instance.GetAction(GameAssets.current.game.entityActionsData[pair.Item1.enumID], m_linkedEntity.ID, pair.Item2, _action.timeAtStart);
 
-			List<Tile> tilesInWeaponCone = m_linkedEntity.Equipment.GetTilesInWeaponRange(relatedAction, _isThisTurn, true);
-			foreach (Tile tile in tilesInWeaponCone)
+			HashSet<Tile> tilesInWeaponCone = m_linkedEntity.Equipment.GetTilesInWeaponRange(relatedAction, _isThisTurn, true).ToHashSet();
+			foreach (Entity entity in GetLivingEnemies())
 			{
-				Entity entityOnTile = tile.GetEntity(_isThisTurn);
-				if (entityOnTile != null && !entityOnTile.IsAlliedTo(m_linkedEntity.OwnerID))
-					m_entitiesInActionRangeInfos.Add(new() { tile = tile, actionID = pair.Item1.enumID, entity = entityOnTile, linkedEquipmentID = pair.Item2 });
+				if (TryGetAimTileOf(entity, pair.Item1.NeedsDetectedTarget, out Tile aimTile) && tilesInWeaponCone.Contains(aimTile))
+					m_entitiesInActionRangeInfos.Add(new() { tile = aimTile, actionID = pair.Item1.enumID, entity = entity, linkedEquipmentID = pair.Item2 });
 			}
 		}
 
@@ -935,18 +950,22 @@ public class EntityAIPlugin : EntityPlugin
 
 	public bool CanFireFrom ( Tile _from, Entity _target, bool _isThisTurn = true, EntityActionData _attack = null )
 	{
-		return _target != null && CanFireAtTileFrom(_from, _target.Displacement.Coordinates.GetTile(), _isThisTurn, _attack);
+		return _target != null && CanFireAtTileFrom(_from, _target.Displacement.Coordinates.GetTile(), _isThisTurn, _attack, _target);
 	}
 
-	public bool CanFireAtTileFrom ( Tile _from, Tile _targetTile, bool _isThisTurn = true, EntityActionData _attack = null )
+	public bool CanFireAtTileFrom ( Tile _from, Tile _targetTile, bool _isThisTurn = true, EntityActionData _attack = null, Entity _target = null )
 	{
 		if (_from == null || _targetTile == null)
 			return false;
 
 		int orientation = GridManager.Instance.GetClosestOrientation(_from, _targetTile);
+		bool? willDetect = null;
 		foreach (System.Tuple<EntityActionData, string> pair in GetAvailableAttackAction(_ignoreRemainingTokens: true))
 		{
 			if (_attack != null && pair.Item1 != _attack)
+				continue;
+
+			if (_target != null && pair.Item1.NeedsDetectedTarget && !(willDetect ??= WillDetectFrom(_from, _target)))
 				continue;
 
 			AEntityAction attackAction = TurnManager.Instance.GetAction(pair.Item1, m_linkedEntity.ID, pair.Item2, TurnManager.currentTick);
@@ -1004,9 +1023,11 @@ public class EntityAIPlugin : EntityPlugin
 
 		Tile from = m_linkedEntity.Displacement.Coordinates.GetTile();
 		GridManager.Instance.BFS(from, -1, null, _isThisTurn);
+		bool isDetectedByAllies = _target != null && GridManager.Instance.TryGetDetectionOf(m_linkedEntity.OwnerID, _target, out _, m_linkedEntity);
 
 		foreach (System.Tuple<EntityActionData, string> pair in GetAvailableAttackAction(_ignoreRemainingTokens: true))
 		{
+			bool needsOwnDetection = _target != null && pair.Item1.NeedsDetectedTarget && !isDetectedByAllies;
 			int bestCost = int.MaxValue;
 			AEntityAction rangeAction = TurnManager.Instance.GetAction(pair.Item1, m_linkedEntity.ID, pair.Item2, TurnManager.currentTick);
 			int maxRange = pair.Item1.GetMaxRange(rangeAction, m_linkedEntity, _target);
@@ -1023,7 +1044,8 @@ public class EntityAIPlugin : EntityPlugin
 					continue;
 
 				int cost = _costOf(candidate, candidate.Distance);
-				if (cost >= bestCost || !CanFireAtTileFrom(candidate, _targetTile, _isThisTurn, pair.Item1))
+				if (cost >= bestCost || !CanFireAtTileFrom(candidate, _targetTile, _isThisTurn, pair.Item1)
+					|| (needsOwnDetection && !GridManager.Instance.CanDetect(m_linkedEntity, candidate, _target, _targetTile, out _)))
 					continue;
 
 				_tile = candidate;
@@ -1170,7 +1192,7 @@ public class EntityAIPlugin : EntityPlugin
 
 	private bool TryFlee ( TurnManager.RecordedAction _recordedAction, ref CheckActionResultInfo _resultInfo )
 	{
-		RefreshEnemiesInVisionRange(true, true);
+		RefreshEnemiesInVisionRange(true);
 		if (!HasEnemyInVisionRange())
 			return false;
 
@@ -1256,29 +1278,23 @@ public class EntityAIPlugin : EntityPlugin
 		int smallestTurn = int.MaxValue;
 		int bestOrientation = currentOrientation;
 
-		foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
+		foreach (Entity enemy in GetLivingEnemies())
 		{
-			foreach (Entity enemy in anchor.Entities)
-			{
-				if (enemy == null || enemy.Equipment.IsDead || enemy.IsImmortal || enemy.IsAlliedTo(m_linkedEntity.OwnerID))
-					continue;
+			Tile enemyTile = enemy.Displacement.Coordinates.GetTile();
+			if (enemy.IsImmortal || enemyTile == null || enemyTile == from || !IsDetectedByTeam(enemy))
+				continue;
 
-				Tile enemyTile = enemy.Displacement.Coordinates.GetTile();
-				if (enemyTile == null || enemyTile == from || !GridManager.Instance.IsTileSeenByTeam(m_linkedEntity.OwnerID, enemyTile))
-					continue;
+			int range = GetRangeBetween(from, enemyTile);
+			int orientation = GridManager.Instance.GetClosestOrientation(from, enemyTile);
+			int turn = GetTurnStepsBetween(currentOrientation, orientation);
+			if (closestEnemy != null && (range > closestRange
+				|| (range == closestRange && (turn > smallestTurn || (turn == smallestTurn && enemy.ID > closestEnemy.ID)))))
+				continue;
 
-				int range = GetRangeBetween(from, enemyTile);
-				int orientation = GridManager.Instance.GetClosestOrientation(from, enemyTile);
-				int turn = GetTurnStepsBetween(currentOrientation, orientation);
-				if (closestEnemy != null && (range > closestRange
-					|| (range == closestRange && (turn > smallestTurn || (turn == smallestTurn && enemy.ID > closestEnemy.ID)))))
-					continue;
-
-				closestEnemy = enemy;
-				closestRange = range;
-				smallestTurn = turn;
-				bestOrientation = orientation;
-			}
+			closestEnemy = enemy;
+			closestRange = range;
+			smallestTurn = turn;
+			bestOrientation = orientation;
 		}
 
 		if (closestEnemy != null)
@@ -1364,8 +1380,39 @@ public class EntityAIPlugin : EntityPlugin
 
 	private bool TryResolveEntityTarget ( TurnManager.RecordedAction _recordedAction, ref CheckActionResultInfo _resultInfo, out string _failureReason )
 	{
-		return (_recordedAction.freeAction is SpecialAbilityAction && TryResolveEntityTarget(_recordedAction, true, ref _resultInfo, out _failureReason))
-			|| TryResolveEntityTarget(_recordedAction, false, ref _resultInfo, out _failureReason);
+		if ((_recordedAction.freeAction is SpecialAbilityAction && TryResolveEntityTarget(_recordedAction, true, ref _resultInfo, out _failureReason))
+			|| TryResolveEntityTarget(_recordedAction, false, ref _resultInfo, out _failureReason))
+			return true;
+
+		AEntityAction action = _recordedAction.action;
+		if (_failureReason == null && action.Data.NeedsDetectedTarget && HasHiddenEnemyInReach(action))
+		{
+			_failureReason = string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_target_not_detected), m_linkedEntity.Data.name, action.Data.GetLocalizedName());
+			LogConsole.AddLog(m_linkedEntity.Data.name + " has no detected target for " + action.enumID, LogConsole.LogEventType.DebugSys);
+		}
+
+		return false;
+	}
+
+	private bool HasHiddenEnemyInReach ( AEntityAction _action )
+	{
+		foreach ((IEnumerable<Tile> tiles, int orientation) reach in GetReachSets(_action, m_linkedEntity.Displacement.Coordinates.GetTile(), false))
+		{
+			foreach (Tile tile in reach.tiles)
+			{
+				Entity entity = tile.GetCurrentEntity();
+				if (entity != null && entity != m_linkedEntity && !entity.Equipment.IsDead
+					&& !entity.IsAlliedTo(m_linkedEntity.OwnerID) && !IsDetectedByTeam(entity))
+					return true;
+			}
+		}
+
+		return false;
+	}
+
+	public bool IsTrailCold ( Entity _target )
+	{
+		return !IsDetectedByTeam(_target) && (!TryGetLastKnownTileOf(_target, out Tile lastKnownTile) || HasReached(lastKnownTile));
 	}
 
 	private bool TryResolveEntityTarget ( TurnManager.RecordedAction _recordedAction, bool _keepsFacing, ref CheckActionResultInfo _resultInfo, out string _failureReason )
@@ -1444,35 +1491,36 @@ public class EntityAIPlugin : EntityPlugin
 		if (_action.Data.GetMainActionType() != EntityActionData.MainActionType.Attack)
 		{
 			_targets = GetEnemiesOn(GridManager.Instance.GetTilesInVisionRange(_from, _action.Data.minDistance
-				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), false, true, false), _from, stickyTarget);
+				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), false, true, true), _from, stickyTarget, _action.Data.NeedsDetectedTarget);
 			return _targets.Count > 0;
 		}
 
 		Tile stickyStructure = stickyTarget == null && m_lastEntitiesTargeted.Count == 0 ? m_lastTargetedStructure : null;
 		int bestRange = int.MaxValue;
-		int bestPriority = -1;
+		int bestPriority = int.MinValue;
 
 		for (int i = 0; i < OrientationCount(_keepsFacing); i++)
 		{
 			int orientation = (m_linkedEntity.Displacement.CurrentOrientation + i) % 6;
 			List<Tile> cone = m_linkedEntity.Equipment.GetTilesInWeaponRange(_action, true, _from, orientation, true);
-			List<Entity> targetsInCone = GetEnemiesOn(cone, _from, stickyTarget);
+			List<Entity> targetsInCone = GetEnemiesOn(cone, _from, stickyTarget, _action.Data.NeedsDetectedTarget);
 			Tile structureInCone = GetEnemyStructureOn(cone, _from, stickyStructure);
 			if (targetsInCone.Count == 0 && structureInCone == null)
 				continue;
 
 			bool isEntitySticky = targetsInCone.Count > 0 && stickyTarget != null && targetsInCone[0] == stickyTarget;
 			bool isStructureSticky = structureInCone != null && structureInCone == stickyStructure;
-			int entityRange = targetsInCone.Count > 0 ? GetRangeBetween(_from, targetsInCone[0].Displacement.Coordinates.GetTile()) : int.MaxValue;
+			int entityRange = targetsInCone.Count > 0 ? GetRangeBetween(_from, GetAimTileOf(targetsInCone[0])) : int.MaxValue;
 			int structureRange = structureInCone != null ? GetRangeBetween(_from, structureInCone) : int.MaxValue;
 
+			bool isEntityRemembered = targetsInCone.Count > 0 && !IsDetectedByTeam(targetsInCone[0]);
 			bool targetsStructure = targetsInCone.Count == 0
-				|| (structureInCone != null && !isEntitySticky && (isStructureSticky || structureRange < entityRange));
+				|| (structureInCone != null && (isEntityRemembered || (!isEntitySticky && (isStructureSticky || structureRange < entityRange))));
 
-			int priority = targetsStructure ? (isStructureSticky ? 1 : 0) : (isEntitySticky ? 2 : 0);
+			int priority = targetsStructure ? (isStructureSticky ? 1 : 0) : isEntityRemembered ? -1 : (isEntitySticky ? 2 : 0);
 			int range = targetsStructure ? structureRange : entityRange;
 
-			if (bestPriority >= 0 && (priority < bestPriority || (priority == bestPriority && range >= bestRange)))
+			if (priority < bestPriority || (priority == bestPriority && range >= bestRange))
 				continue;
 
 			_targets = targetsStructure ? new() : targetsInCone;
@@ -1500,14 +1548,14 @@ public class EntityAIPlugin : EntityPlugin
 
 		foreach ((IEnumerable<Tile> tiles, int orientation) in GetReachSets(_action, _from, _keepsFacing))
 		{
-			List<Entity> enemies = GetEnemiesOn(tiles, _from, stickyTarget);
+			List<Entity> enemies = GetEnemiesOn(tiles, _from, stickyTarget, _action.Data.NeedsDetectedTarget);
 			List<Entity> designatedInReach = designated.Where(enemies.Contains).ToList();
 			int autoSlots = Mathf.Max(0, maxTargets - (_isStrict ? reservedSlots : designatedInReach.Count));
 			List<Entity> candidates = designatedInReach.Concat(enemies.Where(enemy => !designated.Contains(enemy)).Take(autoSlots)).ToList();
 			if (candidates.Count == 0)
 				continue;
 
-			int range = GetRangeBetween(_from, candidates[0].Displacement.Coordinates.GetTile());
+			int range = GetRangeBetween(_from, GetAimTileOf(candidates[0]));
 			bool isBetter = designatedInReach.Count > bestDesignatedCount
 				|| (designatedInReach.Count == bestDesignatedCount
 					&& (candidates.Count > _targets.Count || (candidates.Count == _targets.Count && range < bestRange)));
@@ -1542,7 +1590,7 @@ public class EntityAIPlugin : EntityPlugin
 		if (_action.Data.GetMainActionType() != EntityActionData.MainActionType.Attack)
 		{
 			yield return (GridManager.Instance.GetTilesInVisionRange(_from, _action.Data.minDistance
-				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), false, true, false), currentOrientation);
+				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), false, true, true), currentOrientation);
 			yield break;
 		}
 
@@ -1612,17 +1660,14 @@ public class EntityAIPlugin : EntityPlugin
 			|| (_tile.GetItem(true) is Item item && item.IsTargetableBy(m_linkedEntity.OwnerID, true));
 	}
 
-	private List<Entity> GetEnemiesOn ( IEnumerable<Tile> _tiles, Tile _from, Entity _stickyTarget )
+	private List<Entity> GetEnemiesOn ( IEnumerable<Tile> _tiles, Tile _from, Entity _stickyTarget, bool _needsDetection )
 	{
+		HashSet<Tile> tiles = _tiles as HashSet<Tile> ?? new HashSet<Tile>(_tiles);
 		List<Entity> enemies = new();
-		foreach (Tile tile in _tiles)
+		foreach (Entity entity in GetLivingEnemies())
 		{
-			Entity entity = tile.GetCurrentEntity();
-			if (entity == null || entity == m_linkedEntity || entity.Equipment.IsDead
-				|| entity.IsAlliedTo(m_linkedEntity.OwnerID) || enemies.Contains(entity))
-				continue;
-
-			enemies.Add(entity);
+			if (TryGetAimTileOf(entity, _needsDetection, out Tile aimTile) && tiles.Contains(aimTile))
+				enemies.Add(entity);
 		}
 
 		SortEnemiesByStickyThenRange(enemies, _from, _stickyTarget);
@@ -1641,15 +1686,21 @@ public class EntityAIPlugin : EntityPlugin
 
 	private void SortEnemiesByStickyThenRange ( List<Entity> _enemies, Tile _from, Entity _stickyTarget )
 	{
+		Dictionary<Entity, (bool isDetected, int range)> keys = new();
+		foreach (Entity enemy in _enemies)
+			keys[enemy] = (IsDetectedByTeam(enemy), GetRangeBetween(_from, GetAimTileOf(enemy)));
+
 		_enemies.Sort(( _a, _b ) =>
 		{
+			if (keys[_a].isDetected != keys[_b].isDetected)
+				return keys[_a].isDetected ? -1 : 1;
+
 			bool isAsticky = _a == _stickyTarget;
 			bool isBsticky = _b == _stickyTarget;
 			if (isAsticky != isBsticky)
 				return isAsticky ? -1 : 1;
 
-			return GetRangeBetween(_from, _a.Displacement.Coordinates.GetTile())
-				.CompareTo(GetRangeBetween(_from, _b.Displacement.Coordinates.GetTile()));
+			return keys[_a].range.CompareTo(keys[_b].range);
 		});
 	}
 
@@ -1665,7 +1716,7 @@ public class EntityAIPlugin : EntityPlugin
 		for (int i = 0; i < maxAmount; i++)
 		{
 			Entity target = _structure == null ? _targets[i % _targets.Count] : null;
-			Tile targetTile = target != null ? target.Displacement.Coordinates.GetTile() : _structure;
+			Tile targetTile = target != null ? GetAimTileOf(target) : _structure;
 			_targetTileIDs[i] = shouldAddTileInDirectionToTarget
 				? _from.GetNeighbor((HexDirection)GridManager.Instance.GetClosestOrientation(_from, targetTile)).coordinates.ID
 				: targetTile.coordinates.ID;

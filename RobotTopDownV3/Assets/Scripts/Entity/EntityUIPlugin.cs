@@ -25,6 +25,12 @@ public class EntityUIPlugin : EntityPlugin
 	[SerializeField] private GameObject m_kingMarker;
 	[SerializeField] private TargetMarker m_targetMarker;
 	[SerializeField] private TMPro.TextMeshProUGUI m_aiTargetCountTMP;
+	[Title("Detection")]
+	[SerializeField] private Image m_detectionIcon;
+	[SerializeField] private Sprite m_opticDetectionSprite;
+	[SerializeField] private Sprite m_thermicDetectionSprite;
+	[SerializeField] private Sprite m_radarDetectionSprite;
+	[SerializeField] private GameObject[] m_detailRoots;
 
 	private bool m_isSelected;
 	private bool m_isHovered;
@@ -80,6 +86,26 @@ public class EntityUIPlugin : EntityPlugin
 	public void HideUI ()
 	{
 		gameObject.SetActive(false);
+	}
+
+	public void ShowDetection ( bool _isDetected, NeuronalMembraneEquipmentData.VisionTypes _vision )
+	{
+		gameObject.SetActive(_isDetected);
+		if (!_isDetected)
+			return;
+
+		bool showsDetails = _vision != NeuronalMembraneEquipmentData.VisionTypes.Radar;
+		foreach (GameObject root in m_detailRoots)
+			root.SetActive(showsDetails);
+
+		m_detectionIcon.gameObject.SetActive(true);
+		m_detectionIcon.color = GameConfig.current.ui.GetVisionColor(_vision);
+		m_detectionIcon.sprite = _vision switch
+		{
+			NeuronalMembraneEquipmentData.VisionTypes.Thermic => m_thermicDetectionSprite,
+			NeuronalMembraneEquipmentData.VisionTypes.Radar => m_radarDetectionSprite,
+			_ => m_opticDetectionSprite
+		};
 	}
 
 	public void SetKingMarker ( bool _isKing )

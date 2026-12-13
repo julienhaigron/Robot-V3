@@ -456,26 +456,49 @@ public class EntitySavedData : INetworkSerializable
 
 	public int GetVisionRange ()
 	{
-		if (NeuronalMembraneData == null)
-			return 0;
+		return NeuronalMembraneData == null ? 0 : GetVisionRange(GameConfig.current.game.rangePerVisionType[NeuronalMembraneData.visionType]);
+	}
 
-		int baseRange = GameConfig.current.game.rangePerVisionType[NeuronalMembraneData.visionType];
-		return Mathf.Max(0, baseRange + Mathf.RoundToInt(GetPermanentStatBonus(EntityEquipmentData.SecondaryStat.StatType.VisionRange)));
+	public int GetOpticRange ()
+	{
+		return NeuronalMembraneData == null ? 0 : GetVisionRange(GameConfig.current.game.rangePerVisionType[NeuronalMembraneEquipmentData.VisionTypes.Optic]);
+	}
+
+	public int GetVisionRange ( int _baseRange )
+	{
+		return Mathf.Max(0, _baseRange + Mathf.RoundToInt(GetPermanentStatBonus(EntityEquipmentData.SecondaryStat.StatType.VisionRange)));
 	}
 
 	public float GetOccultorCamo ( NeuronalMembraneEquipmentData.VisionTypes _vision )
 	{
 		float result = 0;
+		foreach (OccultorEquipmentData occultor in GetWorkingOccultors())
+			result += occultor.GetCamo(_vision);
+
+		return result;
+	}
+
+	public bool HasOccultorAgainst ( NeuronalMembraneEquipmentData.VisionTypes _vision )
+	{
+		foreach (OccultorEquipmentData occultor in GetWorkingOccultors())
+		{
+			if (occultor.GetCamo(_vision) > 0f)
+				return true;
+		}
+
+		return false;
+	}
+
+	private IEnumerable<OccultorEquipmentData> GetWorkingOccultors ()
+	{
 		if (auxiliar == null)
-			return result;
+			yield break;
 
 		foreach (GameDatas.PlayerSave.Component container in auxiliar)
 		{
 			if (container != null && !container.isDamaged && container.TryGetData(out OccultorEquipmentData occultor))
-				result += occultor.GetCamo(_vision);
+				yield return occultor;
 		}
-
-		return result;
 	}
 
 	public SerializableDictionary<EntityEquipmentData.SecondaryStat.StatType, EntityEquipmentData.StatDescription> GetStatsDesciptions ()

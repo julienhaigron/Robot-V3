@@ -50,6 +50,11 @@ MonoBehaviour:
     rangePerVisionType:
       keys: 000000000100000002000000
       values: 0a0000000500000014000000
+    heatedThermicRange: 10
+    heatDuration: 10
+    radarMotionDuration: 10
+    occultedOpticRange: 5
+    radarShotPenalty: 0.2
     distanceTypeSpreadEvaluation:
       keys: 000000000100000002000000
       values:

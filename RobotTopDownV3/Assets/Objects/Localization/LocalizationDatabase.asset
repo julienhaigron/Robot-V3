@@ -2344,10 +2344,8 @@ MonoBehaviour:
     - Cible auto
   - key: keyword/auto_target_desc
     values:
-    - 'Queued without aiming: on its tick the unit takes the closest enemy in reach
-      and turns to it, unless you designated a target.'
-    - "Se place sans viser : \xE0 son tick, l'unit\xE9 prend l'ennemi le plus proche
-      \xE0 port\xE9e et pivote vers lui, sauf si vous avez d\xE9sign\xE9 une cible."
+    - "Queued without aiming: on its tick the unit takes the closest enemy in reach and turns to it, unless you designated a target. The unit or point it aims at must be detected by your squad."
+    - "Se place sans viser : \xE0 son tick, l'unit\xE9 prend l'ennemi le plus proche \xE0 port\xE9e et pivote vers lui, sauf si vous avez d\xE9sign\xE9 une cible. L'unit\xE9 ou le point vis\xE9 doit \xEAtre d\xE9tect\xE9 par l'escouade."
   - key: keyword/multi_target
     values:
     - Multi-target {0}
@@ -2724,20 +2722,16 @@ MonoBehaviour:
       capacit\xE9 d'\xE9nergie du ch\xE2ssis."
   - key: stat_tip/vision_optic
     values:
-    - Sees units in full, up to {0} tiles. Walls and smoke block it.
-    - "Voit les unit\xE9s en entier, jusqu'\xE0 {0} cases. Les murs et la fum\xE9e
-      la bloquent."
+    - "Optic sight only, the base sight of every unit: sees units in full up to {0} tiles. Walls and smoke block it. A unit with an optic occultor is only seen within {1} tiles."
+    - "Vue optique seule, celle de toutes les unit\xE9s : voit les unit\xE9s en entier jusqu'\xE0 {0} cases. Les murs et la fum\xE9e la bloquent. Une unit\xE9 avec un occulteur optique n'est vue qu'\xE0 {1} cases ou moins."
   - key: stat_tip/vision_thermic
     values:
-    - Sees through walls and smoke, up to {0} tiles. Reads the stats of enemies seen
-      only in thermal.
-    - "Voit \xE0 travers murs et fum\xE9e, jusqu'\xE0 {0} cases. Lit les stats des
-      ennemis vus seulement en thermique."
+    - "Optic sight up to {0} tiles, plus thermal: through walls and smoke up to {1} tiles, and up to {2} tiles a unit that attacked or used an ability in the last {3} ticks. Reads the stats of enemies seen only in thermal. A thermal occultor hides the heat and needs a line of sight."
+    - "Vue optique jusqu'\xE0 {0} cases, plus le thermique : \xE0 travers murs et fum\xE9e jusqu'\xE0 {1} cases, et jusqu'\xE0 {2} cases une unit\xE9 qui a attaqu\xE9 ou utilis\xE9 une capacit\xE9 dans les {3} derniers ticks. Lit les stats des ennemis vus seulement en thermique. Un occulteur thermique masque la chaleur et exige une ligne de vue."
   - key: stat_tip/vision_radar
     values:
-    - Sees through walls and smoke, up to {0} tiles, but only shows blips.
-    - "Voit \xE0 travers murs et fum\xE9e, jusqu'\xE0 {0} cases, mais ne montre que
-      des \xE9chos."
+    - "Optic sight up to {0} tiles, plus radar: through walls and smoke up to {1} tiles, only units that changed tile in the last {2} ticks, as blips. A shot at a blip loses {3} hit chance. Never sees a unit with a radar occultor."
+    - "Vue optique jusqu'\xE0 {0} cases, plus le radar : \xE0 travers murs et fum\xE9e jusqu'\xE0 {1} cases, seulement les unit\xE9s qui ont chang\xE9 de case dans les {2} derniers ticks, sous forme d'\xE9chos. Un tir sur un \xE9cho perd {3} de chance de toucher. Ne voit jamais une unit\xE9 avec un occulteur radar."
   - key: stat_tip/ranged_accuracy
     values:
     - Added to the base hit chance ({1}) for shots, before the target's evasion. Flank
@@ -2764,9 +2758,8 @@ MonoBehaviour:
       une attaque de zone, elle r\xE9duit les d\xE9g\xE2ts d'autant."
   - key: stat_tip/stealth
     values:
-    - Taken off the enemy's hit chance, for the vision the enemy sees this unit with.
-    - "Retir\xE9e \xE0 la chance de toucher ennemie, selon la vision avec laquelle
-      l'ennemi voit l'unit\xE9."
+    - "Taken off the enemy's hit chance, for the vision the enemy sees this unit with. An occultor also hides the unit from its vision type: optic only sees it within {0} tiles, thermal only in line of sight and without heat, radar never."
+    - "Retir\xE9e \xE0 la chance de toucher ennemie, selon la vision avec laquelle l'ennemi voit l'unit\xE9. Un occulteur cache aussi l'unit\xE9 de sa vision : l'optique ne la voit qu'\xE0 {0} cases ou moins, le thermique seulement en ligne de vue et sans chaleur, le radar jamais."
   - key: stat_tip/bonus_damage
     values:
     - Offensive bonus, applied to the unit's attacks.
@@ -4106,3 +4099,19 @@ MonoBehaviour:
     values:
     - Glaive Dash
     - "Ru\xE9e de glaive"
+  - key: log_card/radar_target
+    values:
+    - "Radar target"
+    - "Cible au radar"
+  - key: log_card/not_detected
+    values:
+    - "Target not detected"
+    - "Cible non d\xE9tect\xE9e"
+  - key: log/target_not_detected
+    values:
+    - "{0} cancels <i>{1}</i>: no target detected in reach"
+    - "{0} renonce \xE0 <i>{1}</i> : aucune cible d\xE9tect\xE9e \xE0 port\xE9e"
+  - key: log_card/detection
+    values:
+    - "Detection"
+    - "D\xE9tection"

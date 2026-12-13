@@ -16,6 +16,4 @@ MonoBehaviour:
   - characterName: League Employee
     characterSprite: {fileID: 21300000, guid: 3ab256982cae8674388ec2dcdc0a1743, type: 3}
     isSpriteOnLeft: 1
-    sentence: "La membrane neuronale, entre autres choses, d\xE9finit le type de
-      perception d'une unit\xE9. Il en existe trois : optique, thermique et radar.
-      Le d\xE9tail de chacune est disponible dans le compendium."
+    sentence: "La membrane neuronale, entre autres choses, d\xE9finit la perception d'une unit\xE9. Toutes les unit\xE9s voient en optique, et une membrane thermique ou radar ajoute un second sens. Le d\xE9tail de chacune est disponible dans le compendium."

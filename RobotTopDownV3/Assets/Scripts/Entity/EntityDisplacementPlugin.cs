@@ -16,6 +16,8 @@ public class EntityDisplacementPlugin : EntityPlugin
 
 	private int m_lastMovementTick = -1;
 	public bool DidMoveThisTick => m_lastMovementTick == TurnManager.currentTick;
+	private int m_tileChangeTick = -1;
+	public bool HasChangedTileRecently => TurnManager.Instance != null && TurnManager.Instance.IsWithinLastTicks(m_tileChangeTick, GameConfig.current.game.radarMotionDuration);
 
 	private int m_currentOrientation = -1;
 	public int CurrentOrientation => m_currentOrientation;
@@ -224,6 +226,8 @@ public class EntityDisplacementPlugin : EntityPlugin
 	{
 		_tile.SetEntity(m_linkedEntity, _isThisTurn: false);
 		m_lastMovementTick = TurnManager.currentTick;
+		if (TurnManager.Instance != null)
+			m_tileChangeTick = TurnManager.Instance.CurrentAbsoluteTick;
 		m_coordinate.SetCoordinate(_tile.coordinates.X, _tile.coordinates.Z, _tile.coordinates.ID);
 
 		_tile.OnEntityEnter(m_linkedEntity, _isTeleport);

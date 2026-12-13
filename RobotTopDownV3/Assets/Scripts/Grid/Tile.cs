@@ -500,6 +500,7 @@ public class Tile : MonoBehaviour
 		m_opticVisionBlockerCount = Mathf.Max(0, m_opticVisionBlockerCount + (_isBlocked ? 1 : -1));
 
 		RefreshFOW();
+		GridManager.Instance.OnSightBlockersChanged();
 	}
 
 	private void RefreshFOW ()
@@ -515,12 +516,6 @@ public class Tile : MonoBehaviour
 		}
 
 		m_ui.SetFOW(!HasVision(NeuronalMembraneEquipmentData.VisionTypes.Optic), HasVision(NeuronalMembraneEquipmentData.VisionTypes.Thermic), HasVision(NeuronalMembraneEquipmentData.VisionTypes.Radar));
-
-		if (TryGetCurrentEntity(out Entity entity) && !entity.IsAlliedTo(GameManager.Instance.PlayerID))
-		{
-			NeuronalMembraneEquipmentData.VisionTypes bestVision = m_isVisible ? GetBestCurrentVisionType() : NeuronalMembraneEquipmentData.VisionTypes.Radar;
-			entity.SetVisibility(m_isVisible, bestVision);
-		}
 	}
 
 	private bool HasVision ( NeuronalMembraneEquipmentData.VisionTypes _visionType )
@@ -583,14 +578,5 @@ public class Tile : MonoBehaviour
 	private bool IsEntityStandingHere ( Entity _entity )
 	{
 		return _entity != null && _entity.Displacement.Coordinates.ID == coordinates.ID;
-	}
-
-	public NeuronalMembraneEquipmentData.VisionTypes GetBestCurrentVisionType ()
-	{
-		NeuronalMembraneEquipmentData.VisionTypes best = NeuronalMembraneEquipmentData.VisionTypes.Radar;
-		foreach (NeuronalMembraneEquipmentData.VisionTypes type in m_visionTypeCounts.Keys)
-			if ((int)type < (int)best && HasVision(type))
-				best = type;
-		return best;
 	}
 }

@@ -285,6 +285,11 @@ public class AttackAction : AEntityAction
 				? PerformingEntity.Equipment.StructureAttackRoll(this, attackInfo, targetTile, entry, out coverHitted)
 				: true;
 		}
+		else if (!GridManager.Instance.IsDetectedBy(PerformingEntity.OwnerID, targetEntity))
+		{
+			attackInfo.isAttackSuccessfull = false;
+			entry.steps.Add(LogCard.Note(LocalizationKey.log_card_not_detected, targetEntity.Data.name));
+		}
 		else if (_forcedBend == null && DidDesignatedTargetEscapeReach(attackCount))
 		{
 			attackInfo.isAttackSuccessfull = false;
@@ -382,7 +387,8 @@ public class AttackAction : AEntityAction
 		{
 			foreach (Entity entity in anchor.Entities)
 			{
-				if (entity.Equipment.IsDead || entity.IsAlliedTo(PerformingEntity.OwnerID) || IsTargetOfThisAttack(entity))
+				if (entity.Equipment.IsDead || entity.IsAlliedTo(PerformingEntity.OwnerID) || IsTargetOfThisAttack(entity)
+					|| !GridManager.Instance.IsDetectedBy(PerformingEntity.OwnerID, entity))
 					continue;
 
 				Tile tile = GetExchangeTileOf(entity);

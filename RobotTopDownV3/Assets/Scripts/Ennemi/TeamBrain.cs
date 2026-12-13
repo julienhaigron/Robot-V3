@@ -60,8 +60,9 @@ public class TeamBrain
 		}
 
 		Tile from = GetTileOf(_unit);
-		Tile closestKnown = GetKnownEnemies().Values.OrderBy(tile => GetDistance(from, tile)).FirstOrDefault();
-		return closestKnown ?? GetSearchArea(new List<Entity> { _unit });
+		List<Entity> searcher = new() { _unit };
+		Tile closestKnown = GetKnownEnemies(searcher).Values.OrderBy(tile => GetDistance(from, tile)).FirstOrDefault();
+		return closestKnown ?? GetSearchArea(searcher);
 	}
 
 	public Dictionary<Entity, Order> PlanRound ( MatchStrategy _strategy, List<Entity> _units )
@@ -73,7 +74,7 @@ public class TeamBrain
 			return orders;
 
 		RecordTeamVision();
-		Dictionary<Entity, Tile> knownEnemies = GetKnownEnemies();
+		Dictionary<Entity, Tile> knownEnemies = GetKnownEnemies(_units);
 		if (knownEnemies.Count > 0)
 			m_lastContactTile = GetMedoid(knownEnemies.Values.ToList());
 
@@ -149,10 +150,10 @@ public class TeamBrain
 		}
 
 		bool isObjectiveGoal = m_objective.goal != null;
-		Tile goal = isObjectiveGoal ? m_objective.goal : target != null ? _known[target] : GetSearchArea(_units);
-		int stopShort = !isObjectiveGoal && target != null ? GetEngageDistance(_units) : 0;
-		Tile anchor = GetPackAnchor(packTile, packUnit, goal, stopShort, GetRoundReach(_units));
 		Entity visibleTarget = target != null && IsVisible(target) ? target : null;
+		Tile goal = isObjectiveGoal ? m_objective.goal : target != null ? _known[target] : GetSearchArea(_units);
+		int stopShort = !isObjectiveGoal && visibleTarget != null ? GetEngageDistance(_units) : 0;
+		Tile anchor = GetPackAnchor(packTile, packUnit, goal, stopShort, GetRoundReach(_units));
 
 		foreach (Entity unit in _units.OrderBy(unit => GetDistance(GetTileOf(unit), anchor)))
 		{
@@ -483,7 +484,7 @@ public class TeamBrain
 
 	#region Targets
 
-	private Dictionary<Entity, Tile> GetKnownEnemies ()
+	private Dictionary<Entity, Tile> GetKnownEnemies ( List<Entity> _searchers )
 	{
 		Dictionary<Entity, Tile> known = new();
 		if (!GridManager.Instance.EntitiesVisions.TryGetValue(m_ownerID, out GridManager.PlayerVisionRangeInfo vision))
@@ -491,7 +492,8 @@ public class TeamBrain
 
 		foreach (KeyValuePair<Entity, Tile> pair in vision.lastKnownEnemyPositions)
 		{
-			if (pair.Key == null || pair.Value == null || pair.Key.Equipment.IsDead || pair.Key.IsImmortal || pair.Key.IsAlliedTo(m_ownerID))
+			if (pair.Key == null || pair.Value == null || pair.Key.Equipment.IsDead || pair.Key.IsImmortal || pair.Key.IsAlliedTo(m_ownerID)
+				|| (!IsVisible(pair.Key) && _searchers.Any(unit => GetDistance(GetTileOf(unit), pair.Value) <= c_packRadius)))
 				continue;
 
 			known[pair.Key] = pair.Value;
@@ -621,12 +623,18 @@ public class TeamBrain
 		if (!GridManager.Instance.EntitiesVisions.TryGetValue(m_ownerID, out GridManager.PlayerVisionRangeInfo vision))
 			return;
 
-		foreach (KeyValuePair<Entity, HashSet<Tile>> allyVision in vision.entitiesVisionRange)
+		foreach (KeyValuePair<Entity, GridManager.EntityVision> allyVision in vision.entitiesVisionRange)
 		{
 			if (allyVision.Key == null || allyVision.Key.Equipment.IsDead)
 				continue;
 
-			foreach (Tile tile in allyVision.Value)
+			foreach (Tile tile in allyVision.Value.opticTiles)
+				m_lastSeenRound[tile] = m_plannedRounds;
+
+			if (allyVision.Value.sense != NeuronalMembraneEquipmentData.VisionTypes.Thermic)
+				continue;
+
+			foreach (Tile tile in allyVision.Value.senseTiles)
 				m_lastSeenRound[tile] = m_plannedRounds;
 		}
 	}
@@ -836,7 +844,7 @@ public class TeamBrain
 
 	private bool IsVisible ( Entity _entity )
 	{
-		return GridManager.Instance.IsTileSeenByTeam(m_ownerID, GetTileOf(_entity));
+		return GridManager.Instance.IsDetectedBy(m_ownerID, _entity);
 	}
 
 	private static Tile GetTileOf ( Entity _entity )

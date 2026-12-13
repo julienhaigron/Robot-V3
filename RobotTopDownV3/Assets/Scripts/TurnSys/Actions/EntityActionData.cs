@@ -292,6 +292,11 @@ public class EntityActionData : AParsableScriptableObject
 			&& (mainType == MainActionType.Attack || mainType == MainActionType.Special);
 	}
 
+	public bool NeedsDetectedTarget => aoeType == AOEType.Noone || aoECenterType == AOECenterType.Target;
+
+	public bool HeatsItsUnit => !IsRotation && codeType != ActionCodeType.Wait
+		&& (type != ActionType.Movement || codeType == ActionCodeType.SpecialAbility);
+
 	public bool FiresProjectileAtTarget ()
 	{
 		return type == ActionType.DistanceAttack

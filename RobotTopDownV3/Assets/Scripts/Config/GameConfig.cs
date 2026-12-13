@@ -65,6 +65,14 @@ public partial class GameConfig : ScriptableObject
 		public SerializableDictionary<TileGroundType, float> coverBonusPerGroundType;
 		//public int SerializableDictionary<EntityActionData., > maxSlotAmountPerType
 		public SerializableDictionary<NeuronalMembraneEquipmentData.VisionTypes, int> rangePerVisionType;
+
+		[Title("Detection")]
+		[Min(0)] public int heatedThermicRange = 10;
+		[Min(1)] public int heatDuration = 10;
+		[Min(1)] public int radarMotionDuration = 10;
+		[Min(0)] public int occultedOpticRange = 5;
+		[Range(0f, 1f)] public float radarShotPenalty = .2f;
+
 		public SerializableDictionary<WeaponEquipmentData.DistanceType, float> distanceTypeSpreadEvaluation;
 		public SerializableDictionary<WeaponEquipmentData.DamageType, WeaponEquipmentData.DamageCategory> damageCategoryPerDamageType;
 		public SerializableDictionary<WeaponEquipmentData.DamageCategory, EntityEquipmentData.SecondaryStat.StatType> statTypePerDamageCategory;

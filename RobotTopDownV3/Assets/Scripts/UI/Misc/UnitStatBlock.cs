@@ -158,7 +158,7 @@ public class UnitStatBlock : MonoBehaviour
 		NeuronalMembraneEquipmentData membrane = _areStatsVisible ? shownData.NeuronalMembraneData : null;
 		m_visionIcon.color = membrane == null ? m_neutralColor : GameConfig.current.ui.GetVisionColor(membrane.visionType);
 		m_visionTMP.text = membrane != null ? membrane.visionType.GetLocalizedTitle() : _areStatsVisible ? "-" : "?";
-		m_visionTooltip.Init(StatType.VisionType.GetLocalizedTitle(), membrane == null ? "" : VisionTip(membrane.visionType, shownData.GetVisionRange()));
+		m_visionTooltip.Init(StatType.VisionType.GetLocalizedTitle(), membrane == null ? "" : VisionTip(membrane.visionType, shownData));
 
 		GameConfig.GameSettings game = GameConfig.current.game;
 		string flank = MaxOf(game.entityFlankRatio.Values).ToPercentText();
@@ -168,7 +168,7 @@ public class UnitStatBlock : MonoBehaviour
 		SetCell(m_meleeAccuracy, StatType.MeleeAccuracy, string.Format(localization.Get(LocalizationKey.stat_tip_melee_accuracy), flank, baseChance), current, shown, _areStatsVisible, isPreview, animatesFills);
 		SetCell(m_meleeEvasion, StatType.MeleeEvasion, localization.Get(LocalizationKey.stat_tip_melee_evasion), current, shown, _areStatsVisible, isPreview, animatesFills);
 
-		StringBuilder stealthTip = new(localization.Get(LocalizationKey.stat_tip_stealth));
+		StringBuilder stealthTip = new(string.Format(localization.Get(LocalizationKey.stat_tip_stealth), GameConfig.current.game.occultedOpticRange));
 		if (_areStatsVisible)
 			stealthTip.Append(TextTooltip.ROWS_GAP);
 		for (int i = 0; i < s_visions.Length && i < m_stealthTiles.Length; i++)
@@ -404,15 +404,18 @@ public class UnitStatBlock : MonoBehaviour
 		_chip.icon.color = _color;
 	}
 
-	private static string VisionTip ( VisionType _vision, int _range )
+	private static string VisionTip ( VisionType _vision, EntitySavedData _data )
 	{
-		LocalizationKey key = _vision switch
+		GameConfig.GameSettings rules = GameConfig.current.game;
+		LocalizationManager localization = LocalizationManager.Instance;
+		int opticRange = _data.GetOpticRange();
+		return _vision switch
 		{
-			VisionType.Thermic => LocalizationKey.stat_tip_vision_thermic,
-			VisionType.Radar => LocalizationKey.stat_tip_vision_radar,
-			_ => LocalizationKey.stat_tip_vision_optic
+			VisionType.Thermic => string.Format(localization.Get(LocalizationKey.stat_tip_vision_thermic), opticRange, _data.GetVisionRange()
+				, _data.GetVisionRange(Mathf.Max(rules.heatedThermicRange, rules.rangePerVisionType[_vision])), rules.heatDuration),
+			VisionType.Radar => string.Format(localization.Get(LocalizationKey.stat_tip_vision_radar), opticRange, _data.GetVisionRange(), rules.radarMotionDuration, rules.radarShotPenalty.ToPercentText()),
+			_ => string.Format(localization.Get(LocalizationKey.stat_tip_vision_optic), opticRange, rules.occultedOpticRange)
 		};
-		return string.Format(LocalizationManager.Instance.Get(key), _range);
 	}
 
 	private static float MaxOf ( IEnumerable<float> _values )

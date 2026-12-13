@@ -294,7 +294,9 @@ public class EntityEquipmentPlugin : EntityPlugin
 		bool isThereCoverBetween = GridManager.Instance.IsThereCoverBeween(strikeTile, targetTile, out _coverTile, out float coverRatio, curveTile);
 		string coverName = isThereCoverBetween ? _coverTile.GroundType.GetLocalizedCoverName() : null;
 
-		NeuronalMembraneEquipmentData.VisionTypes seenWith = GridManager.Instance.GetBestVisionOf(m_linkedEntity.OwnerID, targetTile);
+		GridManager.Instance.TryGetDetectionOf(m_linkedEntity.OwnerID, _targetEntity, out NeuronalMembraneEquipmentData.VisionTypes detectedWith);
+		float radarPenalty = detectedWith == NeuronalMembraneEquipmentData.VisionTypes.Radar ? GameConfig.current.game.radarShotPenalty : 0f;
+		NeuronalMembraneEquipmentData.VisionTypes seenWith = detectedWith;
 		NeuronalMembraneEquipmentData.VisionTypes perceivedWith = seenWith;
 		if (_attackAction.IsBoostedBy(EntityStatusEnumID.TacticalScanner))
 		{
@@ -317,7 +319,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 			+ (side == Tile.TileDirectionType.Front ? 0f : m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.FlankBonus, _attackAction));
 		float modAction = m_linkedEntity.PreviousActionAttackModificator;
 
-		float userHitScore = baseChance + userAim + flankBonus + modAction + perception;
+		float userHitScore = baseChance + userAim + flankBonus + modAction + perception - radarPenalty;
 
 		float finalScore = userHitScore - targetEvasionScore;
 		float hitChance = BoundHitChance(finalScore);
@@ -340,11 +342,14 @@ public class EntityEquipmentPlugin : EntityPlugin
 		attack.Add(LocalizationKey.log_card_previous_action, modAction);
 		if (perception > 0f)
 			attack.Add(perceptionStat.GetLocalizedTitle(), perception);
+		if (radarPenalty > 0f)
+			attack.Add(LocalizationKey.log_card_radar_target, -radarPenalty);
 
 		LogCard.Column defense = card.AddColumn(LogCard.ColumnKind.Defense, LocalizationKey.log_card_defense, targetEvasionScore);
 		defense.Add(string.Format(localization.Get(LocalizationKey.log_card_stealth), seenWith.GetLocalizedTitle().ToLower()), -targetCamo);
 		defense.Add(LocalizationKey.log_card_evasion, -evationRatio);
 		defense.Add(string.IsNullOrEmpty(coverName) ? localization.Get(LocalizationKey.log_card_cover) : string.Format(localization.Get(LocalizationKey.log_card_cover_named), coverName), -coverRatio);
+		card.AddFact(LocalizationKey.log_card_detection, detectedWith.GetLocalizedTitle());
 
 		_entry.steps.Add(card);
 		return isAttackSuccessful;

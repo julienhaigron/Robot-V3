@@ -166,9 +166,11 @@ public class FlyingTextManager : MonoBehaviour
 	}
 	private float m_currentOverlapOffset = 0f;
 
+	private bool CanShow => gameObject.activeInHierarchy && (m_flyingTextParent == null || m_flyingTextParent.gameObject.activeInHierarchy);
+
 	public void ShowText ( string _text, Color? _colorOverride = null, bool _blink = false, bool _playPS = false )
 	{
-		if (!gameObject.activeInHierarchy || string.IsNullOrEmpty(_text))
+		if (!CanShow || string.IsNullOrEmpty(_text))
 			return;
 
 		TryHidingVisible();
@@ -184,7 +186,7 @@ public class FlyingTextManager : MonoBehaviour
 
 	public void ShowNumber ( float _value, Sprite _iconSprite, bool _blink = false, bool _playPS = false, float _iconScale = 1f, Color? _colorOverride = null )
 	{
-		if (!gameObject.activeInHierarchy)
+		if (!CanShow)
 			return;
 
 		TryHidingVisible();
@@ -200,7 +202,7 @@ public class FlyingTextManager : MonoBehaviour
 
 	public void ShowNumber ( float _value, int _mergeIndex = 0, bool _blink = false, bool _playPS = false )
 	{
-		if (!gameObject.activeInHierarchy)
+		if (!CanShow)
 			return;
 
 		TryHidingVisible();

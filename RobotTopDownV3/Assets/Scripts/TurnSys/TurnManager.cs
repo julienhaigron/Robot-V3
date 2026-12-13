@@ -33,6 +33,13 @@ public class TurnManager : Singleton<TurnManager>
 	{
 		return Mathf.Max(0, m_roundCount - 1) * GameConfig.current.game.actionTokenPerRound + _tick;
 	}
+
+	public int CurrentAbsoluteTick => AbsoluteTick(currentTick);
+
+	public bool IsWithinLastTicks ( int _absoluteTick, int _duration )
+	{
+		return _absoluteTick >= 0 && CurrentAbsoluteTick - _absoluteTick < _duration;
+	}
 #if UNITY_EDITOR
 	public static bool isMatchEndDisabled;
 #endif
@@ -1736,6 +1743,7 @@ public class TurnManager : Singleton<TurnManager>
 
 		m_roundCount++;
 		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_round), m_roundCount), LogConsole.LogEventType.Round);
+		GridManager.Instance.RefreshDetections();
 
 		onStartInputPhase?.Invoke();
 
@@ -1807,6 +1815,7 @@ public class TurnManager : Singleton<TurnManager>
 	{
 		m_currentTickStartTime = Time.time;
 		LogConsole.AddLog("Start tick " + currentTick, LogConsole.LogEventType.DebugSys);
+		GridManager.Instance.RefreshDetections();
 
 		foreach (int entityID in new List<int>(m_recordedActionInput.Keys))
 		{

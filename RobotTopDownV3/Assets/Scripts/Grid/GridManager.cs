@@ -45,15 +45,25 @@ public class GridManager : Singleton<GridManager>
 
 	public class PlayerVisionRangeInfo
 	{
-		public Dictionary<Entity, HashSet<Tile>> entitiesVisionRange;
-		public Dictionary<Entity, Tile> lastKnownEnemyPositions;
+		public readonly Dictionary<Entity, EntityVision> entitiesVisionRange = new();
+		public readonly Dictionary<Entity, Tile> lastKnownEnemyPositions = new();
+	}
 
-		public PlayerVisionRangeInfo ( Dictionary<Entity, HashSet<Tile>> _entitiesVisionRange = null )
+	public class EntityVision
+	{
+		public readonly HashSet<Tile> opticTiles;
+		public readonly HashSet<Tile> senseTiles;
+		public readonly NeuronalMembraneEquipmentData.VisionTypes sense;
+
+		public EntityVision ( HashSet<Tile> _opticTiles, HashSet<Tile> _senseTiles, NeuronalMembraneEquipmentData.VisionTypes _sense )
 		{
-			this.entitiesVisionRange = _entitiesVisionRange ?? new();
-			this.lastKnownEnemyPositions = new();
+			opticTiles = _opticTiles;
+			senseTiles = _senseTiles;
+			sense = _sense;
 		}
 	}
+
+	private static readonly HashSet<Tile> s_noTiles = new();
 	private Dictionary<int, PlayerVisionRangeInfo> m_entitiesVisions = new();
 	public Dictionary<int, PlayerVisionRangeInfo> EntitiesVisions => m_entitiesVisions;
 
@@ -93,8 +103,8 @@ public class GridManager : Singleton<GridManager>
 		//GenerateGrid(_data.height, _data.width);
 
 		m_entitiesVisions.Clear();
-		m_entitiesVisions.Add(0, new(new Dictionary<Entity, HashSet<Tile>>()));
-		m_entitiesVisions.Add(1, new(new Dictionary<Entity, HashSet<Tile>>()));
+		m_entitiesVisions.Add(0, new());
+		m_entitiesVisions.Add(1, new());
 		m_groundTypesWalkedOnByPlayer.Clear();
 		HashSet<Tile> controlPointTiles = new();
 		HashSet<Tile>[] commPointTiles = { new(), new() };
@@ -573,7 +583,7 @@ public class GridManager : Singleton<GridManager>
 						break;
 
 					Entity chainedEntity = tile == _targetTile ? null : entityOn(tile);
-					if (chainedEntity == null || chainedEntity.IsAlliedTo(_caster.OwnerID))
+					if (chainedEntity == null || chainedEntity.IsAlliedTo(_caster.OwnerID) || !IsDetectedBy(_caster.OwnerID, chainedEntity))
 						continue;
 
 					tilesInRange.Add(tile);
@@ -1348,29 +1358,30 @@ public class GridManager : Singleton<GridManager>
 
 	public List<Tile> GetVisionTilesOf ( Entity _entity, Tile _from )
 	{
-		NeuronalMembraneEquipmentData.VisionTypes visionType = _entity.Data.NeuronalMembraneData.visionType;
-		int range = _entity.Data.GetVisionRange();
+		EntityVision vision = ComputeVisionOf(_entity, _from);
+		return vision.opticTiles.Union(vision.senseTiles).ToList();
+	}
 
-		return GetTilesInVisionRange(_from, 0, range, visionType != NeuronalMembraneEquipmentData.VisionTypes.Optic, true, true);
+	private EntityVision ComputeVisionOf ( Entity _entity, Tile _from )
+	{
+		NeuronalMembraneEquipmentData.VisionTypes sense = _entity.Data.NeuronalMembraneData.visionType;
+		HashSet<Tile> opticTiles = GetTilesInVisionRange(_from, 0, _entity.Data.GetOpticRange(), false, true, true).ToHashSet();
+		HashSet<Tile> senseTiles = sense == NeuronalMembraneEquipmentData.VisionTypes.Optic
+			? new HashSet<Tile>()
+			: GetTilesInVisionRange(_from, 0, _entity.Data.GetVisionRange(), true, true, true).ToHashSet();
+
+		return new EntityVision(opticTiles, senseTiles, sense);
 	}
 
 	public void OnNewEntity ( Entity _entity )
 	{
-		Tile from = _entity.Displacement.Coordinates.GetTile();
-		if (!_entity.IsAlliedTo(GameManager.Instance.PlayerID))
-			_entity.SetVisibility(from.IsVisible, from.IsVisible ? from.GetBestCurrentVisionType() : NeuronalMembraneEquipmentData.VisionTypes.Radar);
-
-		PlayerVisionRangeInfo visionInfo = m_entitiesVisions[_entity.OwnerID];
-		HashSet<Tile> tilesInVision = GetVisionTilesOf(_entity, from).ToHashSet();
-		visionInfo.entitiesVisionRange.Add(_entity, tilesInVision);
+		EntityVision vision = ComputeVisionOf(_entity, _entity.Displacement.Coordinates.GetTile());
+		m_entitiesVisions[_entity.OwnerID].entitiesVisionRange.Add(_entity, vision);
 
 		if (_entity.IsAlliedTo(GameManager.Instance.PlayerID))
-		{
-			foreach (Tile tile in tilesInVision)
-				AddVisionTile(tile, _entity.Data.NeuronalMembraneData.visionType);
-		}
+			ApplyFogChange(null, vision);
 
-		RefreshLastKnownEnemyPositions();
+		RefreshDetections();
 	}
 
 	public void ClearEntityFromAllTiles ( Entity _entity )
@@ -1385,49 +1396,60 @@ public class GridManager : Singleton<GridManager>
 		ForgetLastKnownPositionOf(_entity);
 		LastSeenMarkers.Instance.Forget(_entity);
 
-		if (!visionInfo.entitiesVisionRange.TryGetValue(_entity, out HashSet<Tile> tilesInVision))
+		if (!visionInfo.entitiesVisionRange.TryGetValue(_entity, out EntityVision vision))
 			return;
 		if (_entity.IsAlliedTo(GameManager.Instance.PlayerID))
-		{
-			foreach (Tile tile in tilesInVision)
-				RemoveVisionTile(tile, _entity.Data.NeuronalMembraneData.visionType);
-		}
+			ApplyFogChange(vision, null);
 
 		visionInfo.entitiesVisionRange.Remove(_entity);
+		RefreshDetections();
 	}
 
 	public void OnEntityMovement ( Entity _entity )
 	{
 		RegisterGroundTypeWalkedOnByPlayer(_entity);
 
-		if (!m_entitiesVisions.ContainsKey(_entity.OwnerID) || !m_entitiesVisions[_entity.OwnerID].entitiesVisionRange.ContainsKey(_entity))
+		if (!m_entitiesVisions.TryGetValue(_entity.OwnerID, out PlayerVisionRangeInfo visionInfo) || !visionInfo.entitiesVisionRange.ContainsKey(_entity))
 			return;
 
-		PlayerVisionRangeInfo visionInfo = m_entitiesVisions[_entity.OwnerID];
-		HashSet<Tile> previousVision = visionInfo.entitiesVisionRange[_entity];
-		HashSet<Tile> newVision = GetVisionTilesOf(_entity, _entity.Displacement.Coordinates.GetTile()).ToHashSet();
-		HashSet<Tile> addedTiles = new(newVision);
-		addedTiles.ExceptWith(previousVision);
-		HashSet<Tile> removedTiles = new(previousVision);
-		removedTiles.ExceptWith(newVision);
+		RefreshVisionOf(_entity, visionInfo);
+		if (_entity.IsAlliedTo(GameManager.Instance.PlayerID))
+			LastSeenMarkers.Instance.ForgetMarkersOn(_entity.Displacement.Coordinates.GetTile());
+
+		RefreshDetections();
+	}
+
+	private void RefreshVisionOf ( Entity _entity, PlayerVisionRangeInfo _visionInfo )
+	{
+		EntityVision previous = _visionInfo.entitiesVisionRange[_entity];
+		EntityVision current = ComputeVisionOf(_entity, _entity.Displacement.Coordinates.GetTile());
+		_visionInfo.entitiesVisionRange[_entity] = current;
 
 		if (_entity.IsAlliedTo(GameManager.Instance.PlayerID))
+			ApplyFogChange(previous, current);
+	}
+
+	private static void ApplyFogChange ( EntityVision _previous, EntityVision _current )
+	{
+		ApplyFogChange(_previous?.opticTiles, _current?.opticTiles, NeuronalMembraneEquipmentData.VisionTypes.Optic);
+		ApplyFogChange(_previous?.senseTiles, _current?.senseTiles, (_current ?? _previous).sense);
+	}
+
+	private static void ApplyFogChange ( HashSet<Tile> _previous, HashSet<Tile> _current, NeuronalMembraneEquipmentData.VisionTypes _type )
+	{
+		_previous ??= s_noTiles;
+		_current ??= s_noTiles;
+		foreach (Tile tile in _previous)
 		{
-			foreach (Tile tile in removedTiles)
-				RemoveVisionTile(tile, _entity.Data.NeuronalMembraneData.visionType);
-			foreach (Tile tile in addedTiles)
-				AddVisionTile(tile, _entity.Data.NeuronalMembraneData.visionType);
-			LastSeenMarkers.Instance.ForgetMarkersOn(_entity.Displacement.Coordinates.GetTile());
-		}
-		else
-		{
-			Tile currentTile = _entity.Displacement.Coordinates.GetTile();
-			_entity.SetVisibility(currentTile.IsVisible, currentTile.GetBestCurrentVisionType());
+			if (!_current.Contains(tile))
+				tile.SetActiveFOW(_type, true);
 		}
 
-		visionInfo.entitiesVisionRange[_entity] = newVision;
-		m_entitiesVisions[_entity.OwnerID] = visionInfo;
-		RefreshLastKnownEnemyPositions();
+		foreach (Tile tile in _current)
+		{
+			if (!_previous.Contains(tile))
+				tile.SetActiveFOW(_type);
+		}
 	}
 
 	private void RegisterGroundTypeWalkedOnByPlayer ( Entity _entity )
@@ -1443,75 +1465,20 @@ public class GridManager : Singleton<GridManager>
 	public void OnWallDestruction ()
 	{
 		m_wasWallDestroyedThisRound = true;
+		OnSightBlockersChanged();
+	}
+
+	public void OnSightBlockersChanged ()
+	{
 		MarkLineOfSightDirty();
 
 		foreach (PlayerVisionRangeInfo ownerVision in m_entitiesVisions.Values)
 		{
-			List<Entity> entities = ownerVision.entitiesVisionRange.Keys.ToList();
-			//foreach (KeyValuePair<Entity, HashSet<Tile>> entityVision in ownerVision.entitiesVisionRange)
-			for (int i = 0; i < entities.Count; i++)
-			{
-				Entity entity = entities[i];
-				HashSet<Tile> previousVision = ownerVision.entitiesVisionRange[entity];
-				HashSet<Tile> newVision = GetVisionTilesOf(entity, entity.Displacement.Coordinates.GetTile()).ToHashSet();
-
-				if (entity.IsAlliedTo(GameManager.Instance.PlayerID))
-				{
-					HashSet<Tile> addedTiles = new(newVision);
-					addedTiles.ExceptWith(previousVision);
-
-					HashSet<Tile> removedTiles = new(previousVision);
-					removedTiles.ExceptWith(newVision);
-
-					foreach (Tile tile in removedTiles)
-						RemoveVisionTile(tile, entity.Data.NeuronalMembraneData.visionType);
-
-					foreach (Tile tile in addedTiles)
-						AddVisionTile(tile, entity.Data.NeuronalMembraneData.visionType);
-				}
-				else
-				{
-					Tile currentTile = entity.Displacement.Coordinates.GetTile();
-					entity.SetVisibility(currentTile.IsVisible, currentTile.GetBestCurrentVisionType());
-				}
-
-				ownerVision.entitiesVisionRange[entity] = newVision;
-			}
+			foreach (Entity entity in ownerVision.entitiesVisionRange.Keys.ToList())
+				RefreshVisionOf(entity, ownerVision);
 		}
 
-		RefreshLastKnownEnemyPositions();
-	}
-
-	public void RefreshLastKnownEnemyPositions ()
-	{
-		if (GameManager.Instance == null)
-			return;
-
-		foreach (KeyValuePair<int, PlayerVisionRangeInfo> ownerVision in m_entitiesVisions)
-		{
-			foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
-			{
-				foreach (Entity entity in anchor.Entities)
-				{
-					if (entity == null || entity.IsAlliedTo(ownerVision.Key))
-						continue;
-
-					if (entity.Equipment.IsDead)
-					{
-						ownerVision.Value.lastKnownEnemyPositions.Remove(entity);
-						continue;
-					}
-
-					Tile currentTile = entity.Displacement.Coordinates.GetTile();
-
-					if (IsTileSeenBy(ownerVision.Value, currentTile))
-						ownerVision.Value.lastKnownEnemyPositions[entity] = currentTile;
-					else if (ownerVision.Value.lastKnownEnemyPositions.TryGetValue(entity, out Tile lastKnownTile)
-						&& (IsTileHoldingAllyOf(ownerVision.Key, lastKnownTile) || IsTileSeenBy(ownerVision.Value, lastKnownTile)))
-						ownerVision.Value.lastKnownEnemyPositions.Remove(entity);
-				}
-			}
-		}
+		RefreshDetections();
 	}
 
 	public void SetLastKnownPositionOf ( int _ownerID, Entity _entity, Tile _tile )
@@ -1528,61 +1495,137 @@ public class GridManager : Singleton<GridManager>
 			ownerVision.lastKnownEnemyPositions.Remove(_entity);
 	}
 
-	public bool IsTileSeenByTeam ( int _ownerID, Tile _tile )
-	{
-		return m_entitiesVisions.TryGetValue(_ownerID, out PlayerVisionRangeInfo visionInfo) && IsTileSeenBy(visionInfo, _tile);
-	}
-
-	public NeuronalMembraneEquipmentData.VisionTypes GetBestVisionOf ( int _ownerID, Tile _tile )
-	{
-		NeuronalMembraneEquipmentData.VisionTypes best = NeuronalMembraneEquipmentData.VisionTypes.Radar;
-		if (_tile == null || !m_entitiesVisions.TryGetValue(_ownerID, out PlayerVisionRangeInfo visionInfo))
-			return best;
-
-		foreach (KeyValuePair<Entity, HashSet<Tile>> allyVision in visionInfo.entitiesVisionRange)
-		{
-			if (allyVision.Key == null || allyVision.Key.Equipment.IsDead || !allyVision.Value.Contains(_tile))
-				continue;
-
-			NeuronalMembraneEquipmentData.VisionTypes vision = allyVision.Key.Data.NeuronalMembraneData.visionType;
-			if ((int)vision < (int)best && _tile.CanBeSeenWith(vision))
-				best = vision;
-		}
-
-		return best;
-	}
-
-	private bool IsTileSeenBy ( PlayerVisionRangeInfo _visionInfo, Tile _tile )
-	{
-		if (_tile == null)
-			return false;
-
-		foreach (KeyValuePair<Entity, HashSet<Tile>> allyVision in _visionInfo.entitiesVisionRange)
-		{
-			if (allyVision.Key == null || allyVision.Key.Equipment.IsDead)
-				continue;
-
-			if (allyVision.Value.Contains(_tile))
-				return true;
-		}
-
-		return false;
-	}
-
 	private bool IsTileHoldingAllyOf ( int _ownerID, Tile _tile )
 	{
 		return _tile != null && _tile.TryGetCurrentEntity(out Entity entity)
 			&& !entity.Equipment.IsDead && entity.IsAlliedTo(_ownerID);
 	}
 
-	private void AddVisionTile ( Tile _tile, NeuronalMembraneEquipmentData.VisionTypes _visionType )
+	#endregion
+
+	#region Detection
+
+	public void RefreshDetections ()
 	{
-		_tile.SetActiveFOW(_visionType);
+		if (GameManager.Instance == null)
+			return;
+
+		RefreshLastKnownEnemyPositions();
+		RefreshLocalPlayerDetections();
 	}
 
-	private void RemoveVisionTile ( Tile _tile, NeuronalMembraneEquipmentData.VisionTypes _visionType )
+	private void RefreshLocalPlayerDetections ()
 	{
-		_tile.SetActiveFOW(_visionType, true);
+		int playerID = GameManager.Instance.PlayerID;
+		foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
+		{
+			foreach (Entity entity in anchor.Entities)
+			{
+				if (entity == null || entity.IsAlliedTo(playerID) || entity.Equipment.IsDead || entity.IsPendingInvocation)
+					continue;
+
+				bool isDetected = TryGetDetectionOf(playerID, entity, out NeuronalMembraneEquipmentData.VisionTypes vision);
+				entity.SetVisibility(isDetected, vision);
+			}
+		}
+	}
+
+	private void RefreshLastKnownEnemyPositions ()
+	{
+		foreach (KeyValuePair<int, PlayerVisionRangeInfo> ownerVision in m_entitiesVisions)
+		{
+			foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
+			{
+				foreach (Entity entity in anchor.Entities)
+				{
+					if (entity == null || entity.IsAlliedTo(ownerVision.Key))
+						continue;
+
+					if (entity.Equipment.IsDead)
+					{
+						ownerVision.Value.lastKnownEnemyPositions.Remove(entity);
+						continue;
+					}
+
+					Tile currentTile = entity.Displacement.Coordinates.GetTile();
+					if (TryGetDetection(ownerVision.Value, entity, currentTile, null, out _))
+						ownerVision.Value.lastKnownEnemyPositions[entity] = currentTile;
+					else if (ownerVision.Value.lastKnownEnemyPositions.TryGetValue(entity, out Tile lastKnownTile)
+						&& (IsTileHoldingAllyOf(ownerVision.Key, lastKnownTile) || TryGetDetection(ownerVision.Value, entity, lastKnownTile, null, out _)))
+						ownerVision.Value.lastKnownEnemyPositions.Remove(entity);
+				}
+			}
+		}
+	}
+
+	public bool IsDetectedBy ( int _ownerID, Entity _target )
+	{
+		return TryGetDetectionOf(_ownerID, _target, out _);
+	}
+
+	public bool TryGetDetectionOf ( int _ownerID, Entity _target, out NeuronalMembraneEquipmentData.VisionTypes _vision, Entity _excludedObserver = null )
+	{
+		_vision = NeuronalMembraneEquipmentData.VisionTypes.Radar;
+		if (_target == null || _target.Equipment.IsDead || !m_entitiesVisions.TryGetValue(_ownerID, out PlayerVisionRangeInfo visionInfo))
+			return false;
+
+		if (_target.IsAlliedTo(_ownerID))
+		{
+			_vision = NeuronalMembraneEquipmentData.VisionTypes.Optic;
+			return true;
+		}
+
+		return TryGetDetection(visionInfo, _target, _target.Displacement.Coordinates.GetTile(), _excludedObserver, out _vision);
+	}
+
+	private bool TryGetDetection ( PlayerVisionRangeInfo _visionInfo, Entity _target, Tile _targetTile, Entity _excludedObserver, out NeuronalMembraneEquipmentData.VisionTypes _vision )
+	{
+		_vision = NeuronalMembraneEquipmentData.VisionTypes.Radar;
+		bool isDetected = false;
+		foreach (Entity observer in _visionInfo.entitiesVisionRange.Keys)
+		{
+			if (observer == null || observer == _excludedObserver || observer.Equipment.IsDead
+				|| !CanDetect(observer, observer.Displacement.Coordinates.GetTile(), _target, _targetTile, out NeuronalMembraneEquipmentData.VisionTypes vision)
+				|| (isDetected && (int)vision >= (int)_vision))
+				continue;
+
+			_vision = vision;
+			isDetected = true;
+			if (vision == NeuronalMembraneEquipmentData.VisionTypes.Optic)
+				break;
+		}
+
+		return isDetected;
+	}
+
+	public bool CanDetect ( Entity _observer, Tile _from, Entity _target, Tile _targetTile, out NeuronalMembraneEquipmentData.VisionTypes _vision )
+	{
+		_vision = NeuronalMembraneEquipmentData.VisionTypes.Optic;
+		NeuronalMembraneEquipmentData membrane = _observer.Data.NeuronalMembraneData;
+		if (membrane == null || _from == null || _targetTile == null || _observer.IsPendingInvocation || _target.IsPendingInvocation)
+			return false;
+
+		GameConfig.GameSettings rules = GameConfig.current.game;
+		int distance = _from.coordinates.DistanceTo(_targetTile.coordinates);
+		int opticRange = _target.Data.HasOccultorAgainst(_vision) ? Mathf.Min(_observer.Data.GetOpticRange(), rules.occultedOpticRange) : _observer.Data.GetOpticRange();
+		if (distance <= opticRange && _targetTile.CanBeSeenWith(_vision) && IsInLineOfSight(_from, _targetTile))
+			return true;
+
+		_vision = membrane.visionType;
+		bool isOcculted = _target.Data.HasOccultorAgainst(_vision);
+		switch (_vision)
+		{
+			case NeuronalMembraneEquipmentData.VisionTypes.Thermic:
+				int thermicRange = isOcculted || !_target.IsHot ? _observer.Data.GetVisionRange()
+					: _observer.Data.GetVisionRange(Mathf.Max(rules.heatedThermicRange, rules.rangePerVisionType[_vision]));
+				return distance <= thermicRange && (!isOcculted || !IsThereBlockingWallBetween(_from, _targetTile, true, out _));
+
+			case NeuronalMembraneEquipmentData.VisionTypes.Radar:
+				return !isOcculted && _target.Displacement.HasChangedTileRecently && distance <= _observer.Data.GetVisionRange();
+
+			default:
+				return false;
+		}
 	}
 
 	#endregion

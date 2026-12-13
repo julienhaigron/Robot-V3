@@ -334,13 +334,13 @@ public class BotEnnemiPlayer : MonoBehaviour
 		if (!_entity.AI.CanEngageATarget())
 			return false;
 
-		_entity.AI.RefreshEnemiesInVisionRange(true);
+		_entity.AI.RefreshEnemiesInVisionRange();
 
 		Entity target = _entity.AI.GetCommittedTarget();
 		if (target == null || _entity.AI.IsInVisionRange(target))
 			return false;
 
-		if (!_entity.AI.TryGetLastKnownTileOf(target, out Tile lastKnownTile))
+		if (_entity.AI.IsTrailCold(target) || !_entity.AI.TryGetLastKnownTileOf(target, out Tile lastKnownTile))
 		{
 			_entity.AI.CommitTo(null);
 			return false;
@@ -359,7 +359,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 			return;
 		}
 
-		_entity.AI.RefreshEnemiesInVisionRange(true);
+		_entity.AI.RefreshEnemiesInVisionRange();
 
 		Entity target = _entity.AI.GetCommittedTarget();
 		if (target == null)
@@ -685,7 +685,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 
 	private Entity GetClosestVisibleEnemy ( Entity _entity )
 	{
-		_entity.AI.RefreshEnemiesInVisionRange(true);
+		_entity.AI.RefreshEnemiesInVisionRange();
 		return _entity.AI.GetClosestEnemyInVisionRange(true);
 	}
 
