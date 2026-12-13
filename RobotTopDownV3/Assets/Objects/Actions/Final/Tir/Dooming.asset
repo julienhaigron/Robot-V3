@@ -74,9 +74,7 @@ MonoBehaviour:
   damageReductionOnChain: 0.1
   hitAmount: 1
   damageFactor: 1
-  baseDamages:
-    keys: 01000000
-    values: 01000000
+  baseDamage: 1
   statusHitProbability: 1
   passiveEffects:
   - enumID: 25

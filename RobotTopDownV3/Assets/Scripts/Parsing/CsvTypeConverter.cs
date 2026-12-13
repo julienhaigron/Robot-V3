@@ -7,6 +7,23 @@ using UnityEditor;
 
 public static class CsvTypeConverter
 {
+    private static IEnumerable<string> SplitNames ( string _rawValue )
+    {
+        foreach (string raw in _rawValue.Split(","))
+        {
+            if (!string.IsNullOrWhiteSpace(raw))
+                yield return raw.Trim();
+        }
+    }
+
+    private static float ParseStatValue ( EntityEquipmentData.SecondaryStat.StatType _type, string _rawValue )
+    {
+        float value = float.Parse(_rawValue);
+        bool isPercentage = GameConfig.current.meta.formatPerStartTypeDictionary.TryGetValue(_type, out EntityEquipmentData.SecondaryStat.StatTypeFormat format)
+            && format == EntityEquipmentData.SecondaryStat.StatTypeFormat.Percentage;
+        return isPercentage && Mathf.Abs(value) > 1f ? value / 100f : value;
+    }
+
     public static object Convert ( string _rawValue, Type _targetType )
     {
         #region Base Vars
@@ -18,7 +35,7 @@ public static class CsvTypeConverter
             return int.Parse(_rawValue);
         else if (_targetType == typeof(float))
 		{
-            if (float.TryParse(_rawValue, out float value) && value > 1)
+            if (float.TryParse(_rawValue, out float value) && Mathf.Abs(value) > 1)
                 return value / 100f;
             else
                 return float.Parse(_rawValue);
@@ -116,10 +133,9 @@ public static class CsvTypeConverter
         else if (_targetType == typeof(ChipsetEquipmentData[]))
         {
             List<ChipsetEquipmentData> equipments = new();
-            string[] rawValues = _rawValue.Replace(" ", "").Split(",");
-            foreach (string raw in rawValues)
+            foreach (string raw in SplitNames(_rawValue))
             {
-                if (TryGetChipsetComponent(raw, out ChipsetEquipmentData data))
+                if (TryGetChipsetComponent(raw, out ChipsetEquipmentData data) || TryGetChipsetComponent(raw.Replace(" ", ""), out data))
                     equipments.Add(data);
             }
             return equipments.ToArray();
@@ -134,10 +150,9 @@ public static class CsvTypeConverter
         else if (_targetType == typeof(EntityEquipmentData[]))
         {
             List<EntityEquipmentData> equipments = new();
-            string[] rawValues = _rawValue.Replace(" ", "").Split(",");
-            foreach (string raw in rawValues)
+            foreach (string raw in SplitNames(_rawValue))
             {
-                if (TryGetEquipmentComponent(raw, out EntityEquipmentData data))
+                if (TryGetEquipmentComponent(raw, out EntityEquipmentData data) || TryGetEquipmentComponent(raw.Replace(" ", ""), out data))
                     equipments.Add(data);
             }
             return equipments.ToArray();
@@ -145,33 +160,12 @@ public static class CsvTypeConverter
         else if (_targetType == typeof(AEntityStatus[]))
         {
             List<AEntityStatus> statuses = new();
-            string[] rawValues = _rawValue.Replace(" ", "").Split(",");
-            foreach (string raw in rawValues)
+            foreach (string raw in SplitNames(_rawValue))
             {
-                if (TryGetStatus(raw, out AEntityStatus data))
+                if (TryGetStatus(raw, out AEntityStatus data) || TryGetStatus(raw.Replace(" ", ""), out data))
                     statuses.Add(data);
             }
             return statuses.ToArray();
-        }
-        #endregion
-
-        #region Dictionaries
-        else if (_targetType == typeof(SerializableDictionary<WeaponEquipmentData.DamageType, int>))
-        {
-            if (string.IsNullOrEmpty(_rawValue))
-                return null;
-            string[] elems = _rawValue.Replace(" ", "").Split(",");
-
-            SerializableDictionary<WeaponEquipmentData.DamageType, int> returnedValue = new();
-            foreach (string elem in elems)
-			{
-                string[] rawValues = elem.Replace("[", "").Replace("]", "").Split(";");
-                if (rawValues.Length < 2)
-                    continue;
-                returnedValue.Add((WeaponEquipmentData.DamageType)Convert(rawValues[0], typeof(WeaponEquipmentData.DamageType)), (int)Convert(rawValues[1], typeof(int)));
-			}
-
-            return returnedValue;
         }
         #endregion
 
@@ -187,7 +181,7 @@ public static class CsvTypeConverter
                 return null;
 
             stat.type = (EntityEquipmentData.SecondaryStat.StatType)Convert(vars[0], typeof(EntityEquipmentData.SecondaryStat.StatType));
-            stat.value = (float)Convert(vars[1], typeof(float));
+            stat.value = ParseStatValue(stat.type, vars[1]);
 
             return stat;
         }
@@ -212,10 +206,11 @@ public static class CsvTypeConverter
             if (vars.Length < 3)
                 return null;
 
+            EntityEquipmentData.SecondaryStat.StatType type = (EntityEquipmentData.SecondaryStat.StatType)Convert(vars[0], typeof(EntityEquipmentData.SecondaryStat.StatType));
             stat.bonus = new()
             {
-                type = (EntityEquipmentData.SecondaryStat.StatType)Convert(vars[0], typeof(EntityEquipmentData.SecondaryStat.StatType)),
-                value = (float)Convert(vars[1], typeof(float))
+                type = type,
+                value = ParseStatValue(type, vars[1])
             };
             stat.conditionType = (Condition.ConditionType)Convert(vars[2], typeof(Condition.ConditionType));
 
@@ -292,18 +287,6 @@ public static class CsvTypeConverter
             foreach (string item in raw)
             {
                 result.Add((Entity.EntityState)Enum.Parse(typeof(Entity.EntityState), item));
-            }
-
-            return result.ToArray();
-        }
-        else if (_targetType == typeof(WeaponEquipmentData.DamageType[]))
-        {
-            string[] raw = _rawValue.Replace(" ", "").Split(",");
-
-            List<WeaponEquipmentData.DamageType> result = new();
-            foreach (string item in raw)
-            {
-                result.Add((WeaponEquipmentData.DamageType)Enum.Parse(typeof(WeaponEquipmentData.DamageType), item));
             }
 
             return result.ToArray();

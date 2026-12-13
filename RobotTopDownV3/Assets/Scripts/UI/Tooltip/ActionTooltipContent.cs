@@ -117,7 +117,7 @@ public sealed class ActionTooltipContent
 
 	public string RangeValue => data.minDistance == maxRange ? maxRange.ToString() : data.minDistance + "–" + maxRange;
 
-	public bool HasDamage => data.baseDamages != null && data.baseDamages.Count > 0;
+	public bool HasDamage => data.baseDamage > 0;
 
 	public string Hint
 	{
@@ -137,18 +137,6 @@ public sealed class ActionTooltipContent
 	}
 
 	private bool IsWalk => data.codeType == EntityActionData.ActionCodeType.TargetTileMove && !data.isModAction;
-
-	public string GetDamageText ( System.Func<WeaponEquipmentData.DamageType, Color?> _colorOf )
-	{
-		List<string> parts = new();
-		foreach (KeyValuePair<WeaponEquipmentData.DamageType, int> pair in data.baseDamages)
-		{
-			Color? color = _colorOf?.Invoke(pair.Key);
-			string typeName = pair.Key.GetLocalizedTitle();
-			parts.Add(pair.Value + " " + (color.HasValue ? "<color=#" + ColorUtility.ToHtmlStringRGB(color.Value) + ">" + typeName + "</color>" : typeName));
-		}
-		return string.Join(" + ", parts);
-	}
 
 	private void CollectEffects ()
 	{

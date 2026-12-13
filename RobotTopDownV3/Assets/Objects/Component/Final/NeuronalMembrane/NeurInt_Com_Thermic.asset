@@ -24,5 +24,5 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
-  equipmentSlotAvailable: 4
+  equipmentSlotAvailable: 3
   visionType: 1

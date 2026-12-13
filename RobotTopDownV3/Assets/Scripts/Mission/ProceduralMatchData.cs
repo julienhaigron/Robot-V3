@@ -33,10 +33,11 @@ public partial class GameDatas
 			if (m_missionData != null)
 				return m_missionData;
 
+			GridData map = ResolveMap();
 			MissionData missionData = ScriptableObject.CreateInstance<MissionData>();
 			missionData.name = "ProceduralMatch_" + type;
 			missionData.type = type;
-			missionData.map = ProceduralMatchGenerator.FindMap(mapName);
+			missionData.map = map;
 			missionData.missionName = type + "_" + mapName;
 			List<UnitPreset> enemies = enemyPresetNames.Select(ProceduralMatchGenerator.FindEnemyPreset).ToList();
 			if (generatedEnemies != null)
@@ -57,6 +58,29 @@ public partial class GameDatas
 
 			m_missionData = missionData;
 			return missionData;
+		}
+
+		private GridData ResolveMap ()
+		{
+			GridData map = ProceduralMatchGenerator.FindMap(mapName);
+			if (map != null)
+				return map;
+
+			List<GridData> maps = ProceduralMatchGenerator.GetMaps(type, ProceduralMatchGenerator.GetSquadRules(phase)?.mapSizes);
+			if (maps.Count == 0)
+				maps = ProceduralMatchGenerator.GetMaps(type);
+			if (maps.Count == 0)
+			{
+				maps = ProceduralMatchGenerator.GetMaps(MissionData.MissionType.Extermination);
+				if (maps.Count == 0)
+					return null;
+				type = MissionData.MissionType.Extermination;
+			}
+
+			map = maps[UnityEngine.Random.Range(0, maps.Count)];
+			Debug.LogWarning("Procedural match map " + mapName + " is no longer drawn: replaced by " + map.name + " (" + type + ").");
+			mapName = map.name;
+			return map;
 		}
 
 		private MissionData.RewardSet BuildRewardSet ()

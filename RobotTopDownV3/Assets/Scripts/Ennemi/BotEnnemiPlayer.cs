@@ -45,6 +45,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 			if (entity.Equipment.IsDead)
 				continue;
 
+			entity.AI.SetBotTactics(null, null);
 			DetermineEntityActions(entity);
 		}
 	}
@@ -77,7 +78,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 		foreach (Entity unit in units)
 		{
 			TeamBrain.Order order = orders.TryGetValue(unit, out TeamBrain.Order unitOrder) ? unitOrder : null;
-			unit.AI.SetTeamTactics(_strategy, m_teamBrain.FocusTarget, order?.destination);
+			unit.AI.SetBotTactics(_strategy, m_teamBrain.FocusTarget);
 			ExecuteOrder(unit, order);
 		}
 	}
@@ -383,7 +384,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 		}
 
 		Tile firingTile = _entity.AI.GetClosestFiringTile(target, true);
-		Tile destination = firingTile != null ? firingTile : _entity.AI.GetClosestFreeNeighborOf(target.Displacement.Coordinates.GetTile(), true);
+		Tile destination = firingTile != null ? firingTile : _entity.AI.GetClosestApproachTile(target.Displacement.Coordinates.GetTile());
 
 		if (destination == null)
 		{
@@ -597,6 +598,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 
 	private int PlanPathTo ( Entity _entity, Tile _destination, Entity.EntityState _state, out bool _didReachDestination )
 	{
+		_entity.AI.SetOrderDestination(_destination);
 		_didReachDestination = false;
 		Tile from = _entity.Displacement.Coordinates.GetTile();
 		if (_destination == null)

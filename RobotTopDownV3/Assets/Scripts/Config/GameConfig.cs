@@ -41,6 +41,10 @@ public partial class GameConfig : ScriptableObject
 		public int zonePointsToWin = 5;
 		public int sabotagePointHealth = 10;
 		public float demolisherSabotageHitBonus = 1f;
+		[Tooltip("Health of the walls a map marks as breakable. Fixed walls never break.")]
+		[Min(1)] public int breakableWallHealth = 45;
+		[Tooltip("Health of the covers a map marks as breakable.")]
+		[Min(1)] public int coverHealth = 30;
 
 		[Title("Actions")]
 		public EntityActionData defaultStartAction;
@@ -74,12 +78,9 @@ public partial class GameConfig : ScriptableObject
 		[Range(0f, 1f)] public float radarShotPenalty = .2f;
 
 		public SerializableDictionary<WeaponEquipmentData.DistanceType, float> distanceTypeSpreadEvaluation;
-		public SerializableDictionary<WeaponEquipmentData.DamageType, WeaponEquipmentData.DamageCategory> damageCategoryPerDamageType;
-		public SerializableDictionary<WeaponEquipmentData.DamageCategory, EntityEquipmentData.SecondaryStat.StatType> statTypePerDamageCategory;
-		public SerializableDictionary<WeaponEquipmentData.DamageCategory, EntityEquipmentData.SecondaryStat.StatType> statTypePerResistanceCategory;
-		public SerializableDictionary<WeaponEquipmentData.DamageType, EntityEquipmentData.SecondaryStat.StatType> statTypePerDamageType;
-		public SerializableDictionary<WeaponEquipmentData.DamageType, EntityEquipmentData.SecondaryStat.StatType> statTypePerDamageResistanceType;
 		public int pushCollisionDamage = 2;
+		[Range(0f, 1f)] public float maxDamageResistance = .6f;
+		[Range(0f, 1f)] public float maxDamageReflection = .6f;
 
 		[Title("Hub")]
 		public string hubSceneName;
@@ -121,6 +122,8 @@ public partial class GameConfig : ScriptableObject
 		public int startCycle;
 		public int maxUnitCount;
 		public int maxEnergy;
+		[Tooltip("Map sizes this phase can draw. Empty: any size.")]
+		public List<GridData.MapSize> mapSizes = new();
 	}
 
 	[System.Serializable]

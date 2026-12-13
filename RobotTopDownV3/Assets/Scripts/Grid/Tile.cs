@@ -138,6 +138,12 @@ public class Tile : MonoBehaviour
 
 	#region Grid sys
 
+	public void ClearObjective ()
+	{
+		m_groundType = TileGroundType.Empty;
+		m_ui.UpdateGroundMaterial();
+	}
+
 #if UNITY_EDITOR
 	public void Init ( int _x, int _y, GridData.TileData _data = null )
 	{
@@ -257,11 +263,7 @@ public class Tile : MonoBehaviour
 	public void OnEntityEnter ( Entity _enteringEntity, bool _isFromTeleportation )
 	{
 		if (m_groundType == TileGroundType.Void && !_enteringEntity.Status.Contains(EntityStatusEnumID.Flying))
-		{
-			Dictionary<WeaponEquipmentData.DamageType, int> damages = new();
-			damages.Add(WeaponEquipmentData.DamageType.Bludgeoning, 9999);
-			_enteringEntity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback() { damages = damages });
-		}
+			_enteringEntity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback() { damage = 9999 });
 
 		Item item = m_plannedContentsPerTick[TurnManager.currentTick].Item;
 		if (item != null && item.IsPlaced)

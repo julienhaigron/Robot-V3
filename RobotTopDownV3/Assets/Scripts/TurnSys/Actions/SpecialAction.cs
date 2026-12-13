@@ -322,8 +322,7 @@ public class SpecialAction : AEntityAction
 				attackData = Data,
 				onHitSFXID = Data.onSingleAttackHitSFXID,
 				onHitVFXPool = Data.onSingleAttackHitVFXPool,
-				isAttackSuccessful = true,
-				damages = new()
+				isAttackSuccessful = true
 			};
 
 			projectileData.SetTarget(_targetEntity != null ? ProjectileData.TargetType.Entity : ProjectileData.TargetType.Tile

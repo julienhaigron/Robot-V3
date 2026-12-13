@@ -83,38 +83,16 @@ public enum LocalizationKey
     stat_visual_perception,
     stat_radar_perception,
     stat_thermic_perception,
-    stat_fire_resitance,
-    stat_electric_resitance,
-    stat_laser_resitance,
-    stat_magnetic_resitance,
-    stat_plasma_resitance,
-    stat_radiation_resitance,
     stat_flank_resistance,
     stat_status_resistance,
-    stat_slash_resitance,
-    stat_piercing_resitance,
-    stat_bludgeoning_resitance,
     stat_status_duration_reduction,
     stat_status_chance,
     stat_status_applied_duration_raise,
     stat_flank_bonus,
     stat_general_damage_bonus,
     stat_general_damage_resistance,
-    stat_fire_damage_bonus,
-    stat_electric_damage_bonus,
-    stat_laser_damage_bonus,
-    stat_magnetic_damage_bonus,
-    stat_plasma_damage_bonus,
-    stat_radiation_damage_bonus,
     stat_flank_damage_bonus,
     stat_status_damage_bonus,
-    stat_slash_damage_bonus,
-    stat_piercing_damage_bonus,
-    stat_bludgeoning_damage_bonus,
-    stat_physical_damage_bonus,
-    stat_elemental_damage_bonus,
-    stat_physical_damage_resistance,
-    stat_elemental_damage_resistance,
     stat_final_damage_bonus,
     stat_distance_evasion,
     stat_melee_evasion,
@@ -435,15 +413,6 @@ public enum LocalizationKey
     aoe_type_large_arc,
     aoe_type_thin_arc,
     aoe_type_chain,
-    damage_type_slash,
-    damage_type_piercing,
-    damage_type_bludgeoning,
-    damage_type_laser,
-    damage_type_plasma,
-    damage_type_fire,
-    damage_type_radiation,
-    damage_type_electric,
-    damage_type_magnetic,
     log_use_weapon,
     log_use_weapon_ground,
     log_use_tool,
@@ -679,32 +648,10 @@ public enum LocalizationKey
     stat_tip_bonus_resistance,
     stat_tip_bonus_status,
     stat_short_flank_bonus,
-    stat_short_fire_damage_bonus,
-    stat_short_electric_damage_bonus,
-    stat_short_laser_damage_bonus,
-    stat_short_magnetic_damage_bonus,
-    stat_short_plasma_damage_bonus,
-    stat_short_radiation_damage_bonus,
-    stat_short_slash_damage_bonus,
-    stat_short_piercing_damage_bonus,
-    stat_short_bludgeoning_damage_bonus,
-    stat_short_physical_damage_bonus,
-    stat_short_elemental_damage_bonus,
     stat_short_general_damage_bonus,
     stat_short_flank_damage_bonus,
     stat_short_final_damage_bonus,
-    stat_short_fire_resitance,
-    stat_short_electric_resitance,
-    stat_short_laser_resitance,
-    stat_short_magnetic_resitance,
-    stat_short_plasma_resitance,
-    stat_short_radiation_resitance,
-    stat_short_slash_resitance,
-    stat_short_piercing_resitance,
-    stat_short_bludgeoning_resitance,
     stat_short_general_damage_resistance,
-    stat_short_physical_damage_resistance,
-    stat_short_elemental_damage_resistance,
     stat_short_flank_resistance,
     stat_short_status_chance,
     stat_short_status_damage_bonus,
@@ -738,8 +685,6 @@ public enum LocalizationKey
     log_card_chance,
     log_card_roll,
     log_card_step_action,
-    log_card_step_type,
-    log_card_step_category,
     log_card_step_general,
     log_card_step_flank,
     log_card_step_final,
@@ -1008,6 +953,14 @@ public enum LocalizationKey
     log_card_not_detected,
     log_target_not_detected,
     log_card_detection,
+    stat_front_resistance,
+    stat_damage_reflection,
+    stat_ablative_armor,
+    stat_bonus_hp,
+    stat_short_front_resistance,
+    stat_short_damage_reflection,
+    stat_short_ablative_armor,
+    stat_short_bonus_hp,
 }
 
 public static class LocalizationKeyExtensions
@@ -1098,38 +1051,16 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.stat_visual_perception: return "stat/visual_perception";
             case LocalizationKey.stat_radar_perception: return "stat/radar_perception";
             case LocalizationKey.stat_thermic_perception: return "stat/thermic_perception";
-            case LocalizationKey.stat_fire_resitance: return "stat/fire_resitance";
-            case LocalizationKey.stat_electric_resitance: return "stat/electric_resitance";
-            case LocalizationKey.stat_laser_resitance: return "stat/laser_resitance";
-            case LocalizationKey.stat_magnetic_resitance: return "stat/magnetic_resitance";
-            case LocalizationKey.stat_plasma_resitance: return "stat/plasma_resitance";
-            case LocalizationKey.stat_radiation_resitance: return "stat/radiation_resitance";
             case LocalizationKey.stat_flank_resistance: return "stat/flank_resistance";
             case LocalizationKey.stat_status_resistance: return "stat/status_resistance";
-            case LocalizationKey.stat_slash_resitance: return "stat/slash_resitance";
-            case LocalizationKey.stat_piercing_resitance: return "stat/piercing_resitance";
-            case LocalizationKey.stat_bludgeoning_resitance: return "stat/bludgeoning_resitance";
             case LocalizationKey.stat_status_duration_reduction: return "stat/status_duration_reduction";
             case LocalizationKey.stat_status_chance: return "stat/status_chance";
             case LocalizationKey.stat_status_applied_duration_raise: return "stat/status_applied_duration_raise";
             case LocalizationKey.stat_flank_bonus: return "stat/flank_bonus";
             case LocalizationKey.stat_general_damage_bonus: return "stat/general_damage_bonus";
             case LocalizationKey.stat_general_damage_resistance: return "stat/general_damage_resistance";
-            case LocalizationKey.stat_fire_damage_bonus: return "stat/fire_damage_bonus";
-            case LocalizationKey.stat_electric_damage_bonus: return "stat/electric_damage_bonus";
-            case LocalizationKey.stat_laser_damage_bonus: return "stat/laser_damage_bonus";
-            case LocalizationKey.stat_magnetic_damage_bonus: return "stat/magnetic_damage_bonus";
-            case LocalizationKey.stat_plasma_damage_bonus: return "stat/plasma_damage_bonus";
-            case LocalizationKey.stat_radiation_damage_bonus: return "stat/radiation_damage_bonus";
             case LocalizationKey.stat_flank_damage_bonus: return "stat/flank_damage_bonus";
             case LocalizationKey.stat_status_damage_bonus: return "stat/status_damage_bonus";
-            case LocalizationKey.stat_slash_damage_bonus: return "stat/slash_damage_bonus";
-            case LocalizationKey.stat_piercing_damage_bonus: return "stat/piercing_damage_bonus";
-            case LocalizationKey.stat_bludgeoning_damage_bonus: return "stat/bludgeoning_damage_bonus";
-            case LocalizationKey.stat_physical_damage_bonus: return "stat/physical_damage_bonus";
-            case LocalizationKey.stat_elemental_damage_bonus: return "stat/elemental_damage_bonus";
-            case LocalizationKey.stat_physical_damage_resistance: return "stat/physical_damage_resistance";
-            case LocalizationKey.stat_elemental_damage_resistance: return "stat/elemental_damage_resistance";
             case LocalizationKey.stat_final_damage_bonus: return "stat/final_damage_bonus";
             case LocalizationKey.stat_distance_evasion: return "stat/distance_evasion";
             case LocalizationKey.stat_melee_evasion: return "stat/melee_evasion";
@@ -1450,15 +1381,6 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.aoe_type_large_arc: return "aoe_type/large_arc";
             case LocalizationKey.aoe_type_thin_arc: return "aoe_type/thin_arc";
             case LocalizationKey.aoe_type_chain: return "aoe_type/chain";
-            case LocalizationKey.damage_type_slash: return "damage_type/slash";
-            case LocalizationKey.damage_type_piercing: return "damage_type/piercing";
-            case LocalizationKey.damage_type_bludgeoning: return "damage_type/bludgeoning";
-            case LocalizationKey.damage_type_laser: return "damage_type/laser";
-            case LocalizationKey.damage_type_plasma: return "damage_type/plasma";
-            case LocalizationKey.damage_type_fire: return "damage_type/fire";
-            case LocalizationKey.damage_type_radiation: return "damage_type/radiation";
-            case LocalizationKey.damage_type_electric: return "damage_type/electric";
-            case LocalizationKey.damage_type_magnetic: return "damage_type/magnetic";
             case LocalizationKey.log_use_weapon: return "log/use_weapon";
             case LocalizationKey.log_use_weapon_ground: return "log/use_weapon_ground";
             case LocalizationKey.log_use_tool: return "log/use_tool";
@@ -1694,32 +1616,10 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.stat_tip_bonus_resistance: return "stat_tip/bonus_resistance";
             case LocalizationKey.stat_tip_bonus_status: return "stat_tip/bonus_status";
             case LocalizationKey.stat_short_flank_bonus: return "stat_short/flank_bonus";
-            case LocalizationKey.stat_short_fire_damage_bonus: return "stat_short/fire_damage_bonus";
-            case LocalizationKey.stat_short_electric_damage_bonus: return "stat_short/electric_damage_bonus";
-            case LocalizationKey.stat_short_laser_damage_bonus: return "stat_short/laser_damage_bonus";
-            case LocalizationKey.stat_short_magnetic_damage_bonus: return "stat_short/magnetic_damage_bonus";
-            case LocalizationKey.stat_short_plasma_damage_bonus: return "stat_short/plasma_damage_bonus";
-            case LocalizationKey.stat_short_radiation_damage_bonus: return "stat_short/radiation_damage_bonus";
-            case LocalizationKey.stat_short_slash_damage_bonus: return "stat_short/slash_damage_bonus";
-            case LocalizationKey.stat_short_piercing_damage_bonus: return "stat_short/piercing_damage_bonus";
-            case LocalizationKey.stat_short_bludgeoning_damage_bonus: return "stat_short/bludgeoning_damage_bonus";
-            case LocalizationKey.stat_short_physical_damage_bonus: return "stat_short/physical_damage_bonus";
-            case LocalizationKey.stat_short_elemental_damage_bonus: return "stat_short/elemental_damage_bonus";
             case LocalizationKey.stat_short_general_damage_bonus: return "stat_short/general_damage_bonus";
             case LocalizationKey.stat_short_flank_damage_bonus: return "stat_short/flank_damage_bonus";
             case LocalizationKey.stat_short_final_damage_bonus: return "stat_short/final_damage_bonus";
-            case LocalizationKey.stat_short_fire_resitance: return "stat_short/fire_resitance";
-            case LocalizationKey.stat_short_electric_resitance: return "stat_short/electric_resitance";
-            case LocalizationKey.stat_short_laser_resitance: return "stat_short/laser_resitance";
-            case LocalizationKey.stat_short_magnetic_resitance: return "stat_short/magnetic_resitance";
-            case LocalizationKey.stat_short_plasma_resitance: return "stat_short/plasma_resitance";
-            case LocalizationKey.stat_short_radiation_resitance: return "stat_short/radiation_resitance";
-            case LocalizationKey.stat_short_slash_resitance: return "stat_short/slash_resitance";
-            case LocalizationKey.stat_short_piercing_resitance: return "stat_short/piercing_resitance";
-            case LocalizationKey.stat_short_bludgeoning_resitance: return "stat_short/bludgeoning_resitance";
             case LocalizationKey.stat_short_general_damage_resistance: return "stat_short/general_damage_resistance";
-            case LocalizationKey.stat_short_physical_damage_resistance: return "stat_short/physical_damage_resistance";
-            case LocalizationKey.stat_short_elemental_damage_resistance: return "stat_short/elemental_damage_resistance";
             case LocalizationKey.stat_short_flank_resistance: return "stat_short/flank_resistance";
             case LocalizationKey.stat_short_status_chance: return "stat_short/status_chance";
             case LocalizationKey.stat_short_status_damage_bonus: return "stat_short/status_damage_bonus";
@@ -1753,8 +1653,6 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.log_card_chance: return "log_card/chance";
             case LocalizationKey.log_card_roll: return "log_card/roll";
             case LocalizationKey.log_card_step_action: return "log_card/step_action";
-            case LocalizationKey.log_card_step_type: return "log_card/step_type";
-            case LocalizationKey.log_card_step_category: return "log_card/step_category";
             case LocalizationKey.log_card_step_general: return "log_card/step_general";
             case LocalizationKey.log_card_step_flank: return "log_card/step_flank";
             case LocalizationKey.log_card_step_final: return "log_card/step_final";
@@ -2023,6 +1921,14 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.log_card_not_detected: return "log_card/not_detected";
             case LocalizationKey.log_target_not_detected: return "log/target_not_detected";
             case LocalizationKey.log_card_detection: return "log_card/detection";
+            case LocalizationKey.stat_front_resistance: return "stat/front_resistance";
+            case LocalizationKey.stat_damage_reflection: return "stat/damage_reflection";
+            case LocalizationKey.stat_ablative_armor: return "stat/ablative_armor";
+            case LocalizationKey.stat_bonus_hp: return "stat/bonus_hp";
+            case LocalizationKey.stat_short_front_resistance: return "stat_short/front_resistance";
+            case LocalizationKey.stat_short_damage_reflection: return "stat_short/damage_reflection";
+            case LocalizationKey.stat_short_ablative_armor: return "stat_short/ablative_armor";
+            case LocalizationKey.stat_short_bonus_hp: return "stat_short/bonus_hp";
             default: return string.Empty;
         }
     }

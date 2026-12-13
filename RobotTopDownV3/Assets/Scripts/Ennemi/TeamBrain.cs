@@ -578,11 +578,17 @@ public class TeamBrain
 		Tile targetTile = GetTileOf(_target);
 		order.destination = _unit.AI.GetBestFiringTile(_target, ( candidate, walkDistance ) => m_takenTiles.Contains(candidate)
 			? int.MaxValue
-			: walkDistance * 1000 + GetDistance(candidate, targetTile) - (_exposureOf == null ? 0 : _exposureOf(candidate) * 2000));
+			: walkDistance * 1000 + GetDistance(candidate, targetTile) - (_exposureOf == null ? 0 : _exposureOf(candidate) * 2000) - _unit.AI.GetGuardTileBonus(candidate));
 
 		if (order.destination == null)
 		{
-			order.destination = TakeFreeTileNear(targetTile, _unit, _walkDistances, 1);
+			Tile approach = _unit.AI.GetClosestApproachTile(targetTile);
+			if (approach != null && !m_takenTiles.Contains(approach))
+				TakeTile(approach);
+			else
+				approach = TakeFreeTileNear(targetTile, _unit, _walkDistances, 1);
+
+			order.destination = approach;
 			return order;
 		}
 

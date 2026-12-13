@@ -259,7 +259,7 @@ public class EntityActionData : AParsableScriptableObject
 	public int hitAmount = 1;
 	public float damageFactor = 1f;
 	[Parsing("Base damages")]
-	public SerializableDictionary<WeaponEquipmentData.DamageType, int> baseDamages;
+	public int baseDamage;
 
 	/*[Title("Effect"), Parsing("Appliable Status")]
 	public AEntityStatus[] appliableStatus;*/
@@ -455,7 +455,7 @@ public class EntityActionData : AParsableScriptableObject
 		return amount;
 	}
 
-	public float GetDamageFactorAmountForType ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity, WeaponEquipmentData.DamageType _damageType )
+	public float GetDamageFactor ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity )
 	{
 		float totalDamageFactor = damageFactor;
 		if (_action != null && _performingEntity != null && ContainsEffect(_performingEntity, EntityPassiveEffectEnumID.DamageUpOnMarked, out AEntityPassiveEffect.PassiveEffectContainer effectContainer)

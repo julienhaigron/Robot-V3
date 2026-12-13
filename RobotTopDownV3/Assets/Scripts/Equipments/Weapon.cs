@@ -336,21 +336,20 @@ public class Weapon : MonoBehaviour
 		}
 
 		List<WeaponTarget> targets = GetTargets(_attackAction, _attackIndex);
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = BuildDamageDictionary(_attackInfo);
 		Vector3 strikePoint = GetStrikePoint(_attackAction, _attackIndex, targets);
 		HashSet<WeaponTarget> hitTargets = new();
 
 		PlayPerformFeedback(_attackAction, strikePoint);
 
 		Tile aoeCenter = _attackAction.GetTargetTileAt(_attackIndex);
-		Action<WeaponTarget> hit = ( target ) => HitTarget(_attackAction, _attackInfo, target, damages, hitTargets, aoeCenter);
+		Action<WeaponTarget> hit = ( target ) => HitTarget(_attackAction, _attackInfo, target, hitTargets, aoeCenter);
 		yield return PlayAttackProjectilesCR(_attackAction, targets, strikePoint, hit);
 		NotifyHits(hit, targets.ToArray());
 
 		ShowAoEDodges(_attackAction, targets);
 
 		if (_attackAction.Data.type == EntityActionData.ActionType.MeleeAttack)
-			DamageWallsInWeaponRange(_attackAction, damages);
+			DamageWallsInWeaponRange(_attackAction, _attackInfo.damage);
 
 		foreach (AEntityPassiveEffect.PassiveEffectContainer pe in m_lastPerformedAction.effects)
 		{
@@ -362,8 +361,7 @@ public class Weapon : MonoBehaviour
 		yield return new WaitForSeconds(Paced(m_data.singleAttackAnimationDuration));
 	}
 
-	private void HitTarget ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, WeaponTarget _target, Dictionary<WeaponEquipmentData.DamageType, int> _damages
-		, HashSet<WeaponTarget> _hitTargets, Tile _aoeCenter )
+	private void HitTarget ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, WeaponTarget _target, HashSet<WeaponTarget> _hitTargets, Tile _aoeCenter )
 	{
 		if (_target == null || !_hitTargets.Add(_target))
 			return;
@@ -375,26 +373,26 @@ public class Weapon : MonoBehaviour
 		{
 			if (Item.TryGetTargetableOn(_target.targetTile, out Item item))
 				for (int i = 0; i < _attackAction.Data.GetHitAmount(_attackAction, m_user, null); i++)
-					item.TakeDamage(_damages);
+					item.TakeDamage(_attackInfo.damage);
 			return;
 		}
 
 		int hitAmount = _attackAction.Data.GetHitAmount(_attackAction, m_user, targetEntity);
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = GetDamagesOn(_attackAction, _attackInfo, targetEntity, _damages, _aoeCenter);
+		int damage = GetDamageOn(_attackAction, _attackInfo, targetEntity, _attackInfo.damage, _aoeCenter);
 		for (int i = 0; i < hitAmount; i++)
 		{
-			DealDamage(_attackAction, _attackInfo, targetEntity, damages);
+			DealDamage(_attackAction, _attackInfo, targetEntity, damage);
 			ApplyStatuses(targetEntity, _attackInfo);
 		}
 	}
 
-	protected void DealDamage ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity, Dictionary<WeaponEquipmentData.DamageType, int> _damages )
+	protected void DealDamage ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity, int _damage )
 	{
 		_entity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback()
 		{
 			entityAttacker = m_user,
 			entityTargeted = _entity,
-			damages = _damages,
+			damage = _damage,
 			shotOrigin = _attackInfo.ShotOrigin,
 			hitTile = _attackAction.GetExchangeTileOf(_entity)
 		});
@@ -404,31 +402,27 @@ public class Weapon : MonoBehaviour
 
 		bool isFirstHitOnTarget = _attackAction.RegisterHitOn(_entity);
 		foreach (short statusID in _attackAction.boostingStatusIDs)
-			GameAssets.current.game.entityStatus[(EntityStatusEnumID)statusID].OnBoostedHit(_attackAction, m_user, _entity, _damages, isFirstHitOnTarget);
+			GameAssets.current.game.entityStatus[(EntityStatusEnumID)statusID].OnBoostedHit(_attackAction, m_user, _entity, _damage, isFirstHitOnTarget);
 
 		if (isFirstHitOnTarget)
 			_entity.OnHitReceived(_attackAction, m_user);
 	}
 
-	protected Dictionary<WeaponEquipmentData.DamageType, int> GetDamagesOn ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity
-		, Dictionary<WeaponEquipmentData.DamageType, int> _damages, Tile _aoeCenter )
+	protected int GetDamageOn ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity, int _damage, Tile _aoeCenter )
 	{
 		if (_attackAction.Data.aoeType == EntityActionData.AOEType.Noone)
-			return _damages;
+			return _damage;
 
 		Tile hitTile = _attackAction.GetExchangeTileOf(_entity);
 		Tile origin = _attackAction.Data.aoECenterType == EntityActionData.AOECenterType.Self ? _attackInfo.StrikeTile : _aoeCenter;
 		float factor = _entity.Equipment.GetAreaDamageFactor(_attackAction, origin, hitTile, out float evasion, out float cover);
+		int damage = Mathf.RoundToInt(GetDamage(m_user, _entity, _attackAction, hitTile, out _, _attackInfo.ShotOrigin) * factor);
 
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = GetDamages(m_user, _entity, _attackAction, hitTile, out _, _attackInfo.ShotOrigin);
-		foreach (WeaponEquipmentData.DamageType type in new List<WeaponEquipmentData.DamageType>(damages.Keys))
-			damages[type] = Mathf.RoundToInt(damages[type] * factor);
-
-		if (factor < 1f && damages.Count > 0)
+		if (factor < 1f && _attackAction.Data.baseDamage > 0)
 			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_aoe_mitigation), _entity.Data.name
 				, (1f - factor).ToPercentText(), evasion.ToPercentText(), cover.ToPercentText()), LogConsole.LogEventType.Damage);
 
-		return damages;
+		return damage;
 	}
 
 	private void PlayHitVFX ( AttackAction _attackAction, WeaponTarget _target )
@@ -796,7 +790,7 @@ public class Weapon : MonoBehaviour
 		_flight.projectile = null;
 	}
 
-	private void DamageWallsInWeaponRange ( AttackAction _attackAction, Dictionary<WeaponEquipmentData.DamageType, int> _damages )
+	private void DamageWallsInWeaponRange ( AttackAction _attackAction, int _damage )
 	{
 		int hitAmount = _attackAction.Data.GetHitAmount(_attackAction, m_user, null);
 
@@ -806,7 +800,7 @@ public class Weapon : MonoBehaviour
 				continue;
 
 			for (int i = 0; i < hitAmount && tile.Wall.Health > 0; i++)
-				tile.Wall.TakeDamage(_damages);
+				tile.Wall.TakeDamage(_damage);
 		}
 	}
 
@@ -876,19 +870,6 @@ public class Weapon : MonoBehaviour
 		return targets;
 	}
 
-	protected virtual Dictionary<WeaponEquipmentData.DamageType, int> BuildDamageDictionary ( AttackAction.SingleAttackInfo _attackInfo )
-	{
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = new();
-
-		if (_attackInfo != null && _attackInfo.damageTypes != null)
-		{
-			for (int i = 0; i < _attackInfo.damageTypes.Length; i++)
-				damages.Add((WeaponEquipmentData.DamageType)_attackInfo.damageTypes[i], _attackInfo.damages[i]);
-		}
-
-		return damages;
-	}
-
 	protected virtual void ApplyStatuses ( Entity _target, AttackAction.SingleAttackInfo _attackInfo )
 	{
 		if (_attackInfo != null && _attackInfo.areStatusesSuccess != null)
@@ -954,9 +935,8 @@ public class Weapon : MonoBehaviour
 		m_targetedTiles.Clear();
 	}
 
-	public virtual Dictionary<WeaponEquipmentData.DamageType, int> GetDamages ( Entity _user, Entity _target, AEntityAction _action, Tile _targetTile, out LogCard _card, Tile _shotOrigin = null )
+	public int GetDamage ( Entity _user, Entity _target, AEntityAction _action, Tile _targetTile, out LogCard _card, Tile _shotOrigin = null )
 	{
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = new();
 		bool hasTarget = _target != null;
 		Tile.TileDirectionType side = hasTarget ? GridManager.Instance.GetHitTileSide(_user, _target, _targetTile, _shotOrigin) : Tile.TileDirectionType.Front;
 
@@ -966,45 +946,34 @@ public class Weapon : MonoBehaviour
 			actor = _user.Data.name,
 			target = hasTarget ? _target.Data.name : localization.Get(LocalizationKey.log_use_weapon_ground)
 		};
-		string flankLabel = string.Format(localization.Get(LocalizationKey.log_card_step_flank), side.GetLocalizedTitle());
-
-		foreach (KeyValuePair<WeaponEquipmentData.DamageType, int> pair in _action.Data.baseDamages)
-		{
-			int baseDamage = pair.Value;
-
-			float actionFactor = _action.Data.GetDamageFactorAmountForType(_action, _user, _target, pair.Key);
-			DamageModifiers modifiers = new(_user, _target, _action, pair.Key, side);
-
-			LogCard.DamageLine line = card.AddDamage(pair.Key, baseDamage);
-
-			float damage = baseDamage * actionFactor;
-			line.AddFactor(actionFactor, damage);
-
-			damage *= 1 + modifiers.type;
-			line.AddPercent(LocalizationKey.log_card_step_type, modifiers.type, damage);
-
-			damage *= 1 + modifiers.category;
-			line.AddPercent(LocalizationKey.log_card_step_category, modifiers.category, damage);
-
-			damage *= 1 + modifiers.general;
-			line.AddPercent(LocalizationKey.log_card_step_general, modifiers.general, damage);
-
-			damage *= 1 + modifiers.flank;
-			line.AddPercent(flankLabel, modifiers.flank, damage);
-
-			damage *= 1 + modifiers.final;
-			line.AddPercent(LocalizationKey.log_card_step_final, modifiers.final, damage);
-
-			int finalDamage = Mathf.RoundToInt(damage);
-			line.final = finalDamage;
-
-			damages.Add(pair.Key, finalDamage);
-		}
-
-		card.SetDamageVerdict(damages);
 		_card = card;
 
-		return damages;
+		int baseDamage = _action.Data.baseDamage;
+		if (baseDamage <= 0)
+		{
+			card.SetDamageVerdict(0);
+			return 0;
+		}
+
+		float actionFactor = _action.Data.GetDamageFactor(_action, _user, _target);
+		DamageModifiers modifiers = new(_user, _target, _action, side);
+		LogCard.DamageLine line = card.SetDamage(baseDamage);
+
+		float damage = baseDamage * actionFactor;
+		line.AddFactor(actionFactor, damage);
+
+		damage *= 1 + modifiers.general;
+		line.AddPercent(LocalizationKey.log_card_step_general, modifiers.general, damage);
+
+		damage *= 1 + modifiers.flank;
+		line.AddPercent(string.Format(localization.Get(LocalizationKey.log_card_step_flank), side.GetLocalizedTitle()), modifiers.flank, damage);
+
+		damage *= 1 + modifiers.final;
+		line.AddPercent(LocalizationKey.log_card_step_final, modifiers.final, damage);
+
+		line.final = Mathf.RoundToInt(damage);
+		card.SetDamageVerdict(line.final);
+		return line.final;
 	}
 
 }

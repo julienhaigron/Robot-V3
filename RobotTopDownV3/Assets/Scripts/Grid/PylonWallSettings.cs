@@ -64,6 +64,8 @@ public class PylonWallSettings : ScriptableObject
 	[Title("Rendering")]
 	public Material wallMaterial;
 	public Material coverMaterial;
+	[Tooltip("Walls a map marks as fixed (indestructible). Falls back to the wall material.")]
+	public Material fixedWallMaterial;
 	public Mesh shaftMesh;
 	public Mesh capMesh;
 	[Range(0.02f, 0.3f)] public float capHeight = 0.12f;

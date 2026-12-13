@@ -15,8 +15,8 @@ MonoBehaviour:
   spreadsheetId: https://docs.google.com/spreadsheets/d/1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw/export?format=csv&gid=286759946
   faction: 3
   icon: {fileID: -1623959835, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
-  displayName: Insulating Armouring
-  energyCost: 0
+  displayName: Heavy Plating
+  energyCost: 10
   knownedActions: 
   passiveEffects: []
   creditCost: 50
@@ -25,7 +25,5 @@ MonoBehaviour:
   canDropRandomly: 1
   requiresBlueprint: 1
   statBonuses:
-  - type: 17
-    value: 0.15
-  - type: 8
-    value: 0.15
+  - type: 59
+    value: 15

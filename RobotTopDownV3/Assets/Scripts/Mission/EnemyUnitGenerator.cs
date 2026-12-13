@@ -34,10 +34,10 @@ public static class EnemyUnitGenerator
 		public readonly List<NeuronalMembraneEquipmentData> membranes = new();
 		public readonly List<EntityEquipmentData>[] slotComponents = { new(), new(), new(), new() };
 
-		public List<EntityEquipmentData> Armaments => slotComponents[c_armsSlot];
-		public bool IsComplete => frames.Count > 0 && reactors.Count > 0 && brains.Count > 0 && membranes.Count > 0 && Armaments.Count > 0;
+		public List<EntityEquipmentData> Weapons => slotComponents[c_armsSlot].Where(data => data is WeaponEquipmentData).ToList();
+		public bool IsComplete => frames.Count > 0 && reactors.Count > 0 && brains.Count > 0 && membranes.Count > 0 && Weapons.Count > 0;
 		public int MinimumUnitCost => frames.Min(data => data.energyCost) + reactors.Min(data => data.energyCost) + brains.Min(data => data.energyCost)
-			+ membranes.Min(data => data.energyCost) + Armaments.Min(data => data.energyCost);
+			+ membranes.Min(data => data.energyCost) + Weapons.Min(data => data.energyCost);
 	}
 
 	private class MainComponents
@@ -182,7 +182,7 @@ public static class EnemyUnitGenerator
 			usedEnergy += _data.energyCost;
 		}
 
-		Equip(c_armsSlot, PickRandom(_pool.Armaments.Where(data => usedEnergy + data.energyCost <= energyCap).ToList()));
+		Equip(c_armsSlot, PickRandom(_pool.Weapons.Where(data => usedEnergy + data.energyCost <= energyCap).ToList()));
 
 		while (true)
 		{
@@ -203,11 +203,11 @@ public static class EnemyUnitGenerator
 
 	private static MainComponents PickMainComponents ( FactionPool _pool, int _maxEnergy, int _energyToExceed )
 	{
-		int cheapestArmament = _pool.Armaments.Min(data => data.energyCost);
+		int cheapestWeapon = _pool.Weapons.Min(data => data.energyCost);
 		int[] maxSlotCosts = _pool.slotComponents.Select(components => components.Count == 0 ? 0 : components.Max(data => data.energyCost)).ToArray();
 		List<MainComponents> candidates = _pool.frames
 			.SelectMany(frame => _pool.reactors.SelectMany(reactor => _pool.brains.SelectMany(brain => _pool.membranes.Select(membrane => new MainComponents(frame, reactor, brain, membrane)))))
-			.Where(main => main.slotCounts[c_armsSlot] > 0 && main.fixedCost + cheapestArmament <= main.GetEnergyCap(_maxEnergy))
+			.Where(main => main.slotCounts[c_armsSlot] > 0 && main.fixedCost + cheapestWeapon <= main.GetEnergyCap(_maxEnergy))
 			.ToList();
 		if (candidates.Count == 0)
 			return null;

@@ -306,14 +306,10 @@ public class EntitySavedData : INetworkSerializable
 					yield return bonus;
 	}
 
-	public float GetPermanentDamageTakenFactor ( WeaponEquipmentData.DamageType _type )
+	public float GetPermanentDamageTakenFactor ()
 	{
-		GameConfig.GameSettings config = GameConfig.current.game;
-		WeaponEquipmentData.DamageCategory category = config.damageCategoryPerDamageType[_type];
-
-		return (1f + DamageModifiers.Combine(0f, GetPermanentStatBonus(config.statTypePerDamageResistanceType[_type])))
-			* (1f + DamageModifiers.Combine(0f, GetPermanentStatBonus(config.statTypePerResistanceCategory[category])))
-			* (1f + DamageModifiers.Combine(0f, GetPermanentStatBonus(EntityEquipmentData.SecondaryStat.StatType.GeneralDamageResistance)));
+		return 1f + DamageModifiers.Combine(0f, Mathf.Min(GetPermanentStatBonus(EntityEquipmentData.SecondaryStat.StatType.GeneralDamageResistance)
+			, GameConfig.current.game.maxDamageResistance));
 	}
 
 	public List<AEntityPassiveEffect.PassiveEffectContainer> GetPassiveEffects ( EntityActionEnumID _actionID )
@@ -451,7 +447,7 @@ public class EntitySavedData : INetworkSerializable
 		float bonus = 1 + GetPermanentStatBonus(EntityEquipmentData.SecondaryStat.StatType.BaseHp);
 		float maxHealth = FrameData == null ? 0 : FrameData.maxHealth;
 
-		return Mathf.RoundToInt(maxHealth * bonus);
+		return Mathf.RoundToInt(maxHealth * bonus + GetPermanentStatBonus(EntityEquipmentData.SecondaryStat.StatType.BonusHp));
 	}
 
 	public int GetVisionRange ()

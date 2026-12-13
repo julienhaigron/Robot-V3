@@ -84,9 +84,14 @@ public static class ProceduralMatchGenerator
 
 	public static GameDatas.ProceduralMatchData Generate ( PlaythroughPhase _phase, DayEventState _dayEvent = null )
 	{
-		List<MissionData.MissionType> types = GameAssets.current.game.mapsPerMissionType
-			.Where(pair => pair.Value != null && pair.Value.maps.Any(map => map != null))
-			.Select(pair => pair.Key).ToList();
+		List<GridData.MapSize> sizes = GetSquadRules(_phase)?.mapSizes;
+		List<MissionData.MissionType> types = GetTypesWithMaps(sizes);
+		if (types.Count == 0 && sizes != null && sizes.Count > 0)
+		{
+			Debug.LogWarning("No map fits the " + _phase + " phase sizes: any size is allowed for this match.");
+			sizes = null;
+			types = GetTypesWithMaps(sizes);
+		}
 		if (_dayEvent != null && _dayEvent.TryGetForcedMatchType(out MissionData.MissionType forcedType) && types.Contains(forcedType))
 			types = new() { forcedType };
 		if (types.Count == 0)
@@ -99,7 +104,7 @@ public static class ProceduralMatchGenerator
 		match.phase = _phase;
 		match.type = types[UnityEngine.Random.Range(0, types.Count)];
 
-		List<GridData> maps = GameAssets.current.game.mapsPerMissionType[match.type].maps.Where(map => map != null).ToList();
+		List<GridData> maps = GetMaps(match.type, sizes);
 		match.mapName = maps[UnityEngine.Random.Range(0, maps.Count)].name;
 
 		Array strategies = Enum.GetValues(typeof(MatchStrategy));
@@ -177,6 +182,19 @@ public static class ProceduralMatchGenerator
 	{
 		GameConfig.StrategyArchetypes strategyArchetypes = GameConfig.current.game.strategyArchetypes?.FirstOrDefault(entry => entry.strategy == _strategy);
 		return strategyArchetypes?.archetypes ?? Array.Empty<Archetype>();
+	}
+
+	public static List<GridData> GetMaps ( MissionData.MissionType _type, List<GridData.MapSize> _sizes = null )
+	{
+		if (!GameAssets.current.game.mapsPerMissionType.TryGetValue(_type, out MapList mapList) || mapList == null)
+			return new();
+
+		return mapList.maps.Where(map => map != null && (_sizes == null || _sizes.Count == 0 || _sizes.Contains(map.size))).ToList();
+	}
+
+	private static List<MissionData.MissionType> GetTypesWithMaps ( List<GridData.MapSize> _sizes )
+	{
+		return GameAssets.current.game.mapsPerMissionType.Select(pair => pair.Key).Where(type => GetMaps(type, _sizes).Count > 0).ToList();
 	}
 
 	public static GridData FindMap ( string _mapName )

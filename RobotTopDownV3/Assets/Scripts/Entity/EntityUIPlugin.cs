@@ -154,11 +154,11 @@ public class EntityUIPlugin : EntityPlugin
 			if (_damageInfo.absorbedDamage > 0)
 				ShowAbsorbedDamage(_damageInfo.absorbedDamage, _damageInfo.absorbingShield);
 
-			foreach (KeyValuePair<WeaponEquipmentData.DamageType, int> pair in _damageInfo.damages)
-			{
-				if (pair.Value > 0 || _damageInfo.absorbedDamage == 0)
-					m_flyingTextManagerDamage.ShowNumber(pair.Value, GameAssets.current.ui.damageIconPerType[pair.Key], false, false, 1f, m_damageTextColor);
-			}
+			if (_damageInfo.ablatedDamage > 0 && GameAssets.current.ui.componentIcons.TryGetValue(EntityEquipmentData.EquipmentType.Armor, out Sprite armorIcon))
+				m_flyingTextManagerDamage.ShowNumber(_damageInfo.ablatedDamage, armorIcon, false, false, 1f, m_absorbedTextColor);
+
+			if (_damageInfo.damage > 0 || (_damageInfo.absorbedDamage == 0 && _damageInfo.ablatedDamage == 0))
+				m_flyingTextManagerDamage.ShowNumber(_damageInfo.damage, GameAssets.current.ui.damageIcon, false, false, 1f, m_damageTextColor);
 		}
 
 		RefreshHealth();

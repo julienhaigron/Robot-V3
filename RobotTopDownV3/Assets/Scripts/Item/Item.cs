@@ -68,17 +68,17 @@ public class Item : MonoBehaviour
         return _item != null && _item.IsPlaced && _item.Data.isTargetable && _item.Health > 0;
     }
 
-    public void RegisterDamage ( Dictionary<WeaponEquipmentData.DamageType, int> _damages )
+    public void RegisterDamage ( int _damage )
     {
-        m_registeredHealth -= Sum(_damages);
+        m_registeredHealth -= _damage;
     }
 
-    public void TakeDamage ( Dictionary<WeaponEquipmentData.DamageType, int> _damages )
+    public void TakeDamage ( int _damage )
     {
         if (!m_data.isTargetable || m_health <= 0)
             return;
 
-        m_health = Mathf.Max(0, m_health - Sum(_damages));
+        m_health = Mathf.Max(0, m_health - _damage);
         m_registeredHealth = Mathf.Min(m_registeredHealth, m_health);
         if (m_ui != null)
             m_ui.SetHealth(m_health);
@@ -90,14 +90,6 @@ public class Item : MonoBehaviour
         if (IsShownToLocalPlayer && GameAssets.current.game.deathVFXPoolData != null)
             GameAssets.current.game.deathVFXPoolData.Get(transform.position, Quaternion.identity);
         Kill();
-    }
-
-    private static int Sum ( Dictionary<WeaponEquipmentData.DamageType, int> _damages )
-    {
-        int total = 0;
-        foreach (int amount in _damages.Values)
-            total += amount;
-        return total;
     }
 
     public void MoveTo ( Tile _tile )

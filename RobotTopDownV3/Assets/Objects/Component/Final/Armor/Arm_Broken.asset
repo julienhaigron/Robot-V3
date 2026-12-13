@@ -26,4 +26,4 @@ MonoBehaviour:
   requiresBlueprint: 1
   statBonuses:
   - type: 23
-    value: -25
+    value: -0.25

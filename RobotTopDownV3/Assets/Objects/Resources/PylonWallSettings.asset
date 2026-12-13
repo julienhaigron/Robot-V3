@@ -36,6 +36,8 @@ MonoBehaviour:
   shakeFrequency: 18
   wallMaterial: {fileID: 2100000, guid: aab230c87ce32ba9a30856c5580887e3, type: 2}
   coverMaterial: {fileID: 2100000, guid: 3a68bd55c390c345404e0e2db1c3c6b9, type: 2}
+  fixedWallMaterial: {fileID: 2100000, guid: a780aeaee898e061bb12627235d1b2f0, type: 2}
   shaftMesh: {fileID: 0}
   capMesh: {fileID: 0}
   capHeight: 0.112
+

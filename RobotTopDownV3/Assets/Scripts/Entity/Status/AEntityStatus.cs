@@ -56,7 +56,7 @@ public abstract class AEntityStatus : ScriptableEnum<EntityStatusEnumID>
         };
     }
 
-    public virtual void OnBoostedHit ( AttackAction _action, Entity _attacker, Entity _target, Dictionary<WeaponEquipmentData.DamageType, int> _damages, bool _isFirstHitOnTarget )
+    public virtual void OnBoostedHit ( AttackAction _action, Entity _attacker, Entity _target, int _damage, bool _isFirstHitOnTarget )
     {
 
     }

@@ -56,14 +56,12 @@ public class LogCard
 
 	public class DamageLine
 	{
-		public readonly WeaponEquipmentData.DamageType type;
 		public readonly int baseValue;
 		public readonly List<DamageStep> steps = new();
 		public int final;
 
-		public DamageLine ( WeaponEquipmentData.DamageType _type, int _baseValue )
+		public DamageLine ( int _baseValue )
 		{
-			type = _type;
 			baseValue = _baseValue;
 			final = _baseValue;
 		}
@@ -100,7 +98,7 @@ public class LogCard
 
 	public string verdict;
 	public Tone verdictTone;
-	public WeaponEquipmentData.DamageType? verdictDamageType;
+	public bool isDamageVerdict;
 	public bool isVerdictValue;
 
 	public bool hasRoll;
@@ -109,7 +107,7 @@ public class LogCard
 	public string equation;
 	public readonly List<Column> columns = new();
 
-	public readonly List<DamageLine> damages = new();
+	public DamageLine damage;
 
 	public AEntityStatus status;
 	public bool showDuration;
@@ -125,7 +123,7 @@ public class LogCard
 
 	public readonly List<LogCard> steps = new();
 
-	public bool HasBody => hasRoll || columns.Count > 0 || !string.IsNullOrEmpty(equation) || damages.Count > 0 || status != null || facts.Count > 0 || !string.IsNullOrEmpty(description);
+	public bool HasBody => hasRoll || columns.Count > 0 || !string.IsNullOrEmpty(equation) || damage != null || status != null || facts.Count > 0 || !string.IsNullOrEmpty(description);
 	public bool HasDetails => steps.Count > 0 || HasBody;
 
 	public LogCard ( Kind _kind, string _title )
@@ -165,7 +163,8 @@ public class LogCard
 
 	private void SetActionVerdict ()
 	{
-		Dictionary<WeaponEquipmentData.DamageType, int> damage = new();
+		int totalDamage = 0;
+		bool hasDamage = false;
 		bool hasRoll = false;
 		bool hasHit = false;
 		foreach (LogCard step in steps)
@@ -175,13 +174,15 @@ public class LogCard
 				hasRoll = true;
 				hasHit |= step.verdictTone == Tone.Up;
 			}
-			else if (step.kind == Kind.Damage)
-				foreach (DamageLine line in step.damages)
-					damage[line.type] = damage.GetValueOrDefault(line.type) + line.final;
+			else if (step.kind == Kind.Damage && step.damage != null)
+			{
+				hasDamage = true;
+				totalDamage += step.damage.final;
+			}
 		}
 
-		if (damage.Count > 0)
-			SetDamageVerdict(damage);
+		if (hasDamage)
+			SetDamageVerdict(totalDamage);
 		else if (hasRoll)
 		{
 			verdict = LocalizationManager.Instance.Get(hasHit ? LocalizationKey.log_card_hit : LocalizationKey.log_card_miss);
@@ -266,11 +267,10 @@ public class LogCard
 		return column;
 	}
 
-	public DamageLine AddDamage ( WeaponEquipmentData.DamageType _type, int _baseValue )
+	public DamageLine SetDamage ( int _baseValue )
 	{
-		DamageLine line = new(_type, _baseValue);
-		damages.Add(line);
-		return line;
+		damage = new(_baseValue);
+		return damage;
 	}
 
 	public void AddFact ( LocalizationKey _label, string _value )
@@ -278,28 +278,11 @@ public class LogCard
 		facts.Add(new Row(LocalizationManager.Instance.Get(_label), _value));
 	}
 
-	public void SetDamageVerdict ( Dictionary<WeaponEquipmentData.DamageType, int> _damages )
+	public void SetDamageVerdict ( int _damage )
 	{
-		verdict = Sum(_damages, out verdictDamageType).ToString();
+		verdict = _damage.ToString();
 		isVerdictValue = true;
-	}
-
-	public static int Sum ( Dictionary<WeaponEquipmentData.DamageType, int> _damages, out WeaponEquipmentData.DamageType? _main )
-	{
-		int total = 0;
-		int best = int.MinValue;
-		_main = null;
-		foreach (KeyValuePair<WeaponEquipmentData.DamageType, int> pair in _damages)
-		{
-			total += pair.Value;
-			if (pair.Value <= best)
-				continue;
-
-			best = pair.Value;
-			_main = pair.Key;
-		}
-
-		return total;
+		isDamageVerdict = true;
 	}
 
 	public void SetHealth ( int _health, int _maxHealth )

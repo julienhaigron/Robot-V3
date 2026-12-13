@@ -15,8 +15,8 @@ MonoBehaviour:
   spreadsheetId: https://docs.google.com/spreadsheets/d/1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw/export?format=csv&gid=286759946
   faction: 2
   icon: {fileID: -1623959835, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
-  displayName: Plasma Armouring
-  energyCost: 0
+  displayName: Ablative Armouring
+  energyCost: 8
   knownedActions: 
   passiveEffects: []
   creditCost: 50
@@ -25,7 +25,5 @@ MonoBehaviour:
   canDropRandomly: 1
   requiresBlueprint: 0
   statBonuses:
-  - type: 16
-    value: 0.15
-  - type: 11
-    value: 0.15
+  - type: 58
+    value: 4

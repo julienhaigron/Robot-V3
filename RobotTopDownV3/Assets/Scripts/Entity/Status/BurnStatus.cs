@@ -1,6 +1,4 @@
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
 
 [CreateAssetMenu(fileName = "BurnEffect", menuName = "ScriptableObject/Status/BurnStatus")]
 public class BurnStatus : AEntityStatus
@@ -11,21 +9,17 @@ public class BurnStatus : AEntityStatus
 	{
 		base.ApplyStatusEffect(_remainingDuration, _entity);
 
-		_entity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback() { damages = GetTickDamages(_entity), entityTargeted = _entity });
+		_entity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback() { damage = GetTickDamage(_entity), entityTargeted = _entity });
 	}
 
 	public override string GetTickEffectText ( int _remainingDuration, Entity _entity )
 	{
-		return string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_exchange_damage), GetTickDamages(_entity)[WeaponEquipmentData.DamageType.Fire]);
+		return string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_exchange_damage), GetTickDamage(_entity));
 	}
 
-	private Dictionary<WeaponEquipmentData.DamageType, int> GetTickDamages ( Entity _entity )
+	private int GetTickDamage ( Entity _entity )
 	{
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = new()
-		{
-			{ WeaponEquipmentData.DamageType.Fire, Mathf.RoundToInt(damageAmount * _entity.GetStatusDamageFactor(enumID)) }
-		};
-		return _entity.Equipment.GetDamagesAfterResistances(damages);
+		return _entity.Equipment.GetDamageAfterResistances(Mathf.RoundToInt(damageAmount * _entity.GetStatusDamageFactor(enumID)));
 	}
 
 	public override void PerformStatusEffectAtBeginingOfRound ( Tile _tile )

@@ -20,6 +20,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 	private int m_currentHealth;
 	public int CurrentHealth => m_currentHealth;
+	private int m_ablativeArmor;
 
 	private int m_maxHealth;
 	public int MaxHealth => m_maxHealth;
@@ -70,6 +71,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 		m_maxHealth = m_linkedEntity.Data.GetMaxHealth();
 		m_currentHealth = _entityData.currentHp <= 0 ? m_maxHealth : Mathf.Min(_entityData.currentHp, m_maxHealth);
+		RefillAblativeArmor();
 		m_isDead = false;
 
 		base.Init(_entityData);
@@ -96,11 +98,12 @@ public class EntityEquipmentPlugin : EntityPlugin
 	{
 		public Entity entityAttacker;
 		public Entity entityTargeted;
-		public Dictionary<WeaponEquipmentData.DamageType, int> damages;
+		public int damage;
 		public Tile shotOrigin;
 		public Tile hitTile;
 		public int absorbedDamage;
 		public Shield absorbingShield;
+		public int ablatedDamage;
 		public bool isRedirected;
 		public bool isReflected;
 		public bool critical;
@@ -568,31 +571,31 @@ public class EntityEquipmentPlugin : EntityPlugin
 			return;
 		}
 
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = new(_damageInfo.damages);
 		foreach (Shield shield in GetShieldsCovering(GetIncomingSide(_damageInfo)))
 		{
-			foreach (WeaponEquipmentData.DamageType damageType in _damageInfo.damages.Keys)
-			{
-				int absorbed = shield.Absorb(damages[damageType]);
-				if (absorbed <= 0)
-					continue;
+			int absorbed = shield.Absorb(_damageInfo.damage);
+			if (absorbed <= 0)
+				continue;
 
-				damages[damageType] -= absorbed;
-				_damageInfo.absorbedDamage += absorbed;
-				_damageInfo.absorbingShield = shield;
-			}
+			_damageInfo.damage -= absorbed;
+			_damageInfo.absorbedDamage += absorbed;
+			_damageInfo.absorbingShield = shield;
 		}
 
-		foreach (KeyValuePair<WeaponEquipmentData.DamageType, int> pair in damages)
-		{
-			m_currentHealth -= pair.Value;
-		}
+		_damageInfo.ablatedDamage = Mathf.Min(m_ablativeArmor, _damageInfo.damage);
+		m_ablativeArmor -= _damageInfo.ablatedDamage;
+		_damageInfo.damage -= _damageInfo.ablatedDamage;
 
-		_damageInfo.damages = damages;
+		m_currentHealth -= _damageInfo.damage;
 		if (m_currentHealth <= 0)
 			Death(_damageInfo);
 
 		onHealthChangeDamage?.Invoke(_damageInfo);
+
+		float reflection = Mathf.Min(m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.DamageReflection)
+			, GameConfig.current.game.maxDamageReflection);
+		if (reflection > 0f)
+			ReflectDamage(_damageInfo, reflection);
 
 		foreach (EntityStatusEnumID statusID in m_linkedEntity.Status.ToArray())
 			GameAssets.current.game.entityStatus[statusID].OnDamageTaken(m_linkedEntity, _damageInfo);
@@ -636,13 +639,35 @@ public class EntityEquipmentPlugin : EntityPlugin
 		}
 	}
 
-	public Dictionary<WeaponEquipmentData.DamageType, int> GetDamagesAfterResistances ( Dictionary<WeaponEquipmentData.DamageType, int> _damages )
+	public int GetDamageAfterResistances ( int _damage )
 	{
-		Dictionary<WeaponEquipmentData.DamageType, int> resisted = new();
-		foreach (KeyValuePair<WeaponEquipmentData.DamageType, int> pair in _damages)
-			resisted.Add(pair.Key, Mathf.RoundToInt(pair.Value * new DamageModifiers(null, m_linkedEntity, null, pair.Key, Tile.TileDirectionType.Front).Multiplier));
+		return Mathf.RoundToInt(_damage * new DamageModifiers(null, m_linkedEntity, null, null).Multiplier);
+	}
 
-		return resisted;
+	public void ReflectDamage ( TakeDamageCallback _damageInfo, float _ratio )
+	{
+		Entity attacker = _damageInfo.entityAttacker;
+		if (_damageInfo.isReflected || attacker == null || attacker == m_linkedEntity || attacker.Equipment.IsDead)
+			return;
+
+		int reflected = Mathf.CeilToInt(_damageInfo.damage * _ratio);
+		if (reflected <= 0)
+			return;
+
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_thorns_reflect), m_linkedEntity.Data.name, reflected, attacker.Data.name), LogConsole.LogEventType.Status);
+		attacker.Equipment.TakeDamage(new TakeDamageCallback()
+		{
+			entityAttacker = m_linkedEntity,
+			entityTargeted = attacker,
+			damage = reflected,
+			isReflected = true
+		});
+	}
+
+	public void RefillAblativeArmor ()
+	{
+		m_ablativeArmor = m_linkedEntity.Data == null ? 0
+			: Mathf.RoundToInt(m_linkedEntity.Data.GetPermanentStatBonus(EntityEquipmentData.SecondaryStat.StatType.AblativeArmor));
 	}
 
 	private int GetIncomingSide ( TakeDamageCallback _damageInfo )
@@ -666,13 +691,11 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 	public void InstantDeath ( DeathCause _cause = DeathCause.Default )
 	{
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = new();
-		damages.Add(WeaponEquipmentData.DamageType.Bludgeoning, 999999);
 		m_currentHealth = 0;
 		TakeDamageCallback deathInfo = new TakeDamageCallback()
 		{
 			critical = false,
-			damages = damages,
+			damage = 999999,
 			entityAttacker = m_linkedEntity,
 			entityTargeted = m_linkedEntity,
 			hitPos = Vector3.zero,
@@ -697,12 +720,9 @@ public class EntityEquipmentPlugin : EntityPlugin
 			card.AddFact(LocalizationKey.log_card_by, attacker.LastPerformedAction == null ? attacker.Data.name
 				: attacker.Data.name + " · " + attacker.LastPerformedAction.Data.GetLocalizedName());
 
-		if (_damageInfo.damages != null && _damageInfo.damages.Count > 0)
-		{
-			int total = LogCard.Sum(_damageInfo.damages, out WeaponEquipmentData.DamageType? main);
-			card.AddFact(LocalizationKey.log_card_killing_blow, total + " " + main.Value.GetLocalizedTitle().ToLower()
+		if (_damageInfo.damage > 0)
+			card.AddFact(LocalizationKey.log_card_killing_blow, _damageInfo.damage
 				+ (_damageInfo.critical ? localization.Get(LocalizationKey.log_card_critical) : ""));
-		}
 
 		card.SetHealth(Mathf.Max(0, m_currentHealth), m_maxHealth);
 		return card;

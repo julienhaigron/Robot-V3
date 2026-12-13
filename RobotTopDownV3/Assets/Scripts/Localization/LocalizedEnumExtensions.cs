@@ -89,11 +89,6 @@ public static class LocalizedEnumExtensions
 		return string.Format(LocalizationManager.Instance.Get("match_goal/" + ToSnakeCase(_type.ToString())), GameConfig.current.game.zonePointsToWin);
 	}
 
-	public static string GetLocalizedTitle ( this WeaponEquipmentData.DamageType _type )
-	{
-		return LocalizationManager.Instance.Get("damage_type/" + ToSnakeCase(_type.ToString()));
-	}
-
 	public static string GetLocalizedTitle ( this Condition.ConditionType _type )
 	{
 		return LocalizationManager.Instance.Get("condition/" + ToSnakeCase(_type.ToString()));

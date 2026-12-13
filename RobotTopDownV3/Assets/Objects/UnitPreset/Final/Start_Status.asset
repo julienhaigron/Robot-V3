@@ -26,4 +26,5 @@ MonoBehaviour:
   isInvocation: 0
   isTangible: 1
   aiRole: 2
+  archetype: 0
   m_totalEnergyCostRemaining: 0

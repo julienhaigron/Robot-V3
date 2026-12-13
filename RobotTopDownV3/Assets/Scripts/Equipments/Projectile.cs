@@ -124,8 +124,8 @@ public class Projectile : PoolElement
 	{
 		bool didHitWall = m_projectileData.targetType == ProjectileData.TargetType.Wall && m_projectileData.targetWall != null && m_projectileData.targetWall.Health > 0;
 
-		if (didHitWall && m_projectileData.damages != null && m_projectileData.damages.Count > 0)
-			m_projectileData.targetWall.TakeDamage(m_projectileData.damages);
+		if (didHitWall && m_projectileData.damage > 0)
+			m_projectileData.targetWall.TakeDamage(m_projectileData.damage);
 
 		if (_impactTile != null && m_projectileData.isAttackSuccessful)
 		{
@@ -423,7 +423,7 @@ public struct ProjectileData
 	public Vector2 speed;
 
 	public bool isAttackSuccessful;
-	public Dictionary<WeaponEquipmentData.DamageType, int> damages;
+	public int damage;
 
 	public EntityActionData attackData;
 	public WeaponEquipmentData weapon;

@@ -15,7 +15,7 @@ MonoBehaviour:
   spreadsheetId: https://docs.google.com/spreadsheets/d/1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw/export?format=csv&gid=286759946
   faction: 5
   icon: {fileID: -1623959835, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
-  displayName: Heat Armouring
+  displayName: Dummy Front Plate
   energyCost: 15
   knownedActions: 
   passiveEffects: []
@@ -25,5 +25,5 @@ MonoBehaviour:
   canDropRandomly: 0
   requiresBlueprint: 1
   statBonuses:
-  - type: 7
+  - type: 56
     value: 0.75

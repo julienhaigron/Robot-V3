@@ -10,7 +10,8 @@ public class PylonWalls : MonoBehaviour
 	private const int k_wallMaterial = 0;
 	private const int k_coverMaterial = 1;
 	private const int k_voidMaterial = 2;
-	private const int k_materialCount = 3;
+	private const int k_fixedWallMaterial = 3;
+	private const int k_materialCount = 4;
 	private const int k_pitWallGroup = k_materialCount * 2;
 	private const float k_buriedMargin = 0.03f;
 	private const float k_riseLeadIn = 0.3f;
@@ -270,6 +271,8 @@ public class PylonWalls : MonoBehaviour
 
 	private static bool IsCover ( Tile _tile ) => _tile.GroundType == TileGroundType.Cover;
 
+	private static bool IsFixed ( Tile _tile ) => _tile.Wall != null && _tile.Wall.IsFixed;
+
 	private static bool IsAlive ( Tile _tile ) => _tile.Wall != null && _tile.Wall.Health > 0;
 
 	private bool IsOrgan ( Tile _tile )
@@ -481,7 +484,7 @@ public class PylonWalls : MonoBehaviour
 			radius = _radius,
 			height = _height,
 			rotation = _rotation,
-			materialIndex = _isCover ? k_coverMaterial : k_wallMaterial,
+			materialIndex = _isCover ? k_coverMaterial : System.Array.TrueForAll(_deps, IsFixed) ? k_fixedWallMaterial : k_wallMaterial,
 			deps = _deps,
 			need = _need,
 			kind = _kind,
@@ -996,7 +999,8 @@ public class PylonWalls : MonoBehaviour
 		{
 			wallMaterial,
 			m_settings.coverMaterial != null ? m_settings.coverMaterial : wallMaterial,
-			m_settings.voidMaterial != null ? m_settings.voidMaterial : wallMaterial
+			m_settings.voidMaterial != null ? m_settings.voidMaterial : wallMaterial,
+			m_settings.fixedWallMaterial != null ? m_settings.fixedWallMaterial : wallMaterial
 		};
 
 		for (int material = 0; material < k_materialCount; material++)

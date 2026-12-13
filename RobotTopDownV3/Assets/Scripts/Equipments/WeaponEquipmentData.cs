@@ -9,7 +9,6 @@ public class WeaponEquipmentData : EntityEquipmentData
     public Weapon prefab;
 
     //public int accuracy;
-    //public SerializableDictionary<DamageType, int> baseDamages;
     public enum DistanceType
 	{
         Close,
@@ -29,43 +28,4 @@ public class WeaponEquipmentData : EntityEquipmentData
     [Range(-60f, 60f)] public float guardTorsoYaw = 0f;
     [Tooltip("Pose de visée pendant les tirs : les états « Aim <nom> R » et « Aim <nom> L » du calque d'attaque (Cannon), en miroir dans l'autre main. L'IK oriente ensuite le bras vers la cible. Vide = le bras se lève par IK seulement.")]
     public string aimAnimation = "";
-
-    public enum DamageType
-	{
-        Slash,
-        Piercing,
-        Bludgeoning,
-        Laser,
-        Plasma,
-        Fire,
-        Radiation,
-        Electric,
-        Magnetic
-	}
-
-    public enum DamageCategory
-	{
-        Physic,
-        Elemental
-	}
-
-	/*public override StatDescription[] GetDesciption ()
-    {
-        List<StatDescription> description = base.GetDesciption().ToList();
-        string value = "";
-        int count = 0;
-        foreach (KeyValuePair<DamageType, int> pair in baseDamages)
-		{
-            value += pair.Key.ToString() + ": " + pair.Value;
-            if (count + 1 < baseDamages.Keys.Count)
-                value += ", ";
-
-            count++;
-        }
-
-        description.Add(new() { ID = SecondaryStat.StatType.BaseDamage, floatValue = 0, stringValue = value });
-
-		return description.ToArray();
-	}*/
-
 }

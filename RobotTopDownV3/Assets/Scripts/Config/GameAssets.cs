@@ -108,7 +108,7 @@ public class GameAssets : ScriptableObject
         public Material flyingDamageCritFontAsset;
         public Sprite critIcon;
         public EntityStatusDisplay statusDisplayPrefab;
-        public SerializableDictionary<WeaponEquipmentData.DamageType, Sprite> damageIconPerType = new();
+        public Sprite damageIcon;
 
         [Title("Tile")]
         public SerializableDictionary<TileGroundType, Material> tileGroundMaterials = new();
@@ -123,7 +123,7 @@ public class GameAssets : ScriptableObject
         [Title("Colors")]
         public SerializableDictionary<EntityEquipmentData.EntityFaction, Color> corporationsColors = new();
         public SerializableDictionary<EntityEquipmentData.EquipmentType, Color> componentColors = new();
-        public SerializableDictionary<WeaponEquipmentData.DamageType, Color> damageTypeColors = new();
+        public Color damageColor = Color.white;
 
         [Title("Missing Target Warning")]
         public Sprite missingTargetIcon;

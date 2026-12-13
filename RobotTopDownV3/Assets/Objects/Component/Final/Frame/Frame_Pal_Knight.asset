@@ -28,6 +28,6 @@ MonoBehaviour:
   maxHealth: 75
   energyCapacity: 300
   armouringSlotAvailable: 2
-  occultorSlotAvailable: 4
+  occultorSlotAvailable: 2
   statBonuses: []
   isImmortal: 0

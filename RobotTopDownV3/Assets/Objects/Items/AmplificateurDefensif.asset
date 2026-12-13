@@ -22,6 +22,6 @@ MonoBehaviour:
   givenStatusDuration: 1
   givenStatBonus:
     statBonus:
-      type: 22
+      type: 23
       value: 0.1
     duration: 1

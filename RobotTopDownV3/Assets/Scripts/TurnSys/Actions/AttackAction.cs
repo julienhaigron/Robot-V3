@@ -23,8 +23,7 @@ public class AttackAction : AEntityAction
 		public bool[] areStatusesSuccess;
 		public short[] statusIds;
 		public short[] statusDurations;
-		public int[] damages;
-		public short[] damageTypes;
+		public int damage;
 		public int hittedTileID;
 		public int curveTileID = -1;
 		public int strikeTileID = -1;
@@ -42,8 +41,7 @@ public class AttackAction : AEntityAction
 			serializer.SerializeValue(ref areStatusesSuccess);
 			serializer.SerializeValue(ref statusIds);
 			serializer.SerializeValue(ref statusDurations);
-			serializer.SerializeValue(ref damages);
-			serializer.SerializeValue(ref damageTypes);
+			serializer.SerializeValue(ref damage);
 			serializer.SerializeValue(ref hittedTileID);
 			serializer.SerializeValue(ref curveTileID);
 			serializer.SerializeValue(ref strikeTileID);
@@ -323,9 +321,8 @@ public class AttackAction : AEntityAction
 
 		}
 
-		Dictionary<WeaponEquipmentData.DamageType, int> damagesDealt =
-			PerformingEntity.Equipment.Weapons[linkedEquipmentId].GetDamages(PerformingEntity, targetEntity, this
-				, GetExchangeTileOf(targetEntity), out LogCard damageCard, attackInfo.ShotOrigin);
+		attackInfo.damage = PerformingEntity.Equipment.Weapons[linkedEquipmentId].GetDamage(PerformingEntity, targetEntity, this
+			, GetExchangeTileOf(targetEntity), out LogCard damageCard, attackInfo.ShotOrigin);
 
 		if (targetEntity == null && Data.aoeType == EntityActionData.AOEType.Noone)
 			damageCard.target = GetStructureName(GetTargetTileAt(attackCount)) ?? damageCard.target;
@@ -334,19 +331,10 @@ public class AttackAction : AEntityAction
 			AddDamageStep(entry, damageCard, attackCount);
 
 		if (coverHitted != null)
-			coverHitted.Wall.RegisterDamage(damagesDealt);
+			coverHitted.Wall.RegisterDamage(attackInfo.damage);
 		else if (attackInfo.isAttackSuccessfull && targetEntity == null && Data.aoeType == EntityActionData.AOEType.Noone
 			&& Item.TryGetTargetableOn(GetTargetTileAt(attackCount), out Item targetItem))
-			targetItem.RegisterDamage(damagesDealt);
-
-		attackInfo.damages = new int[damagesDealt.Count];
-		attackInfo.damageTypes = new short[damagesDealt.Count];
-		int damageIndex = 0;
-		foreach (KeyValuePair<WeaponEquipmentData.DamageType, int> pair in damagesDealt)
-		{
-			attackInfo.damages[damageIndex] = pair.Value;
-			attackInfo.damageTypes[damageIndex++] = (short)pair.Key;
-		}
+			targetItem.RegisterDamage(attackInfo.damage);
 	}
 
 	private void AddRebounds ( LogCard _entry )

@@ -108,13 +108,14 @@ public class GridManager : Singleton<GridManager>
 		m_groundTypesWalkedOnByPlayer.Clear();
 		HashSet<Tile> controlPointTiles = new();
 		HashSet<Tile>[] commPointTiles = { new(), new() };
-		bool isSabotageMatch = false;
+		MissionData mission = null;
 		if (!_isEditorMode)
 		{
 			GameManager.Instance.PlayersEntityAnchor[0].Clear();
 			GameManager.Instance.PlayersEntityAnchor[1].Clear();
-			isSabotageMatch = GameManager.Instance.CurrentMission != null && GameManager.Instance.CurrentMission.type == MissionData.MissionType.Sabotage;
+			mission = GameManager.Instance.CurrentMission;
 		}
+		bool isSabotageMatch = mission != null && mission.type == MissionData.MissionType.Sabotage;
 
 		for (int i = 0; i < m_tiles.Length; i++)
 		{
@@ -137,6 +138,14 @@ public class GridManager : Singleton<GridManager>
 			else
 			{
 				m_tiles[i].SetActiveFOW(NeuronalMembraneEquipmentData.VisionTypes.Optic, true);
+
+				if (mission != null && IsUnusedObjective(groundType, mission.type))
+				{
+					m_tiles[i].ClearObjective();
+					groundType = TileGroundType.Empty;
+				}
+				else if (groundType == TileGroundType.Wall || groundType == TileGroundType.Cover)
+					ApplyWallDurability(m_tiles[i], GridData.tiles[i].wallDurability);
 
 				if (groundType == TileGroundType.StaticPlayerSpawn || groundType == TileGroundType.DynamicPlayerSpawn)
 					GameManager.Instance.PlayersEntityAnchor[0].AddSpawn(m_tiles[i].coordinates, true, groundType == TileGroundType.StaticPlayerSpawn);
@@ -169,6 +178,26 @@ public class GridManager : Singleton<GridManager>
 			PylonWalls.Build(this);
 
 		FogOfWarRenderer.Instance.ConfigureTopDownFogCamera();
+	}
+
+	private static bool IsUnusedObjective ( TileGroundType _groundType, MissionData.MissionType _type ) => _groundType switch
+	{
+		TileGroundType.Zone => _type != MissionData.MissionType.DefenseDeZone,
+		TileGroundType.ControlPoint => _type != MissionData.MissionType.ControleDePoint,
+		TileGroundType.PlayerCommPoint or TileGroundType.EnemyCommPoint => _type != MissionData.MissionType.Construction,
+		TileGroundType.PlayerStructure or TileGroundType.EnemyStructure => _type != MissionData.MissionType.Sabotage,
+		_ => false
+	};
+
+	private static void ApplyWallDurability ( Tile _tile, GridData.WallDurability _durability )
+	{
+		if (_tile.Wall == null)
+			return;
+
+		if (_durability == GridData.WallDurability.Fixed)
+			_tile.Wall.SetFixed();
+		else if (_durability == GridData.WallDurability.Breakable)
+			_tile.Wall.SetHealth(_tile.GroundType == TileGroundType.Cover ? GameConfig.current.game.coverHealth : GameConfig.current.game.breakableWallHealth);
 	}
 
 	private static List<HashSet<Tile>> GroupAdjacentTiles ( HashSet<Tile> _tiles )
@@ -300,6 +329,7 @@ public class GridManager : Singleton<GridManager>
 
 	public void SaveGrid ()
 	{
+		GridData.TileData[] previousTiles = GridData.tiles ?? Array.Empty<GridData.TileData>();
 		GridData.height = m_height;
 		GridData.width = m_width;
 		GridData.tiles = new GridData.TileData[m_tiles.Length];
@@ -309,7 +339,8 @@ public class GridManager : Singleton<GridManager>
 			GridData.tiles[i] = new GridData.TileData
 				(m_tiles[i].GroundType,
 				m_tiles[i].GroundType == TileGroundType.Wall || m_tiles[i].GroundType == TileGroundType.Cover ? m_tiles[i].Wall.Type : Wall.WallType.VerticalStrait,
-				m_tiles[i].GroundType == TileGroundType.Wall || m_tiles[i].GroundType == TileGroundType.Cover ? m_tiles[i].Wall.Orientation : 0);
+				m_tiles[i].GroundType == TileGroundType.Wall || m_tiles[i].GroundType == TileGroundType.Cover ? m_tiles[i].Wall.Orientation : 0,
+				i < previousTiles.Length ? previousTiles[i].wallDurability : GridData.WallDurability.Baked);
 		}
 
 		EditorUtility.SetDirty(m_gridData);

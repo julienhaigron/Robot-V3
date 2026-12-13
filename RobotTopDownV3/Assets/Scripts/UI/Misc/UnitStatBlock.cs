@@ -9,7 +9,6 @@ using StatType = EntityEquipmentData.SecondaryStat.StatType;
 using StatDescription = EntityEquipmentData.StatDescription;
 using StatDescriptions = SerializableDictionary<EntityEquipmentData.SecondaryStat.StatType, EntityEquipmentData.StatDescription>;
 using VisionType = NeuronalMembraneEquipmentData.VisionTypes;
-using DamageType = WeaponEquipmentData.DamageType;
 
 public class UnitStatBlock : MonoBehaviour
 {
@@ -57,7 +56,6 @@ public class UnitStatBlock : MonoBehaviour
 	}
 
 	private static readonly VisionType[] s_visions = { VisionType.Optic, VisionType.Thermic, VisionType.Radar };
-	private static readonly DamageType[] s_damageTypes = (DamageType[])Enum.GetValues(typeof(DamageType));
 
 	[Header("Vitals")]
 	[SerializeField] private bool m_showHp = true;
@@ -83,8 +81,7 @@ public class UnitStatBlock : MonoBehaviour
 	[Header("Defense, bonuses, hidden stats")]
 	[SerializeField] private DefenseTile[] m_stealthTiles;
 	[SerializeField] private ToolTipTrigger m_stealthTooltip;
-	[SerializeField] private DefenseTile[] m_resistanceTiles;
-	[SerializeField] private Transform m_resistanceSeparator;
+	[SerializeField] private DefenseTile m_resistanceTile;
 	[SerializeField] private ToolTipTrigger m_resistanceTooltip;
 	[SerializeField] private HorizontalLayoutGroup m_bonusRow;
 	[SerializeField] private TextMeshProUGUI m_noBonusTMP;
@@ -181,7 +178,7 @@ public class UnitStatBlock : MonoBehaviour
 		}
 		m_stealthTooltip.Init(localization.Get(LocalizationKey.stat_block_stealth), stealthTip.ToString());
 
-		SetResistances(shownData, _areStatsVisible);
+		SetResistance(shownData, _areStatsVisible);
 		SetBonuses(shown, shownData, _areStatsVisible);
 	}
 
@@ -217,28 +214,17 @@ public class UnitStatBlock : MonoBehaviour
 		_tmp.color = (_delta > 0) != _isCost ? m_upColor : m_downColor;
 	}
 
-	private void SetResistances ( EntitySavedData _data, bool _isVisible )
+	private void SetResistance ( EntitySavedData _data, bool _isVisible )
 	{
-		GameConfig.GameSettings config = GameConfig.current.game;
 		LocalizationManager localization = LocalizationManager.Instance;
+		float resistance = 1f - _data.GetPermanentDamageTakenFactor();
+		string name = StatType.GeneralDamageResistance.GetLocalizedTitle();
+		m_resistanceTile.icon.sprite = GameAssets.current.ui.damageIcon;
+		SetTile(m_resistanceTile, m_resistanceColor, resistance, name, _isVisible);
+
 		StringBuilder tip = new(localization.Get(LocalizationKey.stat_tip_resistances));
 		if (_isVisible)
-			tip.Append(TextTooltip.ROWS_GAP);
-		DamageType[] types = s_damageTypes.OrderBy(type => config.damageCategoryPerDamageType[type]).ThenBy(type => type).ToArray();
-		for (int i = 0; i < m_resistanceTiles.Length && i < types.Length; i++)
-		{
-			DamageType type = types[i];
-			float resistance = 1f - _data.GetPermanentDamageTakenFactor(type);
-			if (GameAssets.current.ui.damageIconPerType.TryGetValue(type, out Sprite sprite))
-				m_resistanceTiles[i].icon.sprite = sprite;
-			Color color = GameAssets.current.ui.damageTypeColors.TryGetValue(type, out Color typeColor) ? typeColor : m_neutralColor;
-			SetTile(m_resistanceTiles[i], color, resistance, type.GetLocalizedTitle(), _isVisible);
-			if (_isVisible)
-				tip.Append(TextTooltip.Row(type.GetLocalizedTitle(), resistance.ToPercentText()));
-		}
-
-		WeaponEquipmentData.DamageCategory firstCategory = config.damageCategoryPerDamageType[types[0]];
-		m_resistanceSeparator.SetSiblingIndex(types.Count(type => config.damageCategoryPerDamageType[type] == firstCategory));
+			tip.Append(TextTooltip.ROWS_GAP).Append(TextTooltip.Row(name, resistance.ToPercentText()));
 		m_resistanceTooltip.Init(localization.Get(LocalizationKey.stat_block_resistances), tip.ToString());
 	}
 
@@ -252,13 +238,6 @@ public class UnitStatBlock : MonoBehaviour
 		_tile.tooltip.Init(_name, _isVisible ? _value.ToPercentText() : "?", _tile.icon.sprite, _color);
 	}
 
-	private static bool IsDamageResistance ( StatType _stat )
-	{
-		GameConfig.GameSettings config = GameConfig.current.game;
-		return _stat == StatType.GeneralDamageResistance
-			|| config.statTypePerDamageResistanceType.ContainsValue(_stat)
-			|| config.statTypePerResistanceCategory.ContainsValue(_stat);
-	}
 
 	private void SetBonuses ( StatDescriptions _stats, EntitySavedData _data, bool _isVisible )
 	{
@@ -359,7 +338,7 @@ public class UnitStatBlock : MonoBehaviour
 			m_bonuses.Add(new Bonus(_description, m_damageColor, localization.Get(LocalizationKey.stat_tip_bonus_damage)));
 		else if (Array.IndexOf(ui.statusStats, stat) >= 0)
 			m_bonuses.Add(new Bonus(_description, m_statusColor, localization.Get(LocalizationKey.stat_tip_bonus_status)));
-		else if (Array.IndexOf(ui.resistanceStats, stat) >= 0 || IsDamageResistance(stat))
+		else if (Array.IndexOf(ui.resistanceStats, stat) >= 0 || stat == StatType.GeneralDamageResistance)
 			m_bonuses.Add(new Bonus(_description, m_resistanceColor, localization.Get(LocalizationKey.stat_tip_bonus_resistance)));
 		else
 			m_bonuses.Add(new Bonus(_description, m_neutralColor, string.Empty));

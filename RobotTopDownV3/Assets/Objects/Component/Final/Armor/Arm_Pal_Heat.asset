@@ -15,8 +15,8 @@ MonoBehaviour:
   spreadsheetId: https://docs.google.com/spreadsheets/d/1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw/export?format=csv&gid=286759946
   faction: 3
   icon: {fileID: -1623959835, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
-  displayName: Heat Armouring
-  energyCost: 0
+  displayName: Front Plate
+  energyCost: 10
   knownedActions: 
   passiveEffects: []
   creditCost: 50
@@ -25,7 +25,5 @@ MonoBehaviour:
   canDropRandomly: 1
   requiresBlueprint: 0
   statBonuses:
-  - type: 17
-    value: 0.15
-  - type: 7
-    value: 0.15
+  - type: 56
+    value: 0.45

@@ -66,7 +66,7 @@ public class ApplyEffectItemData : AItemData
 		{
 			if (type == EffectType.Status)
 				entity.AddStatus(givenStatus.enumID, givenStatusDuration, _usedItem.Invocator);
-			else
+			else if (_usedItem.Invocator != null && entity.IsAlliedTo(_usedItem.Invocator.OwnerID))
 				entity.AddAdditionaryStatBonus(givenStatBonus);
 		}
 	}

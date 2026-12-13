@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public static class AISpecialEvaluator
@@ -16,7 +17,7 @@ public static class AISpecialEvaluator
 		public Entity caster;
 		public Tile casterTile;
 		public HashSet<Entity> visibleEnemies;
-		public MatchStrategy strategy;
+		public MatchStrategy? strategy;
 		public Entity focus;
 		public Tile orderDestination;
 	}
@@ -41,12 +42,13 @@ public static class AISpecialEvaluator
 	private const float c_blockedLineValue = 0.6f;
 	private const int c_smokeCoverRadius = 2;
 	private const float c_mineValue = 2f;
-	private const float c_buffValuePerUnit = 0.6f;
+	private const float c_buffValuePerUnit = 1f;
+	private const float c_trapPersistence = 2f;
 	private const float c_invocationScore = 2.5f;
 	private const float c_sentryValuePerEnemy = 1.2f;
 	private const float c_shieldRaiseScore = 2.2f;
 	private const float c_thornsScore = 1.5f;
-	private const float c_guardScore = 1.5f;
+	private const float c_guardScore = 2f;
 	private const int c_threatRange = 5;
 
 	public static bool IsUsableSpecial ( EntityActionData _data )
@@ -59,8 +61,8 @@ public static class AISpecialEvaluator
 			return true;
 
 		if (_data.codeType == EntityActionData.ActionCodeType.InvokeItem)
-			return (_data.invocatedItem is MineItemData mine && GetDamageSum(mine.damages) > 0)
-				|| (_data.invocatedItem is ApplyEffectItemData emitter && emitter.type == ApplyEffectItemData.EffectType.StatBuff);
+			return (_data.invocatedItem is MineItemData mine && mine.damage > 0)
+				|| (_data.invocatedItem is ApplyEffectItemData emitter && (emitter.type == ApplyEffectItemData.EffectType.StatBuff || IsHostileEmitter(emitter)));
 
 		return _data.codeType == EntityActionData.ActionCodeType.ApplyEffect
 			&& _data.aoeType != EntityActionData.AOEType.Noone
@@ -279,6 +281,11 @@ public static class AISpecialEvaluator
 	}
 
 	#region Drones and buffs
+
+	private static bool IsHostileEmitter ( ApplyEffectItemData _emitter )
+	{
+		return _emitter.type == ApplyEffectItemData.EffectType.Status && _emitter.givenStatus != null && GetStatusValue(_emitter.givenStatus.enumID) > 0f;
+	}
 
 	private static bool IsSingleTargetBuff ( EntityActionData _data )
 	{
@@ -574,18 +581,15 @@ public static class AISpecialEvaluator
 			return TryGetMinePlacement(_context, mine, candidates, out _choice);
 
 		if (item is ApplyEffectItemData emitter)
-			return TryGetBuffPlacement(_context, emitter, candidates, out _choice);
+			return emitter.type == ApplyEffectItemData.EffectType.StatBuff
+				? TryGetBuffPlacement(_context, emitter, candidates, out _choice)
+				: TryGetTrapPlacement(_context, emitter, candidates, out _choice);
 
 		return false;
 	}
 
-	private static bool TryGetMinePlacement ( Context _context, MineItemData _mine, List<Tile> _candidates, out SpecialChoice _choice )
+	private static List<KeyValuePair<Entity, HashSet<Tile>>> GetApproachPaths ( Context _context )
 	{
-		_choice = default;
-		if (_context.orderDestination == null)
-			return false;
-
-		int damage = GetDamageSum(_mine.damages);
 		List<KeyValuePair<Entity, HashSet<Tile>>> approaches = new();
 		foreach (Entity enemy in _context.visibleEnemies)
 		{
@@ -594,6 +598,65 @@ public static class AISpecialEvaluator
 				approaches.Add(new(enemy, new HashSet<Tile>(path)));
 		}
 
+		return approaches;
+	}
+
+	private static HashSet<Tile> GetWalkway ( Context _context )
+	{
+		HashSet<Tile> walkway = new() { _context.casterTile };
+		if (_context.orderDestination != null && _context.orderDestination != _context.casterTile)
+		{
+			List<Tile> path = GridManager.Instance.GetPath(_context.casterTile, _context.orderDestination, true, _movingEntity: _context.caster, _canTraverseAllies: true);
+			if (path != null)
+				walkway.UnionWith(path);
+			walkway.Add(_context.orderDestination);
+		}
+
+		return walkway;
+	}
+
+	private static bool TryGetTrapPlacement ( Context _context, ApplyEffectItemData _trap, List<Tile> _candidates, out SpecialChoice _choice )
+	{
+		_choice = default;
+		EntityStatusEnumID status = _trap.givenStatus.enumID;
+		List<KeyValuePair<Entity, HashSet<Tile>>> approaches = GetApproachPaths(_context);
+		HashSet<Tile> walkway = GetWalkway(_context);
+		bool hasChoice = false;
+		foreach (Tile tile in _candidates)
+		{
+			if (walkway.Any(step => step.coordinates.DistanceTo(tile.coordinates) <= _trap.range)
+				|| IsWithinRangeOfAlly(_context.caster.OwnerID, tile, _trap.range, _context.caster))
+				continue;
+
+			List<Entity> affected = new();
+			float score = 0f;
+			foreach (KeyValuePair<Entity, HashSet<Tile>> approach in approaches)
+			{
+				if (!approach.Value.Any(step => step.coordinates.DistanceTo(tile.coordinates) <= _trap.range))
+					continue;
+
+				score += GetStatusValue(status) * GetStatusStrategyFactor(_context, status, approach.Key) * c_trapPersistence;
+				affected.Add(approach.Key);
+			}
+
+			if (affected.Count == 0 || (hasChoice && score <= _choice.score))
+				continue;
+
+			_choice = new SpecialChoice { targetTile = tile, affectedEnemies = affected, score = score };
+			hasChoice = true;
+		}
+
+		return hasChoice;
+	}
+
+	private static bool TryGetMinePlacement ( Context _context, MineItemData _mine, List<Tile> _candidates, out SpecialChoice _choice )
+	{
+		_choice = default;
+		if (_context.orderDestination == null)
+			return false;
+
+		int damage = _mine.damage;
+		List<KeyValuePair<Entity, HashSet<Tile>>> approaches = GetApproachPaths(_context);
 		bool hasChoice = false;
 		foreach (Tile tile in _candidates)
 		{
@@ -625,13 +688,7 @@ public static class AISpecialEvaluator
 	private static bool TryGetBuffPlacement ( Context _context, ApplyEffectItemData _emitter, List<Tile> _candidates, out SpecialChoice _choice )
 	{
 		_choice = default;
-		HashSet<Tile> walkway = new();
-		if (_context.orderDestination != null && _context.orderDestination != _context.casterTile)
-		{
-			List<Tile> path = GridManager.Instance.GetPath(_context.casterTile, _context.orderDestination, true, _movingEntity: _context.caster, _canTraverseAllies: true);
-			if (path != null)
-				walkway.UnionWith(path);
-		}
+		HashSet<Tile> walkway = GetWalkway(_context);
 
 		bool hasChoice = false;
 		foreach (Tile tile in _candidates)
@@ -639,43 +696,22 @@ public static class AISpecialEvaluator
 			if (walkway.Contains(tile))
 				continue;
 
-			int balance = 0;
-			List<Entity> enemiesInRange = new();
+			int allies = 0;
 			foreach (Entity entity in GridManager.Instance.GetEntitiesInRange(tile, _emitter.range))
 			{
-				if (entity.IsImmortal)
-					continue;
-
-				if (entity.IsAlliedTo(_context.caster.OwnerID))
-					balance++;
-				else if (_context.visibleEnemies.Contains(entity))
-				{
-					balance--;
-					enemiesInRange.Add(entity);
-				}
+				if (!entity.IsImmortal && !entity.IsInvocation && !entity.Equipment.IsDead && entity.IsAlliedTo(_context.caster.OwnerID))
+					allies++;
 			}
 
-			float score = balance * c_buffValuePerUnit;
+			float score = allies * c_buffValuePerUnit;
 			if (hasChoice && score <= _choice.score)
 				continue;
 
-			_choice = new SpecialChoice { targetTile = tile, affectedEnemies = enemiesInRange, score = score };
+			_choice = new SpecialChoice { targetTile = tile, affectedEnemies = new List<Entity>(), score = score };
 			hasChoice = true;
 		}
 
 		return hasChoice && _choice.score > 0f;
-	}
-
-	private static int GetDamageSum ( Dictionary<WeaponEquipmentData.DamageType, int> _damages )
-	{
-		int sum = 0;
-		if (_damages != null)
-		{
-			foreach (int amount in _damages.Values)
-				sum += amount;
-		}
-
-		return sum;
 	}
 
 	#endregion
@@ -710,7 +746,7 @@ public static class AISpecialEvaluator
 			if (!GameAssets.current.game.entityEffects.TryGetValue(container.enumID, out AEntityPassiveEffect effect) || effect is not DamageOnDeathPassiveEffect blast)
 				continue;
 
-			int damage = GetDamageSum(blast.damages);
+			int damage = blast.damage;
 			foreach (Tile tile in GridManager.Instance.GetTilesInVisionRange(_context.casterTile, 1, blast.explosionRange, false, true, true))
 			{
 				Entity entity = tile.GetCurrentEntity();

@@ -132,7 +132,7 @@ public class BulletWeapon : Weapon
 			onHitSFXID = _attackAction.Data.onSingleAttackHitSFXID,
 			onHitVFXPool = _attackAction.Data.onSingleAttackHitVFXPool,
 			isAttackSuccessful = _attackInfo.isAttackSuccessfull,
-			damages = BuildDamageDictionary(_attackInfo)
+			damage = _attackInfo.damage
 		};
 
 		ProjectileData.TargetType targetType = !_attackInfo.isAttackSuccessfull && _attackInfo.hittedTileID != -1
@@ -186,7 +186,7 @@ public class BulletWeapon : Weapon
 			return;
 		}
 
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = BuildDamageDictionary(_attackInfo);
+		int damage = _attackInfo.damage;
 
 		List<Tile> impactedTiles = _attackAction.Data.aoeType != EntityActionData.AOEType.Noone
 			? m_user.Equipment.GetTilesInAoERange(_attackAction, _impactTile, true)
@@ -200,29 +200,29 @@ public class BulletWeapon : Weapon
 		foreach (Tile tile in impactedTiles)
 		{
 			if (tile.Wall != null && tile.Wall.Health > 0)
-				tile.Wall.TakeDamage(damages);
+				tile.Wall.TakeDamage(damage);
 
 			if (Item.TryGetTargetableOn(tile, out Item item))
-				item.TakeDamage(damages);
+				item.TakeDamage(damage);
 
 			if (!tile.TryGetCurrentEntity(out Entity entity))
 				continue;
 
 			wasDesignatedTargetHit |= entity == _designatedTarget;
-			ApplyDamageAndEffects(_attackAction, entity, damages, _attackInfo, _impactTile);
+			ApplyDamageAndEffects(_attackAction, entity, damage, _attackInfo, _impactTile);
 		}
 
 		if (!wasDesignatedTargetHit && _designatedTarget != null && !_designatedTarget.Equipment.IsDead
 			&& impactedTiles.Contains(_attackAction.GetExchangeTileOf(_designatedTarget)))
-			ApplyDamageAndEffects(_attackAction, _designatedTarget, damages, _attackInfo, _impactTile);
+			ApplyDamageAndEffects(_attackAction, _designatedTarget, damage, _attackInfo, _impactTile);
 
 		if (_isLastBullet)
 			EndAttack(m_lastPerformedAction);
 	}
 
-	private void ApplyDamageAndEffects ( AttackAction _attackAction, Entity _entity, Dictionary<WeaponEquipmentData.DamageType, int> _damages, AttackAction.SingleAttackInfo _attackInfo, Tile _impactTile )
+	private void ApplyDamageAndEffects ( AttackAction _attackAction, Entity _entity, int _damage, AttackAction.SingleAttackInfo _attackInfo, Tile _impactTile )
 	{
-		DealDamage(_attackAction, _attackInfo, _entity, GetDamagesOn(_attackAction, _attackInfo, _entity, _damages, _impactTile));
+		DealDamage(_attackAction, _attackInfo, _entity, GetDamageOn(_attackAction, _attackInfo, _entity, _damage, _impactTile));
 		ApplyStatuses(_entity, _attackInfo);
 
 		foreach (AEntityPassiveEffect.PassiveEffectContainer pe in m_lastPerformedAction.effects)

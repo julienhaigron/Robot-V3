@@ -304,8 +304,8 @@ MonoBehaviour:
     - "Cr\xE9er une unit\xE9"
   - key: hangar/active_squad
     values:
-    - "ACTIVE SQUAD"
-    - "ESCOUADE ACTIVE"
+    - ACTIVE SQUAD
+    - ESCOUADE ACTIVE
   - key: hangar/inactive_unit
     values:
     - 'Hangar: {0}/{1}'
@@ -342,30 +342,6 @@ MonoBehaviour:
     values:
     - Thermic perception
     - Perception thermique
-  - key: stat/fire_resitance
-    values:
-    - Fire resistance
-    - "R\xE9sistance au feu"
-  - key: stat/electric_resitance
-    values:
-    - Electric resistance
-    - "R\xE9sistance \xE0 l'\xE9lectricit\xE9"
-  - key: stat/laser_resitance
-    values:
-    - Laser resistance
-    - "R\xE9sistance au laser"
-  - key: stat/magnetic_resitance
-    values:
-    - Magnetic resistance
-    - "R\xE9sistance magn\xE9tique"
-  - key: stat/plasma_resitance
-    values:
-    - Plasma resistance
-    - "R\xE9sistance au plasma"
-  - key: stat/radiation_resitance
-    values:
-    - Radiation resistance
-    - "R\xE9sistance aux radiations"
   - key: stat/flank_resistance
     values:
     - Flank resistance
@@ -374,18 +350,6 @@ MonoBehaviour:
     values:
     - Status resistance
     - "R\xE9sistance aux statuts"
-  - key: stat/slash_resitance
-    values:
-    - Slash resistance
-    - "R\xE9sistance au tranchant"
-  - key: stat/piercing_resitance
-    values:
-    - Piercing resistance
-    - "R\xE9sistance au perforant"
-  - key: stat/bludgeoning_resitance
-    values:
-    - Bludgeoning resistance
-    - "R\xE9sistance au contondant"
   - key: stat/status_duration_reduction
     values:
     - Status duration reduction
@@ -404,36 +368,12 @@ MonoBehaviour:
     - Bonus de flanc
   - key: stat/general_damage_bonus
     values:
-    - General damage bonus
-    - "Bonus de d\xE9g\xE2ts g\xE9n\xE9raux"
+    - Damage bonus
+    - "Bonus de d\xE9g\xE2ts"
   - key: stat/general_damage_resistance
     values:
-    - General damage resistance
-    - "R\xE9sistance g\xE9n\xE9rale aux d\xE9g\xE2ts"
-  - key: stat/fire_damage_bonus
-    values:
-    - Fire damage bonus
-    - "Bonus de d\xE9g\xE2ts de feu"
-  - key: stat/electric_damage_bonus
-    values:
-    - Electric damage bonus
-    - "Bonus de d\xE9g\xE2ts \xE9lectriques"
-  - key: stat/laser_damage_bonus
-    values:
-    - Laser damage bonus
-    - "Bonus de d\xE9g\xE2ts laser"
-  - key: stat/magnetic_damage_bonus
-    values:
-    - Magnetic damage bonus
-    - "Bonus de d\xE9g\xE2ts magn\xE9tiques"
-  - key: stat/plasma_damage_bonus
-    values:
-    - Plasma damage bonus
-    - "Bonus de d\xE9g\xE2ts plasma"
-  - key: stat/radiation_damage_bonus
-    values:
-    - Radiation damage bonus
-    - "Bonus de d\xE9g\xE2ts de radiation"
+    - Damage resistance
+    - "R\xE9sistance aux d\xE9g\xE2ts"
   - key: stat/flank_damage_bonus
     values:
     - Flank damage bonus
@@ -442,34 +382,6 @@ MonoBehaviour:
     values:
     - Status damage bonus
     - "Bonus de d\xE9g\xE2ts de statut"
-  - key: stat/slash_damage_bonus
-    values:
-    - Slash damage bonus
-    - "Bonus de d\xE9g\xE2ts tranchants"
-  - key: stat/piercing_damage_bonus
-    values:
-    - Piercing damage bonus
-    - "Bonus de d\xE9g\xE2ts perforants"
-  - key: stat/bludgeoning_damage_bonus
-    values:
-    - Bludgeoning damage bonus
-    - "Bonus de d\xE9g\xE2ts contondants"
-  - key: stat/physical_damage_bonus
-    values:
-    - Physical damage bonus
-    - "Bonus de d\xE9g\xE2ts physiques"
-  - key: stat/elemental_damage_bonus
-    values:
-    - Elemental damage bonus
-    - "Bonus de d\xE9g\xE2ts \xE9l\xE9mentaires"
-  - key: stat/physical_damage_resistance
-    values:
-    - Physical damage resistance
-    - "R\xE9sistance aux d\xE9g\xE2ts physiques"
-  - key: stat/elemental_damage_resistance
-    values:
-    - Elemental damage resistance
-    - "R\xE9sistance aux d\xE9g\xE2ts \xE9l\xE9mentaires"
   - key: stat/final_damage_bonus
     values:
     - Final damage bonus
@@ -964,48 +876,48 @@ MonoBehaviour:
     - Arm_Broken
   - key: component/arm_com_mag
     values:
-    - "Magn\xE9tique Armouring"
-    - "Magn\xE9tique Armouring"
+    - Absorbing Armouring
+    - Blindage absorbant
   - key: component/arm_com_reflecting
     values:
-    - Reflecting armouring
-    - Reflecting armouring
+    - Reflecting Armouring
+    - "Blindage r\xE9fl\xE9chissant"
   - key: component/arm_dum_heat
     values:
-    - Heat Armouring
-    - Heat Armouring
+    - Dummy Front Plate
+    - Plaque frontale (mannequin)
   - key: component/arm_dum_mag
     values:
-    - "Magn\xE9tique Armouring"
-    - "Magn\xE9tique Armouring"
+    - Dummy Reflector
+    - "R\xE9flecteur (mannequin)"
   - key: component/arm_dum_plasma
     values:
-    - Plasma Armouring
-    - Plasma Armouring
+    - Dummy Ablative
+    - Ablatif (mannequin)
   - key: component/arm_pal_heat
     values:
-    - Heat Armouring
-    - Heat Armouring
+    - Front Plate
+    - Plaque frontale
   - key: component/arm_pal_insulating
     values:
-    - Insulating Armouring
-    - Insulating Armouring
+    - Heavy Plating
+    - Blindage lourd
   - key: component/arm_psy_plasma
     values:
-    - Plasma Armouring
-    - Plasma Armouring
+    - Ablative Armouring
+    - Blindage ablatif
   - key: component/arm_psy_rad
     values:
-    - Radiation Armouring
-    - Radiation Armouring
+    - Reinforced Plating
+    - "Blindage renforc\xE9"
   - key: component/arm_start_blud
     values:
-    - Arm_Start_Blud
-    - Arm_Start_Blud
+    - Light Plating
+    - "Blindage l\xE9ger"
   - key: component/arm_start_fire
     values:
-    - Arm_Start_Fire
-    - Arm_Start_Fire
+    - Light Absorber
+    - "Absorbant l\xE9ger"
   - key: component/aim_com_chi
     values:
     - AIM_Chi
@@ -1596,15 +1508,15 @@ MonoBehaviour:
     - Tuto
   - key: upgrade/hangarstructureupgrade
     values:
-    - "HANGAR"
-    - "HANGAR"
+    - HANGAR
+    - HANGAR
   - key: upgrade/recyclingstructureupgrade
     values:
-    - "RECYCLING"
-    - "RECYCLAGE"
+    - RECYCLING
+    - RECYCLAGE
   - key: upgrade/repairstationstructureupgrade
     values:
-    - "REPAIR"
+    - REPAIR
     - "R\xC9PARATION"
   - key: status/burn1
     values:
@@ -1754,42 +1666,6 @@ MonoBehaviour:
     values:
     - Chain
     - "Cha\xEEne"
-  - key: damage_type/slash
-    values:
-    - Slash
-    - Tranchant
-  - key: damage_type/piercing
-    values:
-    - Piercing
-    - Perforant
-  - key: damage_type/bludgeoning
-    values:
-    - Bludgeoning
-    - Contondant
-  - key: damage_type/laser
-    values:
-    - Laser
-    - Laser
-  - key: damage_type/plasma
-    values:
-    - Plasma
-    - Plasma
-  - key: damage_type/fire
-    values:
-    - Fire
-    - Feu
-  - key: damage_type/radiation
-    values:
-    - Radiation
-    - Radiation
-  - key: damage_type/electric
-    values:
-    - Electric
-    - "\xC9lectrique"
-  - key: damage_type/magnetic
-    values:
-    - Magnetic
-    - "Magn\xE9tique"
   - key: log/use_weapon
     values:
     - '{0} attacks {1} with <i>{2}</i>'
@@ -2321,8 +2197,10 @@ MonoBehaviour:
       {1} l'esquive."
   - key: exchange/text_mover
     values:
-    - While the unit moves, attacks that intercept {0} hit it on the tile it leaves; the others aim where it arrives{1}.
-    - "Pendant que l'unit\xE9 bouge, les attaques qui interceptent {0} la touchent sur la case qu'elle quitte ; les autres la visent l\xE0 o\xF9 elle arrive{1}."
+    - While the unit moves, attacks that intercept {0} hit it on the tile it leaves;
+      the others aim where it arrives{1}.
+    - "Pendant que l'unit\xE9 bouge, les attaques qui interceptent {0} la touchent
+      sur la case qu'elle quitte ; les autres la visent l\xE0 o\xF9 elle arrive{1}."
   - key: exchange/text_mover_dodge
     values:
     - ': leaving their reach dodges them'
@@ -2344,8 +2222,12 @@ MonoBehaviour:
     - Cible auto
   - key: keyword/auto_target_desc
     values:
-    - "Queued without aiming: on its tick the unit takes the closest enemy in reach and turns to it, unless you designated a target. The unit or point it aims at must be detected by your squad."
-    - "Se place sans viser : \xE0 son tick, l'unit\xE9 prend l'ennemi le plus proche \xE0 port\xE9e et pivote vers lui, sauf si vous avez d\xE9sign\xE9 une cible. L'unit\xE9 ou le point vis\xE9 doit \xEAtre d\xE9tect\xE9 par l'escouade."
+    - 'Queued without aiming: on its tick the unit takes the closest enemy in reach
+      and turns to it, unless you designated a target. The unit or point it aims
+      at must be detected by your squad.'
+    - "Se place sans viser : \xE0 son tick, l'unit\xE9 prend l'ennemi le plus proche
+      \xE0 port\xE9e et pivote vers lui, sauf si vous avez d\xE9sign\xE9 une cible.
+      L'unit\xE9 ou le point vis\xE9 doit \xEAtre d\xE9tect\xE9 par l'escouade."
   - key: keyword/multi_target
     values:
     - Multi-target {0}
@@ -2640,9 +2522,9 @@ MonoBehaviour:
       la marque."
   - key: status/burn1_desc
     values:
-    - 1 Fire damage every tick. A burning tile sets the unit on it on fire.
-    - "1 d\xE9g\xE2t de Feu \xE0 chaque tick. Une case en feu enflamme l'unit\xE9
-      qui s'y trouve."
+    - 1 damage every tick. A burning tile sets the unit on it on fire.
+    - "1 d\xE9g\xE2t \xE0 chaque tick. Une case en feu enflamme l'unit\xE9 qui s'y
+      trouve."
   - key: status/smoked_desc
     values:
     - The tile blocks optic sight. Thermal and radar see through.
@@ -2717,33 +2599,50 @@ MonoBehaviour:
     - "Points de structure de l'unit\xE9. \xC0 0, elle est d\xE9truite."
   - key: stat_tip/energy
     values:
-    - Sum of the components' energy costs. It must stay within the frame's energy capacity.
+    - Sum of the components' energy costs. It must stay within the frame's energy
+      capacity.
     - "Somme des co\xFBts en \xE9nergie des composants. Elle doit rester sous la
       capacit\xE9 d'\xE9nergie du ch\xE2ssis."
   - key: stat_tip/vision_optic
     values:
-    - "Optic sight only, the base sight of every unit: sees units in full up to {0} tiles. Walls and smoke block it. A unit with an optic occultor is only seen within {1} tiles."
-    - "Vue optique seule, celle de toutes les unit\xE9s : voit les unit\xE9s en entier jusqu'\xE0 {0} cases. Les murs et la fum\xE9e la bloquent. Une unit\xE9 avec un occulteur optique n'est vue qu'\xE0 {1} cases ou moins."
+    - 'Optic sight only, the base sight of every unit: sees units in full up to {0}
+      tiles. Walls and smoke block it. A unit with an optic occultor is only seen
+      within {1} tiles.'
+    - "Vue optique seule, celle de toutes les unit\xE9s : voit les unit\xE9s en entier
+      jusqu'\xE0 {0} cases. Les murs et la fum\xE9e la bloquent. Une unit\xE9 avec
+      un occulteur optique n'est vue qu'\xE0 {1} cases ou moins."
   - key: stat_tip/vision_thermic
     values:
-    - "Optic sight up to {0} tiles, plus thermal: through walls and smoke up to {1} tiles, and up to {2} tiles a unit that attacked or used an ability in the last {3} ticks. Reads the stats of enemies seen only in thermal. A thermal occultor hides the heat and needs a line of sight."
-    - "Vue optique jusqu'\xE0 {0} cases, plus le thermique : \xE0 travers murs et fum\xE9e jusqu'\xE0 {1} cases, et jusqu'\xE0 {2} cases une unit\xE9 qui a attaqu\xE9 ou utilis\xE9 une capacit\xE9 dans les {3} derniers ticks. Lit les stats des ennemis vus seulement en thermique. Un occulteur thermique masque la chaleur et exige une ligne de vue."
+    - 'Optic sight up to {0} tiles, plus thermal: through walls and smoke up to {1}
+      tiles, and up to {2} tiles a unit that attacked or used an ability in the last
+      {3} ticks. Reads the stats of enemies seen only in thermal. A thermal occultor
+      hides the heat and needs a line of sight.'
+    - "Vue optique jusqu'\xE0 {0} cases, plus le thermique : \xE0 travers murs et
+      fum\xE9e jusqu'\xE0 {1} cases, et jusqu'\xE0 {2} cases une unit\xE9 qui a attaqu\xE9
+      ou utilis\xE9 une capacit\xE9 dans les {3} derniers ticks. Lit les stats des
+      ennemis vus seulement en thermique. Un occulteur thermique masque la chaleur
+      et exige une ligne de vue."
   - key: stat_tip/vision_radar
     values:
-    - "Optic sight up to {0} tiles, plus radar: through walls and smoke up to {1} tiles, only units that changed tile in the last {2} ticks, as blips. A shot at a blip loses {3} hit chance. Never sees a unit with a radar occultor."
-    - "Vue optique jusqu'\xE0 {0} cases, plus le radar : \xE0 travers murs et fum\xE9e jusqu'\xE0 {1} cases, seulement les unit\xE9s qui ont chang\xE9 de case dans les {2} derniers ticks, sous forme d'\xE9chos. Un tir sur un \xE9cho perd {3} de chance de toucher. Ne voit jamais une unit\xE9 avec un occulteur radar."
+    - 'Optic sight up to {0} tiles, plus radar: through walls and smoke up to {1}
+      tiles, only units that changed tile in the last {2} ticks, as blips. A shot
+      at a blip loses {3} hit chance. Never sees a unit with a radar occultor.'
+    - "Vue optique jusqu'\xE0 {0} cases, plus le radar : \xE0 travers murs et fum\xE9e
+      jusqu'\xE0 {1} cases, seulement les unit\xE9s qui ont chang\xE9 de case dans
+      les {2} derniers ticks, sous forme d'\xE9chos. Un tir sur un \xE9cho perd {3}
+      de chance de toucher. Ne voit jamais une unit\xE9 avec un occulteur radar."
   - key: stat_tip/ranged_accuracy
     values:
-    - Added to the base hit chance ({1}) for shots, before the target's evasion. Flank
-      bonus up to +{0}.
-    - "S'ajoute \xE0 la chance de base ({1}) en tir, avant l'esquive de la cible. Bonus
-      de flanc jusqu'\xE0 +{0}."
+    - Added to the base hit chance ({1}) for shots, before the target's evasion.
+      Flank bonus up to +{0}.
+    - "S'ajoute \xE0 la chance de base ({1}) en tir, avant l'esquive de la cible.
+      Bonus de flanc jusqu'\xE0 +{0}."
   - key: stat_tip/melee_accuracy
     values:
     - Added to the base hit chance ({1}) in melee, before the target's evasion. Flank
       bonus up to +{0}.
-    - "S'ajoute \xE0 la chance de base ({1}) en m\xEAl\xE9e, avant l'esquive de la cible.
-      Bonus de flanc jusqu'\xE0 +{0}."
+    - "S'ajoute \xE0 la chance de base ({1}) en m\xEAl\xE9e, avant l'esquive de la
+      cible. Bonus de flanc jusqu'\xE0 +{0}."
   - key: stat_tip/ranged_evasion
     values:
     - Taken off the hit chance of enemy shots. Cover adds up to {0}. Against an area
@@ -2752,14 +2651,20 @@ MonoBehaviour:
       {0}. Contre un tir de zone, elle r\xE9duit les d\xE9g\xE2ts d'autant."
   - key: stat_tip/melee_evasion
     values:
-    - Taken off the hit chance of enemy melee attacks. Against an area attack, it cuts
-      the damage instead.
-    - "Retir\xE9e \xE0 la chance de toucher des attaques de m\xEAl\xE9e ennemies. Contre
-      une attaque de zone, elle r\xE9duit les d\xE9g\xE2ts d'autant."
+    - Taken off the hit chance of enemy melee attacks. Against an area attack, it
+      cuts the damage instead.
+    - "Retir\xE9e \xE0 la chance de toucher des attaques de m\xEAl\xE9e ennemies.
+      Contre une attaque de zone, elle r\xE9duit les d\xE9g\xE2ts d'autant."
   - key: stat_tip/stealth
     values:
-    - "Taken off the enemy's hit chance, for the vision the enemy sees this unit with. An occultor also hides the unit from its vision type: optic only sees it within {0} tiles, thermal only in line of sight and without heat, radar never."
-    - "Retir\xE9e \xE0 la chance de toucher ennemie, selon la vision avec laquelle l'ennemi voit l'unit\xE9. Un occulteur cache aussi l'unit\xE9 de sa vision : l'optique ne la voit qu'\xE0 {0} cases ou moins, le thermique seulement en ligne de vue et sans chaleur, le radar jamais."
+    - 'Taken off the enemy''s hit chance, for the vision the enemy sees this unit
+      with. An occultor also hides the unit from its vision type: optic only sees
+      it within {0} tiles, thermal only in line of sight and without heat, radar
+      never.'
+    - "Retir\xE9e \xE0 la chance de toucher ennemie, selon la vision avec laquelle
+      l'ennemi voit l'unit\xE9. Un occulteur cache aussi l'unit\xE9 de sa vision
+      : l'optique ne la voit qu'\xE0 {0} cases ou moins, le thermique seulement en
+      ligne de vue et sans chaleur, le radar jamais."
   - key: stat_tip/bonus_damage
     values:
     - Offensive bonus, applied to the unit's attacks.
@@ -2776,50 +2681,6 @@ MonoBehaviour:
     values:
     - flank hit
     - toucher de flanc
-  - key: stat_short/fire_damage_bonus
-    values:
-    - fire damage
-    - "d\xE9g\xE2ts de feu"
-  - key: stat_short/electric_damage_bonus
-    values:
-    - electric damage
-    - "d\xE9g\xE2ts \xE9lectriques"
-  - key: stat_short/laser_damage_bonus
-    values:
-    - laser damage
-    - "d\xE9g\xE2ts laser"
-  - key: stat_short/magnetic_damage_bonus
-    values:
-    - magnetic damage
-    - "d\xE9g\xE2ts magn\xE9tiques"
-  - key: stat_short/plasma_damage_bonus
-    values:
-    - plasma damage
-    - "d\xE9g\xE2ts plasma"
-  - key: stat_short/radiation_damage_bonus
-    values:
-    - radiation damage
-    - "d\xE9g\xE2ts de radiation"
-  - key: stat_short/slash_damage_bonus
-    values:
-    - slash damage
-    - "d\xE9g\xE2ts tranchants"
-  - key: stat_short/piercing_damage_bonus
-    values:
-    - piercing damage
-    - "d\xE9g\xE2ts perforants"
-  - key: stat_short/bludgeoning_damage_bonus
-    values:
-    - blunt damage
-    - "d\xE9g\xE2ts contondants"
-  - key: stat_short/physical_damage_bonus
-    values:
-    - physical damage
-    - "d\xE9g\xE2ts physiques"
-  - key: stat_short/elemental_damage_bonus
-    values:
-    - elemental damage
-    - "d\xE9g\xE2ts \xE9l\xE9mentaires"
   - key: stat_short/general_damage_bonus
     values:
     - damage
@@ -2832,54 +2693,10 @@ MonoBehaviour:
     values:
     - final damage
     - "d\xE9g\xE2ts finaux"
-  - key: stat_short/fire_resitance
-    values:
-    - fire res.
-    - "r\xE9s. feu"
-  - key: stat_short/electric_resitance
-    values:
-    - electric res.
-    - "r\xE9s. \xE9lectrique"
-  - key: stat_short/laser_resitance
-    values:
-    - laser res.
-    - "r\xE9s. laser"
-  - key: stat_short/magnetic_resitance
-    values:
-    - magnetic res.
-    - "r\xE9s. magn\xE9tique"
-  - key: stat_short/plasma_resitance
-    values:
-    - plasma res.
-    - "r\xE9s. plasma"
-  - key: stat_short/radiation_resitance
-    values:
-    - radiation res.
-    - "r\xE9s. radiations"
-  - key: stat_short/slash_resitance
-    values:
-    - slash res.
-    - "r\xE9s. tranchant"
-  - key: stat_short/piercing_resitance
-    values:
-    - piercing res.
-    - "r\xE9s. perforant"
-  - key: stat_short/bludgeoning_resitance
-    values:
-    - blunt res.
-    - "r\xE9s. contondant"
   - key: stat_short/general_damage_resistance
     values:
     - resistance
     - "r\xE9sistance"
-  - key: stat_short/physical_damage_resistance
-    values:
-    - physical res.
-    - "r\xE9s. physique"
-  - key: stat_short/elemental_damage_resistance
-    values:
-    - elemental res.
-    - "r\xE9s. \xE9l\xE9mentaire"
   - key: stat_short/flank_resistance
     values:
     - flank res.
@@ -3012,14 +2829,6 @@ MonoBehaviour:
     values:
     - action
     - action
-  - key: log_card/step_type
-    values:
-    - type
-    - type
-  - key: log_card/step_category
-    values:
-    - category
-    - "cat\xE9gorie"
   - key: log_card/step_general
     values:
     - general
@@ -3210,15 +3019,12 @@ MonoBehaviour:
     - "ESCOUADE OP\xC9RATIONNELLE"
   - key: stat_block/resistances
     values:
-    - Resistances
-    - "R\xE9sistances"
+    - Resistance
+    - "R\xE9sistance"
   - key: stat_tip/resistances
     values:
-    - Share of the damage negated, per damage type. The type's resistance, its category's
-      (physical or elemental) and the general resistance multiply.
-    - "Part des d\xE9g\xE2ts annul\xE9e, par type de d\xE9g\xE2ts. La r\xE9sistance
-      du type, celle de sa cat\xE9gorie (physique ou \xE9l\xE9mentaire) et la r\xE9sistance
-      g\xE9n\xE9rale se multiplient."
+    - Share of the damage the unit negates.
+    - "Part des d\xE9g\xE2ts que l'unit\xE9 annule."
   - key: stat_short/visual_perception
     values:
     - optic perception
@@ -3297,24 +3103,26 @@ MonoBehaviour:
     - COUCHES DE VISION
   - key: ingame/vision_layers_tip
     values:
-    - "Inside the fog, shows what your squad senses: thermal coverage in warm tones, radar-only coverage in green, tiles with no vision darkened."
-    - "Dans le brouillard, montre ce que l'escouade per\xE7oit : couverture thermique en teinte chaude, radar seul en vert, cases sans vision assombries."
+    - 'Inside the fog, shows what your squad senses: thermal coverage in warm tones,
+      radar-only coverage in green, tiles with no vision darkened.'
+    - "Dans le brouillard, montre ce que l'escouade per\xE7oit : couverture thermique
+      en teinte chaude, radar seul en vert, cases sans vision assombries."
   - key: hub/day
     values:
-    - "DAY {0}"
-    - "JOUR {0}"
+    - DAY {0}
+    - JOUR {0}
   - key: return_hub/report_title
     values:
-    - "DAY REPORT"
-    - "RAPPORT DU JOUR"
+    - DAY REPORT
+    - RAPPORT DU JOUR
   - key: return_hub/recycled
     values:
-    - "{0} finished recycling"
+    - '{0} finished recycling'
     - "{0} : recyclage termin\xE9"
   - key: return_hub/day_header
     values:
-    - "Day {0}:"
-    - "Jour {0} :"
+    - 'Day {0}:'
+    - 'Jour {0} :'
   - key: stat_block/no_bonus
     values:
     - No bonus
@@ -3329,131 +3137,131 @@ MonoBehaviour:
     - Aucun blueprint pour cette corporation
   - key: log/item_destroyed
     values:
-    - "{0} destroyed"
+    - '{0} destroyed'
     - "{0} d\xE9truit"
   - key: upgrade/max
     values:
-    - "MAX"
-    - "MAX"
+    - MAX
+    - MAX
   - key: upgrade/upgrade
     values:
-    - "UPGRADE"
+    - UPGRADE
     - "AM\xC9LIORER"
   - key: upgrade/psyshopstructureupgrade
     values:
-    - "PSY SHOP"
-    - "BOUTIQUE PSY"
+    - PSY SHOP
+    - BOUTIQUE PSY
   - key: upgrade/commandoshopstructureupgrade
     values:
-    - "COMMANDO SHOP"
-    - "BOUTIQUE COMMANDO"
+    - COMMANDO SHOP
+    - BOUTIQUE COMMANDO
   - key: upgrade/paladinshopstructureupgrade
     values:
-    - "PALADIN SHOP"
-    - "BOUTIQUE PALADIN"
+    - PALADIN SHOP
+    - BOUTIQUE PALADIN
   - key: structure_addon/hangar_units
     values:
-    - "Max built units"
+    - Max built units
     - "Unit\xE9s construites max"
   - key: structure_addon/hangar_components
     values:
-    - "Component capacity"
+    - Component capacity
     - "Capacit\xE9 de composants"
   - key: structure_addon/hangar_squad_units
     values:
-    - "Max squad units"
+    - Max squad units
     - "Unit\xE9s max dans l'escouade"
   - key: structure_addon/hangar_squad_energy
     values:
-    - "Squad energy"
+    - Squad energy
     - "\xC9nergie de l'escouade"
   - key: structure_addon/shop_items
     values:
-    - "Items per day"
-    - "Articles par jour"
+    - Items per day
+    - Articles par jour
   - key: structure_addon/shop_resale
     values:
-    - "Resale bonus"
-    - "Bonus de revente"
+    - Resale bonus
+    - Bonus de revente
   - key: structure_addon/shop_rerolls
     values:
-    - "Rerolls per day"
-    - "Relances par jour"
+    - Rerolls per day
+    - Relances par jour
   - key: structure_addon/shop_freezes
     values:
-    - "Freezes per day"
-    - "Gels par jour"
+    - Freezes per day
+    - Gels par jour
   - key: structure_addon/recycler_slots
     values:
-    - "Recycling slots"
-    - "Postes de recyclage"
+    - Recycling slots
+    - Postes de recyclage
   - key: structure_addon/recycler_time
     values:
-    - "Recycling time cut (days)"
-    - "Recyclage raccourci (jours)"
+    - Recycling time cut (days)
+    - Recyclage raccourci (jours)
   - key: structure_addon/recycler_resale
     values:
-    - "Recycling bonus"
-    - "Bonus de recyclage"
+    - Recycling bonus
+    - Bonus de recyclage
   - key: structure_addon/repair_slots
     values:
-    - "Repair slots"
+    - Repair slots
     - "Postes de r\xE9paration"
   - key: structure_addon/repair_discount
     values:
-    - "Repair discount"
+    - Repair discount
     - "Remise sur les r\xE9parations"
   - key: component_refusal/inventory_full
     values:
-    - "Inventory full"
-    - "Inventaire plein"
+    - Inventory full
+    - Inventaire plein
   - key: endlevel/inventory
     values:
-    - "Inventory: {0}/{1}"
-    - "Inventaire : {0}/{1}"
+    - 'Inventory: {0}/{1}'
+    - 'Inventaire : {0}/{1}'
   - key: endlevel/unit_dismantled
     values:
-    - "Hangar full: dismantled"
+    - 'Hangar full: dismantled'
     - "Hangar plein : d\xE9mont\xE9e"
   - key: log/status_affected_charges
     values:
-    - "{0} is affected by <i>{1}</i>, {2} charges remaining"
+    - '{0} is affected by <i>{1}</i>, {2} charges remaining'
     - "{0} est affect\xE9 par <i>{1}</i>, {2} charges restantes"
   - key: log_card/remaining_charges
     values:
-    - "{0} / {1} charges left"
-    - "{0} / {1} charges restantes"
+    - '{0} / {1} charges left'
+    - '{0} / {1} charges restantes'
   - key: log/echo_damage
     values:
-    - "Echo: {0} takes {1} damage again"
+    - 'Echo: {0} takes {1} damage again'
     - "\xC9cho : {0} subit \xE0 nouveau {1} d\xE9g\xE2ts"
   - key: log_card/scanner
     values:
-    - "Tactical scanner on {0}"
-    - "Scanner tactique sur {0}"
+    - Tactical scanner on {0}
+    - Scanner tactique sur {0}
   - key: log/riposte
     values:
-    - "{0} ripostes against {1}"
-    - "{0} riposte contre {1}"
+    - '{0} ripostes against {1}'
+    - '{0} riposte contre {1}'
   - key: log/rebound
     values:
-    - "The shot of {0} bounces to {1}"
-    - "Le tir de {0} rebondit sur {1}"
+    - The shot of {0} bounces to {1}
+    - Le tir de {0} rebondit sur {1}
   - key: log/retreat
     values:
-    - "{0} retreats"
-    - "{0} bat en retraite"
+    - '{0} retreats'
+    - '{0} bat en retraite'
   - key: log/illusion_summoned
     values:
-    - "{0} summons an illusion"
-    - "{0} invoque une illusion"
+    - '{0} summons an illusion'
+    - '{0} invoque une illusion'
   - key: log/illusion_vanished
     values:
-    - "The illusion of {0} vanishes"
-    - "L'illusion de {0} se dissipe"
+    - The illusion of {0} vanishes
+    - L'illusion de {0} se dissipe
   - key: status/echo
     values:
-    - "Echo"
+    - Echo
     - "\xC9cho"
   - key: status/echo_desc
     values:
@@ -3463,8 +3271,8 @@ MonoBehaviour:
       r\xE9appliqu\xE9s un tick plus tard."
   - key: status/sabotage
     values:
-    - "Sabotage"
-    - "Sabotage"
+    - Sabotage
+    - Sabotage
   - key: status/sabotage_desc
     values:
     - The melee actions started while active inflict a Sabotaged charge.
@@ -3472,16 +3280,17 @@ MonoBehaviour:
       de Sabot\xE9."
   - key: status/sabotaged
     values:
-    - "Sabotaged"
+    - Sabotaged
     - "Sabot\xE9"
   - key: status/sabotaged_desc
     values:
-    - "Each charge adds 1 preparation tick to the next movement action."
-    - "Chaque charge ajoute 1 tick de pr\xE9paration \xE0 la prochaine action de d\xE9placement."
+    - Each charge adds 1 preparation tick to the next movement action.
+    - "Chaque charge ajoute 1 tick de pr\xE9paration \xE0 la prochaine action de
+      d\xE9placement."
   - key: status/assault
     values:
-    - "Assault"
-    - "Assaut"
+    - Assault
+    - Assaut
   - key: status/assault_desc
     values:
     - The melee actions started while active deal +10% damage per tile traveled this
@@ -3490,16 +3299,17 @@ MonoBehaviour:
       d\xE9g\xE2ts par case parcourue ce round."
   - key: status/riposte
     values:
-    - "Riposte"
-    - "Riposte"
+    - Riposte
+    - Riposte
   - key: status/riposte_desc
     values:
-    - "Each melee attack received triggers a free riposte against the attacker."
-    - "Chaque attaque de m\xEAl\xE9e re\xE7ue d\xE9clenche une riposte gratuite contre l'attaquant."
+    - Each melee attack received triggers a free riposte against the attacker.
+    - "Chaque attaque de m\xEAl\xE9e re\xE7ue d\xE9clenche une riposte gratuite contre
+      l'attaquant."
   - key: status/rebound
     values:
-    - "Rebound"
-    - "Rebond"
+    - Rebound
+    - Rebond
   - key: status/rebound_desc
     values:
     - The shots started while active bounce to a random enemy within the weapon's
@@ -3508,18 +3318,18 @@ MonoBehaviour:
       \xE0 port\xE9e de l'arme."
   - key: status/erosion
     values:
-    - "Erosion"
+    - Erosion
     - "\xC9rosion"
   - key: status/erosion_desc
     values:
-    - The shots started while active lower the target's resistance to their elements
-      by 10% until the end of the round.
-    - "Les tirs lanc\xE9s pendant l'effet r\xE9duisent de 10\_% la r\xE9sistance
-      de la cible \xE0 leurs \xE9l\xE9ments jusqu'\xE0 la fin du round."
+    - The shots started while active lower the target's resistance by 10% until the
+      end of the round.
+    - "Les tirs lanc\xE9s pendant l'effet r\xE9duisent de 10 % la r\xE9sistance de
+      la cible jusqu'\xE0 la fin du round."
   - key: status/tacticalscanner
     values:
-    - "Tactical scanner"
-    - "Scanner tactique"
+    - Tactical scanner
+    - Scanner tactique
   - key: status/tacticalscanner_desc
     values:
     - The shots started while active use the shooter's best perception against the
@@ -3528,7 +3338,7 @@ MonoBehaviour:
       au camouflage le plus faible de la cible."
   - key: status/overdrive
     values:
-    - "Overdrive"
+    - Overdrive
     - "Surr\xE9gime"
   - key: status/overdrive_desc
     values:
@@ -3536,41 +3346,41 @@ MonoBehaviour:
     - "Les tirs multicibles lanc\xE9s pendant l'effet gagnent +2 cibles."
   - key: status/intangible
     values:
-    - "Intangible"
-    - "Intangible"
+    - Intangible
+    - Intangible
   - key: status/intangible_desc
     values:
-    - "The unit moves through walls and objects, but cannot stop inside one."
+    - The unit moves through walls and objects, but cannot stop inside one.
     - "L'unit\xE9 traverse murs et objets, mais ne peut pas s'arr\xEAter dedans."
   - key: status/anchored
     values:
-    - "Anchored"
+    - Anchored
     - "Ancr\xE9"
   - key: status/anchored_desc
     values:
-    - "The unit cannot be pushed or pulled."
+    - The unit cannot be pushed or pulled.
     - "L'unit\xE9 ne peut \xEAtre ni pouss\xE9e ni tir\xE9e."
   - key: status/illusion
     values:
-    - "Illusion"
-    - "Illusion"
+    - Illusion
+    - Illusion
   - key: status/illusion_desc
     values:
-    - "A decoy with 1 HP that cannot attack. It vanishes when the countdown ends."
-    - "Un leurre \xE0 1 PV qui ne peut pas attaquer. Il dispara\xEEt \xE0 la fin du compte \xE0 rebours."
+    - A decoy with 1 HP that cannot attack. It vanishes when the countdown ends.
+    - "Un leurre \xE0 1 PV qui ne peut pas attaquer. Il dispara\xEEt \xE0 la fin
+      du compte \xE0 rebours."
   - key: action/swapwithillusion
     values:
-    - "Swap"
+    - Swap
     - "\xC9changer"
   - key: shop/tab_components
     values:
-    - "COMPONENTS"
-    - "COMPOSANTS"
+    - COMPONENTS
+    - COMPOSANTS
   - key: shop/tab_blueprints
     values:
-    - "BLUEPRINTS ({0})"
-    - "BLUEPRINTS ({0})"
-
+    - BLUEPRINTS ({0})
+    - BLUEPRINTS ({0})
   - key: tooltip/ability_charges
     values:
     - Charges
@@ -3721,12 +3531,10 @@ MonoBehaviour:
       then its movement continues from there.
     - "L'unit\xE9 retourne sur la case qu'elle occupait autant de ticks plus t\xF4t
       que de charges d\xE9pens\xE9es, puis son d\xE9placement repart de l\xE0."
-
   - key: log/ability_back
     values:
     - back
     - "en arri\xE8re"
-
   - key: event_effect/shop_discount
     values:
     - "\u2013{0}% on purchases ({1})"
@@ -3929,167 +3737,170 @@ MonoBehaviour:
     - "Suite \xE0 une promo chez Commando, leurs machines envahissent l'ar\xE8ne."
   - key: log/guard_intercept
     values:
-    - "{0} intercepts the damage aimed at {1}"
+    - '{0} intercepts the damage aimed at {1}'
     - "{0} intercepte les d\xE9g\xE2ts destin\xE9s \xE0 {1}"
   - key: log/thorns_reflect
     values:
-    - "Thorns: {0} reflects {1} damage to {2}"
+    - 'Thorns: {0} reflects {1} damage to {2}'
     - "\xC9pine : {0} renvoie {1} d\xE9g\xE2ts \xE0 {2}"
   - key: status/thorns
     values:
-    - "Thorns"
+    - Thorns
     - "\xC9pine"
   - key: status/thorns_desc
     values:
-    - "Reflects 30% of the hull damage received from unit attacks back to the attacker."
-    - "Renvoie \xE0 l'attaquant 30 % des d\xE9g\xE2ts de coque re\xE7us des attaques d'unit\xE9s."
+    - Reflects 30% of the hull damage received from unit attacks back to the attacker.
+    - "Renvoie \xE0 l'attaquant 30 % des d\xE9g\xE2ts de coque re\xE7us des attaques
+      d'unit\xE9s."
   - key: status/guarded
     values:
-    - "Guarded"
-    - "Garde"
+    - Guarded
+    - Garde
   - key: status/guarded_desc
     values:
-    - "An adjacent protector takes all the damage aimed at this unit. Lost when they are no longer adjacent."
-    - "Un protecteur adjacent encaisse tous les d\xE9g\xE2ts destin\xE9s \xE0 cette unit\xE9. Perdu d\xE8s qu'ils ne sont plus adjacents."
+    - An adjacent protector takes all the damage aimed at this unit. Lost when they
+      are no longer adjacent.
+    - "Un protecteur adjacent encaisse tous les d\xE9g\xE2ts destin\xE9s \xE0 cette
+      unit\xE9. Perdu d\xE8s qu'ils ne sont plus adjacents."
   - key: log/drone_recalled
     values:
-    - "The drone of {0} returns"
-    - "Le drone de {0} revient"
+    - The drone of {0} returns
+    - Le drone de {0} revient
   - key: log/invocation_failed
     values:
-    - "The invocation of {0} fails: its tile is taken"
+    - 'The invocation of {0} fails: its tile is taken'
     - "L'invocation de {0} \xE9choue : sa case est occup\xE9e"
   - key: action/activate_energy_shield
     values:
-    - "Energy shield"
+    - Energy shield
     - "Bouclier \xE9nerg\xE9tique"
   - key: action/drone_shot
     values:
-    - "Drone shot"
-    - "Tir drone"
+    - Drone shot
+    - Tir drone
   - key: action/deploy_drone
     values:
-    - "Deploy drone"
-    - "Poser drone"
+    - Deploy drone
+    - Poser drone
   - key: action/invoke_marking_drone
     values:
-    - "Marking drone"
-    - "Drone de marquage"
+    - Marking drone
+    - Drone de marquage
   - key: action/invoke_shield_drone
     values:
-    - "Shield drone"
-    - "Drone bouclier"
+    - Shield drone
+    - Drone bouclier
   - key: action/invoke_incendiary_drone
     values:
-    - "Incendiary drone"
-    - "Drone incendiaire"
+    - Incendiary drone
+    - Drone incendiaire
   - key: action/invoke_offensive_drone
     values:
-    - "Offensive drone"
-    - "Drone offensif"
+    - Offensive drone
+    - Drone offensif
   - key: action/drone_mark
     values:
-    - "Mark"
-    - "Marquage"
+    - Mark
+    - Marquage
   - key: action/escort
     values:
-    - "Escort"
-    - "Escorte"
+    - Escort
+    - Escorte
   - key: action/drone_ignite
     values:
-    - "Ignite"
-    - "Embrasement"
+    - Ignite
+    - Embrasement
   - key: action/drone_offensive_shot
     values:
-    - "Offensive shot"
-    - "Tir offensif"
+    - Offensive shot
+    - Tir offensif
   - key: action/apply_thorns
     values:
-    - "Thorns"
+    - Thorns
     - "\xC9pine"
   - key: action/protect
     values:
-    - "Protect"
-    - "Protection"
+    - Protect
+    - Protection
   - key: component/tool_com_energy_shield
     values:
-    - "Energy shield"
+    - Energy shield
     - "Bouclier \xE9nerg\xE9tique"
   - key: component/weap_com_drone
     values:
-    - "Drone"
-    - "Drone"
+    - Drone
+    - Drone
   - key: component/tool_psy_marking_drone
     values:
-    - "Marking drone"
-    - "Drone de marquage"
+    - Marking drone
+    - Drone de marquage
   - key: component/tool_psy_shield_drone
     values:
-    - "Shield drone"
-    - "Drone bouclier"
+    - Shield drone
+    - Drone bouclier
   - key: component/tool_com_incendiary_drone
     values:
-    - "Incendiary drone"
-    - "Drone incendiaire"
+    - Incendiary drone
+    - Drone incendiaire
   - key: component/tool_pal_offensive_drone
     values:
-    - "Offensive drone"
-    - "Drone offensif"
+    - Offensive drone
+    - Drone offensif
   - key: component/tool_pal_thorn_rib
     values:
-    - "Thorn rib"
+    - Thorn rib
     - "C\xF4te d'\xE9pine"
   - key: component/tool_pal_protector
     values:
-    - "Protector"
-    - "Protecteur"
+    - Protector
+    - Protecteur
   - key: component/frame_drone_marking
     values:
-    - "Marking drone"
-    - "Drone de marquage"
+    - Marking drone
+    - Drone de marquage
   - key: component/frame_drone_shield
     values:
-    - "Shield drone"
-    - "Drone bouclier"
+    - Shield drone
+    - Drone bouclier
   - key: component/frame_drone_incendiary
     values:
-    - "Incendiary drone"
-    - "Drone incendiaire"
+    - Incendiary drone
+    - Drone incendiaire
   - key: component/frame_drone_offensive
     values:
-    - "Offensive drone"
-    - "Drone offensif"
+    - Offensive drone
+    - Drone offensif
   - key: component/tool_psy_dronemarker
     values:
-    - "Marker"
-    - "Marqueur"
+    - Marker
+    - Marqueur
   - key: component/tool_psy_droneigniter
     values:
-    - "Igniter"
-    - "Embraseur"
+    - Igniter
+    - Embraseur
   - key: component/tool_psy_droneenergyshield
     values:
-    - "Energy shield"
+    - Energy shield
     - "Bouclier \xE9nerg\xE9tique"
   - key: component/weap_psy_dronegun
     values:
-    - "Drone gun"
-    - "Canon de drone"
+    - Drone gun
+    - Canon de drone
   - key: effect/horde
     values:
-    - "Horde"
-    - "Horde"
+    - Horde
+    - Horde
   - key: effect/deathfireexplosion
     values:
-    - "Death fire explosion"
-    - "Explosion incendiaire"
+    - Death fire explosion
+    - Explosion incendiaire
   - key: effect/activateenergyshield
     values:
-    - "Energy shield"
+    - Energy shield
     - "Bouclier \xE9nerg\xE9tique"
   - key: log/aoe_mitigation
     values:
-    - "{0}: area damage -{1} (evasion {2}, cover {3})"
+    - '{0}: area damage -{1} (evasion {2}, cover {3})'
     - "{0} : d\xE9g\xE2ts de zone -{1} (esquive {2}, couvert {3})"
   - key: action/lunge
     values:
@@ -4101,17 +3912,49 @@ MonoBehaviour:
     - "Ru\xE9e de glaive"
   - key: log_card/radar_target
     values:
-    - "Radar target"
-    - "Cible au radar"
+    - Radar target
+    - Cible au radar
   - key: log_card/not_detected
     values:
-    - "Target not detected"
+    - Target not detected
     - "Cible non d\xE9tect\xE9e"
   - key: log/target_not_detected
     values:
-    - "{0} cancels <i>{1}</i>: no target detected in reach"
+    - '{0} cancels <i>{1}</i>: no target detected in reach'
     - "{0} renonce \xE0 <i>{1}</i> : aucune cible d\xE9tect\xE9e \xE0 port\xE9e"
   - key: log_card/detection
     values:
-    - "Detection"
+    - Detection
     - "D\xE9tection"
+  - key: stat/front_resistance
+    values:
+    - Front damage resistance
+    - "R\xE9sistance aux d\xE9g\xE2ts de face"
+  - key: stat/damage_reflection
+    values:
+    - Damage reflected
+    - "D\xE9g\xE2ts renvoy\xE9s"
+  - key: stat/ablative_armor
+    values:
+    - Damage absorbed per round
+    - "D\xE9g\xE2ts absorb\xE9s par round"
+  - key: stat/bonus_hp
+    values:
+    - Bonus HP
+    - PV bonus
+  - key: stat_short/front_resistance
+    values:
+    - front res.
+    - "r\xE9s. face"
+  - key: stat_short/damage_reflection
+    values:
+    - reflected
+    - renvoi
+  - key: stat_short/ablative_armor
+    values:
+    - absorbed/round
+    - absorb./round
+  - key: stat_short/bonus_hp
+    values:
+    - HP
+    - PV

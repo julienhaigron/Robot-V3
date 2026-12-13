@@ -35,14 +35,11 @@ public class LogCardStyle
 		};
 	}
 
-	public Color Damage ( WeaponEquipmentData.DamageType _type )
-	{
-		return GameAssets.current.ui.damageTypeColors.TryGetValue(_type, out Color color) ? color : textColor;
-	}
+	public Color DamageColor => GameAssets.current.ui.damageColor;
 
 	public Color Verdict ( LogCard _card )
 	{
-		return _card.verdictDamageType.HasValue ? Damage(_card.verdictDamageType.Value) : Tone(_card.verdictTone);
+		return _card.isDamageVerdict ? DamageColor : Tone(_card.verdictTone);
 	}
 }
 
@@ -78,9 +75,6 @@ public class LogStepView : MonoBehaviour
 	[Serializable]
 	private struct DamageView
 	{
-		public GameObject root;
-		public Image icon;
-		public TextMeshProUGUI type;
 		public TextMeshProUGUI baseValue;
 		public ChainStepView[] steps;
 	}
@@ -103,7 +97,7 @@ public class LogStepView : MonoBehaviour
 
 	[Header("Damage")]
 	[SerializeField] private GameObject m_damagesRoot;
-	[SerializeField] private DamageView[] m_damages;
+	[SerializeField] private DamageView m_damage;
 
 	[Header("Status")]
 	[SerializeField] private GameObject m_statusChip;
@@ -127,7 +121,7 @@ public class LogStepView : MonoBehaviour
 	{
 		BindHeader(_card, _owner, _style);
 		BindRoll(_card, _style);
-		BindDamages(_card, _style);
+		BindDamage(_card, _style);
 		BindStatus(_card, _style);
 		BindFacts(_card);
 		m_descriptionTMP.gameObject.SetActive(!string.IsNullOrEmpty(_card.description));
@@ -222,43 +216,32 @@ public class LogStepView : MonoBehaviour
 		}
 	}
 
-	private void BindDamages ( LogCard _card, LogCardStyle _style )
+	private void BindDamage ( LogCard _card, LogCardStyle _style )
 	{
-		m_damagesRoot.SetActive(_card.damages.Count > 0);
-		for (int i = 0; i < m_damages.Length; i++)
+		LogCard.DamageLine line = _card.damage;
+		m_damagesRoot.SetActive(line != null);
+		if (line == null)
+			return;
+
+		Color color = _style.DamageColor;
+		m_damage.baseValue.text = line.baseValue.ToString();
+		m_damage.baseValue.color = line.steps.Count == 0 ? color : _style.textColor;
+
+		for (int s = 0; s < m_damage.steps.Length; s++)
 		{
-			DamageView view = m_damages[i];
-			bool isUsed = i < _card.damages.Count;
-			view.root.SetActive(isUsed);
-			if (!isUsed)
+			ChainStepView step = m_damage.steps[s];
+			bool isStepUsed = s < line.steps.Count;
+			step.root.SetActive(isStepUsed);
+			if (!isStepUsed)
 				continue;
 
-			LogCard.DamageLine line = _card.damages[i];
-			Color color = _style.Damage(line.type);
-			bool hasIcon = GameAssets.current.ui.damageIconPerType.TryGetValue(line.type, out Sprite icon) && icon != null;
-			view.icon.gameObject.SetActive(hasIcon);
-			view.icon.sprite = icon;
-			view.type.text = line.type.GetLocalizedTitle();
-			view.type.color = color;
-			view.baseValue.text = line.baseValue.ToString();
-			view.baseValue.color = line.steps.Count == 0 ? color : _style.textColor;
-
-			for (int s = 0; s < view.steps.Length; s++)
-			{
-				ChainStepView step = view.steps[s];
-				bool isStepUsed = s < line.steps.Count;
-				step.root.SetActive(isStepUsed);
-				if (!isStepUsed)
-					continue;
-
-				LogCard.DamageStep data = line.steps[s];
-				bool isLast = s == line.steps.Count - 1;
-				step.amount.text = data.amount;
-				step.amount.color = _style.Tone(data.tone);
-				step.label.text = data.label;
-				step.value.text = isLast ? line.final.ToString() : data.value;
-				step.value.color = isLast ? color : _style.textColor;
-			}
+			LogCard.DamageStep data = line.steps[s];
+			bool isLast = s == line.steps.Count - 1;
+			step.amount.text = data.amount;
+			step.amount.color = _style.Tone(data.tone);
+			step.label.text = data.label;
+			step.value.text = isLast ? line.final.ToString() : data.value;
+			step.value.color = isLast ? color : _style.textColor;
 		}
 	}
 

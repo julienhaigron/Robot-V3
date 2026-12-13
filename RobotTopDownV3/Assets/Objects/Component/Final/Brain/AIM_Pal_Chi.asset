@@ -24,7 +24,7 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 0
-  chipsetSlotAvailable: 4
+  chipsetSlotAvailable: 2
   agility: 0.25
   distanceAccuracy: 0.25
   distanceEvasion: 0.1

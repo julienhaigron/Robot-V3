@@ -37,8 +37,10 @@ public class EntityAIPlugin : EntityPlugin
 	private Tile m_leashCenter;
 	private int m_leashRadius = -1;
 	private bool HasLeash => m_leashCenter != null && m_leashRadius >= 0;
-	private bool m_usesTeamTactics;
-	private MatchStrategy m_teamStrategy;
+	private const int c_guardTileBonus = 3000;
+	private bool m_usesBotTactics;
+	private bool m_canGuardAllies;
+	private MatchStrategy? m_teamStrategy;
 	private Entity m_teamFocus;
 	private Tile m_orderDestination;
 	private readonly Dictionary<EntityActionEnumID, int> m_specialUseRound = new();
@@ -89,12 +91,14 @@ public class EntityAIPlugin : EntityPlugin
 		m_committedDestinationID = -1;
 		m_patrolNode = null;
 		SetLeash(null, -1);
-		m_usesTeamTactics = false;
+		m_usesBotTactics = false;
+		m_teamStrategy = null;
 		m_teamFocus = null;
 		m_orderDestination = null;
 		m_specialUseRound.Clear();
 		m_specialActionIDs.Clear();
 		m_specialActionIDs.AddRange(m_linkedEntity.KnownedActions.Where(actionID => AISpecialEvaluator.IsUsableSpecial(GameAssets.current.game.entityActionsData[actionID])));
+		m_canGuardAllies = m_specialActionIDs.Any(actionID => GameAssets.current.game.entityActionsData[actionID].targetsAllies);
 		m_lastKnownHealth = m_linkedEntity.Equipment.CurrentHealth;
 
 		foreach (EntityActionEnumID actionID in m_linkedEntity.KnownedActions)
@@ -166,7 +170,7 @@ public class EntityAIPlugin : EntityPlugin
 			return resultInfo;
 
 		bool isPrewarmed = false;
-		if (m_usesTeamTactics && _recordedAction.entityState == Entity.EntityState.Patroling
+		if (m_usesBotTactics && _recordedAction.entityState == Entity.EntityState.Patroling
 			&& TryReplaceActionWithSpecial(_recordedAction, ref resultInfo, out isPrewarmed))
 			return resultInfo;
 
@@ -275,7 +279,7 @@ public class EntityAIPlugin : EntityPlugin
 						if (HasLeash)
 							return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
 
-						firingTile = GetClosestFreeNeighborOf(targetTile, true);
+						firingTile = GetClosestApproachTile(targetTile);
 						if (firingTile == null)
 							return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
 					}
@@ -343,12 +347,17 @@ public class EntityAIPlugin : EntityPlugin
 		return _resultInfo;
 	}
 
-	public void SetTeamTactics ( MatchStrategy _strategy, Entity _focus, Tile _orderDestination )
+	public void SetBotTactics ( MatchStrategy? _strategy, Entity _focus )
 	{
-		m_usesTeamTactics = true;
+		m_usesBotTactics = true;
 		m_teamStrategy = _strategy;
 		m_teamFocus = _focus;
-		m_orderDestination = _orderDestination;
+		m_orderDestination = null;
+	}
+
+	public void SetOrderDestination ( Tile _destination )
+	{
+		m_orderDestination = _destination;
 	}
 
 	private bool TryReplaceActionWithSpecial ( TurnManager.RecordedAction _recordedAction, ref CheckActionResultInfo _resultInfo, out bool _isPrewarmed )
@@ -675,11 +684,11 @@ public class EntityAIPlugin : EntityPlugin
 			return 0f;
 
 		EntityActionData data = GameAssets.current.game.entityActionsData[_actionID];
-		if (TurnManager.Instance.GetAction(data, m_linkedEntity.ID, equipmentIDs[0], TurnManager.currentTick) is not AttackAction action || data.baseDamages == null)
+		if (TurnManager.Instance.GetAction(data, m_linkedEntity.ID, equipmentIDs[0], TurnManager.currentTick) is not AttackAction action)
 			return 0f;
 
 		float hitChance = data.aoeType == EntityActionData.AOEType.Noone ? m_linkedEntity.Equipment.GetHitChanceWithoutDefense(action) : 1f;
-		return data.baseDamages.Values.Sum() * data.damageFactor * data.GetHitAmount(action, m_linkedEntity, null) * hitChance
+		return data.baseDamage * data.damageFactor * data.GetHitAmount(action, m_linkedEntity, null) * hitChance
 			/ Mathf.Max(1, data.GetTokenTotalCost(action, m_linkedEntity, null));
 	}
 
@@ -988,7 +997,29 @@ public class EntityAIPlugin : EntityPlugin
 
 	private System.Func<Tile, int, int> ClosestFiringCost ( Tile _targetTile )
 	{
-		return ( candidate, walkDistance ) => walkDistance * 1000 + GetRangeBetween(candidate, _targetTile);
+		return ( candidate, walkDistance ) => walkDistance * 1000 + GetRangeBetween(candidate, _targetTile) - GetGuardTileBonus(candidate);
+	}
+
+	public int GetGuardTileBonus ( Tile _tile )
+	{
+		if (!m_canGuardAllies || _tile == null)
+			return 0;
+
+		foreach (Entity entity in GridManager.Instance.GetEntitiesInRange(_tile, 1))
+		{
+			if (entity != m_linkedEntity && !entity.IsInvocation && !entity.Equipment.IsDead && entity.IsAlliedTo(m_linkedEntity.OwnerID))
+				return c_guardTileBonus;
+		}
+
+		return 0;
+	}
+
+	public Tile GetClosestApproachTile ( Tile _targetTile )
+	{
+		if (TryGetBestFiringTileAt(_targetTile, null, ( candidate, walkDistance ) => GetRangeBetween(candidate, _targetTile) * 1000 + walkDistance, true, out Tile tile, out _))
+			return tile;
+
+		return GetClosestFreeNeighborOf(_targetTile, true);
 	}
 
 	private bool TryGetPreferredFiringTile ( Entity _target, bool _isThisTurn, out Tile _tile, out EntityActionData _attack )

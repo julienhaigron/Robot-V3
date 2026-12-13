@@ -204,7 +204,7 @@ public class ActionTooltip : TooltipCard
 			SetStat(index++, LocalizationKey.tooltip_range, _content.RangeValue
 				+ (_content.steadyRangeBonus > 0 ? " <color=#" + ColorUtility.ToHtmlStringRGB(m_rangeBonusColor) + ">+" + _content.steadyRangeBonus + "</color>" : ""));
 		if (_content.HasDamage)
-			SetStat(index++, LocalizationKey.tooltip_damage, _content.GetDamageText(DamageColorOf));
+			SetStat(index++, LocalizationKey.tooltip_damage, _content.data.baseDamage.ToString());
 
 		m_statsRoot.SetActive(index > 0);
 		for (int i = index; i < m_stats.Length; i++)
@@ -350,11 +350,6 @@ public class ActionTooltip : TooltipCard
 			ActionExchange.Tone.Down => m_downColor,
 			_ => m_neutralColor
 		};
-	}
-
-	private static Color? DamageColorOf ( WeaponEquipmentData.DamageType _type )
-	{
-		return GameAssets.current.ui.damageTypeColors.TryGetValue(_type, out Color color) ? color : null;
 	}
 
 	private Sprite IconOf ( ActionKeyword _keyword )

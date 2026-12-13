@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,13 +5,7 @@ using UnityEngine;
 public class DamageOnDeathPassiveEffect : AEntityPassiveEffect
 {
 	public int explosionRange = 1;
-	public SerializableDictionary<WeaponEquipmentData.DamageType, int> damages = new();
-
-	/*public override void ApplyEffect ( Entity _entity, Entity _targetEntity )
-	{
-
-
-	}*/
+	public int damage;
 
 	public override void OnDeathTrigger ( Entity _deadEntity )
 	{
@@ -28,7 +21,7 @@ public class DamageOnDeathPassiveEffect : AEntityPassiveEffect
 			victim.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback()
 			{
 				critical = false,
-				damages = victim.Equipment.GetDamagesAfterResistances(damages),
+				damage = victim.Equipment.GetDamageAfterResistances(damage),
 				entityAttacker = _deadEntity,
 				entityTargeted = victim,
 				hitNormal = Vector3.zero,

@@ -115,11 +115,18 @@ public class Entity : MonoBehaviour
 	private void Awake ()
 	{
 		TurnManager.onNewRoundStart += OnRoundStart;
+		TurnManager.onStartInputPhase += OnStartInputPhase;
 	}
 
 	private void OnDestroy ()
 	{
 		TurnManager.onNewRoundStart -= OnRoundStart;
+		TurnManager.onStartInputPhase -= OnStartInputPhase;
+	}
+
+	private void OnStartInputPhase ()
+	{
+		m_equipment.RefillAblativeArmor();
 	}
 
 	public void Init ( EntitySavedData _data, EntityAnchor.Spawn _spawn, int _id, int _playerID, bool _isMaterialized = true )
@@ -222,13 +229,13 @@ public class Entity : MonoBehaviour
 		m_ui.InitHangarMode(_data);
 	}
 
-	public void QueueEchoDamage ( Entity _attacker, Dictionary<WeaponEquipmentData.DamageType, int> _damages )
+	public void QueueEchoDamage ( Entity _attacker, int _damage )
 	{
 		m_pendingEchoes.Add(new EntityEquipmentPlugin.TakeDamageCallback()
 		{
 			entityAttacker = _attacker,
 			entityTargeted = this,
-			damages = new(_damages)
+			damage = _damage
 		});
 	}
 
@@ -248,10 +255,7 @@ public class Entity : MonoBehaviour
 			if (damageInfo.entityAttacker == null || damageInfo.entityAttacker.Equipment.IsDead)
 				damageInfo.entityAttacker = null;
 
-			int total = 0;
-			foreach (int damage in damageInfo.damages.Values)
-				total += damage;
-			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_echo_damage), m_data.name, total), LogConsole.LogEventType.Status);
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_echo_damage), m_data.name, damageInfo.damage), LogConsole.LogEventType.Status);
 			m_equipment.TakeDamage(damageInfo);
 		}
 	}

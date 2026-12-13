@@ -281,52 +281,28 @@ public class EntityEquipmentData : AParsableScriptableObject
 	{
 		public enum StatType
 		{
-			VisualCamo,
-			RadarCamo, 
-			ThermicCamo,
-			BaseHp,
-			VisualPerception,
-			RadarPerception,
-			ThermicPerception,
+			VisualCamo = 0,
+			RadarCamo = 1,
+			ThermicCamo = 2,
+			BaseHp = 3,
+			VisualPerception = 4,
+			RadarPerception = 5,
+			ThermicPerception = 6,
 
-			FireResitance,
-			ElectricResitance,
-			LaserResitance,
-			MagneticResitance,
-			PlasmaResitance,
-			RadiationResitance,
-			FlankResistance,
-			StatusResistance,
-			SlashResitance,
-			PiercingResitance,
-			BludgeoningResitance,
+			FlankResistance = 13,
+			StatusResistance = 14,
 
-			StatusDurationReduction,
-			StatusChance,
-			StatusAppliedDurationRaise,
-			FlankBonus,
-			GeneralDamageBonus,
-			GeneralDamageResistance,
+			StatusDurationReduction = 18,
+			StatusChance = 19,
+			StatusAppliedDurationRaise = 20,
+			FlankBonus = 21,
+			GeneralDamageBonus = 22,
+			GeneralDamageResistance = 23,
 
-			FireDamageBonus,
-			ElectricDamageBonus,
-			LaserDamageBonus,
-			MagneticDamageBonus,
-			PlasmaDamageBonus,
-			RadiationDamageBonus,
-			FlankDamageBonus,
-			StatusDamageBonus,
-			SlashDamageBonus,
-			PiercingDamageBonus,
-			BludgeoningDamageBonus,
+			FlankDamageBonus = 30,
+			StatusDamageBonus = 31,
 
-			PhysicalDamageBonus,
-			ElementalDamageBonus,
-
-			PhysicalDamageResistance,
-			ElementalDamageResistance,
-
-			FinalDamageBonus,
+			FinalDamageBonus = 39,
 
 			DistanceEvasion,
 			MeleeEvasion,
@@ -344,8 +320,12 @@ public class EntityEquipmentData : AParsableScriptableObject
 			ChipsetSlot,
 			EquipmentSlot,
 			ArmourySlot,
-			OccultorSlot
+			OccultorSlot,
 
+			FrontResistance = 56,
+			DamageReflection = 57,
+			AblativeArmor = 58,
+			BonusHp = 59
 		}
 
 		public StatType type;

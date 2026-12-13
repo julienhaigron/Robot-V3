@@ -74,9 +74,7 @@ MonoBehaviour:
   damageReductionOnChain: 0.1
   hitAmount: 0
   damageFactor: 1
-  baseDamages:
-    keys: 
-    values: 
+  baseDamage: 0
   statusHitProbability: 0
   passiveEffects: []
   invocatedEntity: {fileID: 11400000, guid: aec4436fbd2a78547a3666eae616e493, type: 2}

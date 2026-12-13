@@ -82,7 +82,7 @@ public class LogTooltip : TooltipCard
 	private void BindHead ( LogCard _card )
 	{
 		KindStyle style = StyleOf(_card.kind);
-		Color accent = _card.accent ?? (_card.verdictDamageType.HasValue ? m_style.Damage(_card.verdictDamageType.Value) : style.color);
+		Color accent = _card.accent ?? (_card.isDamageVerdict ? m_style.DamageColor : style.color);
 		m_style.Paint(m_iconFill, m_iconFrame, accent);
 		m_icon.sprite = _card.icon != null ? _card.icon : style.icon;
 		m_icon.color = accent;

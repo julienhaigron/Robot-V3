@@ -20,6 +20,9 @@ public class Wall : MonoBehaviour
 
 	[SerializeField] private int m_hp = 1;
 	public int Health { get { return m_hp; } set { m_hp = value; } }
+
+	private bool m_isFixed;
+	public bool IsFixed => m_isFixed;
 	
 	[SerializeField, ReadOnly] private int m_orientation; //between 0-5
 	public int Orientation { get { return m_orientation; } set { m_orientation = value; } }
@@ -88,21 +91,25 @@ public class Wall : MonoBehaviour
 		m_registeredHealth = _health;
 	}
 
-	public void RegisterDamage( Dictionary<WeaponEquipmentData.DamageType, int> _damages )
+	public void SetFixed ()
 	{
-		foreach (KeyValuePair<WeaponEquipmentData.DamageType, int> pair in _damages)
-		{
-			m_registeredHealth -= pair.Value;
-		}
+		m_isFixed = true;
 	}
 
-	public void TakeDamage(Dictionary<WeaponEquipmentData.DamageType, int> _damages )
+	public void RegisterDamage ( int _damage )
 	{
+		if (m_isFixed)
+			return;
+		m_registeredHealth -= _damage;
+	}
+
+	public void TakeDamage ( int _damage )
+	{
+		if (m_isFixed)
+			return;
+
 		bool wasStanding = m_hp > 0;
-		foreach(KeyValuePair<WeaponEquipmentData.DamageType, int> pair in _damages)
-		{
-			m_hp -= pair.Value;
-		}
+		m_hp -= _damage;
 		if (m_hp < m_registeredHealth)
 			m_registeredHealth = m_hp;
 		if (m_hp <= 0)

@@ -104,7 +104,7 @@ public class PushOrPullPassiveEffect : AEntityPassiveEffect
 			TakeCollisionDamage(_blockingEntity, collisionDamage, _blockingEntity.Data.name + " is rammed by " + _pushedEntity.Data.name);
 
 		if (_blockingTile != null && _blockingTile.Wall != null && _blockingTile.Wall.Health > 0)
-			_blockingTile.Wall.TakeDamage(BuildCollisionDamages(collisionDamage));
+			_blockingTile.Wall.TakeDamage(collisionDamage);
 	}
 
 	private string GetObstacleName ( Entity _blockingEntity, Tile _blockingTile )
@@ -126,22 +126,14 @@ public class PushOrPullPassiveEffect : AEntityPassiveEffect
 		if (_entity.Equipment.IsDead)
 			return;
 
-		Dictionary<WeaponEquipmentData.DamageType, int> damages = _entity.Equipment.GetDamagesAfterResistances(BuildCollisionDamages(_damage));
-		LogConsole.AddLog(_collisionDescription + " and takes " + damages[WeaponEquipmentData.DamageType.Bludgeoning] + " collision damage", LogConsole.LogEventType.Damage);
+		int damage = _entity.Equipment.GetDamageAfterResistances(_damage);
+		LogConsole.AddLog(_collisionDescription + " and takes " + damage + " collision damage", LogConsole.LogEventType.Damage);
 
 		_entity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback()
 		{
 			entityAttacker = null,
 			entityTargeted = _entity,
-			damages = damages
+			damage = damage
 		});
-	}
-
-	private Dictionary<WeaponEquipmentData.DamageType, int> BuildCollisionDamages ( int _damage )
-	{
-		return new Dictionary<WeaponEquipmentData.DamageType, int>()
-		{
-			{ WeaponEquipmentData.DamageType.Bludgeoning, _damage }
-		};
 	}
 }

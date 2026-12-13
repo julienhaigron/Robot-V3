@@ -7,27 +7,13 @@ using System.Collections.Generic;
 public class MineItemData : AItemData
 {
 	[SerializeField] public int range = 1;
-	[SerializeField] public SerializableDictionary<WeaponEquipmentData.DamageType, int> damages;
+	[SerializeField] public int damage;
 	[SerializeField] public PoolData explosionVFXPool;
 
 	public override AItemLinkedData GetNewLinkedData ()
 	{
 		return new MineItemLinkedData();
 	}
-
-	/*public override void OnInvokeItem ( Tool _invokingTool, Item _item )
-	{
-		base.OnInvokeItem(_invokingTool, _item);
-
-        if (_item.LinkedData is not PortalItemLinkedData portalLinkedData)
-            return;
-
-        if (portalLinkedData.portalATile == null)
-            portalLinkedData.portalATile = _item.CurrentPosition;
-        else
-            portalLinkedData.portalBTile = _item.CurrentPosition;
-
-    }*/
 
 	public override void OnWalkThrough ( Entity _walkingEntity, AItemLinkedData _linkedData, Item _usedItem, bool _isFromTeleportation )
 	{
@@ -44,7 +30,7 @@ public class MineItemData : AItemData
 			entity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback()
 			{
 				critical = false,
-				damages = entity.Equipment.GetDamagesAfterResistances(damages),
+				damage = entity.Equipment.GetDamageAfterResistances(damage),
 				entityAttacker = null,
 				entityTargeted = entity,
 				hitNormal = Vector3.zero,

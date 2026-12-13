@@ -70,7 +70,7 @@ public static class ComponentTestLabMap
 		{
 			data.width = _layout.Width;
 			data.height = _layout.Height;
-			data.tiles = _layout.GroundTypes.Select(groundType => new GridData.TileData(groundType, Wall.WallType.VerticalStrait, 0)).ToArray();
+			data.tiles = _layout.GroundTypes.Select(groundType => new GridData.TileData(groundType, Wall.WallType.VerticalStrait, 0, GridData.WallDurability.Baked)).ToArray();
 			data.unitsFaceEnemySpawn = false;
 			EditorUtility.SetDirty(data);
 			AssetDatabase.SaveAssetIfDirty(data);
