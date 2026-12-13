@@ -943,12 +943,16 @@ public enum LocalizationKey
     component_tool_psy_droneigniter,
     component_tool_psy_droneenergyshield,
     component_weap_psy_dronegun,
+    component_tool_com_booster,
+    component_tool_pal_harpoon,
     effect_horde,
     effect_deathfireexplosion,
     effect_activateenergyshield,
     log_aoe_mitigation,
     action_lunge,
     action_glaive_dash,
+    action_dash,
+    action_harpoon,
     log_card_radar_target,
     log_card_not_detected,
     log_target_not_detected,
@@ -1911,12 +1915,16 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.component_tool_psy_droneigniter: return "component/tool_psy_droneigniter";
             case LocalizationKey.component_tool_psy_droneenergyshield: return "component/tool_psy_droneenergyshield";
             case LocalizationKey.component_weap_psy_dronegun: return "component/weap_psy_dronegun";
+            case LocalizationKey.component_tool_com_booster: return "component/tool_com_booster";
+            case LocalizationKey.component_tool_pal_harpoon: return "component/tool_pal_harpoon";
             case LocalizationKey.effect_horde: return "effect/horde";
             case LocalizationKey.effect_deathfireexplosion: return "effect/deathfireexplosion";
             case LocalizationKey.effect_activateenergyshield: return "effect/activateenergyshield";
             case LocalizationKey.log_aoe_mitigation: return "log/aoe_mitigation";
             case LocalizationKey.action_lunge: return "action/lunge";
             case LocalizationKey.action_glaive_dash: return "action/glaive_dash";
+            case LocalizationKey.action_dash: return "action/dash";
+            case LocalizationKey.action_harpoon: return "action/harpoon";
             case LocalizationKey.log_card_radar_target: return "log_card/radar_target";
             case LocalizationKey.log_card_not_detected: return "log_card/not_detected";
             case LocalizationKey.log_target_not_detected: return "log/target_not_detected";

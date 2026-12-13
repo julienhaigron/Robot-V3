@@ -68,13 +68,12 @@ public class EntityEquipmentData : AParsableScriptableObject
 
 	public enum EntityFaction
 	{
-		Noone,
-		Scout,
-		Psy,
-		Paladin,
-		Commando,
-		Dummy,
-		Starting
+		Noone = 0,
+		Psy = 2,
+		Paladin = 3,
+		Commando = 4,
+		Dummy = 5,
+		Starting = 6
 	}
 
 	public static CurrencyType GetFactionCurrency ( EntityFaction _faction )

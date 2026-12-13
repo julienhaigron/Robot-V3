@@ -3886,6 +3886,14 @@ MonoBehaviour:
     values:
     - Drone gun
     - Canon de drone
+  - key: component/tool_com_booster
+    values:
+    - Booster
+    - Propulseur
+  - key: component/tool_pal_harpoon
+    values:
+    - Harpoon
+    - Harpon
   - key: effect/horde
     values:
     - Horde
@@ -3910,6 +3918,14 @@ MonoBehaviour:
     values:
     - Glaive Dash
     - "Ru\xE9e de glaive"
+  - key: action/dash
+    values:
+    - Dash
+    - Propulsion
+  - key: action/harpoon
+    values:
+    - Harpoon
+    - Harpon
   - key: log_card/radar_target
     values:
     - Radar target

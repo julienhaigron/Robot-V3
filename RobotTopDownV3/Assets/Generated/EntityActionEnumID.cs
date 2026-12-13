@@ -86,5 +86,7 @@ public enum EntityActionEnumID
 	Protect,
 	Lunge,
 	Glaive_Dash,
+	Dash,
+	Harpoon,
 	//#END#ENTITYACTIONENUMID#//
 }
