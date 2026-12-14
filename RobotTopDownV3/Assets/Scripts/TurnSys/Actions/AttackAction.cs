@@ -331,10 +331,18 @@ public class AttackAction : AEntityAction
 			AddDamageStep(entry, damageCard, attackCount);
 
 		if (coverHitted != null)
-			coverHitted.Wall.RegisterDamage(attackInfo.damage);
+			RegisterCoverDamage(coverHitted, attackInfo.damage);
 		else if (attackInfo.isAttackSuccessfull && targetEntity == null && Data.aoeType == EntityActionData.AOEType.Noone
 			&& Item.TryGetTargetableOn(GetTargetTileAt(attackCount), out Item targetItem))
 			targetItem.RegisterDamage(attackInfo.damage);
+	}
+
+	private static void RegisterCoverDamage ( Tile _cover, int _damage )
+	{
+		if (_cover.Wall != null)
+			_cover.Wall.RegisterDamage(_damage);
+		else if (Item.TryGetTargetableOn(_cover, out Item coverItem))
+			coverItem.RegisterDamage(_damage);
 	}
 
 	private void AddRebounds ( LogCard _entry )

@@ -49,6 +49,9 @@ public static class AISpecialEvaluator
 	private const float c_shieldRaiseScore = 2.2f;
 	private const float c_thornsScore = 1.5f;
 	private const float c_guardScore = 2f;
+	private const float c_healScore = 1.2f;
+	private const float c_lowHealthHealBonus = 1f;
+	private const float c_coverLineFactor = 3f;
 	private const int c_threatRange = 5;
 
 	public static bool IsUsableSpecial ( EntityActionData _data )
@@ -61,7 +64,8 @@ public static class AISpecialEvaluator
 			return true;
 
 		if (_data.codeType == EntityActionData.ActionCodeType.InvokeItem)
-			return (_data.invocatedItem is MineItemData mine && mine.damage > 0)
+			return (_data.invocatedItem is MineItemData mine && (mine.damage > 0 || mine.givenStatus != null))
+				|| _data.invocatedItem is CoverItemData
 				|| (_data.invocatedItem is ApplyEffectItemData emitter && (emitter.type == ApplyEffectItemData.EffectType.StatBuff || IsHostileEmitter(emitter)));
 
 		return _data.codeType == EntityActionData.ActionCodeType.ApplyEffect
@@ -135,7 +139,7 @@ public static class AISpecialEvaluator
 	{
 		int distance = _context.casterTile.coordinates.DistanceTo(_tile.coordinates);
 		return distance >= _action.Data.minDistance && distance <= _action.Data.GetMaxRange(_action, _context.caster, null)
-			&& GridManager.Instance.IsInLineOfSight(_context.casterTile, _tile);
+			&& (_action.Data.FiresOverWalls || GridManager.Instance.IsInLineOfSight(_context.casterTile, _tile));
 	}
 
 	private static float EvaluateCenter ( Context _context, AEntityAction _action, Tile _center, out List<Entity> _affectedEnemies )
@@ -143,12 +147,8 @@ public static class AISpecialEvaluator
 		_affectedEnemies = new List<Entity>();
 		float score = 0f;
 
-		foreach (Tile tile in _context.caster.Equipment.GetTilesInAoERange(_action, _center))
+		foreach (Entity entity in GetEntitiesCaughtIn(_context.caster, _context.caster.Equipment.GetTilesInAoERange(_action, _center)))
 		{
-			Entity entity = tile.GetCurrentEntity();
-			if (entity == null || entity.Equipment.IsDead || entity.IsImmortal)
-				continue;
-
 			bool isAlly = entity.IsAlliedTo(_context.caster.OwnerID);
 			if (!isAlly && !_context.visibleEnemies.Contains(entity))
 				continue;
@@ -181,6 +181,70 @@ public static class AISpecialEvaluator
 		return score;
 	}
 
+	public static bool CatchesAlly ( Entity _caster, IEnumerable<Tile> _area )
+	{
+		foreach (Entity entity in GetEntitiesCaughtIn(_caster, _area))
+		{
+			if (entity != _caster && entity.IsAlliedTo(_caster.OwnerID))
+				return true;
+		}
+
+		return false;
+	}
+
+	private static List<Entity> GetEntitiesCaughtIn ( Entity _caster, IEnumerable<Tile> _area )
+	{
+		List<Entity> caught = new();
+		HashSet<int> areaIDs = new();
+		HashSet<int> edgeIDs = new();
+		foreach (Tile tile in _area)
+		{
+			areaIDs.Add(tile.coordinates.ID);
+			for (int i = 0; i < 6; i++)
+			{
+				Tile neighbor = tile.GetNeighbor((HexDirection)i);
+				if (neighbor != null)
+					edgeIDs.Add(neighbor.coordinates.ID);
+			}
+
+			Entity entity = tile.GetCurrentEntity();
+			if (entity != null && !entity.Equipment.IsDead && !entity.IsImmortal && !caught.Contains(entity))
+				caught.Add(entity);
+		}
+
+		foreach (Entity ally in GameManager.Instance.PlayersEntityAnchor[_caster.OwnerID].Entities)
+		{
+			if (ally != null && ally != _caster && !ally.Equipment.IsDead && !ally.IsImmortal && !caught.Contains(ally)
+				&& WillWalkInto(ally, areaIDs, edgeIDs.Contains(ally.Displacement.Coordinates.ID)))
+				caught.Add(ally);
+		}
+
+		return caught;
+	}
+
+	private static bool WillWalkInto ( Entity _entity, HashSet<int> _areaIDs, bool _isAtEdge )
+	{
+		TurnManager turnManager = TurnManager.Instance;
+		return WalksInto(turnManager.ActionsToPlay, _entity.ID, _areaIDs, _isAtEdge) || WalksInto(turnManager.RecordedActions, _entity.ID, _areaIDs, _isAtEdge);
+	}
+
+	private static bool WalksInto ( SerializableDictionary<int, Queue<TurnManager.RecordedAction>> _queues, int _entityID, HashSet<int> _areaIDs, bool _isAtEdge )
+	{
+		if (!_queues.TryGetValue(_entityID, out Queue<TurnManager.RecordedAction> queue) || queue == null)
+			return false;
+
+		foreach (TurnManager.RecordedAction recordedAction in queue)
+		{
+			if (recordedAction.action is MoveToTargetAction move && (_isAtEdge || (move.targetTileIDs != null && move.targetTileIDs.Any(_areaIDs.Contains))))
+				return true;
+
+			if (_isAtEdge && recordedAction.action is MoveThenAttackAction)
+				return true;
+		}
+
+		return false;
+	}
+
 	private static float GetEffectValue ( Context _context, AEntityPassiveEffect.PassiveEffectContainer _container, Entity _target, Tile _center, bool _isAlly )
 	{
 		if (!GameAssets.current.game.entityEffects.TryGetValue(_container.enumID, out AEntityPassiveEffect effect))
@@ -201,9 +265,17 @@ public static class AISpecialEvaluator
 			case InstantDeathPassiveEffect:
 				return c_lethalValue;
 
+			case DealCircleDamagePassiveEffect circleDamage:
+				return GetDamageValue(circleDamage.damage, _target);
+
 			default:
 				return 0f;
 		}
+	}
+
+	private static float GetDamageValue ( int _damage, Entity _target )
+	{
+		return _damage >= _target.Equipment.CurrentHealth ? c_blastKillValue : c_blastHitValue;
 	}
 
 	private static float GetPushValue ( PushOrPullPassiveEffect.PushPrediction _push, Entity _target )
@@ -296,7 +368,7 @@ public static class AISpecialEvaluator
 
 	private static List<Tile> GetTilesInRange ( Context _context, AEntityAction _action )
 	{
-		return GridManager.Instance.GetTilesInVisionRange(_context.casterTile, _action.Data.minDistance, _action.Data.GetMaxRange(_action, _context.caster, null), false, true, true);
+		return GridManager.Instance.GetTilesInVisionRange(_context.casterTile, _action.Data.minDistance, _action.Data.GetMaxRange(_action, _context.caster, null), _action.Data.FiresOverWalls, true, true);
 	}
 
 	private static bool TryGetInvocationTile ( Context _context, AEntityAction _action, out SpecialChoice _choice )
@@ -407,9 +479,21 @@ public static class AISpecialEvaluator
 				value += c_shieldRaiseScore;
 			else if (effect is ApplyStatusPassiveEffect statusEffect && !_target.Status.Contains(statusEffect.statusApplied))
 				value += GetBuffStatusValue(statusEffect.statusApplied, _target);
+			else if (effect is HealPassiveEffect heal)
+				value += GetHealValue(heal.healAmount, _target);
 		}
 
 		return value;
+	}
+
+	private static float GetHealValue ( int _amount, Entity _target )
+	{
+		int missing = _target.Equipment.MaxHealth - _target.Equipment.CurrentHealth;
+		if (_amount <= 0 || missing <= 0 || _target.IsInvocation)
+			return 0f;
+
+		float value = c_healScore * Mathf.Min(missing, _amount) / _amount;
+		return _target.Equipment.CurrentHealth < _target.Equipment.MaxHealth * c_lowHealthRatio ? value + c_lowHealthHealBonus : value;
 	}
 
 	private static float GetBuffStatusValue ( EntityStatusEnumID _status, Entity _target )
@@ -568,7 +652,7 @@ public static class AISpecialEvaluator
 		int minRange = _action.Data.minDistance;
 		int maxRange = _action.Data.GetMaxRange(_action, _context.caster, null);
 		List<Tile> candidates = new();
-		foreach (Tile tile in GridManager.Instance.GetTilesInVisionRange(_context.casterTile, minRange, maxRange, false, true, true))
+		foreach (Tile tile in GridManager.Instance.GetTilesInVisionRange(_context.casterTile, minRange, maxRange, _action.Data.FiresOverWalls, true, true))
 		{
 			if (!tile.IsObstacle(true) && !tile.HasItemFromNow() && tile.GetCurrentEntity() == null && item.CanBePlacedOn(tile))
 				candidates.Add(tile);
@@ -579,6 +663,9 @@ public static class AISpecialEvaluator
 
 		if (item is MineItemData mine)
 			return TryGetMinePlacement(_context, mine, candidates, out _choice);
+
+		if (item is CoverItemData cover)
+			return TryGetCoverPlacement(_context, cover, candidates, out _choice);
 
 		if (item is ApplyEffectItemData emitter)
 			return emitter.type == ApplyEffectItemData.EffectType.StatBuff
@@ -657,10 +744,11 @@ public static class AISpecialEvaluator
 
 		int damage = _mine.damage;
 		List<KeyValuePair<Entity, HashSet<Tile>>> approaches = GetApproachPaths(_context);
+		HashSet<Tile> walkway = GetWalkway(_context);
 		bool hasChoice = false;
 		foreach (Tile tile in _candidates)
 		{
-			if (tile.coordinates.DistanceTo(_context.orderDestination.coordinates) <= _mine.range
+			if (walkway.Contains(tile) || tile.coordinates.DistanceTo(_context.orderDestination.coordinates) <= _mine.range
 				|| IsWithinRangeOfAlly(_context.caster.OwnerID, tile, _mine.range, _context.caster))
 				continue;
 
@@ -672,6 +760,8 @@ public static class AISpecialEvaluator
 					continue;
 
 				score += Mathf.Min(1f, damage / (float)Mathf.Max(1, approach.Key.Equipment.CurrentHealth)) * c_mineValue;
+				if (_mine.givenStatus != null)
+					score += GetStatusValue(_mine.givenStatus.enumID) * GetStatusStrategyFactor(_context, _mine.givenStatus.enumID, approach.Key);
 				affected.Add(approach.Key);
 			}
 
@@ -679,6 +769,43 @@ public static class AISpecialEvaluator
 				continue;
 
 			_choice = new SpecialChoice { targetTile = tile, affectedEnemies = affected, score = score };
+			hasChoice = true;
+		}
+
+		return hasChoice;
+	}
+
+	private static bool TryGetCoverPlacement ( Context _context, CoverItemData _cover, List<Tile> _candidates, out SpecialChoice _choice )
+	{
+		_choice = default;
+		List<FireLine> lines = GetThreateningFireLines(_context);
+		if (lines.Count == 0)
+			return false;
+
+		List<HashSet<Tile>> shotPaths = lines.Select(line => new HashSet<Tile>(GridManager.Instance.GetShotPath(line.enemyTile, line.allyTile))).ToList();
+		HashSet<Tile> walkway = GetWalkway(_context);
+		bool hasChoice = false;
+		foreach (Tile tile in _candidates)
+		{
+			if (walkway.Contains(tile))
+				continue;
+
+			List<Entity> covered = new();
+			float score = 0f;
+			for (int i = 0; i < lines.Count; i++)
+			{
+				if (!shotPaths[i].Contains(tile))
+					continue;
+
+				score += _cover.coverBonus * c_coverLineFactor;
+				if (!covered.Contains(lines[i].enemy))
+					covered.Add(lines[i].enemy);
+			}
+
+			if (covered.Count == 0 || (hasChoice && score <= _choice.score))
+				continue;
+
+			_choice = new SpecialChoice { targetTile = tile, affectedEnemies = covered, score = score };
 			hasChoice = true;
 		}
 
@@ -757,7 +884,7 @@ public static class AISpecialEvaluator
 				if (!isAlly && !_context.visibleEnemies.Contains(entity))
 					continue;
 
-				float value = damage >= entity.Equipment.CurrentHealth ? c_blastKillValue : c_blastHitValue;
+				float value = GetDamageValue(damage, entity);
 				if (isAlly)
 				{
 					score -= value * c_allyPenaltyFactor;

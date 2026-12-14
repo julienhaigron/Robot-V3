@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad2385ef5a8a3b24598497e853df4222, type: 3}
+  m_Name: Chip_Com_Flanker
+  m_EditorClassIdentifier: RTD::ChipsetEquipmentData
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1asPOTM5y7hfi9BTQfmhWnc5LE11u-AnJiJSy8e4N2nw/export?format=csv&gid=1887781930
+  faction: 4
+  icon: {fileID: 194265416, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
+  displayName: Flanker Chipset
+  energyCost: 5
+  knownedActions: 
+  passiveEffects: []
+  creditCost: 50
+  recyclingDurationAmount: 1
+  reparingDurationAmount: 1
+  canDropRandomly: 1
+  requiresBlueprint: 1
+  statBonuses:
+  - conditionType: 0
+    bonus:
+      type: 21
+      value: 0.15
+  - conditionType: 0
+    bonus:
+      type: 30
+      value: 0.3

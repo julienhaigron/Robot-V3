@@ -24,3 +24,5 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  abilityCharges: 3
+  abilityRatio: 4

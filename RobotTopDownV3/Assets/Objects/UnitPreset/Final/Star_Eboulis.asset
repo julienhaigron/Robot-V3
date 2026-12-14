@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0bd4350348c78f4e89080417667cc11, type: 3}
+  m_Name: Star_Eboulis
+  m_EditorClassIdentifier: RTD::UnitPreset
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1VPTLW1OzGi5roeEoKv5m_Snyd7L1KLC6NpavAElOX9g/export?format=csv&gid=0
+  displayName: Eboulis
+  frame: {fileID: 11400000, guid: f0d89cda3a489574bb15359812754f17, type: 2}
+  reactor: {fileID: 11400000, guid: 88f577e3846778f4dab826a73531a020, type: 2}
+  brain: {fileID: 11400000, guid: b2360bdeda8a14446b4491c06619e98b, type: 2}
+  neuronalMembrane: {fileID: 11400000, guid: 212da0593b96b3b4888c95dbf723dd12, type: 2}
+  arms:
+  - {fileID: 11400000, guid: 8ba1ffba9b8ed004c903de9972a68cc4, type: 2}
+  - {fileID: 11400000, guid: a962c0e27820a9243a1cfee3d1c90a02, type: 2}
+  - {fileID: 11400000, guid: 876bc935502980e4d8570e7936caae9b, type: 2}
+  auxiliary:
+  - {fileID: 11400000, guid: 0c93d7333747ae447851bc8e94221059, type: 2}
+  - {fileID: 11400000, guid: 0c93d7333747ae447851bc8e94221059, type: 2}
+  - {fileID: 11400000, guid: 4284609624bc57e48a7c0ed3269d930c, type: 2}
+  - {fileID: 11400000, guid: bc63f1515ed7976409cd3d02c8bcd82d, type: 2}
+  chipsets:
+  - {fileID: 11400000, guid: b9c73a3d372bed04ab9c38f6d29772aa, type: 2}
+  - {fileID: 11400000, guid: 46bdd5d0878c1e249bce602d39345443, type: 2}
+  icon: {fileID: 0}
+  isInvocation: 0
+  isTangible: 1
+  aiRole: 2
+  archetype: 5
+  m_totalEnergyCostRemaining: 0

@@ -225,7 +225,8 @@ public static class EnemyUnitGenerator
 		Dictionary<EntityEquipmentData.EntityFaction, FactionPool> pools = new();
 		foreach (EntityEquipmentData data in GameAssets.current.equipments.Values)
 		{
-			if (data == null || !data.canDropRandomly || data.faction == EntityEquipmentData.EntityFaction.Noone)
+			if (data == null || !data.canDropRandomly || data.faction == EntityEquipmentData.EntityFaction.Noone
+				|| ProceduralMatchGenerator.IsChallengerSignature(data))
 				continue;
 
 			if (!pools.TryGetValue(data.faction, out FactionPool pool))

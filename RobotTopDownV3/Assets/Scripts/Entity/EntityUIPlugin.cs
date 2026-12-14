@@ -13,6 +13,7 @@ public class EntityUIPlugin : EntityPlugin
 	[SerializeField, FormerlySerializedAs("m_flyingNumberManagerDamage")] private FlyingTextManager m_flyingTextManagerDamage;
 	[SerializeField] private Color m_damageTextColor = Color.white;
 	[SerializeField] private Color m_absorbedTextColor = new(.35f, .85f, 1f);
+	[SerializeField] private Color m_healTextColor = new(.45f, 1f, .45f);
 	[SerializeField] private string m_missText = "Miss";
 	[SerializeField] private Color m_missTextColor = Color.red;
 	[SerializeField] private string m_dodgeText = "Esquive";
@@ -38,6 +39,7 @@ public class EntityUIPlugin : EntityPlugin
 	private void Awake ()
 	{
 		m_linkedEntity.Equipment.onHealthChangeDamage += OnTakeDamage;
+		m_linkedEntity.Equipment.onHeal += OnHeal;
 		m_linkedEntity.onStatusAdded += OnStatusAdded;
 		m_linkedEntity.onStatusRemoved += OnStatusRemoved;
 		PlayerController.onEntitySelected += OnEntitySelected;
@@ -47,6 +49,7 @@ public class EntityUIPlugin : EntityPlugin
 	private void OnDestroy ()
 	{
 		m_linkedEntity.Equipment.onHealthChangeDamage -= OnTakeDamage;
+		m_linkedEntity.Equipment.onHeal -= OnHeal;
 		m_linkedEntity.onStatusAdded -= OnStatusAdded;
 		m_linkedEntity.onStatusRemoved -= OnStatusRemoved;
 		PlayerController.onEntitySelected -= OnEntitySelected;
@@ -165,6 +168,13 @@ public class EntityUIPlugin : EntityPlugin
 
 		if (m_linkedEntity.Equipment.CurrentHealth <= 0)
 			HideUI();
+	}
+
+	private void OnHeal ( int _amount )
+	{
+		Sprite icon = GameAssets.current.ui.componentIcons.TryGetValue(EntityEquipmentData.EquipmentType.Frame, out Sprite frameIcon) ? frameIcon : GameAssets.current.ui.damageIcon;
+		m_flyingTextManagerDamage.ShowNumber(_amount, icon, false, false, 1f, m_healTextColor);
+		RefreshHealth();
 	}
 
 	public void RefreshHealth ()

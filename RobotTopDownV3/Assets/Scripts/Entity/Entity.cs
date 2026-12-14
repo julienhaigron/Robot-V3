@@ -148,8 +148,7 @@ public class Entity : MonoBehaviour
 		}
 
 		EntityActionEnumID abilityID = m_knowedModActions.Find(_actionID => GameAssets.current.game.entityActionsData[_actionID].IsSpecialAbility);
-		m_specialAbility = abilityID == EntityActionEnumID.Unknowned
-			? null : new SpecialAbilityState(GameAssets.current.game.entityActionsData[abilityID], m_componentLinkedToAction[abilityID][0]);
+		m_specialAbility = abilityID == EntityActionEnumID.Unknowned ? null : CreateSpecialAbilityState(abilityID);
 
 		m_ai.Init(_data);
 		foreach (EntityActionEnumID actionID in m_knownedActions)
@@ -519,7 +518,8 @@ public class Entity : MonoBehaviour
 	private int GetStatusDuration ( int _baseDuration, Entity _source )
 	{
 		float raise = _source == null ? 0f : _source.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.StatusAppliedDurationRaise);
-		float reduction = _source == this ? 0f : GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.StatusDurationReduction);
+		float reduction = _source == this ? 0f : Mathf.Min(GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.StatusDurationReduction)
+			, GameConfig.current.game.maxStatusDurationReduction);
 		return Mathf.Max(0, Mathf.FloorToInt(_baseDuration * (1f + raise - reduction) + .5f));
 	}
 
@@ -781,6 +781,13 @@ public class Entity : MonoBehaviour
 	{
 		int tick = TurnManager.Instance.AbsoluteTick(TurnManager.currentTick);
 		return m_positionHistory.Count > 0 && m_positionHistory[^1].tick == tick ? m_positionHistory[^1].tileID : m_displacement.Coordinates.ID;
+	}
+
+	private SpecialAbilityState CreateSpecialAbilityState ( EntityActionEnumID _abilityID )
+	{
+		EntityActionData ability = GameAssets.current.game.entityActionsData[_abilityID];
+		ReactorEquipmentData reactor = m_data.ReactorData;
+		return new SpecialAbilityState(ability, m_componentLinkedToAction[_abilityID][0], SpecialAbilityState.GetChargeMax(ability, reactor), SpecialAbilityState.GetRatio(ability, reactor));
 	}
 
 	public void EarnSpecialAbilityPoint ( AEntityAction _action )

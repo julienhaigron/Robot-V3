@@ -36,6 +36,8 @@ public enum EntityPassiveEffectEnumID
 	ApplyIgniteStatus,
 	ApplyThornsStatus,
 	ApplyGuardedStatus,
+	Heal15,
+	PsyOrb10,
 	//#END#ENTITYPASSIVEEFFECTENUMID#//
 
 }

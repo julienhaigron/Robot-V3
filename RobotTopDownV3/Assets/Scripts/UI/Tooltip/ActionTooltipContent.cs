@@ -68,12 +68,12 @@ public sealed class ActionTooltipContent
 	public string CarrierTypeLabel => data.type.GetLocalizedTitle().ToLowerInvariant();
 
 	public string AbilityChargesValue => ability != null
-		? ability.Charges + " / " + data.abilityChargeMax
-		: string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_charges_max), data.abilityChargeMax);
+		? ability.Charges + " / " + ability.chargeMax
+		: string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_charges_max), SpecialAbilityState.GetChargeMax(data, unit?.ReactorData));
 
 	public string AbilityRechargeValue => ability != null
-		? string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_recharge_value), ability.PointsTowardNextCharge, data.abilityRatio)
-		: string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_ratio_value), data.abilityRatio);
+		? string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_recharge_value), ability.PointsTowardNextCharge, ability.ratio)
+		: string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_ratio_value), SpecialAbilityState.GetRatio(data, unit?.ReactorData));
 
 	public string TargetLabel
 	{

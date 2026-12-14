@@ -8,6 +8,8 @@ public class MineItemData : AItemData
 {
 	[SerializeField] public int range = 1;
 	[SerializeField] public int damage;
+	[SerializeField] public AEntityStatus givenStatus;
+	[SerializeField] public int givenStatusDuration = 1;
 	[SerializeField] public PoolData explosionVFXPool;
 
 	public override AItemLinkedData GetNewLinkedData ()
@@ -36,6 +38,9 @@ public class MineItemData : AItemData
 				hitNormal = Vector3.zero,
 				hitPos = Vector3.zero
 			});
+
+			if (givenStatus != null && !entity.Equipment.IsDead)
+				entity.AddStatus(givenStatus.enumID, givenStatusDuration, _usedItem.Invocator);
 		}
 
 

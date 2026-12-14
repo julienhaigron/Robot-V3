@@ -38,6 +38,7 @@ public class EntityAIPlugin : EntityPlugin
 	private int m_leashRadius = -1;
 	private bool HasLeash => m_leashCenter != null && m_leashRadius >= 0;
 	private const int c_guardTileBonus = 3000;
+	private const float c_retreatHealthRatio = 0.5f;
 	private bool m_usesBotTactics;
 	private bool m_canGuardAllies;
 	private MatchStrategy? m_teamStrategy;
@@ -471,7 +472,6 @@ public class EntityAIPlugin : EntityPlugin
 
 		m_lastEntitiesTargeted = _enemies;
 
-		bool shouldAddTileInDirectionToTarget = attackAction.Data.aoeType != EntityActionData.AOEType.Noone && attackAction.Data.aoECenterType == EntityActionData.AOECenterType.Self;
 		Tile from = m_linkedEntity.Displacement.Coordinates.GetTile();
 		int maxAmount = attackAction.Data.GetMaxTargetAmount(attackAction, m_linkedEntity, null) * attackAction.actualDuration;
 		int[] targetTilesID = new int[maxAmount];
@@ -479,10 +479,7 @@ public class EntityAIPlugin : EntityPlugin
 		for (int i = 0; i < maxAmount; i++)
 		{
 			Entity target = m_lastEntitiesTargeted[i % m_lastEntitiesTargeted.Count];
-			Tile targetTile = GetAimTileOf(target);
-			targetTilesID[i] = shouldAddTileInDirectionToTarget
-				? from.GetNeighbor((HexDirection)GridManager.Instance.GetClosestOrientation(from, targetTile)).coordinates.ID
-				: targetTile.coordinates.ID;
+			targetTilesID[i] = GetAoETargetTile(attackAction, from, GetAimTileOf(target)).coordinates.ID;
 			targetEntitiesID[i] = target.ID;
 		}
 
@@ -533,7 +530,7 @@ public class EntityAIPlugin : EntityPlugin
 			{
 				Tile aimTile = IsDetectedByTeam(entity) ? GetResolutionTileOf(relatedAction, entity)
 					: !pair.Item1.NeedsDetectedTarget && TryGetLastKnownTileOf(entity, out Tile lastKnownTile) ? lastKnownTile : null;
-				if (aimTile != null && tilesInRange.Contains(aimTile))
+				if (aimTile != null && tilesInRange.Contains(aimTile) && !WouldHitAlly(relatedAction, _from, aimTile))
 					enemiesInCone.Add(entity);
 			}
 
@@ -596,11 +593,20 @@ public class EntityAIPlugin : EntityPlugin
 	public void TryAttachSpecialAbility ( TurnManager.RecordedAction _recordedAction )
 	{
 		SpecialAbilityState ability = m_linkedEntity.SpecialAbility;
-		if (ability == null || !ability.IsFull || _recordedAction.HasFreeAction || !_recordedAction.action.Data.CanCarrySpecialAbility(ability.data)
-			|| ability.IsActiveAt(TurnManager.Instance.AbsoluteTick(TurnManager.currentTick)))
+		if (ability == null || ability.Charges < 1 || _recordedAction.HasFreeAction || !_recordedAction.action.Data.CanCarrySpecialAbility(ability.data)
+			|| ability.IsActiveAt(TurnManager.Instance.AbsoluteTick(TurnManager.currentTick)) || !IsWorthUsing(ability))
 			return;
 
 		_recordedAction.AddActionMod(TurnManager.Instance.GetAction(ability.data, m_linkedEntity.ID, ability.componentID, TurnManager.currentTick));
+	}
+
+	private bool IsWorthUsing ( SpecialAbilityState _ability )
+	{
+		if (!HasEnemyInVisionRange())
+			return false;
+
+		return _ability.data.abilityEffect != EntityActionData.SpecialAbilityEffect.Retreat || _ability.IsFull
+			|| m_linkedEntity.Equipment.CurrentHealth < m_linkedEntity.Equipment.MaxHealth * c_retreatHealthRatio;
 	}
 
 	private RotateEntityAction GetRotationActionFor ( TurnManager.RecordedAction _recordedAction, int _orientation )
@@ -639,12 +645,8 @@ public class EntityAIPlugin : EntityPlugin
 			{
 				foreach (string equipmentID in m_linkedEntity.ComponentLinkedToAction[actionEnumID])
 				{
-					if (Condition.UseConditionPredicate(TurnManager.Instance.GetAction(actionEnumID, m_linkedEntity.ID, m_linkedEntity.ComponentLinkedToAction[actionEnumID][0], TurnManager.currentTick)
-						, m_linkedEntity, m_lastEntitiesTargeted.Count > 0 ? m_lastEntitiesTargeted[0] : null, data.conditionType))
-					{
-						actionEquipmentPairs.Add(new(GameAssets.current.game.entityActionsData[actionEnumID], equipmentID));
-					}
-
+					if (MeetsCondition(actionEnumID, LastTargetedEntity))
+						actionEquipmentPairs.Add(new(data, equipmentID));
 				}
 			}
 		}
@@ -694,33 +696,49 @@ public class EntityAIPlugin : EntityPlugin
 
 	public EntityActionData GetMovementAction ()
 	{
-		return GetFirstMovementAction(false);
-	}
-
-	public EntityActionData GetWalkingAction ()
-	{
-		return GetFirstMovementAction(true);
-	}
-
-	private EntityActionData GetFirstMovementAction ( bool _isWalkingOnly )
-	{
-		if (!m_actionPriorityQueues.ContainsKey(EntityActionData.MainActionType.Movement))
+		if (!m_actionPriorityQueues.TryGetValue(EntityActionData.MainActionType.Movement, out ActionReplacements queue))
 			return null;
 
-		foreach (EntityActionEnumID actionEnumID in m_actionPriorityQueues[EntityActionData.MainActionType.Movement].priorityQueue)
+		foreach (EntityActionEnumID actionEnumID in queue.priorityQueue)
+		{
+			if (MeetsCondition(actionEnumID, LastTargetedEntity))
+				return GameAssets.current.game.entityActionsData[actionEnumID];
+		}
+
+		return null;
+	}
+
+	public EntityActionData GetWalkingAction ( int _remainingTiles = 1, int _remainingTokens = int.MaxValue )
+	{
+		if (!m_actionPriorityQueues.TryGetValue(EntityActionData.MainActionType.Movement, out ActionReplacements queue))
+			return null;
+
+		EntityActionData best = null;
+		float bestPace = 0f;
+		foreach (EntityActionEnumID actionEnumID in queue.priorityQueue)
 		{
 			EntityActionData data = GameAssets.current.game.entityActionsData[actionEnumID];
-			if (_isWalkingOnly && data.codeType != EntityActionData.ActionCodeType.TargetTileMove)
+			if (data.codeType != EntityActionData.ActionCodeType.TargetTileMove || !MeetsCondition(actionEnumID, LastTargetedEntity))
 				continue;
 
-			if (Condition.UseConditionPredicate(TurnManager.Instance.GetAction(actionEnumID, m_linkedEntity.ID, m_linkedEntity.ComponentLinkedToAction[actionEnumID][0], TurnManager.currentTick)
-					, m_linkedEntity, m_lastEntitiesTargeted.Count > 0 ? m_lastEntitiesTargeted[0] : null, data.conditionType))
-			{
-				return data;
-			}
-		}
-		return null;
+			int cost = Mathf.Max(1, data.GetTokenTotalCost(null, m_linkedEntity, null));
+			float pace = Mathf.Min(data.movementSpeed, _remainingTiles) / (float)cost;
+			if (best != null && (cost > _remainingTokens || pace <= bestPace))
+				continue;
 
+			best = data;
+			bestPace = pace;
+		}
+
+		return best;
+	}
+
+	private Entity LastTargetedEntity => m_lastEntitiesTargeted.Count > 0 ? m_lastEntitiesTargeted[0] : null;
+
+	private bool MeetsCondition ( EntityActionEnumID _actionID, Entity _target )
+	{
+		return Condition.UseConditionPredicate(TurnManager.Instance.GetAction(_actionID, m_linkedEntity.ID, m_linkedEntity.ComponentLinkedToAction[_actionID][0], TurnManager.currentTick)
+			, m_linkedEntity, _target, GameAssets.current.game.entityActionsData[_actionID].conditionType);
 	}
 
 	public EntityActionData GetAttackOrSpecialAction ( int _remainingTokens, Entity _target = null )
@@ -737,11 +755,7 @@ public class EntityAIPlugin : EntityPlugin
 		foreach (EntityActionEnumID actionEnumID in m_actionPriorityQueues[_mainType].priorityQueue)
 		{
 			EntityActionData data = GameAssets.current.game.entityActionsData[actionEnumID];
-			if (!data.DoesResolveItsOwnTarget() || data.GetTokenTotalCost(null, m_linkedEntity, _target) > _remainingTokens)
-				continue;
-
-			if (Condition.UseConditionPredicate(TurnManager.Instance.GetAction(actionEnumID, m_linkedEntity.ID, m_linkedEntity.ComponentLinkedToAction[actionEnumID][0], TurnManager.currentTick)
-					, m_linkedEntity, _target, data.conditionType))
+			if (data.DoesResolveItsOwnTarget() && data.GetTokenTotalCost(null, m_linkedEntity, _target) <= _remainingTokens && MeetsCondition(actionEnumID, _target))
 				return data;
 		}
 
@@ -823,6 +837,7 @@ public class EntityAIPlugin : EntityPlugin
 	private List<EntityInRangeInfo> WeaponCheck ( AEntityAction _action, bool _isThisTurn = true )
 	{
 		m_entitiesInActionRangeInfos.Clear();
+		Tile from = m_linkedEntity.Displacement.Coordinates.GetTile();
 
 		foreach (System.Tuple<EntityActionData, string> pair in GetAvailableAttackAction())
 		{
@@ -831,7 +846,7 @@ public class EntityAIPlugin : EntityPlugin
 			HashSet<Tile> tilesInWeaponCone = m_linkedEntity.Equipment.GetTilesInWeaponRange(relatedAction, _isThisTurn, true).ToHashSet();
 			foreach (Entity entity in GetLivingEnemies())
 			{
-				if (TryGetAimTileOf(entity, pair.Item1.NeedsDetectedTarget, out Tile aimTile) && tilesInWeaponCone.Contains(aimTile))
+				if (TryGetAimTileOf(entity, pair.Item1.NeedsDetectedTarget, out Tile aimTile) && tilesInWeaponCone.Contains(aimTile) && !WouldHitAlly(relatedAction, from, aimTile))
 					m_entitiesInActionRangeInfos.Add(new() { tile = aimTile, actionID = pair.Item1.enumID, entity = entity, linkedEquipmentID = pair.Item2 });
 			}
 		}
@@ -1000,6 +1015,19 @@ public class EntityAIPlugin : EntityPlugin
 		return ( candidate, walkDistance ) => walkDistance * 1000 + GetRangeBetween(candidate, _targetTile) - GetGuardTileBonus(candidate);
 	}
 
+	public int GetSupportFollowDistance ( int _defaultDistance )
+	{
+		int reach = 0;
+		foreach (EntityActionEnumID actionID in m_specialActionIDs)
+		{
+			EntityActionData data = GameAssets.current.game.entityActionsData[actionID];
+			if (data.targetsAllies)
+				reach = Mathf.Max(reach, data.maxDistance);
+		}
+
+		return reach > 0 ? Mathf.Min(reach, _defaultDistance) : _defaultDistance;
+	}
+
 	public int GetGuardTileBonus ( Tile _tile )
 	{
 		if (!m_canGuardAllies || _tile == null)
@@ -1064,7 +1092,7 @@ public class EntityAIPlugin : EntityPlugin
 			int maxRange = pair.Item1.GetMaxRange(rangeAction, m_linkedEntity, _target);
 			IEnumerable<Tile> candidates = m_linkedEntity.Equipment.CanCurveShot(rangeAction)
 				? GridManager.Instance.GetTilesInCurvedShotReach(_targetTile, pair.Item1.minDistance, maxRange)
-				: GridManager.Instance.GetTilesInVisionRange(_targetTile, pair.Item1.minDistance, maxRange, false, _isThisTurn, true);
+				: GridManager.Instance.GetTilesInVisionRange(_targetTile, pair.Item1.minDistance, maxRange, pair.Item1.FiresOverWalls, _isThisTurn, true);
 
 			foreach (Tile candidate in candidates)
 			{
@@ -1522,7 +1550,7 @@ public class EntityAIPlugin : EntityPlugin
 		if (_action.Data.GetMainActionType() != EntityActionData.MainActionType.Attack)
 		{
 			_targets = GetEnemiesOn(GridManager.Instance.GetTilesInVisionRange(_from, _action.Data.minDistance
-				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), false, true, true), _from, stickyTarget, _action.Data.NeedsDetectedTarget);
+				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), _action.Data.FiresOverWalls, true, true), _from, stickyTarget, _action.Data.NeedsDetectedTarget, _action);
 			return _targets.Count > 0;
 		}
 
@@ -1534,7 +1562,7 @@ public class EntityAIPlugin : EntityPlugin
 		{
 			int orientation = (m_linkedEntity.Displacement.CurrentOrientation + i) % 6;
 			List<Tile> cone = m_linkedEntity.Equipment.GetTilesInWeaponRange(_action, true, _from, orientation, true);
-			List<Entity> targetsInCone = GetEnemiesOn(cone, _from, stickyTarget, _action.Data.NeedsDetectedTarget);
+			List<Entity> targetsInCone = GetEnemiesOn(cone, _from, stickyTarget, _action.Data.NeedsDetectedTarget, _action);
 			Tile structureInCone = GetEnemyStructureOn(cone, _from, stickyStructure);
 			if (targetsInCone.Count == 0 && structureInCone == null)
 				continue;
@@ -1621,7 +1649,7 @@ public class EntityAIPlugin : EntityPlugin
 		if (_action.Data.GetMainActionType() != EntityActionData.MainActionType.Attack)
 		{
 			yield return (GridManager.Instance.GetTilesInVisionRange(_from, _action.Data.minDistance
-				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), false, true, true), currentOrientation);
+				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), _action.Data.FiresOverWalls, true, true), currentOrientation);
 			yield break;
 		}
 
@@ -1691,13 +1719,13 @@ public class EntityAIPlugin : EntityPlugin
 			|| (_tile.GetItem(true) is Item item && item.IsTargetableBy(m_linkedEntity.OwnerID, true));
 	}
 
-	private List<Entity> GetEnemiesOn ( IEnumerable<Tile> _tiles, Tile _from, Entity _stickyTarget, bool _needsDetection )
+	private List<Entity> GetEnemiesOn ( IEnumerable<Tile> _tiles, Tile _from, Entity _stickyTarget, bool _needsDetection, AEntityAction _blastAction = null )
 	{
 		HashSet<Tile> tiles = _tiles as HashSet<Tile> ?? new HashSet<Tile>(_tiles);
 		List<Entity> enemies = new();
 		foreach (Entity entity in GetLivingEnemies())
 		{
-			if (TryGetAimTileOf(entity, _needsDetection, out Tile aimTile) && tiles.Contains(aimTile))
+			if (TryGetAimTileOf(entity, _needsDetection, out Tile aimTile) && tiles.Contains(aimTile) && !WouldHitAlly(_blastAction, _from, aimTile))
 				enemies.Add(entity);
 		}
 
@@ -1709,8 +1737,7 @@ public class EntityAIPlugin : EntityPlugin
 	public Entity GetStickyTarget ()
 	{
 		Entity committedTarget = GetCommittedTarget();
-		Entity stickyTarget = committedTarget != null ? committedTarget
-			: m_lastEntitiesTargeted.Count > 0 ? m_lastEntitiesTargeted[0] : null;
+		Entity stickyTarget = committedTarget != null ? committedTarget : LastTargetedEntity;
 
 		return stickyTarget != null && stickyTarget.IsImmortal ? null : stickyTarget;
 	}
@@ -1737,8 +1764,6 @@ public class EntityAIPlugin : EntityPlugin
 
 	private void FillActionTargets ( AEntityAction _action, List<Entity> _targets, Tile _structure, Tile _from, int _slotCount, out int[] _targetTileIDs, out int[] _targetedEntityIDs )
 	{
-		bool shouldAddTileInDirectionToTarget = _action.Data.aoeType != EntityActionData.AOEType.Noone
-			&& _action.Data.aoECenterType == EntityActionData.AOECenterType.Self;
 		int maxTargets = _action.Data.GetMaxTargetAmount(_action, m_linkedEntity, null);
 		int maxAmount = (_slotCount > 0 ? Mathf.Min(_slotCount, maxTargets) : maxTargets) * _action.actualDuration;
 
@@ -1748,11 +1773,29 @@ public class EntityAIPlugin : EntityPlugin
 		{
 			Entity target = _structure == null ? _targets[i % _targets.Count] : null;
 			Tile targetTile = target != null ? GetAimTileOf(target) : _structure;
-			_targetTileIDs[i] = shouldAddTileInDirectionToTarget
-				? _from.GetNeighbor((HexDirection)GridManager.Instance.GetClosestOrientation(_from, targetTile)).coordinates.ID
-				: targetTile.coordinates.ID;
+			_targetTileIDs[i] = GetAoETargetTile(_action, _from, targetTile).coordinates.ID;
 			_targetedEntityIDs[i] = target != null ? target.ID : -1;
 		}
+	}
+
+	private static Tile GetAoETargetTile ( AEntityAction _action, Tile _from, Tile _aimTile )
+	{
+		return _action.Data.aoeType != EntityActionData.AOEType.Noone && _action.Data.aoECenterType == EntityActionData.AOECenterType.Self
+			? _from.GetNeighbor((HexDirection)GridManager.Instance.GetClosestOrientation(_from, _aimTile))
+			: _aimTile;
+	}
+
+	private bool WouldHitAlly ( AEntityAction _action, Tile _from, Tile _aimTile )
+	{
+		if (_action == null || _action.Data.aoeType == EntityActionData.AOEType.Noone || _from == null || _aimTile == null)
+			return false;
+
+		Tile aoeTarget = GetAoETargetTile(_action, _from, _aimTile);
+		if (aoeTarget == null)
+			return false;
+
+		int orientation = aoeTarget == _from ? m_linkedEntity.Displacement.CurrentOrientation : GridManager.Instance.GetClosestOrientation(_from, aoeTarget);
+		return AISpecialEvaluator.CatchesAlly(m_linkedEntity, m_linkedEntity.Equipment.GetTilesInAoERangeFrom(_action, _from, aoeTarget, orientation));
 	}
 
 	private static int GetRangeBetween ( Tile _from, Tile _to )

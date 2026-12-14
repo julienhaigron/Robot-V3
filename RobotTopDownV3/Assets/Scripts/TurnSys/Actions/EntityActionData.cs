@@ -219,6 +219,7 @@ public class EntityActionData : AParsableScriptableObject
 	}
 	[Parsing("Trajectory Type")]
 	public TrajectoryType trajectoryType = TrajectoryType.Direct;
+	public bool FiresOverWalls => trajectoryType == TrajectoryType.Mortar || trajectoryType == TrajectoryType.Grenade;
 	[ShowIf("@targetType != TargetType.Self"), Parsing("Min Distance")]
 	public int minDistance;
 	[ShowIf("@targetType != TargetType.Self"), Parsing("Max Distance")]

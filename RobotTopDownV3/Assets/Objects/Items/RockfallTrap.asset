@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27afd349f28dfb64f91d21fc75bc9316, type: 3}
+  m_Name: RockfallTrap
+  m_EditorClassIdentifier: RTD::MineItemData
+  itemPrefab: {fileID: 6520863086066432982, guid: f98df88e922d1d84d9f0a8b9fbe0ed00, type: 3}
+  canWalkThrough: 1
+  isTargetable: 0
+  maxHealth: 10
+  range: 1
+  damage: 10
+  givenStatus: {fileID: 11400000, guid: 089f5b6503687a44ca2eb812dcd04d46, type: 2}
+  givenStatusDuration: 1
+  explosionVFXPool: {fileID: 11400000, guid: 9bb9dc68157929806597e756d3c1574c, type: 2}

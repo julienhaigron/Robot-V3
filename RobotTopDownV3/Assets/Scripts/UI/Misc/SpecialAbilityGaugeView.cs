@@ -71,7 +71,7 @@ public class SpecialAbilityGaugeView : MonoBehaviour, IPointerEnterHandler, IPoi
 		m_valueTMP.color = tone;
 		m_valueTMP.text = remaining > 0
 			? string.Format(LocalizationManager.Instance.Get(remaining > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick), remaining)
-			: m_ability.Charges + " / " + m_ability.data.abilityChargeMax;
+			: m_ability.Charges + " / " + m_ability.chargeMax;
 	}
 
 	public void OnPointerEnter ( PointerEventData _eventData )

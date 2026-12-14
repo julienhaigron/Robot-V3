@@ -400,7 +400,7 @@ public class SpecialAction : AEntityAction
 		if (m_tilesInRangeCache == null || m_tilesInRangeCacheFrame != Time.frameCount || m_tilesInRangeCacheOrigin != _originID
 			|| m_tilesInRangeCacheMin != _minDist || m_tilesInRangeCacheMax != _maxDist)
 		{
-			m_tilesInRangeCache = new HashSet<Tile>(GridManager.Instance.GetTilesInVisionRange(GridManager.Instance.Tiles[_originID], _minDist, _maxDist, false, true, true));
+			m_tilesInRangeCache = new HashSet<Tile>(GridManager.Instance.GetTilesInVisionRange(GridManager.Instance.Tiles[_originID], _minDist, _maxDist, Data.FiresOverWalls, true, true));
 			m_tilesInRangeCacheFrame = Time.frameCount;
 			m_tilesInRangeCacheOrigin = _originID;
 			m_tilesInRangeCacheMin = _minDist;

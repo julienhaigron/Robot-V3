@@ -135,14 +135,15 @@ public class BulletWeapon : Weapon
 			damage = _attackInfo.damage
 		};
 
-		ProjectileData.TargetType targetType = !_attackInfo.isAttackSuccessfull && _attackInfo.hittedTileID != -1
+		Tile coverTile = !_attackInfo.isAttackSuccessfull && _attackInfo.hittedTileID != -1 ? GridManager.Instance.Tiles[_attackInfo.hittedTileID] : null;
+		ProjectileData.TargetType targetType = coverTile != null && coverTile.Wall != null
 			? ProjectileData.TargetType.Wall
-			: _attackAction.Data.targetType == EntityActionData.TargetType.Tile || _target.targetEntity == null
+			: coverTile != null || _attackAction.Data.targetType == EntityActionData.TargetType.Tile || _target.targetEntity == null
 			? ProjectileData.TargetType.Tile : ProjectileData.TargetType.Entity;
-		bulletData.SetTarget(targetType, targetType == ProjectileData.TargetType.Tile ? _target.targetTile : null
+		bulletData.SetTarget(targetType, targetType == ProjectileData.TargetType.Tile ? (coverTile != null ? coverTile : _target.targetTile) : null
 			, targetType == ProjectileData.TargetType.Entity ? _target.targetEntity : null
-			, targetType == ProjectileData.TargetType.Wall ? GridManager.Instance.Tiles[_attackInfo.hittedTileID].Wall : null);
-		Tile curveTile = GetFlightCurveTile(_attackInfo, targetType);
+			, targetType == ProjectileData.TargetType.Wall ? coverTile.Wall : null);
+		Tile curveTile = GetFlightCurveTile(_attackInfo, coverTile);
 
 		for (int i = 0; i < hitAmount; i++)
 		{
@@ -165,14 +166,13 @@ public class BulletWeapon : Weapon
 		}
 	}
 
-	private Tile GetFlightCurveTile ( AttackAction.SingleAttackInfo _attackInfo, ProjectileData.TargetType _targetType )
+	private Tile GetFlightCurveTile ( AttackAction.SingleAttackInfo _attackInfo, Tile _coverTile )
 	{
 		Tile curveTile = _attackInfo.CurveTile;
-		if (curveTile == null || _targetType != ProjectileData.TargetType.Wall)
+		if (curveTile == null || _coverTile == null)
 			return curveTile;
 
-		Tile hitTile = GridManager.Instance.Tiles[_attackInfo.hittedTileID];
-		return GridManager.Instance.GetLineOfSightPath(m_user.Displacement.Coordinates.GetTile(), curveTile).Contains(hitTile) ? null : curveTile;
+		return GridManager.Instance.GetLineOfSightPath(m_user.Displacement.Coordinates.GetTile(), curveTile).Contains(_coverTile) ? null : curveTile;
 	}
 
 	#endregion

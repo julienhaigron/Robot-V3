@@ -18,7 +18,7 @@ public readonly struct DamageModifiers
 			: Bonus(_user, StatType.FlankDamageBonus, _action) - Resistance(_target, StatType.FlankResistance);
 
 		general = Combine(Bonus(_user, StatType.GeneralDamageBonus, _action), Mathf.Min(resistance, config.maxDamageResistance));
-		flank = _side.HasValue ? Combine(config.entityFlankRatio[_side.Value] + flankStats, 0f) : 0f;
+		flank = _side.HasValue ? Mathf.Max(config.entityFlankRatio[_side.Value] + flankStats, 0f) : 0f;
 		final = Combine(Bonus(_user, StatType.FinalDamageBonus, _action), 0f);
 	}
 

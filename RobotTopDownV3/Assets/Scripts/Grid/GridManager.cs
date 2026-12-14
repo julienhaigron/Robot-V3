@@ -1147,7 +1147,8 @@ public class GridManager : Singleton<GridManager>
 
 		foreach (Tile tile in GetShotPath(_from, _to, _curveTile))
 		{
-			if (tile.Wall == null || tile.Wall.RegisteredHealth <= 0 || !GameConfig.current.game.coverBonusPerGroundType.TryGetValue(tile.GroundType, out float coverValue) || coverValue <= _coverBonus)
+			float coverValue = GetCoverValueOf(tile);
+			if (coverValue <= _coverBonus)
 				continue;
 
 			_cover = tile;
@@ -1155,6 +1156,23 @@ public class GridManager : Singleton<GridManager>
 		}
 
 		return _cover != null;
+	}
+
+	private static float GetCoverValueOf ( Tile _tile )
+	{
+		float coverValue = 0f;
+		if (_tile.Wall != null && _tile.Wall.RegisteredHealth > 0 && GameConfig.current.game.coverBonusPerGroundType.TryGetValue(_tile.GroundType, out float wallCover))
+			coverValue = wallCover;
+
+		if (_tile.GetItem(true)?.Data is CoverItemData coverItem)
+			coverValue = Mathf.Max(coverValue, coverItem.coverBonus);
+
+		return coverValue;
+	}
+
+	public static string GetLocalizedCoverName ( Tile _coverTile )
+	{
+		return _coverTile.GetItem(true)?.Data is CoverItemData coverItem ? coverItem.GetLocalizedName() : _coverTile.GroundType.GetLocalizedCoverName();
 	}
 
 	public Tile.TileDirectionType GetHitTileSide ( Entity _from, Entity _to, Tile _defenderTile, Tile _shotOrigin = null )
@@ -1251,6 +1269,15 @@ public class GridManager : Singleton<GridManager>
 		return null;
 	}
 
+	private static bool IsAlliedMineFor ( Tile _tile, Tile _to, Entity _movingEntity )
+	{
+		if (_movingEntity == null || _tile == _to || !_movingEntity.IsBotControlled)
+			return false;
+
+		Item item = _tile.GetItem(true);
+		return item != null && item.Data is MineItemData && item.Invocator != null && item.Invocator.IsAlliedTo(_movingEntity.OwnerID);
+	}
+
 	private bool IsBlockedByEntity ( Tile _tile, Tile _to, bool _isThisTurn, Entity _movingEntity, bool _canTraverseAllies, bool _canEndOnOccupiedTile )
 	{
 		if (_to == null || (_canEndOnOccupiedTile && _tile.coordinates.ID == _to.coordinates.ID))
@@ -1312,7 +1339,8 @@ public class GridManager : Singleton<GridManager>
 				}
 
 				//obstacle
-				if (!_ignoreObstacles && (IsObstacleFor(neighbor, _to, _isThisTurn, _movingEntity) || IsBlockedByEntity(neighbor, _to, _isThisTurn, _movingEntity, _canTraverseAllies, _canEndOnOccupiedTile)))
+				if (!_ignoreObstacles && (IsObstacleFor(neighbor, _to, _isThisTurn, _movingEntity) || IsBlockedByEntity(neighbor, _to, _isThisTurn, _movingEntity, _canTraverseAllies, _canEndOnOccupiedTile)
+					|| IsAlliedMineFor(neighbor, _to, _movingEntity)))
 				{
 					continue;
 				}

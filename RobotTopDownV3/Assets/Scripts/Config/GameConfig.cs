@@ -81,6 +81,7 @@ public partial class GameConfig : ScriptableObject
 		public int pushCollisionDamage = 2;
 		[Range(0f, 1f)] public float maxDamageResistance = .6f;
 		[Range(0f, 1f)] public float maxDamageReflection = .6f;
+		[Range(0f, 1f)] public float maxStatusDurationReduction = .5f;
 
 		[Title("Hub")]
 		public string hubSceneName;

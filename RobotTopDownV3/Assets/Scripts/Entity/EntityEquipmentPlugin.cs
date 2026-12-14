@@ -8,6 +8,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 	public static System.Action<Entity> onAnyEntityDeath;
 	public System.Action<int> onDeath;
 	public System.Action<TakeDamageCallback> onHealthChangeDamage;
+	public System.Action<int> onHeal;
 
 	private Dictionary<string, Weapon> m_weapons = new();
 	public Dictionary<string, Weapon> Weapons => m_weapons;
@@ -20,6 +21,8 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 	private int m_currentHealth;
 	public int CurrentHealth => m_currentHealth;
+	private int m_healedThisMatch;
+	public float LastingHealthRatio => Mathf.Max(0, m_currentHealth - m_healedThisMatch) / (float)Mathf.Max(1, m_maxHealth);
 	private int m_ablativeArmor;
 
 	private int m_maxHealth;
@@ -27,6 +30,18 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 	private bool m_isDead = false;
 	public bool IsDead => m_isDead;
+
+	public int Heal ( int _amount )
+	{
+		int healed = m_isDead ? 0 : Mathf.Min(_amount, m_maxHealth - m_currentHealth);
+		if (healed <= 0)
+			return 0;
+
+		m_currentHealth += healed;
+		m_healedThisMatch += healed;
+		onHeal?.Invoke(healed);
+		return healed;
+	}
 
 	public void RaiseMaxHealth ( float _ratio )
 	{
@@ -71,6 +86,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 		m_maxHealth = m_linkedEntity.Data.GetMaxHealth();
 		m_currentHealth = _entityData.currentHp <= 0 ? m_maxHealth : Mathf.Min(_entityData.currentHp, m_maxHealth);
+		m_healedThisMatch = 0;
 		RefillAblativeArmor();
 		m_isDead = false;
 
@@ -136,6 +152,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		List<Tile> tilesInRange = new();
 		int maxDistance = _action.Data.GetMaxRange(_action, m_linkedEntity, null);
 		int minDistance = _action.Data.minDistance;
+		bool overWalls = _action.Data.FiresOverWalls;
 
 		if (_ignoreVisibility && CanCurveShot(_action))
 		{
@@ -155,20 +172,20 @@ public class EntityEquipmentPlugin : EntityPlugin
 			case EntityActionData.AOEType.ThinArc:
 			case EntityActionData.AOEType.Chain:
 			case EntityActionData.AOEType.Ray:
-				tilesInRange.AddRange(GridManager.Instance.GetTilesInVisionCone(_from, minDistance, maxDistance, _orientation, false, _isThisTurn, _ignoreVisibility));
+				tilesInRange.AddRange(GridManager.Instance.GetTilesInVisionCone(_from, minDistance, maxDistance, _orientation, overWalls, _isThisTurn, _ignoreVisibility));
 				break;
 			case EntityActionData.AOEType.LargeCone:
 			case EntityActionData.AOEType.ThinCone:
 				if (_action.Data.aoECenterType == EntityActionData.AOECenterType.Self)
 					tilesInRange.AddRange(GridManager.Instance.GetTilesInCone(_from, minDistance, maxDistance, _orientation, _action.Data.aoeType, _isThisTurn));
 				else
-					tilesInRange.AddRange(GridManager.Instance.GetTilesInVisionCone(_from, minDistance, maxDistance, _orientation, false, _isThisTurn, _ignoreVisibility));
+					tilesInRange.AddRange(GridManager.Instance.GetTilesInVisionCone(_from, minDistance, maxDistance, _orientation, overWalls, _isThisTurn, _ignoreVisibility));
 				break;
 			case EntityActionData.AOEType.Circle:
 				if (_action.Data.aoECenterType == EntityActionData.AOECenterType.Self)
-					tilesInRange.AddRange(GridManager.Instance.GetTilesInVisionRange(_from, minDistance, maxDistance, false, _isThisTurn, _ignoreVisibility));
+					tilesInRange.AddRange(GridManager.Instance.GetTilesInVisionRange(_from, minDistance, maxDistance, overWalls, _isThisTurn, _ignoreVisibility));
 				else
-					tilesInRange.AddRange(GridManager.Instance.GetTilesInVisionCone(_from, minDistance, maxDistance, _orientation, false, _isThisTurn, _ignoreVisibility));
+					tilesInRange.AddRange(GridManager.Instance.GetTilesInVisionCone(_from, minDistance, maxDistance, _orientation, overWalls, _isThisTurn, _ignoreVisibility));
 				break;
 		}
 
@@ -247,7 +264,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		if (_action.Data.GetMainActionType() != EntityActionData.MainActionType.Attack)
 		{
 			foreach (Tile tile in GridManager.Instance.GetTilesInVisionRange(_from, _action.Data.minDistance
-				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), false, _isThisTurn, _ignoreVisibility))
+				, _action.Data.GetMaxRange(_action, m_linkedEntity, null), _action.Data.FiresOverWalls, _isThisTurn, _ignoreVisibility))
 				tilesInReach.Add(tile);
 
 			return tilesInReach;
@@ -264,17 +281,21 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 	public List<Tile> GetTilesInAoERange ( AEntityAction _action, Tile _targetTile, bool _isThisTurn = false, bool _usePlannedPose = false, System.Func<Tile, Entity> _entityOnTile = null )
 	{
-		bool isCenteredOnCaster = _action.Data.aoECenterType == EntityActionData.AOECenterType.Self;
-		int maxDistance = isCenteredOnCaster ? _action.Data.GetMaxRange(_action, m_linkedEntity, null) : _action.Data.GetAoEMaxRange(_action, m_linkedEntity, null);
-		int minDistance = isCenteredOnCaster ? _action.Data.minDistance : _action.Data.aoeMinEffectRange;
 		Tile casterTile = _usePlannedPose ? GridManager.Instance.Tiles[_action.supposedPositionAtActionStartID]
 			: _action.PerformingEntity.Displacement.Coordinates.GetTile();
-		Tile from = !isCenteredOnCaster ? _targetTile : casterTile;
 		int orientation = _usePlannedPose && _targetTile != null && casterTile != null && _targetTile != casterTile
 			? GridManager.Instance.GetClosestOrientation(casterTile, _targetTile)
 			: m_linkedEntity.Displacement.CurrentOrientation;
-		int extraValue = _action.Data.maxChainedTarget;
-		return GridManager.Instance.GetTilesInAoERange(_action.Data.aoeType, m_linkedEntity, from, _targetTile, minDistance, maxDistance, extraValue, _isThisTurn, orientation, _entityOnTile);
+		return GetTilesInAoERangeFrom(_action, casterTile, _targetTile, orientation, _isThisTurn, _entityOnTile);
+	}
+
+	public List<Tile> GetTilesInAoERangeFrom ( AEntityAction _action, Tile _casterTile, Tile _targetTile, int _orientation, bool _isThisTurn = false, System.Func<Tile, Entity> _entityOnTile = null )
+	{
+		bool isCenteredOnCaster = _action.Data.aoECenterType == EntityActionData.AOECenterType.Self;
+		int maxDistance = isCenteredOnCaster ? _action.Data.GetMaxRange(_action, m_linkedEntity, null) : _action.Data.GetAoEMaxRange(_action, m_linkedEntity, null);
+		int minDistance = isCenteredOnCaster ? _action.Data.minDistance : _action.Data.aoeMinEffectRange;
+		Tile from = !isCenteredOnCaster ? _targetTile : _casterTile;
+		return GridManager.Instance.GetTilesInAoERange(_action.Data.aoeType, m_linkedEntity, from, _targetTile, minDistance, maxDistance, _action.Data.maxChainedTarget, _isThisTurn, _orientation, _entityOnTile);
 	}
 
 	public bool AttackRoll ( AttackAction _attackAction, AttackAction.SingleAttackInfo _singleAttackInfo, Entity _targetEntity, LogCard _entry, out Tile _coverTile, Tile _forcedBend = null )
@@ -282,10 +303,12 @@ public class EntityEquipmentPlugin : EntityPlugin
 		Tile strikeTile = _singleAttackInfo.StrikeTile;
 		Tile targetTile = _attackAction.GetExchangeTileOf(_targetEntity);
 		Tile curveTile = _forcedBend;
+		bool overWalls = _attackAction.Data.FiresOverWalls;
+		_coverTile = null;
 
-		bool isBlocked = _forcedBend != null
+		bool isBlocked = !overWalls && (_forcedBend != null
 			? GridManager.Instance.IsThereBlockingWallBetween(_forcedBend, targetTile, true, out _coverTile)
-			: GridManager.Instance.IsThereBlockingWallBetween(strikeTile, targetTile, true, out _coverTile) && !TryCurveShot(_attackAction, strikeTile, targetTile, out curveTile);
+			: GridManager.Instance.IsThereBlockingWallBetween(strikeTile, targetTile, true, out _coverTile) && !TryCurveShot(_attackAction, strikeTile, targetTile, out curveTile));
 		if (isBlocked)
 		{
 			_entry.steps.Add(LogCard.Note(LocalizationKey.log_card_wall, _targetEntity.Data.name));
@@ -294,8 +317,9 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 		_singleAttackInfo.curveTileID = curveTile == null ? -1 : curveTile.coordinates.ID;
 
-		bool isThereCoverBetween = GridManager.Instance.IsThereCoverBeween(strikeTile, targetTile, out _coverTile, out float coverRatio, curveTile);
-		string coverName = isThereCoverBetween ? _coverTile.GroundType.GetLocalizedCoverName() : null;
+		float coverRatio = 0f;
+		bool isThereCoverBetween = !overWalls && GridManager.Instance.IsThereCoverBeween(strikeTile, targetTile, out _coverTile, out coverRatio, curveTile);
+		string coverName = isThereCoverBetween ? GridManager.GetLocalizedCoverName(_coverTile) : null;
 
 		GridManager.Instance.TryGetDetectionOf(m_linkedEntity.OwnerID, _targetEntity, out NeuronalMembraneEquipmentData.VisionTypes detectedWith);
 		float radarPenalty = detectedWith == NeuronalMembraneEquipmentData.VisionTypes.Radar ? GameConfig.current.game.radarShotPenalty : 0f;
@@ -461,7 +485,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 	{
 		_evasion = GetEvasionAgainst(_attackAction);
 		_cover = 0f;
-		if (_origin != null && _hitTile != null && _origin != _hitTile)
+		if (_origin != null && _hitTile != null && _origin != _hitTile && !_attackAction.Data.FiresOverWalls)
 			GridManager.Instance.IsThereCoverBeween(_origin, _hitTile, out _, out _cover);
 
 		return Mathf.Max(0f, 1f - GameConfig.current.game.aoeDefenseFactor * (_evasion + _cover));

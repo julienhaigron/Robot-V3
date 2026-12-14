@@ -280,8 +280,16 @@ public partial class GameDatas : ScriptableObject
 
 		public void MarkChallengerBeaten ( string _challengerId )
 		{
-			if (!string.IsNullOrEmpty(_challengerId) && !beatenChallengers.Contains(_challengerId))
-				beatenChallengers.Add(_challengerId);
+			if (string.IsNullOrEmpty(_challengerId) || beatenChallengers.Contains(_challengerId))
+				return;
+
+			beatenChallengers.Add(_challengerId);
+			ChallengerData challenger = ProceduralMatchGenerator.FindChallenger(_challengerId);
+			if (challenger == null)
+				return;
+
+			foreach (EntityEquipmentData signature in challenger.signatureComponents.Where(component => component != null))
+				UnlockBlueprint(signature.name);
 		}
 
 		//tutos

@@ -251,9 +251,18 @@ public enum LocalizationKey
     component_chip_pal_safe,
     component_chip_psy_prep,
     component_chip_psy_travel,
+    component_chip_pal_bulwark,
+    component_chip_pal_steadfast,
+    component_chip_pal_siege,
+    component_chip_com_flanker,
+    component_chip_com_pyro,
+    component_chip_com_exploit,
+    component_chip_psy_dominion,
+    component_chip_psy_hunter,
     component_frame_com_assault,
     component_frame_com_goliath,
     component_frame_com_kamikaze,
+    component_frame_com_f0,
     component_frame_cummy,
     component_frame_dummy_base,
     component_frame_dummy_immortal,
@@ -291,6 +300,7 @@ public enum LocalizationKey
     component_occ_pal_thermic,
     component_occ_psy_optic,
     component_occ_psy_radar,
+    component_occ_psy_silence,
     component_occ_start_radar,
     component_occ_start_thermic,
     component_reactor_com_mel_en,
@@ -313,6 +323,12 @@ public enum LocalizationKey
     component_reactor_psy_sho_en,
     component_reactor_psy_sho_ult,
     component_reactor_start,
+    component_reactor_pal_sab_en,
+    component_reactor_pal_sab_ult,
+    component_reactor_com_ero_en,
+    component_reactor_com_ero_ult,
+    component_reactor_psy_int_en,
+    component_reactor_psy_int_ult,
     component_tool_com_mine_kit,
     component_tool_com_trap_kit,
     component_tool_pal_defense_amplifier,
@@ -627,6 +643,8 @@ public enum LocalizationKey
     item_markingtrap,
     item_amplificateurdefensif,
     item_cable,
+    item_barricade,
+    item_rockfalltrap,
     stat_block_accuracy,
     stat_block_evasion,
     stat_block_ranged,
@@ -945,14 +963,35 @@ public enum LocalizationKey
     component_weap_psy_dronegun,
     component_tool_com_booster,
     component_tool_pal_harpoon,
+    component_tool_com_repair_kit,
+    component_weap_pal_assault_shield,
+    component_weap_pal_grisou,
+    component_weap_pal_watch_rifle,
+    component_weap_psy_psychic_emitter,
+    component_tool_psy_orb_launcher,
+    component_tool_psy_veinsong,
+    component_tool_com_barricade,
+    component_tool_com_rockfall,
     effect_horde,
     effect_deathfireexplosion,
     effect_activateenergyshield,
+    effect_heal15,
+    effect_psyorb10,
     log_aoe_mitigation,
     action_lunge,
     action_glaive_dash,
     action_dash,
     action_harpoon,
+    action_field_repair,
+    action_shield_bash,
+    action_shield_charge,
+    action_psychic_wave,
+    action_psy_orb,
+    action_deploy_barricade,
+    action_firedamp_blast,
+    action_overwatch_shot,
+    action_set_rockfall,
+    action_veinsong,
     log_card_radar_target,
     log_card_not_detected,
     log_target_not_detected,
@@ -1223,9 +1262,18 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.component_chip_pal_safe: return "component/chip_pal_safe";
             case LocalizationKey.component_chip_psy_prep: return "component/chip_psy_prep";
             case LocalizationKey.component_chip_psy_travel: return "component/chip_psy_travel";
+            case LocalizationKey.component_chip_pal_bulwark: return "component/chip_pal_bulwark";
+            case LocalizationKey.component_chip_pal_steadfast: return "component/chip_pal_steadfast";
+            case LocalizationKey.component_chip_pal_siege: return "component/chip_pal_siege";
+            case LocalizationKey.component_chip_com_flanker: return "component/chip_com_flanker";
+            case LocalizationKey.component_chip_com_pyro: return "component/chip_com_pyro";
+            case LocalizationKey.component_chip_com_exploit: return "component/chip_com_exploit";
+            case LocalizationKey.component_chip_psy_dominion: return "component/chip_psy_dominion";
+            case LocalizationKey.component_chip_psy_hunter: return "component/chip_psy_hunter";
             case LocalizationKey.component_frame_com_assault: return "component/frame_com_assault";
             case LocalizationKey.component_frame_com_goliath: return "component/frame_com_goliath";
             case LocalizationKey.component_frame_com_kamikaze: return "component/frame_com_kamikaze";
+            case LocalizationKey.component_frame_com_f0: return "component/frame_com_f0";
             case LocalizationKey.component_frame_cummy: return "component/frame_cummy";
             case LocalizationKey.component_frame_dummy_base: return "component/frame_dummy_base";
             case LocalizationKey.component_frame_dummy_immortal: return "component/frame_dummy_immortal";
@@ -1263,6 +1311,7 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.component_occ_pal_thermic: return "component/occ_pal_thermic";
             case LocalizationKey.component_occ_psy_optic: return "component/occ_psy_optic";
             case LocalizationKey.component_occ_psy_radar: return "component/occ_psy_radar";
+            case LocalizationKey.component_occ_psy_silence: return "component/occ_psy_silence";
             case LocalizationKey.component_occ_start_radar: return "component/occ_start_radar";
             case LocalizationKey.component_occ_start_thermic: return "component/occ_start_thermic";
             case LocalizationKey.component_reactor_com_mel_en: return "component/reactor_com_mel_en";
@@ -1285,6 +1334,12 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.component_reactor_psy_sho_en: return "component/reactor_psy_sho_en";
             case LocalizationKey.component_reactor_psy_sho_ult: return "component/reactor_psy_sho_ult";
             case LocalizationKey.component_reactor_start: return "component/reactor_start";
+            case LocalizationKey.component_reactor_pal_sab_en: return "component/reactor_pal_sab_en";
+            case LocalizationKey.component_reactor_pal_sab_ult: return "component/reactor_pal_sab_ult";
+            case LocalizationKey.component_reactor_com_ero_en: return "component/reactor_com_ero_en";
+            case LocalizationKey.component_reactor_com_ero_ult: return "component/reactor_com_ero_ult";
+            case LocalizationKey.component_reactor_psy_int_en: return "component/reactor_psy_int_en";
+            case LocalizationKey.component_reactor_psy_int_ult: return "component/reactor_psy_int_ult";
             case LocalizationKey.component_tool_com_mine_kit: return "component/tool_com_mine_kit";
             case LocalizationKey.component_tool_com_trap_kit: return "component/tool_com_trap_kit";
             case LocalizationKey.component_tool_pal_defense_amplifier: return "component/tool_pal_defense_amplifier";
@@ -1599,6 +1654,8 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.item_markingtrap: return "item/markingtrap";
             case LocalizationKey.item_amplificateurdefensif: return "item/amplificateurdefensif";
             case LocalizationKey.item_cable: return "item/cable";
+            case LocalizationKey.item_barricade: return "item/barricade";
+            case LocalizationKey.item_rockfalltrap: return "item/rockfalltrap";
             case LocalizationKey.stat_block_accuracy: return "stat_block/accuracy";
             case LocalizationKey.stat_block_evasion: return "stat_block/evasion";
             case LocalizationKey.stat_block_ranged: return "stat_block/ranged";
@@ -1917,14 +1974,35 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.component_weap_psy_dronegun: return "component/weap_psy_dronegun";
             case LocalizationKey.component_tool_com_booster: return "component/tool_com_booster";
             case LocalizationKey.component_tool_pal_harpoon: return "component/tool_pal_harpoon";
+            case LocalizationKey.component_tool_com_repair_kit: return "component/tool_com_repair_kit";
+            case LocalizationKey.component_weap_pal_assault_shield: return "component/weap_pal_assault_shield";
+            case LocalizationKey.component_weap_pal_grisou: return "component/weap_pal_grisou";
+            case LocalizationKey.component_weap_pal_watch_rifle: return "component/weap_pal_watch_rifle";
+            case LocalizationKey.component_weap_psy_psychic_emitter: return "component/weap_psy_psychic_emitter";
+            case LocalizationKey.component_tool_psy_orb_launcher: return "component/tool_psy_orb_launcher";
+            case LocalizationKey.component_tool_psy_veinsong: return "component/tool_psy_veinsong";
+            case LocalizationKey.component_tool_com_barricade: return "component/tool_com_barricade";
+            case LocalizationKey.component_tool_com_rockfall: return "component/tool_com_rockfall";
             case LocalizationKey.effect_horde: return "effect/horde";
             case LocalizationKey.effect_deathfireexplosion: return "effect/deathfireexplosion";
             case LocalizationKey.effect_activateenergyshield: return "effect/activateenergyshield";
+            case LocalizationKey.effect_heal15: return "effect/heal15";
+            case LocalizationKey.effect_psyorb10: return "effect/psyorb10";
             case LocalizationKey.log_aoe_mitigation: return "log/aoe_mitigation";
             case LocalizationKey.action_lunge: return "action/lunge";
             case LocalizationKey.action_glaive_dash: return "action/glaive_dash";
             case LocalizationKey.action_dash: return "action/dash";
             case LocalizationKey.action_harpoon: return "action/harpoon";
+            case LocalizationKey.action_field_repair: return "action/field_repair";
+            case LocalizationKey.action_shield_bash: return "action/shield_bash";
+            case LocalizationKey.action_shield_charge: return "action/shield_charge";
+            case LocalizationKey.action_psychic_wave: return "action/psychic_wave";
+            case LocalizationKey.action_psy_orb: return "action/psy_orb";
+            case LocalizationKey.action_deploy_barricade: return "action/deploy_barricade";
+            case LocalizationKey.action_firedamp_blast: return "action/firedamp_blast";
+            case LocalizationKey.action_overwatch_shot: return "action/overwatch_shot";
+            case LocalizationKey.action_set_rockfall: return "action/set_rockfall";
+            case LocalizationKey.action_veinsong: return "action/veinsong";
             case LocalizationKey.log_card_radar_target: return "log_card/radar_target";
             case LocalizationKey.log_card_not_detected: return "log_card/not_detected";
             case LocalizationKey.log_target_not_detected: return "log/target_not_detected";

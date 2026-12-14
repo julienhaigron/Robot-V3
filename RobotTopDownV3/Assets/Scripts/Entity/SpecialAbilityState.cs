@@ -6,6 +6,8 @@ public sealed class SpecialAbilityState
 {
 	public readonly EntityActionData data;
 	public readonly string componentID;
+	public readonly int chargeMax;
+	public readonly int ratio;
 	public Action onChanged;
 
 	private int m_points;
@@ -13,17 +15,34 @@ public sealed class SpecialAbilityState
 	private int m_windowStart = int.MinValue;
 	private int m_windowEnd = int.MinValue;
 
-	public SpecialAbilityState ( EntityActionData _data, string _componentID )
+	public SpecialAbilityState ( EntityActionData _data, string _componentID, int _chargeMax, int _ratio )
 	{
 		data = _data;
 		componentID = _componentID;
+		chargeMax = Mathf.Max(1, _chargeMax);
+		ratio = Mathf.Max(1, _ratio);
+	}
+
+	public static int GetChargeMax ( EntityActionData _ability, ReactorEquipmentData _reactor )
+	{
+		return UsesReactorCharges(_ability, _reactor) ? _reactor.abilityCharges : _ability.abilityChargeMax;
+	}
+
+	public static int GetRatio ( EntityActionData _ability, ReactorEquipmentData _reactor )
+	{
+		return UsesReactorCharges(_ability, _reactor) ? _reactor.abilityRatio : _ability.abilityRatio;
+	}
+
+	private static bool UsesReactorCharges ( EntityActionData _ability, ReactorEquipmentData _reactor )
+	{
+		return _reactor != null && _reactor.HasAbilityCharges && _reactor.knownedActions != null && Array.IndexOf(_reactor.knownedActions, _ability.enumID) >= 0;
 	}
 
 	public int Points => m_points;
-	public int MaxPoints => data.abilityChargeMax * data.abilityRatio;
-	public int Charges => m_points / data.abilityRatio;
+	public int MaxPoints => chargeMax * ratio;
+	public int Charges => m_points / ratio;
 	public bool IsFull => m_points >= MaxPoints;
-	public int PointsTowardNextCharge => IsFull ? data.abilityRatio : m_points % data.abilityRatio;
+	public int PointsTowardNextCharge => IsFull ? ratio : m_points % ratio;
 
 	public int WindowLength => m_windowEnd - m_windowStart;
 
@@ -54,7 +73,7 @@ public sealed class SpecialAbilityState
 
 	public void Activate ( int _charges, int _absoluteTick )
 	{
-		m_points = Mathf.Max(0, m_points - _charges * data.abilityRatio);
+		m_points = Mathf.Max(0, m_points - _charges * ratio);
 		m_windowStart = _absoluteTick;
 		m_windowEnd = _absoluteTick + data.GetAbilityWindowLength(_charges);
 		onChanged?.Invoke();
@@ -87,6 +106,6 @@ public sealed class SpecialAbilityState
 			}
 		}
 
-		return points / data.abilityRatio;
+		return points / ratio;
 	}
 }

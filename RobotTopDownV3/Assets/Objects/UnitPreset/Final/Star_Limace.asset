@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0bd4350348c78f4e89080417667cc11, type: 3}
+  m_Name: Star_Limace
+  m_EditorClassIdentifier: RTD::UnitPreset
+  spreadsheetId: https://docs.google.com/spreadsheets/d/1VPTLW1OzGi5roeEoKv5m_Snyd7L1KLC6NpavAElOX9g/export?format=csv&gid=0
+  displayName: Limace
+  frame: {fileID: 11400000, guid: 1875262fac664524a96bcbae59993b18, type: 2}
+  reactor: {fileID: 11400000, guid: 3351e3d0cfe7d2a42bce99de02af3005, type: 2}
+  brain: {fileID: 11400000, guid: b2360bdeda8a14446b4491c06619e98b, type: 2}
+  neuronalMembrane: {fileID: 11400000, guid: 85ea8925d334eb248b76cf15bb5a746a, type: 2}
+  arms:
+  - {fileID: 11400000, guid: 71373a3ba9edef942b651bae6903954d, type: 2}
+  - {fileID: 11400000, guid: 255024d019cfb214aa46a880811beb8e, type: 2}
+  auxiliary:
+  - {fileID: 11400000, guid: 0c93d7333747ae447851bc8e94221059, type: 2}
+  - {fileID: 11400000, guid: 0c93d7333747ae447851bc8e94221059, type: 2}
+  - {fileID: 11400000, guid: 0c93d7333747ae447851bc8e94221059, type: 2}
+  - {fileID: 11400000, guid: 4284609624bc57e48a7c0ed3269d930c, type: 2}
+  chipsets:
+  - {fileID: 11400000, guid: 8788e2a380deee34da96a09c8765cb3a, type: 2}
+  - {fileID: 11400000, guid: b9c73a3d372bed04ab9c38f6d29772aa, type: 2}
+  icon: {fileID: 0}
+  isInvocation: 0
+  isTangible: 1
+  aiRole: 2
+  archetype: 1
+  m_totalEnergyCostRemaining: 0

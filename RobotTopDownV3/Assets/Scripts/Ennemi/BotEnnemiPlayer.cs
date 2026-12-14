@@ -453,13 +453,14 @@ public class BotEnnemiPlayer : MonoBehaviour
 			return;
 		}
 
-		if (pathToEscorted.Count < m_supportFollowDistance + 2)
+		int followDistance = _entity.AI.GetSupportFollowDistance(m_supportFollowDistance);
+		if (pathToEscorted.Count < followDistance + 2)
 		{
 			AddWaitActionsFrom(_entity, 0, Entity.EntityState.Patroling);
 			return;
 		}
 
-		int spentTokens = PlanPathAlong(_entity, pathToEscorted.GetRange(0, pathToEscorted.Count - m_supportFollowDistance)
+		int spentTokens = PlanPathAlong(_entity, pathToEscorted.GetRange(0, pathToEscorted.Count - followDistance)
 			, Entity.EntityState.Patroling, out bool _);
 		AddWaitActionsFrom(_entity, spentTokens, Entity.EntityState.Patroling);
 	}
@@ -626,7 +627,7 @@ public class BotEnnemiPlayer : MonoBehaviour
 		int walkedTiles = 0;
 		while (spentTokens < GameConfig.current.game.actionTokenPerRound)
 		{
-			EntityActionData movementActionData = _entity.AI.GetWalkingAction();
+			EntityActionData movementActionData = _entity.AI.GetWalkingAction(_path.Count - 1 - walkedTiles, GameConfig.current.game.actionTokenPerRound - spentTokens);
 			if (movementActionData == null)
 				return spentTokens;
 

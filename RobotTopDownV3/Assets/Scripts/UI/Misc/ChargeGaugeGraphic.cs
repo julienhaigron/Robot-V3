@@ -24,9 +24,9 @@ public class ChargeGaugeGraphic : MaskableGraphic
 	{
 		int remaining = _ability.GetRemainingActiveTicks(_absoluteTick);
 		m_isActive = remaining > 0;
-		m_segments = Mathf.Max(1, m_isActive ? _ability.WindowLength : _ability.data.abilityChargeMax);
+		m_segments = Mathf.Max(1, m_isActive ? _ability.WindowLength : _ability.chargeMax);
 		m_filled = m_isActive ? remaining : _ability.Charges;
-		m_partial = m_isActive || _ability.IsFull ? 0f : (float)_ability.PointsTowardNextCharge / _ability.data.abilityRatio;
+		m_partial = m_isActive || _ability.IsFull ? 0f : (float)_ability.PointsTowardNextCharge / _ability.ratio;
 		SetVerticesDirty();
 	}
 

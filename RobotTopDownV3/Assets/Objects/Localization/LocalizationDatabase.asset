@@ -1018,6 +1018,38 @@ MonoBehaviour:
     values:
     - Travel Chipset
     - Travel Chipset
+  - key: component/chip_pal_bulwark
+    values:
+    - Bulwark Chipset
+    - Chipset rempart
+  - key: component/chip_pal_steadfast
+    values:
+    - Steadfast Chipset
+    - "Chipset in\xE9branlable"
+  - key: component/chip_pal_siege
+    values:
+    - Siege Chipset
+    - "Chipset de si\xE8ge"
+  - key: component/chip_com_flanker
+    values:
+    - Flanker Chipset
+    - "Chipset d\xE9bordement"
+  - key: component/chip_com_pyro
+    values:
+    - Pyro Chipset
+    - Chipset pyromane
+  - key: component/chip_com_exploit
+    values:
+    - Exploit Chipset
+    - Chipset faille
+  - key: component/chip_psy_dominion
+    values:
+    - Dominion Chipset
+    - Chipset emprise
+  - key: component/chip_psy_hunter
+    values:
+    - Hunter Chipset
+    - Chipset traqueur
   - key: component/frame_com_assault
     values:
     - Assault
@@ -1030,6 +1062,10 @@ MonoBehaviour:
     values:
     - Kamikaze
     - Kamikaze
+  - key: component/frame_com_f0
+    values:
+    - Prototype F-0
+    - Prototype F-0
   - key: component/frame_cummy
     values:
     - Cummy Frame
@@ -1178,6 +1214,10 @@ MonoBehaviour:
     values:
     - Radar Occ
     - Radar Occ
+  - key: component/occ_psy_silence
+    values:
+    - Silence
+    - Silence
   - key: component/occ_start_radar
     values:
     - Radar Occ
@@ -1266,6 +1306,30 @@ MonoBehaviour:
     values:
     - Reactor_Start
     - Reactor_Start
+  - key: component/reactor_pal_sab_en
+    values:
+    - Sabotage Reactor (En)
+    - "R\xE9acteur de sabotage (En)"
+  - key: component/reactor_pal_sab_ult
+    values:
+    - Sabotage Reactor (Ult)
+    - "R\xE9acteur de sabotage (Ult)"
+  - key: component/reactor_com_ero_en
+    values:
+    - Erosion Reactor (En)
+    - "R\xE9acteur d'\xE9rosion (En)"
+  - key: component/reactor_com_ero_ult
+    values:
+    - Erosion Reactor (Ult)
+    - "R\xE9acteur d'\xE9rosion (Ult)"
+  - key: component/reactor_psy_int_en
+    values:
+    - Intangibility Reactor (En)
+    - "R\xE9acteur d'intangibilit\xE9 (En)"
+  - key: component/reactor_psy_int_ult
+    values:
+    - Intangibility Reactor (Ult)
+    - "R\xE9acteur d'intangibilit\xE9 (Ult)"
   - key: component/tool_com_mine_kit
     values:
     - Mine kit
@@ -1388,8 +1452,8 @@ MonoBehaviour:
     - CooldownCostReduction
   - key: effect/damageuponmarked
     values:
-    - DamageUpOnMarked
-    - DamageUpOnMarked
+    - +30% damage on marked targets
+    - "+30 % de d\xE9g\xE2ts sur cible marqu\xE9e"
   - key: effect/deathexplosion100
     values:
     - DeathExplosion100
@@ -1424,8 +1488,8 @@ MonoBehaviour:
     - MaxTargetUp
   - key: effect/preparationcostreduction
     values:
-    - PreparationCostReduction
-    - PreparationCostReduction
+    - Preparation -1 when stationary
+    - "Pr\xE9paration -1 \xE0 l'arr\xEAt"
   - key: effect/pull1
     values:
     - Pull1
@@ -1868,28 +1932,28 @@ MonoBehaviour:
     - 'Challenger : {0}'
   - key: challenger/controle
     values:
-    - Control
-    - "Contr\xF4le"
+    - The Vein Queen
+    - La Reine des Veines
   - key: challenger/sniper
     values:
-    - Sniper
-    - Sniper
+    - The Watcher
+    - Le Guetteur
   - key: challenger/slug
     values:
-    - Slug
-    - Slug
+    - The Slug
+    - La Limace
   - key: challenger/assassins
     values:
-    - Assassins
-    - Assassins
+    - The Silent Ones
+    - Les Silencieux
   - key: challenger/aoe
     values:
-    - AoE
-    - AoE
+    - Firedamp
+    - Grisou
   - key: challenger/pieges
     values:
-    - Traps
-    - "Pi\xE8ges"
+    - Rockfall
+    - "\xC9boulis"
   - key: action_desc/designation_hint
     values:
     - 'Click: queued on auto-target. Then click a ringed enemy to force it.'
@@ -2565,6 +2629,14 @@ MonoBehaviour:
     values:
     - Cable
     - "C\xE2ble"
+  - key: item/barricade
+    values:
+    - Barricade
+    - Barricade
+  - key: item/rockfalltrap
+    values:
+    - Rockfall trap
+    - "Pi\xE8ge \xE0 \xE9boulis"
   - key: stat_block/accuracy
     values:
     - Accuracy
@@ -3894,6 +3966,42 @@ MonoBehaviour:
     values:
     - Harpoon
     - Harpon
+  - key: component/tool_com_repair_kit
+    values:
+    - Repair kit
+    - "Kit de r\xE9paration"
+  - key: component/weap_pal_assault_shield
+    values:
+    - Assault shield
+    - Bouclier d'assaut
+  - key: component/weap_pal_grisou
+    values:
+    - Shotfirer
+    - Boutefeu
+  - key: component/weap_pal_watch_rifle
+    values:
+    - Watch rifle
+    - Fusil de guet
+  - key: component/weap_psy_psychic_emitter
+    values:
+    - Psychic emitter
+    - "\xC9metteur psionique"
+  - key: component/tool_psy_orb_launcher
+    values:
+    - Orb launcher
+    - Lance-orbes
+  - key: component/tool_psy_veinsong
+    values:
+    - Veinsong
+    - Chant des veines
+  - key: component/tool_com_barricade
+    values:
+    - Barricade kit
+    - Kit de barricade
+  - key: component/tool_com_rockfall
+    values:
+    - Rockfall charge
+    - "Charge d'\xE9boulis"
   - key: effect/horde
     values:
     - Horde
@@ -3906,6 +4014,14 @@ MonoBehaviour:
     values:
     - Energy shield
     - "Bouclier \xE9nerg\xE9tique"
+  - key: effect/heal15
+    values:
+    - Repair 15
+    - "R\xE9paration 15"
+  - key: effect/psyorb10
+    values:
+    - Psionic burst 10
+    - "\xC9clat psionique 10"
   - key: log/aoe_mitigation
     values:
     - '{0}: area damage -{1} (evasion {2}, cover {3})'
@@ -3926,6 +4042,46 @@ MonoBehaviour:
     values:
     - Harpoon
     - Harpon
+  - key: action/field_repair
+    values:
+    - Field repair
+    - "R\xE9paration de terrain"
+  - key: action/shield_bash
+    values:
+    - Shield bash
+    - Coup de bouclier
+  - key: action/shield_charge
+    values:
+    - Shield charge
+    - Charge au bouclier
+  - key: action/psychic_wave
+    values:
+    - Psychic wave
+    - Onde psychique
+  - key: action/psy_orb
+    values:
+    - Psionic orb
+    - Orbe psionique
+  - key: action/deploy_barricade
+    values:
+    - Deploy barricade
+    - "D\xE9ployer une barricade"
+  - key: action/firedamp_blast
+    values:
+    - Firedamp blast
+    - Coup de grisou
+  - key: action/overwatch_shot
+    values:
+    - Overwatch shot
+    - Tir de guet
+  - key: action/set_rockfall
+    values:
+    - Rockfall
+    - "\xC9boulement"
+  - key: action/veinsong
+    values:
+    - Veinsong
+    - Chant des veines
   - key: log_card/radar_target
     values:
     - Radar target

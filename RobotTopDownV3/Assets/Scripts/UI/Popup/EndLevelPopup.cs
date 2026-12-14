@@ -65,7 +65,7 @@ public class EndLevelPopup : AUIPopup
 			{
 				Entity entity = GameManager.Instance.PlayersEntityAnchor[GameManager.Instance.PlayerID].Entities[i];
 
-				float remainingHealthPercentage = (float)entity.Equipment.CurrentHealth / (float)entity.Equipment.MaxHealth;
+				float remainingHealthPercentage = entity.Equipment.LastingHealthRatio;
 				int destroiedComponentAmount = remainingHealthPercentage > .75f ? 0 : remainingHealthPercentage > .5f ? 1 : remainingHealthPercentage > .25f ? 2 : 3;
 
 				List<GameDatas.PlayerSave.Component> damagedComponent = new();

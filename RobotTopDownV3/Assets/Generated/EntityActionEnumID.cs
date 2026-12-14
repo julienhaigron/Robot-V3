@@ -88,5 +88,15 @@ public enum EntityActionEnumID
 	Glaive_Dash,
 	Dash,
 	Harpoon,
+	Field_Repair,
+	Shield_Bash,
+	Shield_Charge,
+	Psychic_Wave,
+	Psy_Orb,
+	Deploy_Barricade,
+	Firedamp_Blast,
+	Overwatch_Shot,
+	Set_Rockfall,
+	Veinsong,
 	//#END#ENTITYACTIONENUMID#//
 }

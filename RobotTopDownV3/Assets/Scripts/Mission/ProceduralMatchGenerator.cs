@@ -39,6 +39,7 @@ public class ChallengerData
 	public MissionData.MissionType type;
 	public MatchStrategy strategy;
 	public List<UnitPreset> team = new();
+	public List<EntityEquipmentData> signatureComponents = new();
 
 	public string NameKey => "challenger/" + id;
 }
@@ -306,8 +307,13 @@ public static class ProceduralMatchGenerator
 		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
 		return GameAssets.current.equipments.Values
 			.Where(data => data != null && data.canDropRandomly && data.requiresBlueprint && !save.IsBlueprintUnlocked(data.name) && !save.OwnsBlueprint(data.name)
-				&& data.IsMainComponent() == _isMain)
+				&& data.IsMainComponent() == _isMain && !IsChallengerSignature(data))
 			.ToList();
+	}
+
+	public static bool IsChallengerSignature ( EntityEquipmentData _data )
+	{
+		return _data != null && GameAssets.current.game.challengers.Any(challenger => challenger != null && challenger.signatureComponents.Contains(_data));
 	}
 
 	public static UnitPreset[] GetAllies ( MissionData.MissionType _type )
