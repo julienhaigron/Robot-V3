@@ -46,29 +46,19 @@ public class ChallengerData
 
 public static class ProceduralMatchGenerator
 {
-	public static List<GameDatas.ProceduralMatchData> Generate ( int _count, int _cycleCount )
-	{
-		PlaythroughPhase phase = GetPhase(_cycleCount);
-		List<GameDatas.ProceduralMatchData> matches = new();
-		for (int i = 0; i < _count; i++)
-		{
-			GameDatas.ProceduralMatchData match = Generate(phase);
-			if (match != null)
-				matches.Add(match);
-		}
-
-		return matches;
-	}
-
 	public static List<GameDatas.ProceduralMatchData> GenerateDay ( GameDatas.PlayerSave _save )
 	{
-		PlaythroughPhase phase = GetPhase(_save.cycleCount);
+		DivisionLadder ladder = _save.Ladder;
+		GameConfig.DivisionRules rules = DivisionLadder.GetRulesOrFirst(ladder.division);
+		float progress = ladder.IsStarted ? ladder.Progress : 0f;
+		int unitCount = Mathf.RoundToInt(Mathf.Lerp(rules.classicUnits.x, rules.classicUnits.y, progress));
+		int maxEnergy = Mathf.RoundToInt(Mathf.Lerp(rules.classicEnergy.x, rules.classicEnergy.y, progress));
 		DayEventState dayEvent = _save.dayEvent;
 		bool canPromiseEvent = !_save.IsTomorrowScripted;
 		List<GameDatas.ProceduralMatchData> matches = new();
 		for (int i = 0; i < dayEvent.DailyMatchCount; i++)
 		{
-			GameDatas.ProceduralMatchData match = Generate(phase, dayEvent);
+			GameDatas.ProceduralMatchData match = Generate(rules, unitCount, maxEnergy, dayEvent.faction, dayEvent.EnemyFactionShare, dayEvent);
 			if (match == null)
 				continue;
 
@@ -83,13 +73,18 @@ public static class ProceduralMatchGenerator
 		return matches;
 	}
 
-	public static GameDatas.ProceduralMatchData Generate ( PlaythroughPhase _phase, DayEventState _dayEvent = null )
+	public static GameDatas.ProceduralMatchData GenerateRivalMatch ( GameConfig.DivisionRules _rules, int _unitCount, int _maxEnergy, EntityEquipmentData.EntityFaction _faction )
 	{
-		List<GridData.MapSize> sizes = GetSquadRules(_phase)?.mapSizes;
+		return Generate(_rules, _unitCount, _maxEnergy, _faction, GameConfig.current.game.rivalFactionShare);
+	}
+
+	private static GameDatas.ProceduralMatchData Generate ( GameConfig.DivisionRules _rules, int _unitCount, int _maxEnergy, EntityEquipmentData.EntityFaction _favouredFaction, float _favouredShare, DayEventState _dayEvent = null )
+	{
+		List<GridData.MapSize> sizes = _rules.mapSizes;
 		List<MissionData.MissionType> types = GetTypesWithMaps(sizes);
 		if (types.Count == 0 && sizes != null && sizes.Count > 0)
 		{
-			Debug.LogWarning("No map fits the " + _phase + " phase sizes: any size is allowed for this match.");
+			Debug.LogWarning("No map fits the " + _rules.phase + " division sizes: any size is allowed for this match.");
 			sizes = null;
 			types = GetTypesWithMaps(sizes);
 		}
@@ -102,7 +97,7 @@ public static class ProceduralMatchGenerator
 		}
 
 		GameDatas.ProceduralMatchData match = new();
-		match.phase = _phase;
+		match.phase = _rules.phase;
 		match.type = types[UnityEngine.Random.Range(0, types.Count)];
 
 		List<GridData> maps = GetMaps(match.type, sizes);
@@ -110,36 +105,35 @@ public static class ProceduralMatchGenerator
 
 		Array strategies = Enum.GetValues(typeof(MatchStrategy));
 		match.strategy = (MatchStrategy)strategies.GetValue(UnityEngine.Random.Range(0, strategies.Length));
-		match.generatedEnemies = _dayEvent == null ? EnemyUnitGenerator.GenerateSquad(_phase) : EnemyUnitGenerator.GenerateSquad(_phase, _dayEvent.faction, _dayEvent.EnemyFactionShare);
+		match.enemyEnergyCap = _maxEnergy;
+		match.generatedEnemies = EnemyUnitGenerator.GenerateSquad(_unitCount, _maxEnergy, _favouredFaction, _favouredShare);
 		if (match.generatedEnemies.Count == 0)
 		{
-			Debug.LogWarning("No faction has a complete set of droppable components: the enemy squad falls back to the " + _phase + " presets.");
-			match.enemyPresetNames = GeneratePresetSquad(_phase, match.strategy).Select(preset => preset.name).ToList();
+			Debug.LogWarning("No faction has a complete set of droppable components: the enemy squad falls back to the " + _rules.phase + " presets.");
+			match.enemyPresetNames = GeneratePresetSquad(_rules.phase, match.strategy, _unitCount, _maxEnergy).Select(preset => preset.name).ToList();
 		}
 
-		MissionData.RewardSet rewardSet = MissionData.GenerateRewardSet(MissionData.RollRewardTemplate());
+		MissionData.RewardSet rewardSet = MissionData.GenerateRewardSet(MissionData.RollRewardTemplate(), _rules.creditPerPoint);
 		_dayEvent?.ApplyRewardModifiers(rewardSet);
-		match.rewardCredits = new List<ulong>(rewardSet.creditAmounts);
-		match.rewardComponentNames = rewardSet.components.Where(component => component != null).Select(component => component.name).ToList();
+		match.SetRewards(rewardSet);
 
 		return match;
 	}
 
-	public static List<UnitPreset> GeneratePresetSquad ( PlaythroughPhase _phase, MatchStrategy _strategy )
+	private static List<UnitPreset> GeneratePresetSquad ( PlaythroughPhase _phase, MatchStrategy _strategy, int _unitCount, int _maxEnergy )
 	{
 		List<UnitPreset> squad = new();
-		GameConfig.EnemySquadRules rules = GetSquadRules(_phase);
-		if (rules == null || !GameAssets.current.game.enemyPresetsPerPhase.TryGetValue(_phase, out UnitPresetList presetList))
+		if (!GameAssets.current.game.enemyPresetsPerPhase.TryGetValue(_phase, out UnitPresetList presetList))
 		{
-			Debug.LogError("Missing enemy squad rules or enemy presets for the " + _phase + " phase.");
+			Debug.LogError("Missing enemy presets for the " + _phase + " phase.");
 			return squad;
 		}
 
 		List<UnitPreset> pool = presetList.presets.Where(preset => preset != null).ToList();
 		Archetype[] preferredArchetypes = GetPreferredArchetypes(_strategy);
-		int remainingEnergy = rules.maxEnergy;
+		int remainingEnergy = _maxEnergy;
 
-		while (squad.Count < rules.maxUnitCount)
+		while (squad.Count < _unitCount)
 		{
 			List<UnitPreset> affordable = pool.Where(preset => preset.GetEnergyCost() <= remainingEnergy).ToList();
 			if (affordable.Count == 0)
@@ -158,25 +152,9 @@ public static class ProceduralMatchGenerator
 		return squad;
 	}
 
-	public static PlaythroughPhase GetPhase ( int _cycleCount )
+	public static List<GridData.MapSize> GetMapSizes ( PlaythroughPhase _phase )
 	{
-		PlaythroughPhase phase = PlaythroughPhase.Early;
-		int bestStartCycle = int.MinValue;
-		foreach (GameConfig.EnemySquadRules rules in GameConfig.current.game.enemySquadRules ?? Array.Empty<GameConfig.EnemySquadRules>())
-		{
-			if (rules.startCycle <= _cycleCount && rules.startCycle >= bestStartCycle)
-			{
-				phase = rules.phase;
-				bestStartCycle = rules.startCycle;
-			}
-		}
-
-		return phase;
-	}
-
-	public static GameConfig.EnemySquadRules GetSquadRules ( PlaythroughPhase _phase )
-	{
-		return GameConfig.current.game.enemySquadRules?.FirstOrDefault(rules => rules.phase == _phase);
+		return GameConfig.current.game.divisions?.FirstOrDefault(rules => rules.phase == _phase)?.mapSizes;
 	}
 
 	public static Archetype[] GetPreferredArchetypes ( MatchStrategy _strategy )
@@ -196,6 +174,11 @@ public static class ProceduralMatchGenerator
 	private static List<MissionData.MissionType> GetTypesWithMaps ( List<GridData.MapSize> _sizes )
 	{
 		return GameAssets.current.game.mapsPerMissionType.Select(pair => pair.Key).Where(type => GetMaps(type, _sizes).Count > 0).ToList();
+	}
+
+	public static string GetMapDisplayName ( string _mapName )
+	{
+		return string.IsNullOrEmpty(_mapName) ? "" : LocalizationManager.Instance.Get("map/" + _mapName.ToLowerInvariant(), _mapName.Replace('_', ' '));
 	}
 
 	public static GridData FindMap ( string _mapName )
@@ -236,34 +219,21 @@ public static class ProceduralMatchGenerator
 			: new List<GridData>();
 	}
 
-	public static ChallengerData RollChallenger ( int _cycleCount )
-	{
-		int interval = GameConfig.current.game.challengerTournamentInterval;
-		if (interval <= 0 || _cycleCount <= 0 || _cycleCount % interval != 0)
-			return null;
-
-		List<string> beatenChallengers = GameDatas.current.currentPlayerSave.beatenChallengers;
-		List<ChallengerData> pool = GameAssets.current.game.challengers
-			.Where(challenger => challenger != null && !string.IsNullOrEmpty(challenger.id) && !beatenChallengers.Contains(challenger.id)
-				&& challenger.team.Any(preset => preset != null) && GetMaps(challenger.type).Count > 0)
-			.ToList();
-
-		return pool.Count == 0 ? null : pool[UnityEngine.Random.Range(0, pool.Count)];
-	}
-
-	public static GameDatas.ProceduralMatchData GenerateChallengerMatch ( ChallengerData _challenger, int _cycleCount )
+	public static GameDatas.ProceduralMatchData GenerateChallengerMatch ( ChallengerData _challenger, GameConfig.DivisionRules _rules )
 	{
 		List<GridData> maps = GetMaps(_challenger.type);
-		if (maps.Count == 0)
+		if (maps.Count == 0 || !_challenger.team.Any(preset => preset != null))
 			return null;
 
 		GameDatas.ProceduralMatchData match = new();
-		match.phase = GetPhase(_cycleCount);
+		match.phase = _rules.phase;
 		match.type = _challenger.type;
 		match.strategy = _challenger.strategy;
 		match.mapName = maps[UnityEngine.Random.Range(0, maps.Count)].name;
 		match.challengerId = _challenger.id;
 		match.enemyPresetNames = _challenger.team.Where(preset => preset != null).Select(preset => preset.name).ToList();
+		match.enemyEnergyCap = _challenger.team.Where(preset => preset != null).Sum(preset => preset.GetEnergyCost());
+		match.SetRewards(MissionData.GenerateRewardSet(MissionData.RollRewardTemplate(), _rules.creditPerPoint));
 		return match;
 	}
 
@@ -279,7 +249,7 @@ public static class ProceduralMatchGenerator
 
 		MissionData.RewardTemplate template = MissionData.RollRewardTemplate();
 		for (int i = 0; i < template.creditCount; i++)
-			_credits.Add(MissionData.RollCreditAmount());
+			_credits.Add(MissionData.RollCreditAmount(MissionData.creditBaseAmount));
 
 		AddBlueprints(template.mainComponentCount, true, _credits, _blueprints);
 		AddBlueprints(template.secondaryComponentCount, false, _credits, _blueprints);
@@ -298,17 +268,35 @@ public static class ProceduralMatchGenerator
 
 			int creditCount = (_isMain ? MissionData.mainComponentPointValue : MissionData.secondaryComponentPointValue) / MissionData.creditPointValue;
 			for (int j = 0; j < creditCount; j++)
-				_credits.Add(MissionData.RollCreditAmount());
+				_credits.Add(MissionData.RollCreditAmount(MissionData.creditBaseAmount));
 		}
 	}
 
 	public static List<EntityEquipmentData> GetLockedBlueprints ( bool _isMain )
 	{
+		return GetLockedBlueprints().Where(data => data.IsMainComponent() == _isMain).ToList();
+	}
+
+	public static List<EntityEquipmentData> RollBlueprintOffers ( int _count, int _maxTier )
+	{
+		List<EntityEquipmentData> pool = GetLockedBlueprints().Where(data => data.blueprintTier <= _maxTier).ToList();
+		List<EntityEquipmentData> offers = new();
+		while (offers.Count < _count && pool.Count > 0)
+		{
+			int index = UnityEngine.Random.Range(0, pool.Count);
+			offers.Add(pool[index]);
+			pool.RemoveAt(index);
+		}
+
+		return offers;
+	}
+
+	private static IEnumerable<EntityEquipmentData> GetLockedBlueprints ()
+	{
 		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
 		return GameAssets.current.equipments.Values
 			.Where(data => data != null && data.canDropRandomly && data.requiresBlueprint && !save.IsBlueprintUnlocked(data.name) && !save.OwnsBlueprint(data.name)
-				&& data.IsMainComponent() == _isMain && !IsChallengerSignature(data))
-			.ToList();
+				&& !IsChallengerSignature(data));
 	}
 
 	public static bool IsChallengerSignature ( EntityEquipmentData _data )

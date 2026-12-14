@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 2
   icon: {fileID: 194265416, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Hunter Chipset
-  energyCost: 5
+  energyCost: 3
   knownedActions: 
   passiveEffects:
   - enumID: 4

@@ -415,12 +415,12 @@ public class Weapon : MonoBehaviour
 
 		Tile hitTile = _attackAction.GetExchangeTileOf(_entity);
 		Tile origin = _attackAction.Data.aoECenterType == EntityActionData.AOECenterType.Self ? _attackInfo.StrikeTile : _aoeCenter;
-		float factor = _entity.Equipment.GetAreaDamageFactor(_attackAction, origin, hitTile, out float evasion, out float cover);
+		float factor = _entity.Equipment.GetAreaDamageFactor(_attackAction, origin, hitTile, _attackInfo.areaRollSeed, out float evadeChance);
 		int damage = Mathf.RoundToInt(GetDamage(m_user, _entity, _attackAction, hitTile, out _, _attackInfo.ShotOrigin) * factor);
 
 		if (factor < 1f && _attackAction.Data.baseDamage > 0)
-			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_aoe_mitigation), _entity.Data.name
-				, (1f - factor).ToPercentText(), evasion.ToPercentText(), cover.ToPercentText()), LogConsole.LogEventType.Damage);
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_aoe_mitigation), _entity.Data.name, evadeChance.ToPercentText())
+				, LogConsole.LogEventType.Damage);
 
 		return damage;
 	}

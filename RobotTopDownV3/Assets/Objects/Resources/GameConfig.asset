@@ -36,6 +36,7 @@ MonoBehaviour:
     baseHitChance: 0.4
     hitChanceBounds: {x: 0, y: 1}
     aoeDefenseFactor: 1
+    aoeEvadedDamageRatio: 0.5
     entityFlankRatio:
       keys: 00000000010000000200000003000000
       values:
@@ -65,6 +66,8 @@ MonoBehaviour:
       - 0.33
     pushCollisionDamage: 2
     maxDamageResistance: 0.6
+    maxDamageReflection: 0.6
+    maxStatusDurationReduction: 0.5
     hubSceneName: HubScene
     startScreenSceneName: MainScene
     dailyMatchAmount: 4
@@ -72,22 +75,6 @@ MonoBehaviour:
     randomDayEventChance: 0.5
     matchNextDayEventChance: 0.2
     scriptedDayEvents: []
-    enemySquadRules:
-    - phase: 0
-      startCycle: 0
-      maxUnitCount: 4
-      maxEnergy: 500
-      mapSizes: 0000000001000000
-    - phase: 1
-      startCycle: 3
-      maxUnitCount: 6
-      maxEnergy: 900
-      mapSizes: 01000000
-    - phase: 2
-      startCycle: 6
-      maxUnitCount: 8
-      maxEnergy: 1300
-      mapSizes: 0100000002000000
     strategyArchetypes:
     - strategy: 0
       archetypes: 0000000002000000
@@ -99,7 +86,83 @@ MonoBehaviour:
       archetypes: 0600000002000000
     expensiveEnemyChance: 0.35
     expensiveEnemyEnergyRatio: 2
-    challengerTournamentInterval: 2
+    divisions:
+    - phase: 0
+      nameKey: division/galeries_hautes
+      numeral: I
+      challengerIds:
+      - aoe
+      - pieges
+      rivalCount: 5
+      rivalEnergy: {x: 300, y: 650}
+      rivalUnits: {x: 3, y: 5}
+      classicEnergy: {x: 300, y: 700}
+      classicUnits: {x: 3, y: 5}
+      creditPerPoint: 45
+      corpoCreditsPerWin: 30
+      promotionEvent: {fileID: 0}
+      mapSizes: 0000000001000000
+    - phase: 1
+      nameKey: division/veines
+      numeral: II
+      challengerIds:
+      - sniper
+      - assassins
+      rivalCount: 5
+      rivalEnergy: {x: 750, y: 950}
+      rivalUnits: {x: 5, y: 6}
+      classicEnergy: {x: 750, y: 1000}
+      classicUnits: {x: 5, y: 6}
+      creditPerPoint: 55
+      corpoCreditsPerWin: 40
+      promotionEvent: {fileID: 0}
+      mapSizes: 01000000
+    - phase: 2
+      nameKey: division/coeur
+      numeral: III
+      challengerIds:
+      - controle
+      - slug
+      rivalCount: 5
+      rivalEnergy: {x: 1000, y: 1250}
+      rivalUnits: {x: 6, y: 8}
+      classicEnergy: {x: 1000, y: 1300}
+      classicUnits: {x: 6, y: 8}
+      creditPerPoint: 70
+      corpoCreditsPerWin: 50
+      promotionEvent: {fileID: 0}
+      mapSizes: 0100000002000000
+    rankingFirstDay: 4
+    rivalNameKeys:
+    - stable/foreurs
+    - stable/basalte
+    - stable/lampistes
+    - stable/taupes
+    - stable/remblais
+    - stable/boiseurs
+    - stable/haveurs
+    - stable/galibots
+    - stable/schiste
+    - stable/porions
+    - stable/rouleurs
+    - stable/boutefeux
+    - stable/anthracite
+    - stable/accrocheurs
+    - stable/crible
+    - stable/terrils
+    - stable/chevalement
+    - stable/veine_noire
+    rivalFactionShare: 0.75
+    classicWinBlueprints:
+      offered: 2
+      picked: 1
+    rankingWinBlueprints:
+      offered: 3
+      picked: 2
+    challengerWinBlueprints:
+      offered: 5
+      picked: 4
+    repairPriceRatio: 0.25
   input:
     interactionRayCastLength: 100
     uiLayer:
@@ -202,4 +265,3 @@ MonoBehaviour:
   online:
     disconnectionWaitDuration: 60
     reconnectionAttemptInterval: 2
-

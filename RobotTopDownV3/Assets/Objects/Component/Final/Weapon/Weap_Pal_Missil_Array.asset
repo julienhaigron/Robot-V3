@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: -183017367, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Missil array
-  energyCost: 55
+  energyCost: 65
   knownedActions: 23000000
   passiveEffects: []
   creditCost: 50
@@ -24,6 +24,7 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  blueprintTier: 2
   prefab: {fileID: 3050370552699964755, guid: 36439995b7529d14ab4a03536fbc4267, type: 3}
   attackAnimationSuccessId: 
   attackAnimationFailureId: 

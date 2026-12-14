@@ -481,14 +481,28 @@ public class EntityEquipmentPlugin : EntityPlugin
 			: m_linkedEntity.Data.BrainData.meleeEvasion + m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.MeleeEvasion);
 	}
 
-	public float GetAreaDamageFactor ( AttackAction _attackAction, Tile _origin, Tile _hitTile, out float _evasion, out float _cover )
+	public float GetAreaDamageFactor ( AttackAction _attackAction, Tile _origin, Tile _hitTile, int _rollSeed, out float _evadeChance )
 	{
-		_evasion = GetEvasionAgainst(_attackAction);
-		_cover = 0f;
+		float cover = 0f;
 		if (_origin != null && _hitTile != null && _origin != _hitTile && !_attackAction.Data.FiresOverWalls)
-			GridManager.Instance.IsThereCoverBeween(_origin, _hitTile, out _, out _cover);
+			GridManager.Instance.IsThereCoverBeween(_origin, _hitTile, out _, out cover);
 
-		return Mathf.Max(0f, 1f - GameConfig.current.game.aoeDefenseFactor * (_evasion + _cover));
+		_evadeChance = Mathf.Clamp01(GameConfig.current.game.aoeDefenseFactor * (GetEvasionAgainst(_attackAction) + cover));
+		return GetAreaEvadeRoll(_rollSeed) < _evadeChance ? GameConfig.current.game.aoeEvadedDamageRatio : 1f;
+	}
+
+	private float GetAreaEvadeRoll ( int _rollSeed )
+	{
+		uint hash = MixHash(MixHash(2166136261u, _rollSeed), m_linkedEntity.ID);
+		hash ^= hash >> 15;
+		hash *= 0x2c1b3c6du;
+		hash ^= hash >> 12;
+		return (hash & 0xFFFFFFu) / 16777216f;
+	}
+
+	private static uint MixHash ( uint _hash, int _value )
+	{
+		return (_hash ^ (uint)_value) * 16777619u;
 	}
 
 	private float GetAimScore ( AttackAction _attackAction )

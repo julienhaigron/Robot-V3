@@ -51,10 +51,8 @@ public class EntityConfigPanel : AUIPanel
 
 	private EntityEquipmentData.EquipmentType? m_selectedFilterType;
 	private EntitySavedData m_entityData;
-	private bool m_doesComeFromMissionPanel;
-	public bool DoesComeFromMissionPanel => m_doesComeFromMissionPanel;
-	private bool m_doesComeFromTournamentPanel;
-	public bool DoesComeFromTournamentPanel => m_doesComeFromTournamentPanel;
+	private AMatchSetupPanel m_originPanel;
+	public AMatchSetupPanel OriginPanel => m_originPanel;
 	private bool IsEditLocked => !m_isNewUnit && GameDatas.current.currentPlayerSave.IsUnitLockedByTournament(m_entityData);
 	public bool IsNewUnit => m_isNewUnit;
 	public bool IsCurrentUnitValid => m_entityData != null && m_entityData.IsUnitValid();
@@ -276,7 +274,7 @@ public class EntityConfigPanel : AUIPanel
 	{
 		EntitySavedData newUnit = new();
 		newUnit.name = "New Unit";
-		Init(newUnit, false);
+		Init(newUnit);
 		m_isNewUnit = true;
 		RefreshUnitCreation();
 		onConfigChanged?.Invoke();
@@ -324,12 +322,11 @@ public class EntityConfigPanel : AUIPanel
 			_problems.Add(string.Format(LocalizationManager.Instance.Get(LocalizationKey.entity_config_damaged_component), EntityEquipmentData.GetLocalizedTypeName(_type)));
 	}
 
-	public void Init ( EntitySavedData _entity, bool _doesComeFromMissionPanel, bool _doesComeFromTournamentPanel = false )
+	public void Init ( EntitySavedData _entity, AMatchSetupPanel _originPanel = null )
 	{
 		m_isNewUnit = false;
 		m_entityData = _entity;
-		m_doesComeFromMissionPanel = _doesComeFromMissionPanel;
-		m_doesComeFromTournamentPanel = _doesComeFromTournamentPanel;
+		m_originPanel = _originPanel;
 		m_unitNameInputField.text = _entity.name;
 
 		m_mainComponentSlotDictionary[EntityEquipmentData.EquipmentType.Frame].Init(m_inventoryGrid, _entity, _entity.frame

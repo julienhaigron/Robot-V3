@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 4
   icon: {fileID: -183017367, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Grenade launcher
-  energyCost: 50
+  energyCost: 60
   knownedActions: 25000000160000001f000000
   passiveEffects: []
   creditCost: 50
@@ -24,6 +24,7 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  blueprintTier: 3
   prefab: {fileID: 3050370552699964755, guid: f1991418aac52284888d637fdca2e578, type: 3}
   attackAnimationSuccessId: 
   attackAnimationFailureId: 

@@ -111,7 +111,7 @@ public class HubManager : Singleton<HubManager>
 			SoloHubPanel => Building.Overview,
 			RecyclePanel => Building.Recycler,
 			RepairStationPanel => Building.RepairStation,
-			MissionPanel or TournamentPanel => Building.Arena,
+			AMatchSetupPanel => Building.Arena,
 			ShopPanel shop => GetShopBuilding(shop.CurrentFaction),
 			_ => null,
 		};
@@ -507,7 +507,7 @@ public class HubManager : Singleton<HubManager>
 
 	public void SelectEntity(Entity _selectedEntity )
 	{
-		UIManager.Instance.OpenPanel<EntityConfigPanel>().Init(_selectedEntity.Data, false);
+		UIManager.Instance.OpenPanel<EntityConfigPanel>().Init(_selectedEntity.Data);
 
 		//RefreshEntitiesPosition();
 	}

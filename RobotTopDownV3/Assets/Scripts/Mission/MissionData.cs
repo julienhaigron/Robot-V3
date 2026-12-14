@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -49,11 +50,19 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
     [System.NonSerialized] private bool m_hasTeamStrategy;
     [System.NonSerialized] private MatchStrategy m_teamStrategy;
     [System.NonSerialized] private DayEventData m_nextDayEvent;
+    [System.NonSerialized] private int m_enemyEnergyCap;
     public DayEventData NextDayEvent => m_nextDayEvent;
+    public int EnemyEnergyCap => m_enemyEnergyCap > 0 ? m_enemyEnergyCap
+        : enemies == null ? 0 : enemies.Where(preset => preset != null).Sum(preset => preset.GetEnergyCost());
 
     public void SetNextDayEvent ( DayEventData _dayEvent )
     {
         m_nextDayEvent = _dayEvent;
+    }
+
+    public void SetEnemyEnergyCap ( int _energy )
+    {
+        m_enemyEnergyCap = _energy;
     }
 
     public void SetTeamStrategy ( MatchStrategy _strategy )
@@ -127,6 +136,13 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
         public List<EntityEquipmentData> components = new();
         public List<EntityEquipmentData> blueprints = new();
         public List<UnitPreset> units = new();
+        public CurrencyType corpoCurrency = CurrencyType.Unknown;
+        public ulong corpoCredits;
+
+        public RewardSet Copy ()
+        {
+            return new RewardSet { creditAmounts = new(creditAmounts), components = new(components), blueprints = new(blueprints), units = new(units), corpoCurrency = corpoCurrency, corpoCredits = corpoCredits };
+        }
 
         public int GetTotalPoints ()
         {
@@ -150,9 +166,9 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
         return IsMainComponent(_data) ? mainComponentPointValue : secondaryComponentPointValue;
     }
 
-    public static ulong RollCreditAmount ()
+    public static ulong RollCreditAmount ( int _creditPerPoint )
     {
-        return (ulong)Mathf.Max(0, Mathf.RoundToInt(creditBaseAmount * Random.Range(creditMinFactor, creditMaxFactor)));
+        return (ulong)Mathf.Max(0, Mathf.RoundToInt(_creditPerPoint * Random.Range(creditMinFactor, creditMaxFactor)));
     }
 
     public static RewardTemplate RollRewardTemplate ()
@@ -165,7 +181,7 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
         return pool.Count == 0 ? rewardTemplates[0] : pool[Random.Range(0, pool.Count)];
     }
 
-    public static RewardSet GenerateRewardSet ( RewardTemplate _template )
+    public static RewardSet GenerateRewardSet ( RewardTemplate _template, int _creditPerPoint )
     {
         RewardSet set = new();
         if (_template == null)
@@ -174,7 +190,7 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
         //Each credit occurrence rolls on its own and stays a separate reward, so the player
         //picks them one by one when the budget does not cover everything.
         for (int i = 0; i < _template.creditCount; i++)
-            set.creditAmounts.Add(RollCreditAmount());
+            set.creditAmounts.Add(RollCreditAmount(_creditPerPoint));
 
         for (int i = 0; i < _template.mainComponentCount; i++)
             AddRandomComponent(set, true);
@@ -230,7 +246,7 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
                 m_rewardSet.units.AddRange(unitReward);
         }
         else
-            m_rewardSet = GenerateRewardSet(RollRewardTemplate());
+            m_rewardSet = GenerateRewardSet(RollRewardTemplate(), creditBaseAmount);
 
         return m_rewardSet;
     }
@@ -254,8 +270,14 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
             reward.AddToUnits(false);
     }
 
-    public string GetDescription ()
-	{
-        return type.GetLocalizedTitle();
-	}
+    public EntityEquipmentData.EntityFaction GetDominantFaction ()
+    {
+        return enemies == null ? EntityEquipmentData.EntityFaction.Noone : enemies
+            .Where(preset => preset != null && preset.frame != null)
+            .GroupBy(preset => preset.frame.faction)
+            .OrderByDescending(group => group.Count())
+            .Select(group => group.Key)
+            .DefaultIfEmpty(EntityEquipmentData.EntityFaction.Noone)
+            .First();
+    }
 }

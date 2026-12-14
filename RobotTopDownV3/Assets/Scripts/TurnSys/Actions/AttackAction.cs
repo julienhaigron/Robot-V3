@@ -27,6 +27,7 @@ public class AttackAction : AEntityAction
 		public int hittedTileID;
 		public int curveTileID = -1;
 		public int strikeTileID = -1;
+		public int areaRollSeed;
 
 		public Tile CurveTile => TileAt(curveTileID);
 		public Tile StrikeTile => TileAt(strikeTileID);
@@ -45,6 +46,7 @@ public class AttackAction : AEntityAction
 			serializer.SerializeValue(ref hittedTileID);
 			serializer.SerializeValue(ref curveTileID);
 			serializer.SerializeValue(ref strikeTileID);
+			serializer.SerializeValue(ref areaRollSeed);
 		}
 	}
 
@@ -263,6 +265,7 @@ public class AttackAction : AEntityAction
 		if (Data.aoeType != EntityActionData.AOEType.Noone)
 		{
 			attackInfo.isAttackSuccessfull = true;
+			attackInfo.areaRollSeed = Random.Range(int.MinValue, int.MaxValue);
 
 			Tile strikeTile = attackInfo.StrikeTile;
 			Tile aoeCenter = GridManager.Instance.Tiles[targetTileIDs[GetTargetIndex(attackCount)]];

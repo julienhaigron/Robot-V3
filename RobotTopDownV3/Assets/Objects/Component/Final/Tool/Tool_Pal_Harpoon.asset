@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: -1629911396, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Harpoon
-  energyCost: 10
+  energyCost: 9
   knownedActions: 4f000000
   passiveEffects: []
   creditCost: 50
@@ -24,6 +24,7 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  blueprintTier: 2
   prefab: {fileID: 871335888112447800, guid: d866045fa9ff03f94e404e5a53f8bada, type: 3}
   range: 0
   attackAnimationSuccessId: 

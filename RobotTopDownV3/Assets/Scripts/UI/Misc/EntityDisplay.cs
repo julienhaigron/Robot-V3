@@ -31,6 +31,6 @@ public class EntityDisplay : MonoBehaviour
 
     private void OnClickOpenEntityConfigBtn ()
     {
-        UIManager.Instance.OpenPanel<EntityConfigPanel>().Init(m_unitData, false);
+        UIManager.Instance.OpenPanel<EntityConfigPanel>().Init(m_unitData);
     }
 }

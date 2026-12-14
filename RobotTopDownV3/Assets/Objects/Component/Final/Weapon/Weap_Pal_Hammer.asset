@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: -183017367, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Hammer
-  energyCost: 35
+  energyCost: 30
   knownedActions: 0a00000006000000
   passiveEffects: []
   creditCost: 50
@@ -24,6 +24,7 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  blueprintTier: 2
   prefab: {fileID: 4024176136403563100, guid: d37211e3e3870b2d497c4a4893fcc6da, type: 3}
   attackAnimationSuccessId: 
   attackAnimationFailureId: 

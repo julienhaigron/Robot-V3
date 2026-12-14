@@ -217,6 +217,11 @@ public sealed class UIManager : SingletonPersistant<UIManager>
 		this.ClosePanel(type, _instant);
 	}
 
+	public void ClosePanel ( AUIPanel _panel, bool _instant = false )
+	{
+		this.ClosePanel(_panel.GetType(), _instant);
+	}
+
 	private void ClosePanel ( Type _type, bool _instant = false )
 	{
 

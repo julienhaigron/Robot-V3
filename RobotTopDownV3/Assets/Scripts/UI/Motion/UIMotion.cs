@@ -26,20 +26,12 @@ public static class UIMotion
 			.OnKill(() => _shine.gameObject.SetActive(false));
 	}
 
-	public static Tween Swap ( RectTransform _content, CanvasGroup _group, Vector2 _restPosition )
+	public static Tween Swap ( CanvasGroup _group )
 	{
 		GameConfig.PanelMotion settings = Settings;
-		_content.anchoredPosition = _restPosition + Vector2.down * settings.swapDistance;
-		_group.alpha = 0f;
-
-		return DOTween.Sequence().SetUpdate(true).SetLink(_content.gameObject)
-			.Join(_content.DOAnchorPos(_restPosition, settings.swapDuration).SetEase(Ease.OutCubic))
-			.Join(_group.DOFade(1f, settings.swapDuration * .8f))
-			.OnKill(() =>
-			{
-				_content.anchoredPosition = _restPosition;
-				_group.alpha = 1f;
-			});
+		_group.alpha = settings.swapStartAlpha;
+		return _group.DOFade(1f, settings.swapDuration).SetEase(Ease.OutQuad).SetUpdate(true).SetLink(_group.gameObject)
+			.OnKill(() => _group.alpha = 1f);
 	}
 
 	public static void Fill ( RectTransform _fill, float _value, bool _animate )

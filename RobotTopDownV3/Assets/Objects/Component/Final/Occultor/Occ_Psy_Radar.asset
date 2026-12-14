@@ -24,6 +24,7 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  blueprintTier: 2
   soundCamo: 0.1
   visualCamo: 0
   thermicCamo: 0

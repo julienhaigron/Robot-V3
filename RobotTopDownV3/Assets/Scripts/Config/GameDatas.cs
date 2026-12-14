@@ -189,6 +189,7 @@ public partial class GameDatas : ScriptableObject
 		public List<string> unlockedBlueprints = new();
 		public List<string> ownedBlueprints = new();
 		public List<string> beatenChallengers = new();
+		public DivisionLadder ladder = new();
 
 		public DayData dayData = new();
 		public CycleData cycleData = new();
@@ -197,13 +198,27 @@ public partial class GameDatas : ScriptableObject
 		public DayEventState dayEvent = new();
 		public string pendingDayEventName = "";
 
-		public bool IsTournamentDay => dayCount > 3;
+		public bool IsTournamentDay => HasScriptedTournament && dayCount > 3;
 		public int TournamentRound => dayCount - 4;
 		public bool IsInTournament => IsTournamentDay && !cycleData.hasDeclinedTournament && (cycleData.hasJoinedTournament || dayCount > 4);
-		public bool CanJoinTournament => dayCount == 4 && !cycleData.hasJoinedTournament && !cycleData.hasDeclinedTournament;
+		public bool CanJoinTournament => IsTournamentDay && dayCount == 4 && !cycleData.hasJoinedTournament && !cycleData.hasDeclinedTournament;
 		public bool IsTournamentAvailable => IsInTournament || CanJoinTournament;
 
 		public bool HasScriptedTournament => IsTutorialCycle;
+
+		public DivisionLadder Ladder
+		{
+			get
+			{
+				if (!ladder.IsStarted && !IsTutorialCycle)
+					ladder.Start(1);
+				return ladder;
+			}
+		}
+
+		public bool IsRankingDay => !IsTutorialCycle && dayCount >= GameConfig.current.game.rankingFirstDay;
+		public bool CanChallenge => IsRankingDay && Ladder.Opponent != null;
+		public int MaxStructureLevel => IsTutorialCycle ? 1 : Ladder.division;
 
 		public bool IsTutorialCycle
 		{
@@ -500,12 +515,10 @@ public partial class GameDatas : ScriptableObject
 		{
 			public List<MissionDataEnumID> selectedMissionsIds = new();
 			public MissionDataEnumID[] roundsDatas;
-			public List<ProceduralMatchData> tournamentMatches = new();
 
 			public bool hasInitTournament = false;
 			public bool hasJoinedTournament = false;
 			public bool hasDeclinedTournament = false;
-			public string tournamentChallengerId = "";
 			public List<ulong> tournamentRewardCredits = new();
 			public List<string> tournamentRewardBlueprints = new();
 
@@ -532,31 +545,8 @@ public partial class GameDatas : ScriptableObject
 			{
 				hasInitTournament = true;
 				roundsDatas = new MissionDataEnumID[3];
-				tournamentMatches.Clear();
-				tournamentChallengerId = "";
-
-				PlayerSave save = current.currentPlayerSave;
-				if (save.HasScriptedTournament)
-				{
-					roundsDatas[0] = FTUEManager.Instance.Cycle1TournamentMissions[0].enumID;
-					roundsDatas[1] = FTUEManager.Instance.Cycle1TournamentMissions[1].enumID;
-					roundsDatas[2] = FTUEManager.Instance.Cycle1TournamentMissions[2].enumID;
-				}
-				else
-				{
-					tournamentMatches = ProceduralMatchGenerator.Generate(roundsDatas.Length, save.cycleCount);
-
-					ChallengerData challenger = ProceduralMatchGenerator.RollChallenger(save.cycleCount);
-					ProceduralMatchData challengerMatch = challenger == null ? null : ProceduralMatchGenerator.GenerateChallengerMatch(challenger, save.cycleCount);
-					if (challengerMatch != null && tournamentMatches.Count == roundsDatas.Length)
-					{
-						tournamentMatches[roundsDatas.Length - 1] = challengerMatch;
-						tournamentChallengerId = challenger.id;
-					}
-
-					foreach (ProceduralMatchData match in tournamentMatches)
-						match.ClearRewards();
-				}
+				for (int i = 0; i < roundsDatas.Length; i++)
+					roundsDatas[i] = FTUEManager.Instance.Cycle1TournamentMissions[i].enumID;
 
 				ProceduralMatchGenerator.RollTournamentReward(tournamentRewardCredits, tournamentRewardBlueprints);
 			}
@@ -568,13 +558,11 @@ public partial class GameDatas : ScriptableObject
 			cycleData.hasInitTournament = false;
 			cycleData.hasJoinedTournament = false;
 			cycleData.hasDeclinedTournament = false;
-			cycleData.tournamentChallengerId = "";
 			cycleData.tournamentRewardCredits.Clear();
 			cycleData.tournamentRewardBlueprints.Clear();
 			cycleData.roundsDatas = new MissionDataEnumID[3];
 
 			cycleData.selectedMissionsIds.Clear();
-			cycleData.tournamentMatches.Clear();
 
 			cycleCount++;
 			dayCount = 0;

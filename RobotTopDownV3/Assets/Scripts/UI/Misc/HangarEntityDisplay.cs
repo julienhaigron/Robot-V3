@@ -154,7 +154,7 @@ public class HangarEntityDisplay : MonoBehaviour
 
 	private void OnClickConfig ()
 	{
-		UIManager.Instance.OpenPanel<EntityConfigPanel>().Init(m_savedData, false);
+		UIManager.Instance.OpenPanel<EntityConfigPanel>().Init(m_savedData);
 	}
 
 	private static void InitComponentSlot ( DamagedSlotDisplay _slot, GameDatas.PlayerSave.Component _component, bool hasDamagedSub )

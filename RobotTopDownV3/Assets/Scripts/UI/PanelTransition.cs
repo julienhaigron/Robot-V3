@@ -77,7 +77,7 @@ public class PanelTransition : MonoBehaviour
 		if ((_from is HangarPanel && IsHubPlacePanel(_to)) || (_to is HangarPanel && IsHubPlacePanel(_from)))
 			return Style.DiveAndDoors;
 
-		if (IsPair<SoloHubPanel, MissionPanel>(_from, _to) || IsPair<SoloHubPanel, TournamentPanel>(_from, _to) || IsPair<HangarPanel, EntityConfigPanel>(_from, _to))
+		if (IsPair<SoloHubPanel, AMatchSetupPanel>(_from, _to) || IsPair<HangarPanel, EntityConfigPanel>(_from, _to))
 			return Style.HoloSweep;
 
 		if (IsHubPlacePanel(_from) && IsHubPlacePanel(_to))
@@ -93,17 +93,17 @@ public class PanelTransition : MonoBehaviour
 
 	private static bool IsHubPlacePanel ( AUIPanel _panel )
 	{
-		return _panel is SoloHubPanel or ShopPanel or RecyclePanel or RepairStationPanel or MissionPanel or TournamentPanel;
+		return _panel is SoloHubPanel or ShopPanel or RecyclePanel or RepairStationPanel or AMatchSetupPanel;
 	}
 
 	private static bool IsOpening ( AUIPanel _to )
 	{
-		return _to is MissionPanel or TournamentPanel or EntityConfigPanel;
+		return _to is AMatchSetupPanel or EntityConfigPanel;
 	}
 
 	private static bool IsHoloSweepSource ( AUIPanel _panel )
 	{
-		return _panel is SoloHubPanel or MissionPanel or TournamentPanel or HangarPanel or EntityConfigPanel;
+		return _panel is SoloHubPanel or AMatchSetupPanel or HangarPanel or EntityConfigPanel;
 	}
 
 	public bool TryPlay ( AUIPanel _from, AUIPanel _to, Action _switchPanel )

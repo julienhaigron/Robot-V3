@@ -13,7 +13,6 @@ public class SoloHubPanel : AUIPanel
 	[SerializeField] private BaseButton m_classicMatchBtn;
 	[SerializeField] private TextMeshProUGUI m_classicMatchBtnTMP;
 
-	private static bool CanChooseClassicMatch => GameDatas.current.currentPlayerSave.CanJoinTournament && !GameDatas.current.currentPlayerSave.HasScriptedTournament;
 
 	private void Awake ()
 	{
@@ -49,16 +48,21 @@ public class SoloHubPanel : AUIPanel
 
 		if (m_classicMatchBtn != null)
 		{
-			m_classicMatchBtn.gameObject.SetActive(CanChooseClassicMatch);
+			m_classicMatchBtn.gameObject.SetActive(GameDatas.current.currentPlayerSave.CanChallenge);
 			m_classicMatchBtn.SetInteractability(isSquadValid);
 		}
 	}
 
 	private void RefreshButtonLabels ()
 	{
-		bool isTournament = GameDatas.current.currentPlayerSave.IsTournamentAvailable;
-
-		m_missionBtnTMP.text = LocalizationManager.Instance.Get(isTournament ? LocalizationKey.hub_tournament : LocalizationKey.hub_mission);
+		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
+		LocalizationManager localization = LocalizationManager.Instance;
+		if (save.IsTournamentAvailable)
+			m_missionBtnTMP.text = localization.Get(LocalizationKey.hub_tournament);
+		else if (save.CanChallenge)
+			m_missionBtnTMP.text = localization.Get(LocalizationKey.hub_challenge) + "\n<size=55%>" + DivisionLadder.FormatRank(save.ladder.playerRank - 1) + " \u00B7 " + save.ladder.Opponent.GetLocalizedName() + "</size>";
+		else
+			m_missionBtnTMP.text = localization.Get(LocalizationKey.hub_mission);
 		m_skipDayBtnTMP.text = LocalizationManager.Instance.Get(SkipConfirmationPopup.SkipsTutorials ? LocalizationKey.hub_skip_tutorials : LocalizationKey.hub_skip_day);
 		if (m_classicMatchBtnTMP != null)
 			m_classicMatchBtnTMP.text = LocalizationManager.Instance.Get(LocalizationKey.hub_mission);
@@ -73,8 +77,11 @@ public class SoloHubPanel : AUIPanel
 
 	public static void OpenMatchPanel ()
 	{
-		if (GameDatas.current.currentPlayerSave.IsTournamentAvailable)
+		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
+		if (save.IsTournamentAvailable)
 			UIManager.Instance.OpenPanel<TournamentPanel>();
+		else if (save.CanChallenge)
+			UIManager.Instance.OpenPanel<ClassementPanel>();
 		else
 			UIManager.Instance.OpenPanel<MissionPanel>();
 	}

@@ -2717,16 +2717,18 @@ MonoBehaviour:
       cible. Bonus de flanc jusqu'\xE0 +{0}."
   - key: stat_tip/ranged_evasion
     values:
-    - Taken off the hit chance of enemy shots. Cover adds up to {0}. Against an area
-      shot, it cuts the damage instead.
+    - 'Taken off the hit chance of enemy shots. Cover adds up to {0}. Against an
+      area shot, it is the chance to evade: an evading unit takes half damage.'
     - "Retir\xE9e \xE0 la chance de toucher des tirs ennemis. Un couvert ajoute jusqu'\xE0
-      {0}. Contre un tir de zone, elle r\xE9duit les d\xE9g\xE2ts d'autant."
+      {0}. Contre un tir de zone, c'est la chance d'esquiver : une unit\xE9 qui esquive
+      ne prend que la moiti\xE9 des d\xE9g\xE2ts."
   - key: stat_tip/melee_evasion
     values:
-    - Taken off the hit chance of enemy melee attacks. Against an area attack, it
-      cuts the damage instead.
+    - 'Taken off the hit chance of enemy melee attacks. Against an area attack, it
+      is the chance to evade: an evading unit takes half damage.'
     - "Retir\xE9e \xE0 la chance de toucher des attaques de m\xEAl\xE9e ennemies.
-      Contre une attaque de zone, elle r\xE9duit les d\xE9g\xE2ts d'autant."
+      Contre une attaque de zone, c'est la chance d'esquiver : une unit\xE9 qui esquive
+      ne prend que la moiti\xE9 des d\xE9g\xE2ts."
   - key: stat_tip/stealth
     values:
     - 'Taken off the enemy''s hit chance, for the vision the enemy sees this unit
@@ -4024,8 +4026,8 @@ MonoBehaviour:
     - "\xC9clat psionique 10"
   - key: log/aoe_mitigation
     values:
-    - '{0}: area damage -{1} (evasion {2}, cover {3})'
-    - "{0} : d\xE9g\xE2ts de zone -{1} (esquive {2}, couvert {3})"
+    - '{0} evades the area attack: half damage (chance {1})'
+    - "{0} esquive l'attaque de zone : moiti\xE9 des d\xE9g\xE2ts (chance {1})"
   - key: action/lunge
     values:
     - Lunge
@@ -4130,3 +4132,375 @@ MonoBehaviour:
     values:
     - HP
     - PV
+  - key: ladder/rank
+    values:
+    - "#{0}"
+    - "{0}e"
+  - key: ladder/result_climb
+    values:
+    - "CLIMB: {0} \u2192 {1}"
+    - "MONT\xC9E : {0} \u2192 {1}"
+  - key: ladder/result_stay
+    values:
+    - "YOU STAY {0}"
+    - "VOUS RESTEZ {0}"
+  - key: ladder/result_promotion
+    values:
+    - "PROMOTION: {0}"
+    - "PROMOTION : {0}"
+  - key: ladder/descent
+    values:
+    - "The Descent"
+    - "La Descente"
+  - key: endlevel/blueprint_picks
+    values:
+    - "Blueprints: {0}/{1}"
+    - "Blueprints : {0}/{1}"
+  - key: upgrade/requires_division
+    values:
+    - "Division {0} required"
+    - "Division {0} requise"
+  - key: ladder/player_stable
+    values:
+    - "THE COLONY"
+    - "LA COLONIE"
+  - key: ladder/player_stable_sub
+    values:
+    - "Your stable"
+    - "Votre \xE9curie"
+  - key: ladder/challenger_type
+    values:
+    - "Challenger \xB7 {0}"
+    - "Challenger \xB7 {0}"
+  - key: ladder/sponsor
+    values:
+    - "Sponsor: {0}"
+    - "Sponsor : {0}"
+  - key: faction/psy
+    values:
+    - "Psy"
+    - "Psy"
+  - key: faction/paladin
+    values:
+    - "Paladin"
+    - "Paladin"
+  - key: faction/commando
+    values:
+    - "Commando"
+    - "Commando"
+  - key: ladder/complete
+    values:
+    - "All divisions won"
+    - "Toutes les divisions gagn\xE9es"
+  - key: ladder/division
+    values:
+    - "DIVISION {0} \xB7 {1}"
+    - "DIVISION {0} \xB7 {1}"
+  - key: ladder/promotion_goal
+    values:
+    - "BEAT {0} ({1}) \u2192 {2}"
+    - "BATTRE {0} ({1}) \u2192 {2}"
+  - key: ladder/you
+    values:
+    - "YOU"
+    - "VOUS"
+  - key: ladder/beaten
+    values:
+    - "BEATEN"
+    - "BATTUS"
+  - key: ladder/challenge_today
+    values:
+    - "TODAY'S CHALLENGE"
+    - "D\xC9FI DU JOUR"
+  - key: ladder/next_challenge
+    values:
+    - "NEXT CHALLENGE"
+    - "PROCHAIN D\xC9FI"
+  - key: ladder/record
+    values:
+    - "Lost {0} time(s) to them"
+    - "{0} d\xE9faite(s) contre eux"
+  - key: ladder/record_never
+    values:
+    - "Never faced"
+    - "Jamais affront\xE9"
+  - key: ladder/blueprint_choice
+    values:
+    - "{0} BLUEPRINTS OUT OF {1}"
+    - "{0} BLUEPRINTS AU CHOIX SUR {1}"
+  - key: ladder/stay_hint
+    values:
+    - "Loss or draw: you stay {0} and retry on the next ranking day."
+    - "D\xE9faite ou nul : vous restez {0} et retentez au prochain jour de classement."
+  - key: ladder/same_squad
+    values:
+    - "Same squad at every challenge."
+    - "M\xEAme escouade \xE0 chaque d\xE9fi."
+  - key: ladder/launch
+    values:
+    - "LAUNCH THE CHALLENGE\n<size=60%>{0} \xB7 {1}</size>"
+    - "LANCER LE D\xC9FI\n<size=60%>{0} \xB7 {1}</size>"
+  - key: ladder/next_challenge_day
+    values:
+    - "NEXT CHALLENGE: DAY {0}"
+    - "PROCHAIN D\xC9FI : JOUR {0}"
+  - key: hub/challenge
+    values:
+    - "CHALLENGE"
+    - "D\xC9FI"
+  - key: hub/cycle_ranking
+    values:
+    - "CYCLE {0} \xB7 RANKING"
+    - "CYCLE {0} \xB7 CLASSEMENT"
+  - key: briefing/challenger
+    values:
+    - "Challenger \xB7 {0}"
+    - "Challenger \xB7 {0}"
+  - key: briefing/ladder_challenge
+    values:
+    - "Ranking challenge \xB7 {0} \u2192 {1}"
+    - "D\xE9fi de classement \xB7 {0} \u2192 {1}"
+  - key: ladder/title
+    values:
+    - "RANKING"
+    - "CLASSEMENT"
+  - key: ladder/header_rank
+    values:
+    - "RANK \xB7 STABLE"
+    - "RANG \xB7 \xC9CURIE"
+  - key: ladder/header_power
+    values:
+    - "POWER"
+    - "PUISSANCE"
+  - key: ladder/if_you_win
+    values:
+    - "IF YOU WIN"
+    - "SI VOUS GAGNEZ"
+  - key: ladder/their_squad
+    values:
+    - "THEIR SQUAD"
+    - "LEUR ESCOUADE"
+  - key: division/galeries_hautes
+    values:
+    - "Upper Galleries"
+    - "Galeries hautes"
+  - key: division/veines
+    values:
+    - "Veins"
+    - "Veines"
+  - key: division/coeur
+    values:
+    - "Heart"
+    - "C\u0153ur"
+  - key: stable/foreurs
+    values:
+    - "The Drillers"
+    - "Les Foreurs"
+  - key: stable/basalte
+    values:
+    - "Basalt Stable"
+    - "\xC9curie Basalte"
+  - key: stable/lampistes
+    values:
+    - "The Lampmen"
+    - "Les Lampistes"
+  - key: stable/taupes
+    values:
+    - "Shaft Moles"
+    - "Taupes du Puits"
+  - key: stable/remblais
+    values:
+    - "The Backfillers"
+    - "Les Remblais"
+  - key: stable/boiseurs
+    values:
+    - "The Timbermen"
+    - "Les Boiseurs"
+  - key: stable/haveurs
+    values:
+    - "The Hewers"
+    - "Les Haveurs"
+  - key: stable/galibots
+    values:
+    - "The Pit Boys"
+    - "Les Galibots"
+  - key: stable/schiste
+    values:
+    - "Shale Stable"
+    - "\xC9curie Schiste"
+  - key: stable/porions
+    values:
+    - "The Overmen"
+    - "Les Porions"
+  - key: stable/rouleurs
+    values:
+    - "The Haulers"
+    - "Les Rouleurs"
+  - key: stable/boutefeux
+    values:
+    - "The Shotfirers"
+    - "Les Boutefeux"
+  - key: stable/anthracite
+    values:
+    - "Anthracite Stable"
+    - "\xC9curie Anthracite"
+  - key: stable/accrocheurs
+    values:
+    - "The Couplers"
+    - "Les Accrocheurs"
+  - key: stable/crible
+    values:
+    - "The Sieve"
+    - "Le Crible"
+  - key: stable/terrils
+    values:
+    - "The Slag Heaps"
+    - "Les Terrils"
+  - key: stable/chevalement
+    values:
+    - "Headframe Stable"
+    - "\xC9curie Chevalement"
+  - key: stable/veine_noire
+    values:
+    - "Black Vein"
+    - "Veine Noire"
+  - key: ladder/qualification
+    values:
+    - "QUALIFICATION"
+    - "QUALIFICATIONS"
+  - key: mission/map
+    values:
+    - "Map: {0}"
+    - "Carte : {0}"
+  - key: mission/objective
+    values:
+    - "OBJECTIVE"
+    - "OBJECTIF"
+  - key: mission/credits
+    values:
+    - "Credits"
+    - "Cr\xE9dits"
+  - key: mission/units
+    values:
+    - "Units"
+    - "Unit\xE9s"
+  - key: endlevel/squad
+    values:
+    - "Squad"
+    - "Escouade"
+  - key: mission/day_matches
+    values:
+    - "TODAY'S MATCHES"
+    - "MATCHS DU JOUR"
+  - key: mission/map_label
+    values:
+    - "MAP"
+    - "CARTE"
+  - key: ladder/record_label
+    values:
+    - "RECORD"
+    - "BILAN"
+  - key: ladder/squad_hidden
+    values:
+    - "OPPOSING SQUAD UNKNOWN"
+    - "ESCOUADE ADVERSE INCONNUE"
+  - key: ladder/squad_hidden_sub
+    values:
+    - "Revealed when the match starts."
+    - "Elle se d\xE9voile au d\xE9but du match."
+  - key: map/arene_anneau
+    values:
+    - "Arena \xB7 Ring"
+    - "Ar\xE8ne \xB7 Anneau"
+  - key: map/arene_fosse
+    values:
+    - "Arena \xB7 Pit"
+    - "Ar\xE8ne \xB7 Fosse"
+  - key: map/arene_piliers
+    values:
+    - "Arena \xB7 Pillars"
+    - "Ar\xE8ne \xB7 Piliers"
+  - key: map/atelier_grandhall
+    values:
+    - "Workshop \xB7 Great Hall"
+    - "Atelier \xB7 Grand hall"
+  - key: map/atelier_salles
+    values:
+    - "Workshop \xB7 Rooms"
+    - "Atelier \xB7 Salles"
+  - key: map/bastions_avantpostes
+    values:
+    - "Bastions \xB7 Outposts"
+    - "Bastions \xB7 Avant-postes"
+  - key: map/bastions_forteresses
+    values:
+    - "Bastions \xB7 Fortresses"
+    - "Bastions \xB7 Forteresses"
+  - key: map/bastions_plateformes
+    values:
+    - "Bastions \xB7 Platforms"
+    - "Bastions \xB7 Plateformes"
+  - key: map/carrefour_place
+    values:
+    - "Crossroads \xB7 Square"
+    - "Carrefour \xB7 Place"
+  - key: map/carrefour_rondpoint
+    values:
+    - "Crossroads \xB7 Roundabout"
+    - "Carrefour \xB7 Rond-point"
+  - key: map/damier_quinconce
+    values:
+    - "Checkerboard \xB7 Staggered"
+    - "Damier \xB7 Quinconce"
+  - key: map/day5_bordsvides
+    values:
+    - "Chasm \xB7 Bare Edges"
+    - "Gouffre \xB7 Bords vides"
+  - key: map/day5_fidele
+    values:
+    - "Chasm \xB7 Classic"
+    - "Gouffre \xB7 Classique"
+  - key: map/day5_ouverte
+    values:
+    - "Chasm \xB7 Open"
+    - "Gouffre \xB7 Ouvert"
+  - key: map/faille_enbiais
+    values:
+    - "Rift \xB7 Slanted"
+    - "Faille \xB7 En biais"
+  - key: map/faille_solbrise
+    values:
+    - "Rift \xB7 Broken Ground"
+    - "Faille \xB7 Sol bris\xE9"
+  - key: map/faille_troisponts
+    values:
+    - "Rift \xB7 Three Bridges"
+    - "Faille \xB7 Trois ponts"
+  - key: map/lignedetir_allee
+    values:
+    - "Firing Line \xB7 Alley"
+    - "Ligne de tir \xB7 All\xE9e"
+  - key: map/lignedetir_croisee
+    values:
+    - "Firing Line \xB7 Crossing"
+    - "Ligne de tir \xB7 Crois\xE9e"
+  - key: map/lignedetir_ravin
+    values:
+    - "Firing Line \xB7 Ravine"
+    - "Ligne de tir \xB7 Ravin"
+  - key: map/troispiliers_couloirs
+    values:
+    - "Three Pillars \xB7 Corridors"
+    - "Trois piliers \xB7 Couloirs"
+  - key: map/troispiliers_diagonale
+    values:
+    - "Three Pillars \xB7 Diagonal"
+    - "Trois piliers \xB7 Diagonale"
+  - key: map/troispiliers_ilots
+    values:
+    - "Three Pillars \xB7 Islets"
+    - "Trois piliers \xB7 \xCElots"
+  - key: briefing/enemy_energy
+    values:
+    - "Max enemy energy: {0}"
+    - "\xC9nergie adverse max : {0}"

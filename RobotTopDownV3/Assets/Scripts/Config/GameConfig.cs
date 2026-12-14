@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Sirenix.OdinInspector;
 
 [CreateAssetMenu(fileName = "GameConfig", menuName = "ScriptableObject/GameConfig")]
@@ -65,6 +66,7 @@ public partial class GameConfig : ScriptableObject
 		[Range(0f, 1f)] public float baseHitChance = .4f;
 		[MinMaxSlider(0f, 1f, true)] public Vector2 hitChanceBounds = new(.05f, .95f);
 		[Range(0f, 2f)] public float aoeDefenseFactor = 1f;
+		[Range(0f, 1f)] public float aoeEvadedDamageRatio = .5f;
 		public SerializableDictionary<Tile.TileDirectionType, float> entityFlankRatio = new();
 		public SerializableDictionary<TileGroundType, float> coverBonusPerGroundType;
 		//public int SerializableDictionary<EntityActionData., > maxSlotAmountPerType
@@ -96,15 +98,26 @@ public partial class GameConfig : ScriptableObject
 		public List<ScriptedDayEvent> scriptedDayEvents = new();
 
 		[Title("Procedural matches")]
-		public EnemySquadRules[] enemySquadRules;
 		public StrategyArchetypes[] strategyArchetypes;
 		[Range(0f, 1f)]
 		public float expensiveEnemyChance = 0.35f;
 		[Range(1f, 5f)]
 		public float expensiveEnemyEnergyRatio = 2f;
 
-		[Title("Tournament")]
-		public int challengerTournamentInterval = 2;
+		[Title("Ladder")]
+		[FormerlySerializedAs("enemySquadRules")]
+		public DivisionRules[] divisions;
+		[Tooltip("dayCount of the first ranking day of a cycle; the hub shows it plus one.")]
+		[Min(1)] public int rankingFirstDay = 4;
+		public List<string> rivalNameKeys = new();
+		[Range(0f, 1f)] public float rivalFactionShare = .75f;
+		public BlueprintChoice classicWinBlueprints = new() { offered = 2, picked = 1 };
+		public BlueprintChoice rankingWinBlueprints = new() { offered = 3, picked = 2 };
+		public BlueprintChoice challengerWinBlueprints = new() { offered = 5, picked = 4 };
+
+		[Title("Economy")]
+		[Tooltip("Share of a component's credit cost paid to repair it.")]
+		[Range(0f, 1f)] public float repairPriceRatio = .25f;
 
 	}
 
@@ -117,14 +130,32 @@ public partial class GameConfig : ScriptableObject
 	}
 
 	[System.Serializable]
-	public class EnemySquadRules
+	public class DivisionRules
 	{
 		public PlaythroughPhase phase;
-		public int startCycle;
-		public int maxUnitCount;
-		public int maxEnergy;
-		[Tooltip("Map sizes this phase can draw. Empty: any size.")]
+		public string nameKey;
+		public string numeral = "I";
+		[Tooltip("Challenger ids from the lower rank up: the last one is 1st.")]
+		public List<string> challengerIds = new();
+		[Min(0)] public int rivalCount = 5;
+		[Tooltip("Squad energy budget of the weakest and of the strongest rival.")]
+		public Vector2Int rivalEnergy = new(300, 650);
+		public Vector2Int rivalUnits = new(3, 5);
+		[Tooltip("Classic match energy budget with the player last, then first.")]
+		public Vector2Int classicEnergy = new(300, 700);
+		public Vector2Int classicUnits = new(3, 5);
+		[Min(1)] public int creditPerPoint = 45;
+		[Min(0)] public int corpoCreditsPerWin = 30;
+		public DayEventData promotionEvent;
+		[Tooltip("Map sizes this division can draw. Empty: any size.")]
 		public List<GridData.MapSize> mapSizes = new();
+	}
+
+	[System.Serializable]
+	public class BlueprintChoice
+	{
+		[Min(0)] public int offered;
+		[Min(0)] public int picked;
 	}
 
 	[System.Serializable]
@@ -191,8 +222,8 @@ public partial class GameConfig : ScriptableObject
 		[Min(0f)] public float pressDuration = .06f;
 		[Range(0f, 1f)] public float shineAlpha = .3f;
 		[Min(0f)] public float shineDuration = .45f;
-		[Min(0f)] public float swapDistance = 14f;
-		[Min(0f)] public float swapDuration = .22f;
+		[Range(0f, 1f)] public float swapStartAlpha = .45f;
+		[Min(0f)] public float swapDuration = .14f;
 		[Min(0f)] public float fillDuration = .35f;
 		[Min(0f)] public float growDuration = .22f;
 	}

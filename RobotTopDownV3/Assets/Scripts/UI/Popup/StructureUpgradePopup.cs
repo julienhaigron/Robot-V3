@@ -70,7 +70,9 @@ public class StructureUpgradePopup : AUIPopup
 
 		m_titleTMP.text = upgrade.GetLocalizedName();
 		m_priceGO.SetActive(!isMaxedOut);
-		m_priceTMP.text = "-" + upgrade.GetCurrentPrice() + "r";
+		m_priceTMP.text = upgrade.IsLockedByDivision
+			? string.Format(LocalizationManager.Instance.Get(LocalizationKey.upgrade_requires_division), upgrade.RequiredDivision)
+			: "-" + upgrade.GetCurrentPrice() + "r";
 		m_levelTMP.text = isMaxedOut ? (level + 1).ToString() : (level + 1) + "<color=green><size=75%>+1</size></color>";
 
 		string maxText = LocalizationManager.Instance.Get(LocalizationKey.upgrade_max);

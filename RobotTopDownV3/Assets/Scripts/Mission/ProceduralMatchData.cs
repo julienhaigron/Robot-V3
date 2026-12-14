@@ -18,13 +18,14 @@ public partial class GameDatas
 		public List<string> rewardComponentNames = new();
 		public string challengerId;
 		public string nextDayEventName = "";
+		public int enemyEnergyCap;
 
 		[NonSerialized] private MissionData m_missionData;
 
-		public void ClearRewards ()
+		public void SetRewards ( MissionData.RewardSet _rewardSet )
 		{
-			rewardCredits.Clear();
-			rewardComponentNames.Clear();
+			rewardCredits = new List<ulong>(_rewardSet.creditAmounts);
+			rewardComponentNames = _rewardSet.components.Where(component => component != null).Select(component => component.name).ToList();
 			m_missionData = null;
 		}
 
@@ -50,6 +51,7 @@ public partial class GameDatas
 			missionData.SetFixedRewardSet(BuildRewardSet());
 			missionData.SetTeamStrategy(strategy);
 			missionData.SetNextDayEvent(DayEventState.Find(nextDayEventName));
+			missionData.SetEnemyEnergyCap(enemyEnergyCap);
 
 			if (missionData.map == null)
 				Debug.LogError("Procedural match map " + mapName + " is no longer in GameAssets.game.mapsPerMissionType.");
@@ -66,7 +68,7 @@ public partial class GameDatas
 			if (map != null)
 				return map;
 
-			List<GridData> maps = ProceduralMatchGenerator.GetMaps(type, ProceduralMatchGenerator.GetSquadRules(phase)?.mapSizes);
+			List<GridData> maps = ProceduralMatchGenerator.GetMaps(type, ProceduralMatchGenerator.GetMapSizes(phase));
 			if (maps.Count == 0)
 				maps = ProceduralMatchGenerator.GetMaps(type);
 			if (maps.Count == 0)

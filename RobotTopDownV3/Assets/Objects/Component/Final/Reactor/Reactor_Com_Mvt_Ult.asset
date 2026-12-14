@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 4
   icon: {fileID: 1294142865, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Mvt_Ult
-  energyCost: 5
+  energyCost: 3
   knownedActions: 35000000
   passiveEffects: []
   creditCost: 75
@@ -24,5 +24,6 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  blueprintTier: 2
   abilityCharges: 8
   abilityRatio: 2

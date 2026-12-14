@@ -67,7 +67,7 @@ public class DayEventState
 
 	private static bool CanRollRandomEvent ( GameDatas.PlayerSave _save )
 	{
-		return !_save.IsTutorialCycle && (_save.dayCount <= 3 || (_save.dayCount >= 5 && _save.cycleData.hasDeclinedTournament));
+		return !_save.IsTutorialCycle;
 	}
 
 	public static DayEventData PickRandom ( string _excludedEventName )

@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: 194265416, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Steadfast Chipset
-  energyCost: 5
+  energyCost: 21
   knownedActions: 
   passiveEffects: []
   creditCost: 50
@@ -24,6 +24,7 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  blueprintTier: 3
   statBonuses:
   - conditionType: 0
     bonus:

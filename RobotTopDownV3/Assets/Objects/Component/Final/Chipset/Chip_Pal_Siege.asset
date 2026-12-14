@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: 194265416, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Siege Chipset
-  energyCost: 5
+  energyCost: 3
   knownedActions: 
   passiveEffects:
   - enumID: 9
@@ -30,4 +30,5 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  blueprintTier: 2
   statBonuses: []

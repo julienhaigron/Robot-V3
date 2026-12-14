@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: -183017367, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Assault shield
-  energyCost: 30
+  energyCost: 20
   knownedActions: 5100000052000000
   passiveEffects: []
   creditCost: 50

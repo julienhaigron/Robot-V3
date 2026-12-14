@@ -16,6 +16,13 @@ public class StartMenuPanel : AUIPanel
 	[SerializeField] private BaseButton m_quitBtn;
 	[SerializeField] private TextMeshProUGUI m_lastSaveStepTMP;
 	[SerializeField] private TextMeshProUGUI m_lastSaveCycleTMP;
+
+	private static string GetSaveSummary ( GameDatas.PlayerSave _save )
+	{
+		string cycle = string.Format(LocalizationManager.Instance.Get(LocalizationKey.hub_cycle), _save.cycleCount + 1);
+		string standing = _save.ladder.GetStandingText();
+		return string.IsNullOrEmpty(standing) ? cycle : cycle + "\n" + standing;
+	}
 	[SerializeField] private Vector3 m_firstBtnPosition;
 	[SerializeField] private Vector2 m_firstBtnSize;
 	[SerializeField] private Vector3 m_newGameBtnPosition;
@@ -96,7 +103,7 @@ public class StartMenuPanel : AUIPanel
 					(m_newGameBtn.transform as RectTransform).sizeDelta = m_firstBtnSize;
 				}
 				m_lastSaveStepTMP.text = GameDatas.current.hasAnySave ? GameDatas.current.currentPlayerSave.saveName : "";
-				m_lastSaveCycleTMP.text = GameDatas.current.hasAnySave ? "CYCLE " + (GameDatas.current.currentPlayerSave.cycleCount+1) : "";
+				m_lastSaveCycleTMP.text = GameDatas.current.hasAnySave ? GetSaveSummary(GameDatas.current.currentPlayerSave) : "";
 				break;
 			case StartMenuDisplayMode.LoadSave:
 				m_saveBtnsParent.gameObject.SetActive(true);

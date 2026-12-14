@@ -1004,6 +1004,99 @@ public enum LocalizationKey
     stat_short_damage_reflection,
     stat_short_ablative_armor,
     stat_short_bonus_hp,
+    ladder_rank,
+    ladder_result_climb,
+    ladder_result_stay,
+    ladder_result_promotion,
+    ladder_descent,
+    endlevel_blueprint_picks,
+    upgrade_requires_division,
+    ladder_player_stable,
+    ladder_player_stable_sub,
+    ladder_challenger_type,
+    ladder_sponsor,
+    faction_psy,
+    faction_paladin,
+    faction_commando,
+    ladder_complete,
+    ladder_division,
+    ladder_promotion_goal,
+    ladder_you,
+    ladder_beaten,
+    ladder_challenge_today,
+    ladder_next_challenge,
+    ladder_record,
+    ladder_record_never,
+    ladder_blueprint_choice,
+    ladder_stay_hint,
+    ladder_same_squad,
+    ladder_launch,
+    ladder_next_challenge_day,
+    hub_challenge,
+    hub_cycle_ranking,
+    briefing_challenger,
+    briefing_ladder_challenge,
+    ladder_title,
+    ladder_header_rank,
+    ladder_header_power,
+    ladder_if_you_win,
+    ladder_their_squad,
+    division_galeries_hautes,
+    division_veines,
+    division_coeur,
+    stable_foreurs,
+    stable_basalte,
+    stable_lampistes,
+    stable_taupes,
+    stable_remblais,
+    stable_boiseurs,
+    stable_haveurs,
+    stable_galibots,
+    stable_schiste,
+    stable_porions,
+    stable_rouleurs,
+    stable_boutefeux,
+    stable_anthracite,
+    stable_accrocheurs,
+    stable_crible,
+    stable_terrils,
+    stable_chevalement,
+    stable_veine_noire,
+    ladder_qualification,
+    mission_map,
+    mission_objective,
+    mission_credits,
+    mission_units,
+    endlevel_squad,
+    mission_day_matches,
+    mission_map_label,
+    ladder_record_label,
+    ladder_squad_hidden,
+    ladder_squad_hidden_sub,
+    map_arene_anneau,
+    map_arene_fosse,
+    map_arene_piliers,
+    map_atelier_grandhall,
+    map_atelier_salles,
+    map_bastions_avantpostes,
+    map_bastions_forteresses,
+    map_bastions_plateformes,
+    map_carrefour_place,
+    map_carrefour_rondpoint,
+    map_damier_quinconce,
+    map_day5_bordsvides,
+    map_day5_fidele,
+    map_day5_ouverte,
+    map_faille_enbiais,
+    map_faille_solbrise,
+    map_faille_troisponts,
+    map_lignedetir_allee,
+    map_lignedetir_croisee,
+    map_lignedetir_ravin,
+    map_troispiliers_couloirs,
+    map_troispiliers_diagonale,
+    map_troispiliers_ilots,
+    briefing_enemy_energy,
 }
 
 public static class LocalizationKeyExtensions
@@ -2015,6 +2108,99 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.stat_short_damage_reflection: return "stat_short/damage_reflection";
             case LocalizationKey.stat_short_ablative_armor: return "stat_short/ablative_armor";
             case LocalizationKey.stat_short_bonus_hp: return "stat_short/bonus_hp";
+            case LocalizationKey.ladder_rank: return "ladder/rank";
+            case LocalizationKey.ladder_result_climb: return "ladder/result_climb";
+            case LocalizationKey.ladder_result_stay: return "ladder/result_stay";
+            case LocalizationKey.ladder_result_promotion: return "ladder/result_promotion";
+            case LocalizationKey.ladder_descent: return "ladder/descent";
+            case LocalizationKey.endlevel_blueprint_picks: return "endlevel/blueprint_picks";
+            case LocalizationKey.upgrade_requires_division: return "upgrade/requires_division";
+            case LocalizationKey.ladder_player_stable: return "ladder/player_stable";
+            case LocalizationKey.ladder_player_stable_sub: return "ladder/player_stable_sub";
+            case LocalizationKey.ladder_challenger_type: return "ladder/challenger_type";
+            case LocalizationKey.ladder_sponsor: return "ladder/sponsor";
+            case LocalizationKey.faction_psy: return "faction/psy";
+            case LocalizationKey.faction_paladin: return "faction/paladin";
+            case LocalizationKey.faction_commando: return "faction/commando";
+            case LocalizationKey.ladder_complete: return "ladder/complete";
+            case LocalizationKey.ladder_division: return "ladder/division";
+            case LocalizationKey.ladder_promotion_goal: return "ladder/promotion_goal";
+            case LocalizationKey.ladder_you: return "ladder/you";
+            case LocalizationKey.ladder_beaten: return "ladder/beaten";
+            case LocalizationKey.ladder_challenge_today: return "ladder/challenge_today";
+            case LocalizationKey.ladder_next_challenge: return "ladder/next_challenge";
+            case LocalizationKey.ladder_record: return "ladder/record";
+            case LocalizationKey.ladder_record_never: return "ladder/record_never";
+            case LocalizationKey.ladder_blueprint_choice: return "ladder/blueprint_choice";
+            case LocalizationKey.ladder_stay_hint: return "ladder/stay_hint";
+            case LocalizationKey.ladder_same_squad: return "ladder/same_squad";
+            case LocalizationKey.ladder_launch: return "ladder/launch";
+            case LocalizationKey.ladder_next_challenge_day: return "ladder/next_challenge_day";
+            case LocalizationKey.hub_challenge: return "hub/challenge";
+            case LocalizationKey.hub_cycle_ranking: return "hub/cycle_ranking";
+            case LocalizationKey.briefing_challenger: return "briefing/challenger";
+            case LocalizationKey.briefing_ladder_challenge: return "briefing/ladder_challenge";
+            case LocalizationKey.ladder_title: return "ladder/title";
+            case LocalizationKey.ladder_header_rank: return "ladder/header_rank";
+            case LocalizationKey.ladder_header_power: return "ladder/header_power";
+            case LocalizationKey.ladder_if_you_win: return "ladder/if_you_win";
+            case LocalizationKey.ladder_their_squad: return "ladder/their_squad";
+            case LocalizationKey.division_galeries_hautes: return "division/galeries_hautes";
+            case LocalizationKey.division_veines: return "division/veines";
+            case LocalizationKey.division_coeur: return "division/coeur";
+            case LocalizationKey.stable_foreurs: return "stable/foreurs";
+            case LocalizationKey.stable_basalte: return "stable/basalte";
+            case LocalizationKey.stable_lampistes: return "stable/lampistes";
+            case LocalizationKey.stable_taupes: return "stable/taupes";
+            case LocalizationKey.stable_remblais: return "stable/remblais";
+            case LocalizationKey.stable_boiseurs: return "stable/boiseurs";
+            case LocalizationKey.stable_haveurs: return "stable/haveurs";
+            case LocalizationKey.stable_galibots: return "stable/galibots";
+            case LocalizationKey.stable_schiste: return "stable/schiste";
+            case LocalizationKey.stable_porions: return "stable/porions";
+            case LocalizationKey.stable_rouleurs: return "stable/rouleurs";
+            case LocalizationKey.stable_boutefeux: return "stable/boutefeux";
+            case LocalizationKey.stable_anthracite: return "stable/anthracite";
+            case LocalizationKey.stable_accrocheurs: return "stable/accrocheurs";
+            case LocalizationKey.stable_crible: return "stable/crible";
+            case LocalizationKey.stable_terrils: return "stable/terrils";
+            case LocalizationKey.stable_chevalement: return "stable/chevalement";
+            case LocalizationKey.stable_veine_noire: return "stable/veine_noire";
+            case LocalizationKey.ladder_qualification: return "ladder/qualification";
+            case LocalizationKey.mission_map: return "mission/map";
+            case LocalizationKey.mission_objective: return "mission/objective";
+            case LocalizationKey.mission_credits: return "mission/credits";
+            case LocalizationKey.mission_units: return "mission/units";
+            case LocalizationKey.endlevel_squad: return "endlevel/squad";
+            case LocalizationKey.mission_day_matches: return "mission/day_matches";
+            case LocalizationKey.mission_map_label: return "mission/map_label";
+            case LocalizationKey.ladder_record_label: return "ladder/record_label";
+            case LocalizationKey.ladder_squad_hidden: return "ladder/squad_hidden";
+            case LocalizationKey.ladder_squad_hidden_sub: return "ladder/squad_hidden_sub";
+            case LocalizationKey.map_arene_anneau: return "map/arene_anneau";
+            case LocalizationKey.map_arene_fosse: return "map/arene_fosse";
+            case LocalizationKey.map_arene_piliers: return "map/arene_piliers";
+            case LocalizationKey.map_atelier_grandhall: return "map/atelier_grandhall";
+            case LocalizationKey.map_atelier_salles: return "map/atelier_salles";
+            case LocalizationKey.map_bastions_avantpostes: return "map/bastions_avantpostes";
+            case LocalizationKey.map_bastions_forteresses: return "map/bastions_forteresses";
+            case LocalizationKey.map_bastions_plateformes: return "map/bastions_plateformes";
+            case LocalizationKey.map_carrefour_place: return "map/carrefour_place";
+            case LocalizationKey.map_carrefour_rondpoint: return "map/carrefour_rondpoint";
+            case LocalizationKey.map_damier_quinconce: return "map/damier_quinconce";
+            case LocalizationKey.map_day5_bordsvides: return "map/day5_bordsvides";
+            case LocalizationKey.map_day5_fidele: return "map/day5_fidele";
+            case LocalizationKey.map_day5_ouverte: return "map/day5_ouverte";
+            case LocalizationKey.map_faille_enbiais: return "map/faille_enbiais";
+            case LocalizationKey.map_faille_solbrise: return "map/faille_solbrise";
+            case LocalizationKey.map_faille_troisponts: return "map/faille_troisponts";
+            case LocalizationKey.map_lignedetir_allee: return "map/lignedetir_allee";
+            case LocalizationKey.map_lignedetir_croisee: return "map/lignedetir_croisee";
+            case LocalizationKey.map_lignedetir_ravin: return "map/lignedetir_ravin";
+            case LocalizationKey.map_troispiliers_couloirs: return "map/troispiliers_couloirs";
+            case LocalizationKey.map_troispiliers_diagonale: return "map/troispiliers_diagonale";
+            case LocalizationKey.map_troispiliers_ilots: return "map/troispiliers_ilots";
+            case LocalizationKey.briefing_enemy_energy: return "briefing/enemy_energy";
             default: return string.Empty;
         }
     }

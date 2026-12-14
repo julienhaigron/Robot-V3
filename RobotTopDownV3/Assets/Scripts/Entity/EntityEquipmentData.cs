@@ -30,6 +30,8 @@ public class EntityEquipmentData : AParsableScriptableObject
 	public bool canDropRandomly = true;
 	[Parsing("Blueprint")]
 	public bool requiresBlueprint = true;
+	[Parsing("Palier"), Min(1)]
+	public int blueprintTier = 1;
 
 	[System.Serializable]
 	public enum EquipmentType { Frame, Brain, Reactor, Occultor, NeuronalMembrane, Weapon, Tool, Armor, Chipset }
@@ -74,6 +76,17 @@ public class EntityEquipmentData : AParsableScriptableObject
 		Commando = 4,
 		Dummy = 5,
 		Starting = 6
+	}
+
+	public static string GetLocalizedFactionName ( EntityFaction _faction )
+	{
+		return _faction switch
+		{
+			EntityFaction.Psy => LocalizationManager.Instance.Get(LocalizationKey.faction_psy),
+			EntityFaction.Paladin => LocalizationManager.Instance.Get(LocalizationKey.faction_paladin),
+			EntityFaction.Commando => LocalizationManager.Instance.Get(LocalizationKey.faction_commando),
+			_ => ""
+		};
 	}
 
 	public static CurrencyType GetFactionCurrency ( EntityFaction _faction )

@@ -187,7 +187,7 @@ public class EntitySavedData : INetworkSerializable
 
 	private static ulong GetBaseRepairPrice ( GameDatas.PlayerSave.Component _component )
 	{
-		return _component.TryGetData(out EntityEquipmentData data) ? data.GetSellingPrice().Item2 : 0ul;
+		return _component.TryGetData(out EntityEquipmentData data) ? (ulong)Mathf.RoundToInt(data.creditCost * GameConfig.current.game.repairPriceRatio) : 0ul;
 	}
 
 	public System.Tuple<CurrencyType, ulong> GetRepairPrice ( bool _isFullRepair, bool _withDayEvent = true )

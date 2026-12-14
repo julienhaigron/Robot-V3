@@ -75,22 +75,21 @@ public static class EnemyUnitGenerator
 		}
 	}
 
-	public static List<GeneratedUnitData> GenerateSquad ( PlaythroughPhase _phase, EntityEquipmentData.EntityFaction _favouredFaction = EntityEquipmentData.EntityFaction.Noone, float _favouredShare = 0f )
+	public static List<GeneratedUnitData> GenerateSquad ( int _unitCount, int _maxEnergy, EntityEquipmentData.EntityFaction _favouredFaction = EntityEquipmentData.EntityFaction.Noone, float _favouredShare = 0f )
 	{
 		List<GeneratedUnitData> squad = new();
-		GameConfig.EnemySquadRules rules = ProceduralMatchGenerator.GetSquadRules(_phase);
 		List<FactionPool> pools = BuildPools();
-		if (rules == null || rules.maxUnitCount <= 0 || pools.Count == 0)
+		if (_unitCount <= 0 || pools.Count == 0)
 			return squad;
 
-		int unitCount = rules.maxUnitCount;
+		int unitCount = _unitCount;
 		int cheapestUnit = pools.Min(pool => pool.MinimumUnitCost);
-		while (unitCount > 1 && unitCount * cheapestUnit > rules.maxEnergy)
+		while (unitCount > 1 && unitCount * cheapestUnit > _maxEnergy)
 			unitCount--;
 
 		bool[] isExpensive = RollExpensiveUnits(unitCount);
 		float expensiveRatio = Mathf.Max(1f, GameConfig.current.game.expensiveEnemyEnergyRatio);
-		float energyPerShare = rules.maxEnergy / isExpensive.Sum(expensive => expensive ? expensiveRatio : 1f);
+		float energyPerShare = _maxEnergy / isExpensive.Sum(expensive => expensive ? expensiveRatio : 1f);
 		int cheapUnitMaxEnergy = Mathf.FloorToInt(energyPerShare);
 
 		for (int i = 0; i < unitCount; i++)
@@ -182,7 +181,9 @@ public static class EnemyUnitGenerator
 			usedEnergy += _data.energyCost;
 		}
 
-		Equip(c_armsSlot, PickRandom(_pool.Weapons.Where(data => usedEnergy + data.energyCost <= energyCap).ToList()));
+		EntityEquipmentData weapon = PickRandom(_pool.Weapons.Where(data => usedEnergy + data.energyCost <= energyCap).ToList());
+		Equip(c_armsSlot, weapon);
+		unit.reactor = PickFedReactor(_pool, main, weapon).name;
 
 		while (true)
 		{
@@ -199,6 +200,24 @@ public static class EnemyUnitGenerator
 			(int slotType, EntityEquipmentData data) option = PickRandom(options);
 			Equip(option.slotType, option.data);
 		}
+	}
+
+	private static ReactorEquipmentData PickFedReactor ( FactionPool _pool, MainComponents _main, EntityEquipmentData _weapon )
+	{
+		EntityEquipmentData[] components = { _main.frame, _main.brain, _main.membrane, _weapon };
+		if (CanFeed(_main.reactor, components))
+			return _main.reactor;
+
+		List<ReactorEquipmentData> fedReactors = _pool.reactors.Where(reactor => reactor.energyCost <= _main.reactor.energyCost && CanFeed(reactor, components)).ToList();
+		return fedReactors.Count > 0 ? PickRandom(fedReactors) : _main.reactor;
+	}
+
+	private static bool CanFeed ( ReactorEquipmentData _reactor, EntityEquipmentData[] _components )
+	{
+		var actions = GameAssets.current.game.entityActionsData;
+		EntityActionData ability = _reactor.knownedActions?.Select(id => actions.TryGetValue(id, out EntityActionData data) ? data : null).FirstOrDefault(data => data != null && data.IsSpecialAbility);
+		return ability == null || _components.Any(component => component != null && component.knownedActions != null
+			&& component.knownedActions.Any(id => actions.TryGetValue(id, out EntityActionData data) && data != null && data.CanCarrySpecialAbility(ability)));
 	}
 
 	private static MainComponents PickMainComponents ( FactionPool _pool, int _maxEnergy, int _energyToExceed )

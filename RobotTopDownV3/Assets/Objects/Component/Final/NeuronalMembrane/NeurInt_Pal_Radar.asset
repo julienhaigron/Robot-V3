@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 3
   icon: {fileID: 137580740, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Radar
-  energyCost: 5
+  energyCost: 3
   knownedActions: 
   passiveEffects: []
   creditCost: 75
@@ -24,5 +24,6 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
+  blueprintTier: 3
   equipmentSlotAvailable: 2
   visionType: 2

@@ -409,6 +409,10 @@ public class GridManager : Singleton<GridManager>
 	{
 		BFS(_from, _to: _to, _isThisTurn: _isThisTurn, _ignoreObstacles: _ignoreObstacles, _movingEntity: _movingEntity, _canTraverseAllies: _canTraverseAllies, _canEndOnOccupiedTile: _canEndOnOccupiedTile);
 
+		if (_to.Distance == int.MaxValue && _movingEntity != null && _movingEntity.IsBotControlled)
+			BFS(_from, _to: _to, _isThisTurn: _isThisTurn, _ignoreObstacles: _ignoreObstacles, _movingEntity: _movingEntity, _canTraverseAllies: _canTraverseAllies
+				, _canEndOnOccupiedTile: _canEndOnOccupiedTile, _avoidAlliedMines: false);
+
 		if (_to.Distance == int.MaxValue)
 			return null;
 
@@ -1301,7 +1305,8 @@ public class GridManager : Singleton<GridManager>
 	}
 
 
-	public void BFS ( Tile _from, int _maxDistance = -1, Tile _to = null, bool _isThisTurn = false, bool _ignoreObstacles = false, Entity _movingEntity = null, bool _canTraverseAllies = false, bool _canEndOnOccupiedTile = true )
+	public void BFS ( Tile _from, int _maxDistance = -1, Tile _to = null, bool _isThisTurn = false, bool _ignoreObstacles = false, Entity _movingEntity = null, bool _canTraverseAllies = false, bool _canEndOnOccupiedTile = true
+		, bool _avoidAlliedMines = true )
 	{
 		/*m_lastBFSOriginTile = _from;
 		m_lastBFSMaxDistance = _maxDistance;*/
@@ -1340,7 +1345,7 @@ public class GridManager : Singleton<GridManager>
 
 				//obstacle
 				if (!_ignoreObstacles && (IsObstacleFor(neighbor, _to, _isThisTurn, _movingEntity) || IsBlockedByEntity(neighbor, _to, _isThisTurn, _movingEntity, _canTraverseAllies, _canEndOnOccupiedTile)
-					|| IsAlliedMineFor(neighbor, _to, _movingEntity)))
+					|| (_avoidAlliedMines && IsAlliedMineFor(neighbor, _to, _movingEntity))))
 				{
 					continue;
 				}

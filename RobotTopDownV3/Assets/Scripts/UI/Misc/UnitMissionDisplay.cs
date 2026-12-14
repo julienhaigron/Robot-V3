@@ -177,9 +177,8 @@ public class UnitMissionDisplay : MonoBehaviour, IPointerEnterHandler, IPointerE
 
 	private void OnClickOpenConfigPanel ()
 	{
-		bool isInTournamentPanel = UIManager.Instance.currentPanel is TournamentPanel;
-		bool isInMissionPanel = isInTournamentPanel || UIManager.Instance.currentPanel is MissionPanel;
-		UIManager.Instance.OpenPanel<EntityConfigPanel>().Init(m_data, isInMissionPanel, isInTournamentPanel);
+		AMatchSetupPanel originPanel = UIManager.Instance.currentPanel as AMatchSetupPanel;
+		UIManager.Instance.OpenPanel<EntityConfigPanel>().Init(m_data, originPanel);
 	}
 
 	public void OnPointerEnter ( PointerEventData eventData )
@@ -196,6 +195,6 @@ public class UnitMissionDisplay : MonoBehaviour, IPointerEnterHandler, IPointerE
 	public void SetHovered ( bool _isHovered )
 	{
 		if (m_hoveredGO != null)
-			m_hoveredGO.SetActive(_isHovered && UIManager.Instance.currentPanel is MissionPanel or TournamentPanel);
+			m_hoveredGO.SetActive(_isHovered && UIManager.Instance.currentPanel is AMatchSetupPanel);
 	}
 }

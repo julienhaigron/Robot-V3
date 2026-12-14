@@ -158,10 +158,8 @@ public class GameManager : SingletonPersistant<GameManager>
 
 				if (UIManager.Instance.currentPanel is StartMenuPanel)
 					UIManager.Instance.ClosePanel<StartMenuPanel>(true);
-				else if (UIManager.Instance.currentPanel is MissionPanel)
-					UIManager.Instance.ClosePanel<MissionPanel>(true);
-				else if (UIManager.Instance.currentPanel is TournamentPanel)
-					UIManager.Instance.ClosePanel<TournamentPanel>(true);
+				else if (UIManager.Instance.currentPanel is AMatchSetupPanel setupPanel)
+					UIManager.Instance.ClosePanel(setupPanel, true);
 			}
 
 			//StartGame();
@@ -470,10 +468,9 @@ public class GameManager : SingletonPersistant<GameManager>
 			save.dayEvent.GrantVictoryBonus(save);
 			if (m_currentMission != null && m_currentMission.NextDayEvent != null)
 				save.pendingDayEventName = m_currentMission.NextDayEvent.name;
-			if (wasTournamentMatch && save.TournamentRound >= 2)
-				save.MarkChallengerBeaten(save.cycleData.tournamentChallengerId);
 		}
 
+		save.ladder.Resolve(isWin, save);
 		save.NewDay(wasTournamentMatch && !isWin);
 	}
 

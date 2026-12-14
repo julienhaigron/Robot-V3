@@ -6,7 +6,7 @@ using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine.UI;
 
-public class TournamentPanel : AUIPanel
+public class TournamentPanel : AMatchSetupPanel
 {
 	[SerializeField] private BaseButton m_startMissionBtn;
 
@@ -16,7 +16,6 @@ public class TournamentPanel : AUIPanel
 	[SerializeField] private UnitStatBlock m_hoveredUnitStatBlock;
 
 	[Title("Other Squads")]
-	[SerializeField] private LocalizationText m_finalRoundLabel;
 	[SerializeField] private Image[] m_cursors;
 	[SerializeField] private UnitMissionDisplay[] m_round1SquadUnits;
 	[SerializeField] private Image m_squadIcon;
@@ -34,12 +33,9 @@ public class TournamentPanel : AUIPanel
 
 	private int CurrentRound => GameDatas.current.currentPlayerSave.dayCount - 4;
 
-	private MissionData GetRoundMission ( int _round )
+	private static MissionData GetRoundMission ( int _round )
 	{
-		GameDatas.PlayerSave.CycleData cycleData = GameDatas.current.currentPlayerSave.cycleData;
-		return cycleData.tournamentMatches.Count > _round
-			? cycleData.tournamentMatches[_round].GetMissionData()
-			: GameAssets.current.game.missions[cycleData.roundsDatas[_round]];
+		return GameAssets.current.game.missions[GameDatas.current.currentPlayerSave.cycleData.roundsDatas[_round]];
 	}
 
 	private void Awake ()
@@ -65,7 +61,6 @@ public class TournamentPanel : AUIPanel
 		if (!cycleData.hasInitTournament)
 			cycleData.StartTournament();
 		cycleData.EnsureTournamentReward();
-		RefreshFinalRoundLabel(cycleData);
 
 		for (int i = 0; i < m_cursors.Length; i++)
 			m_cursors[i].gameObject.SetActive(i == CurrentRound);
@@ -74,9 +69,9 @@ public class TournamentPanel : AUIPanel
 
 		UnitMissionDisplay.RefreshPlayerUnits(m_unitDisplays);
 
-		if (CurrentRound == 0)
+		if (CurrentRound >= 0 && CurrentRound < 3)
 		{
-			MissionData missiondata = GetRoundMission(0);
+			MissionData missiondata = GetRoundMission(CurrentRound);
 			for (int i = 0; i < m_round1SquadUnits.Length; i++)
 			{
 				if (missiondata.enemies.Length > i)
@@ -88,43 +83,7 @@ public class TournamentPanel : AUIPanel
 					m_round1SquadUnits[i].Hide();
 			}
 
-			EntityEquipmentData.EntityFaction dominentCorpo = GetDominentSquadFaction(missiondata.enemies.ToList());
-			m_squadIcon.gameObject.SetActive(true);
-			m_squadIcon.sprite = GameAssets.current.ui.corporationsIcons[dominentCorpo];
-			m_squadIcon.color = GameAssets.current.ui.corporationsColors[dominentCorpo];
-		}
-		else if (CurrentRound == 1)
-		{
-			MissionData missiondata = GetRoundMission(1);
-			for (int i = 0; i < m_round1SquadUnits.Length; i++)
-			{
-				if (missiondata.enemies.Length > i)
-				{
-					m_round1SquadUnits[i].Init(missiondata.enemies[i].GetSavedData(), -1, false, false);
-					m_round1SquadUnits[i].Show();
-				}
-				else
-					m_round1SquadUnits[i].Hide();
-			}
-			EntityEquipmentData.EntityFaction dominentCorpo = GetDominentSquadFaction(missiondata.enemies.ToList());
-			m_squadIcon.gameObject.SetActive(true);
-			m_squadIcon.sprite = GameAssets.current.ui.corporationsIcons[dominentCorpo];
-			m_squadIcon.color = GameAssets.current.ui.corporationsColors[dominentCorpo];
-		}
-		else if (CurrentRound == 2)
-		{
-			MissionData missiondata = GetRoundMission(2);
-			for (int i = 0; i < m_round1SquadUnits.Length; i++)
-			{
-				if (missiondata.enemies.Length > i)
-				{
-					m_round1SquadUnits[i].Init(missiondata.enemies[i].GetSavedData(), -1, false, false);
-					m_round1SquadUnits[i].Show();
-				}
-				else
-					m_round1SquadUnits[i].Hide();
-			}
-			EntityEquipmentData.EntityFaction dominentCorpo = GetDominentSquadFaction(missiondata.enemies.ToList());
+			EntityEquipmentData.EntityFaction dominentCorpo = missiondata.GetDominantFaction();
 			m_squadIcon.gameObject.SetActive(true);
 			m_squadIcon.sprite = GameAssets.current.ui.corporationsIcons[dominentCorpo];
 			m_squadIcon.color = GameAssets.current.ui.corporationsColors[dominentCorpo];
@@ -163,18 +122,6 @@ public class TournamentPanel : AUIPanel
 				display.Hide();
 	}
 
-	private void RefreshFinalRoundLabel ( GameDatas.PlayerSave.CycleData _cycleData )
-	{
-		if (m_finalRoundLabel == null)
-			return;
-
-		ChallengerData challenger = ProceduralMatchGenerator.FindChallenger(_cycleData.tournamentChallengerId);
-		if (challenger != null)
-			m_finalRoundLabel.SetKey(LocalizationKey.tournament_final_challenger.ToKey(), challenger.NameKey);
-		else
-			m_finalRoundLabel.SetKey(LocalizationKey.tournament_final.ToKey());
-	}
-
 	private void SetRewardInfo ( MissionData.RewardSet _rewardSet )
 	{
 		ComponentRewardDisplay.InitAll(m_componentRewardDisplays, _rewardSet.components, null, false);
@@ -192,32 +139,6 @@ public class TournamentPanel : AUIPanel
 		}
 
 		UnitRewardDisplay.RefreshPreview(m_unitRewardDisplays, _rewardSet);
-	}
-
-	private EntityEquipmentData.EntityFaction GetDominentSquadFaction ( List<UnitPreset> _units )
-	{
-		Dictionary<EntityEquipmentData.EntityFaction, int> count = new();
-		foreach (UnitPreset unit in _units)
-		{
-			EntityEquipmentData.EntityFaction faction = unit.GetSavedData().GetDominentFaction(out float percentage);
-
-			if (!count.ContainsKey(faction))
-				count.Add(faction, 0);
-			count[faction]++;
-		}
-
-		EntityEquipmentData.EntityFaction dominentFaction = EntityEquipmentData.EntityFaction.Noone;
-		int biggestAmount = -1;
-		foreach (EntityEquipmentData.EntityFaction faction in count.Keys)
-		{
-			if (count[faction] > biggestAmount)
-			{
-				dominentFaction = faction;
-				biggestAmount = count[faction];
-			}
-		}
-
-		return dominentFaction;
 	}
 
 	private void OnClickStartMission ()

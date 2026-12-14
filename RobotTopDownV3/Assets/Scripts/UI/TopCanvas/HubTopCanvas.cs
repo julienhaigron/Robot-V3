@@ -15,6 +15,9 @@ public class HubTopCanvas : AUITopCanvas
 	[SerializeField] private SerializableDictionary<CurrencyType, CurrencyDisplay> m_currencyDisplays = new();
 	[SerializeField] private GameObject[] m_dayDisplays;
 	[SerializeField] private TextMeshProUGUI m_cycleTMP;
+	[SerializeField] private TextMeshProUGUI m_divisionTMP;
+	[SerializeField] private BaseButton m_divisionBtn;
+	[SerializeField] private Color m_rankingDayColor = new(.91f, .761f, .11f, 1f);
 	[SerializeField] private DayEventChip m_dayEventChip;
 	[SerializeField] private Image m_returnBtnIMG;
 	[SerializeField] private Sprite m_defaultReturnIcon;
@@ -48,6 +51,7 @@ public class HubTopCanvas : AUITopCanvas
 		UIManager.onFocusedWindowChanged += RefreshReturnBtnLabel;
 		UIManager.onFocusedWindowChanged += OnFocusedWindowChanged;
 		ShopPanel.onShopInitialized += OnShopInitialized;
+		m_divisionBtn.onClick += OnClickDivision;
 	}
 
 	#region Callbacks
@@ -183,9 +187,15 @@ public class HubTopCanvas : AUITopCanvas
 		m_isStructureUpgradePopupOpened = true;
 	}
 
+	private void OnClickDivision ()
+	{
+		if (GameDatas.current.currentPlayerSave.Ladder.IsStarted && UIManager.Instance.currentPanel is not AMatchSetupPanel)
+			UIManager.Instance.OpenPanel<ClassementPanel>();
+	}
+
 	private void OnClickReturn ()
 	{
-		if (UIManager.Instance.currentPanel is HangarPanel or ShopPanel or RecyclePanel or RepairStationPanel or TournamentPanel or MissionPanel)
+		if (UIManager.Instance.currentPanel is HangarPanel or ShopPanel or RecyclePanel or RepairStationPanel or AMatchSetupPanel)
 		{
 			UIManager.Instance.OpenPanel<SoloHubPanel>();
 		}
@@ -194,13 +204,8 @@ public class HubTopCanvas : AUITopCanvas
 			if (entityConfigPanel.IsNewUnit)
 				entityConfigPanel.DiscardUnit();
 
-			if (entityConfigPanel.DoesComeFromMissionPanel)
-			{
-				if (entityConfigPanel.DoesComeFromTournamentPanel)
-					UIManager.Instance.OpenPanel<TournamentPanel>();
-				else
-					UIManager.Instance.OpenPanel<MissionPanel>();
-			}
+			if (entityConfigPanel.OriginPanel != null)
+				UIManager.Instance.OpenPanel(entityConfigPanel.OriginPanel);
 			else
 				UIManager.Instance.OpenPanel<HangarPanel>();
 		}
@@ -284,12 +289,19 @@ public class HubTopCanvas : AUITopCanvas
 
 	private void RefreshDayDisplay ()
 	{
-		m_cycleTMP.text = string.Format(LocalizationManager.Instance.Get(LocalizationKey.hub_cycle), GameDatas.current.currentPlayerSave.cycleCount + 1);
+		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
+		m_cycleTMP.text = string.Format(LocalizationManager.Instance.Get(save.IsRankingDay ? LocalizationKey.hub_cycle_ranking : LocalizationKey.hub_cycle), save.cycleCount + 1);
 
 		for (int i = 0; i < m_dayDisplays.Length; i++)
 		{
-			m_dayDisplays[i].SetActive(GameDatas.current.currentPlayerSave.dayCount >= i);
+			m_dayDisplays[i].SetActive(save.dayCount >= i);
+			if (!save.IsTutorialCycle && i >= GameConfig.current.game.rankingFirstDay)
+				foreach (UnityEngine.UI.Image pip in m_dayDisplays[i].GetComponentsInChildren<UnityEngine.UI.Image>(true))
+					pip.color = m_rankingDayColor;
 		}
+
+		string standing = save.Ladder.GetStandingText();
+		m_divisionTMP.text = (string.IsNullOrEmpty(standing) ? LocalizationManager.Instance.Get(LocalizationKey.ladder_qualification) : standing).ToUpperInvariant();
 
 		m_dayEventChip.Refresh();
 	}

@@ -136,11 +136,11 @@ public class MatchBriefing : MonoBehaviour, ILoadingScreen
 	{
 		LocalizationManager localization = LocalizationManager.Instance;
 
-		m_labelTMP.text = localization.Get(LocalizationKey.briefing_label);
+		m_labelTMP.text = GameDatas.current.currentPlayerSave.ladder.GetBriefingLabel() ?? localization.Get(LocalizationKey.briefing_label);
 		m_titleTMP.text = _mission.type.GetLocalizedTitle();
 		m_goalTMP.text = _mission.type.GetLocalizedGoal();
 		m_squadHeaderTMP.text = localization.Get(LocalizationKey.briefing_squad);
-		m_opponentsTMP.text = string.Format(localization.Get(LocalizationKey.briefing_opponents), _mission.enemies != null ? _mission.enemies.Length : 0);
+		m_opponentsTMP.text = string.Format(localization.Get(LocalizationKey.briefing_enemy_energy), _mission.EnemyEnergyCap);
 
 		StringBuilder squad = new();
 		foreach (EntitySavedData unit in GameDatas.current.currentPlayerSave.GetSquadEntitiesData())

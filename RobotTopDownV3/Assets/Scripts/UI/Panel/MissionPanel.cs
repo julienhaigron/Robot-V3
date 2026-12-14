@@ -6,7 +6,7 @@ using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine.UI;
 
-public class MissionPanel : AUIPanel
+public class MissionPanel : AMatchSetupPanel
 {
 	[Title("Missions")]
 	[SerializeField] private MissionButton[] m_missionBtns;
@@ -57,6 +57,7 @@ public class MissionPanel : AUIPanel
 
 		if (GameDatas.current.currentPlayerSave.CanJoinTournament)
 			GameDatas.current.currentPlayerSave.cycleData.hasDeclinedTournament = true;
+		GameDatas.current.currentPlayerSave.ladder.isChallengeLaunched = false;
 
 		if (m_currentMissionSelected.MissionData.preMissionDialogue != null)
 			DialogueManager.Instance.PlayDialogue(m_currentMissionSelected.MissionData.preMissionDialogue, () => GameManager.Instance.SetupLevel(m_currentMissionSelected.MissionData));
@@ -131,15 +132,19 @@ public class MissionPanel : AUIPanel
 			m_detailsSwap.Play();
 		m_currentMissionHovered = _missionBtn;
 
-		m_currentMissionNameTMP.text = _missionBtn.MissionData.GetLocalizedName();
-		string description = _missionBtn.MissionData.GetDescription();
-		DayEventData nextDayEvent = _missionBtn.MissionData.NextDayEvent;
+		MissionData missionData = _missionBtn.MissionData;
+		m_currentMissionNameTMP.text = _missionBtn.Title;
+		string facts = string.Format(LocalizationManager.Instance.Get(LocalizationKey.briefing_enemy_energy), missionData.EnemyEnergyCap);
+		if (!string.IsNullOrEmpty(_missionBtn.MapName))
+			facts = string.Format(LocalizationManager.Instance.Get(LocalizationKey.mission_map), _missionBtn.MapName) + "\n" + facts;
+		string description = missionData.type.GetLocalizedGoal() + "\n\n" + facts;
+		DayEventData nextDayEvent = missionData.NextDayEvent;
 		if (nextDayEvent != null)
 			description += "\n\n<color=#" + ColorUtility.ToHtmlStringRGB(m_nextDayEventColor) + ">"
 				+ string.Format(LocalizationManager.Instance.Get(LocalizationKey.mission_next_day_event), nextDayEvent.GetLocalizedName()) + "</color>";
 		m_currentMissionDescriptionTMP.text = description;
 
-		MissionData.RewardSet rewardSet = _missionBtn.MissionData.GetRewardSet();
+		MissionData.RewardSet rewardSet = missionData.GetRewardSet();
 
 		for (int i = 0; i < m_componentRewardDisplays.Length; i++)
 		{

@@ -27,6 +27,14 @@ public abstract class StructureUpgrade : IncrementalUpgrade
 
 	public int AddonCount => Addons.Length;
 
+	public int RequiredDivision => GetCurrentLevel() + 1;
+	public bool IsLockedByDivision => !IsMaxedOut() && RequiredDivision > GameDatas.current.currentPlayerSave.MaxStructureLevel;
+
+	public override bool CanUpgrade ( int level, ulong moneyAmount )
+	{
+		return level < GameDatas.current.currentPlayerSave.MaxStructureLevel && base.CanUpgrade(level, moneyAmount);
+	}
+
 	protected abstract Addon[] CreateAddons ();
 
 	public string GetAddonTitle ( int _addonID )
