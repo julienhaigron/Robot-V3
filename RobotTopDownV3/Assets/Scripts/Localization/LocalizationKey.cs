@@ -1097,6 +1097,8 @@ public enum LocalizationKey
     map_troispiliers_diagonale,
     map_troispiliers_ilots,
     briefing_enemy_energy,
+    hub_component_hint,
+    hangar_free_slot,
 }
 
 public static class LocalizationKeyExtensions
@@ -2201,6 +2203,8 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.map_troispiliers_diagonale: return "map/troispiliers_diagonale";
             case LocalizationKey.map_troispiliers_ilots: return "map/troispiliers_ilots";
             case LocalizationKey.briefing_enemy_energy: return "briefing/enemy_energy";
+            case LocalizationKey.hub_component_hint: return "hub/component_hint";
+            case LocalizationKey.hangar_free_slot: return "hangar/free_slot";
             default: return string.Empty;
         }
     }

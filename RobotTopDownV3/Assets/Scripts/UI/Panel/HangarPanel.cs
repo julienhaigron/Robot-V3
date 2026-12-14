@@ -7,6 +7,7 @@ using TMPro;
 public class HangarPanel : AUIPanel
 {
 	[SerializeField] private HangarEntityDisplay[] m_hangarUnits;
+	[SerializeField] private GameObject[] m_freeSlots;
 	[SerializeField] private BaseButton m_addNewEntityBtn;
 
 	[SerializeField] private TextMeshProUGUI m_maxUnitInSquadTMP;
@@ -72,6 +73,10 @@ public class HangarPanel : AUIPanel
 				m_hangarUnits[i].Show();
 			}
 		}
+
+		int freeSlotCount = GameAssets.current.game.HangarStructureUpgrade.GetCurrentMaxHangarUnit() - unitIndices.Count;
+		for (int i = 0; i < m_freeSlots.Length; i++)
+			m_freeSlots[i].SetActive(i < freeSlotCount);
 
 		RefreshTexts();
 	}

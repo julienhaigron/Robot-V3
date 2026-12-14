@@ -8,6 +8,7 @@ public class RepareUnitDisplayGrid : RepareUnitContainer
 {
     [SerializeField] private Graphic m_highlight;
     [SerializeField] private TMPro.TextMeshProUGUI m_headerTMP;
+    [SerializeField] private GameObject m_emptyState;
 
     private readonly List<RepareUnitDisplay> m_items = new();
 
@@ -18,19 +19,20 @@ public class RepareUnitDisplayGrid : RepareUnitContainer
     protected override void OnEnable ()
     {
         base.OnEnable();
-        LocalizationManager.onLanguageChanged += RefreshHeader;
+        LocalizationManager.onLanguageChanged += RefreshListState;
     }
 
     protected override void OnDisable ()
     {
         base.OnDisable();
-        LocalizationManager.onLanguageChanged -= RefreshHeader;
+        LocalizationManager.onLanguageChanged -= RefreshListState;
     }
 
-    private void RefreshHeader ()
+    private void RefreshListState ()
     {
         if (m_headerTMP != null)
             m_headerTMP.text = string.Format(LocalizationManager.Instance.Get(LocalizationKey.hub_damaged_units), m_items.Count);
+        m_emptyState.SetActive(m_items.Count == 0);
     }
 
     public override void Init ( RepareUnitContainer _container, Func<EntitySavedData, bool> _predicate, int _index = 0 )
@@ -72,7 +74,7 @@ public class RepareUnitDisplayGrid : RepareUnitContainer
             if (m_predicate != null && m_predicate(unit) && !m_items.Any(item => item.SavedData == unit))
                 CreateNewDisplay(unit);
 
-        RefreshHeader();
+        RefreshListState();
     }
 
     public void Cleanup ()
@@ -81,7 +83,7 @@ public class RepareUnitDisplayGrid : RepareUnitContainer
             Destroy(display.gameObject);
 
         m_items.Clear();
-        RefreshHeader();
+        RefreshListState();
     }
 
     public override GestureDisplay FindDisplay ( object _content )
@@ -113,7 +115,7 @@ public class RepareUnitDisplayGrid : RepareUnitContainer
 
         _display.transform.SetParent(m_displayParent);
         _display.transform.localPosition = Vector3.zero;
-        RefreshHeader();
+        RefreshListState();
         base.RegisterInteraction(_display);
     }
 
@@ -122,7 +124,7 @@ public class RepareUnitDisplayGrid : RepareUnitContainer
         if (!m_items.Remove(_display))
             return;
 
-        RefreshHeader();
+        RefreshListState();
         base.RemoveDisplay(_display);
 	}
 

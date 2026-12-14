@@ -24,10 +24,10 @@ MonoBehaviour:
     inputBindingOverridesJson: 
     fogVisionLayers: 0
   game:
-    lastPlayerSaveSelectedID: 0
+    lastPlayerSaveSelectedID: 1
   playerSaves:
   - saveName: New save
-    lastSaveTimeTicks: 639328508182410440
+    lastSaveTimeTicks: 639328612824865766
     allBuiltUnits:
     - name: Start_Melee
       index: 0
@@ -166,7 +166,7 @@ MonoBehaviour:
       dataID: Frame_Start
       isDamaged: 0
       acquisitionDateTicks: 639325910255990442
-    equipmentCounter: 859
+    equipmentCounter: 923
     currencies:
       keys: 01000000020000000300000004000000
       values: 74010000000000001e0000000000000000000000000000000000000000000000
@@ -220,6 +220,7 @@ MonoBehaviour:
           - AIM_Psy_Chi
           challengerId: pieges
           nextDayEventName: 
+          enemyEnergyCap: 0
       - nameKey: challenger/aoe
         challengerId: aoe
         faction: 3
@@ -241,6 +242,7 @@ MonoBehaviour:
           - Tool_Psy_Repulsor
           challengerId: aoe
           nextDayEventName: 
+          enemyEnergyCap: 0
       - nameKey: stable/schiste
         challengerId: 
         faction: 2
@@ -336,6 +338,7 @@ MonoBehaviour:
           - Tool_Psy_Repulsor
           challengerId: 
           nextDayEventName: 
+          enemyEnergyCap: 0
       - nameKey: stable/porions
         challengerId: 
         faction: 3
@@ -418,6 +421,7 @@ MonoBehaviour:
           - Tool_Psy_Veinsong
           challengerId: 
           nextDayEventName: 
+          enemyEnergyCap: 0
       - nameKey: stable/remblais
         challengerId: 
         faction: 3
@@ -499,6 +503,7 @@ MonoBehaviour:
           - Weap_Pal_Flail
           challengerId: 
           nextDayEventName: 
+          enemyEnergyCap: 0
       - nameKey: stable/rouleurs
         challengerId: 
         faction: 3
@@ -564,6 +569,7 @@ MonoBehaviour:
           - Reactor_Com_Mel_En
           challengerId: 
           nextDayEventName: 
+          enemyEnergyCap: 0
       - nameKey: stable/basalte
         challengerId: 
         faction: 4
@@ -610,6 +616,7 @@ MonoBehaviour:
           rewardComponentNames: []
           challengerId: 
           nextDayEventName: 
+          enemyEnergyCap: 0
       usedNameKeys:
       - stable/schiste
       - stable/porions
@@ -882,6 +889,7 @@ MonoBehaviour:
         - Chip_Pal_Cool
         challengerId: 
         nextDayEventName: ScrapBoom
+        enemyEnergyCap: 0
       - type: 1
         strategy: 0
         phase: 0
@@ -942,6 +950,7 @@ MonoBehaviour:
         rewardComponentNames: []
         challengerId: 
         nextDayEventName: 
+        enemyEnergyCap: 0
       - type: 0
         strategy: 1
         phase: 0
@@ -1003,6 +1012,7 @@ MonoBehaviour:
         rewardComponentNames: []
         challengerId: 
         nextDayEventName: ScrapBoom
+        enemyEnergyCap: 0
       - type: 2
         strategy: 2
         phase: 0
@@ -1062,6 +1072,7 @@ MonoBehaviour:
         - Reactor_Com_Mel_En
         challengerId: 
         nextDayEventName: 
+        enemyEnergyCap: 0
     cycleData:
       selectedMissionsIds: 
       roundsDatas: 000000000000000000000000
@@ -1096,3 +1107,559 @@ MonoBehaviour:
       - Day5Tuto
       - Cycle1Tuto
       values: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+  - saveName: New save
+    lastSaveTimeTicks: 639328618611046096
+    allBuiltUnits:
+    - name: Start_Melee
+      index: 0
+      isRepairing: 0
+      aiRole: 2
+      frame:
+        ID: Frame_Start24
+        dataID: Frame_Start
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      reactor:
+        ID: Reactor_Start25
+        dataID: Reactor_Start
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      neuronalMembrane:
+        ID: NeurInt_Start_Optic26
+        dataID: NeurInt_Start_Optic
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      brain:
+        ID: AIM_Starting_Melee27
+        dataID: AIM_Starting_Melee
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      arms:
+      - ID: Weap_Start_HamMag28
+        dataID: Weap_Start_HamMag
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      auxiliar: []
+      chipsets: []
+      currentHp: 50
+      actionPriorityOrders: []
+    - name: Start_Shot
+      index: 1
+      isRepairing: 0
+      aiRole: 2
+      frame:
+        ID: Frame_Start29
+        dataID: Frame_Start
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      reactor:
+        ID: Reactor_Start30
+        dataID: Reactor_Start
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      neuronalMembrane:
+        ID: NeurInt_Start_Optic31
+        dataID: NeurInt_Start_Optic
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      brain:
+        ID: AIM_Starting_Shoot32
+        dataID: AIM_Starting_Shoot
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      arms:
+      - ID: Weap_Start_FireGun33
+        dataID: Weap_Start_FireGun
+        isDamaged: 0
+        acquisitionDateTicks: 0
+      auxiliar: []
+      chipsets: []
+      currentHp: 50
+      actionPriorityOrders: []
+    squadUnitsIndex: 0000000001000000
+    equipmentInventory: []
+    equipmentCounter: 86
+    currencies:
+      keys: 01000000020000000300000004000000
+      values: 0000000000000000000000000000000000000000000000000000000000000000
+    totalCurrenciesGot:
+      keys: 01000000020000000300000004000000
+      values: 0000000000000000000000000000000000000000000000000000000000000000
+    totalCurrenciesSpent:
+      keys: 01000000020000000300000004000000
+      values: 0000000000000000000000000000000000000000000000000000000000000000
+    upgradeLevels:
+      keys:
+      - hangarstructure
+      - psyshopstructure
+      - recyclingstructure
+      - repairstationstructure
+      - commandoshopstructure
+      - paladinshopstructure
+      values: 000000000000000000000000000000000000000000000000
+    unlockedBlueprints: []
+    ownedBlueprints: []
+    beatenChallengers: []
+    ladder:
+      division: 0
+      playerRank: 0
+      stables: []
+      usedNameKeys: []
+      isChallengeLaunched: 0
+    dayData:
+      itemsInShop:
+      - component:
+          ID: Tool_Psy_Repulsor0
+          dataID: Tool_Psy_Repulsor
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 2
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Chip_Psy_Prep1
+          dataID: Chip_Psy_Prep
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 2
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: NeurInt_Psy_Optic2
+          dataID: NeurInt_Psy_Optic
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 2
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Tool_Psy_Repulsor3
+          dataID: Tool_Psy_Repulsor
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 2
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Reactor_Psy_Mel_En4
+          dataID: Reactor_Psy_Mel_En
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 2
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Arm_Psy_Plasma5
+          dataID: Arm_Psy_Plasma
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 2
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Reactor_Psy_Mel_En6
+          dataID: Reactor_Psy_Mel_En
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 2
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Reactor_Psy_Mel_En7
+          dataID: Reactor_Psy_Mel_En
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 2
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: AIM_Com_Chi8
+          dataID: AIM_Com_Chi
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 4
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Frame_Com_Assault9
+          dataID: Frame_Com_Assault
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 4
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Frame_Com_Assault10
+          dataID: Frame_Com_Assault
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 4
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: NeurInt_Com_Optic11
+          dataID: NeurInt_Com_Optic
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 4
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Weap_Com_Flame_Thrower12
+          dataID: Weap_Com_Flame_Thrower
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 4
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: NeurInt_Com_Optic13
+          dataID: NeurInt_Com_Optic
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 4
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Weap_Com_Flame_Thrower14
+          dataID: Weap_Com_Flame_Thrower
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 4
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Weap_Com_Flame_Thrower15
+          dataID: Weap_Com_Flame_Thrower
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 4
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Frame_Pal_Knight16
+          dataID: Frame_Pal_Knight
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 3
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Frame_Pal_Knight17
+          dataID: Frame_Pal_Knight
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 3
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: NeurInt_Pal_Optic18
+          dataID: NeurInt_Pal_Optic
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 3
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Frame_Pal_Knight19
+          dataID: Frame_Pal_Knight
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 3
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Arm_Pal_Heat20
+          dataID: Arm_Pal_Heat
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 3
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Frame_Pal_Knight21
+          dataID: Frame_Pal_Knight
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 3
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Tool_Pal_Defense Amplifier22
+          dataID: Tool_Pal_Defense Amplifier
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 3
+        isFrozen: 0
+        frozenTodayInShop: 0
+      - component:
+          ID: Occ_Pal_Optic23
+          dataID: Occ_Pal_Optic
+          isDamaged: 0
+          acquisitionDateTicks: 0
+        shopFaction: 3
+        isFrozen: 0
+        frozenTodayInShop: 0
+      shopRerollsUsed:
+        keys: 
+        values: 
+      shopFreezesUsed:
+        keys: 
+        values: 
+      currentlyRecyclingComponents: []
+      repairingComponents: []
+      dayMatches:
+      - type: 0
+        strategy: 2
+        phase: 0
+        mapName: TroisPiliers_Couloirs
+        enemyPresetNames: []
+        generatedEnemies:
+        - displayName: Paladin TankV1
+          isExpensive: 1
+          maxEnergy: 120
+          frame: Frame_Pal_TankV1
+          reactor: Reactor_Pal_Mel_En
+          brain: AIM_Pal_Def
+          neuronalMembrane: NeurInt_Pal_Thermic
+          arms:
+          - Weap_Pal_Hammer
+          - Tool_Pal_Thorn_Rib
+          auxiliary:
+          - Occ_Pal_Optic
+          chipsets:
+          - Chip_Pal_Safe
+          - Chip_Pal_Safe
+        - displayName: Psy Rogue
+          isExpensive: 1
+          maxEnergy: 120
+          frame: Frame_Psy_Rogue
+          reactor: Reactor_Psy_Int_Ult
+          brain: AIM_Psy_Off
+          neuronalMembrane: NeurInt_Psy_Thermic
+          arms:
+          - Weap_Psy_Spear
+          auxiliary:
+          - Occ_Psy_Radar
+          - Occ_Psy_Optic
+          - Occ_Psy_Radar
+          chipsets:
+          - Chip_Psy_Hunter
+        rewardCredits: 360000000000000035000000000000003300000000000000
+        rewardComponentNames:
+        - Reactor_Com_Mel_En
+        challengerId: 
+        nextDayEventName: 
+        enemyEnergyCap: 300
+      - type: 0
+        strategy: 0
+        phase: 0
+        mapName: Faille_EnBiais
+        enemyPresetNames: []
+        generatedEnemies:
+        - displayName: Commando Kamikaze
+          isExpensive: 0
+          maxEnergy: 75
+          frame: Frame_Com_Kamikaze
+          reactor: Reactor_Com_Sho_En
+          brain: AIM_Com_Def
+          neuronalMembrane: NeurInt_Com_Optic
+          arms:
+          - Weap_Com_Drone
+          - Tool_Com_Mine_Kit
+          auxiliary:
+          - Occ_Com_Radar
+          - Occ_Com_Thermic
+          chipsets:
+          - Chip_Com_Run
+          - Chip_Com_Run
+        - displayName: Commando Kamikaze
+          isExpensive: 0
+          maxEnergy: 75
+          frame: Frame_Com_Kamikaze
+          reactor: Reactor_Com_Ero_En
+          brain: AIM_Com_Def
+          neuronalMembrane: NeurInt_Com_Thermic
+          arms:
+          - Weap_Com_Drone
+          - Tool_Com_Trap_Kit
+          - Tool_Com_Trap_Kit
+          auxiliary:
+          - Occ_Com_Thermic
+          - Occ_Com_Thermic
+          chipsets:
+          - Chip_Com_Run
+          - Chip_Com_Run
+        - displayName: Paladin TankV2
+          isExpensive: 1
+          maxEnergy: 150
+          frame: Frame_Pal_TankV2
+          reactor: Reactor_Pal_Sab_Ult
+          brain: AIM_Pal_Sho
+          neuronalMembrane: NeurInt_Pal_Thermic
+          arms:
+          - Weap_Pal_Assault_Shield
+          - Tool_Pal_Shield
+          auxiliary:
+          - Occ_Pal_Thermic
+          chipsets:
+          - Chip_Pal_Cool
+          - Chip_Pal_Cool
+        rewardCredits: 34000000000000002d000000000000002c000000000000002a000000000000002f000000000000003000000000000000
+        rewardComponentNames: []
+        challengerId: 
+        nextDayEventName: CorpoFavor
+        enemyEnergyCap: 300
+      - type: 2
+        strategy: 0
+        phase: 0
+        mapName: LigneDeTir_Ravin
+        enemyPresetNames: []
+        generatedEnemies:
+        - displayName: Commando Kamikaze
+          isExpensive: 1
+          maxEnergy: 150
+          frame: Frame_Com_Kamikaze
+          reactor: Reactor_Com_Ero_En
+          brain: AIM_Com_Mel
+          neuronalMembrane: NeurInt_Com_Thermic
+          arms:
+          - Weap_Com_Drone
+          - Tool_Com_Repair_Kit
+          - Tool_Com_Booster
+          auxiliary:
+          - Occ_Com_Radar
+          - Occ_Com_Thermic
+          - Arm_Com_Reflecting
+          - Arm_Com_Reflecting
+          chipsets:
+          - Chip_Com_Flanker
+          - Chip_Com_Run
+        - displayName: Commando Kamikaze
+          isExpensive: 0
+          maxEnergy: 75
+          frame: Frame_Com_Kamikaze
+          reactor: Reactor_Com_Ero_En
+          brain: AIM_Com_Def
+          neuronalMembrane: NeurInt_Com_Radar
+          arms:
+          - Weap_Com_Drone
+          - Tool_Com_Trap_Kit
+          auxiliary:
+          - Occ_Com_Thermic
+          - Occ_Com_Thermic
+          chipsets:
+          - Chip_Com_Run
+          - Chip_Com_Run
+        - displayName: Commando Kamikaze
+          isExpensive: 0
+          maxEnergy: 75
+          frame: Frame_Com_Kamikaze
+          reactor: Reactor_Com_Ero_Ult
+          brain: AIM_Com_Def
+          neuronalMembrane: NeurInt_Com_Thermic
+          arms:
+          - Weap_Com_Drone
+          - Tool_Com_Mine_Kit
+          - Tool_Com_Booster
+          auxiliary:
+          - Occ_Com_Thermic
+          - Occ_Com_Radar
+          chipsets:
+          - Chip_Com_Run
+          - Chip_Com_Run
+        rewardCredits: 2f00000000000000
+        rewardComponentNames:
+        - NeurInt_Pal_Optic
+        - Tool_Pal_Defense Amplifier
+        challengerId: 
+        nextDayEventName: 
+        enemyEnergyCap: 300
+      - type: 0
+        strategy: 0
+        phase: 0
+        mapName: Faille_EnBiais
+        enemyPresetNames: []
+        generatedEnemies:
+        - displayName: Psy Rogue
+          isExpensive: 1
+          maxEnergy: 150
+          frame: Frame_Psy_Rogue
+          reactor: Reactor_Psy_Mel_Ult
+          brain: AIM_Psy_Off
+          neuronalMembrane: NeurInt_Psy_Radar
+          arms:
+          - Weap_Psy_Spear
+          - Tool_Psy_Shield_Drone
+          auxiliary:
+          - Occ_Psy_Radar
+          - Occ_Psy_Radar
+          - Occ_Psy_Radar
+          chipsets:
+          - Chip_Psy_Travel
+          - Chip_Psy_Prep
+        - displayName: Commando Kamikaze
+          isExpensive: 0
+          maxEnergy: 75
+          frame: Frame_Com_Kamikaze
+          reactor: Reactor_Com_Ero_En
+          brain: AIM_Com_Def
+          neuronalMembrane: NeurInt_Com_Thermic
+          arms:
+          - Weap_Com_Drone
+          - Tool_Com_Trap_Kit
+          - Tool_Com_Mine_Kit
+          auxiliary:
+          - Occ_Com_Thermic
+          - Occ_Com_Radar
+          chipsets:
+          - Chip_Com_Run
+          - Chip_Com_Run
+        - displayName: Commando Kamikaze
+          isExpensive: 0
+          maxEnergy: 75
+          frame: Frame_Com_Kamikaze
+          reactor: Reactor_Com_Sho_Ult
+          brain: AIM_Com_Def
+          neuronalMembrane: NeurInt_Com_Optic
+          arms:
+          - Weap_Com_Drone
+          - Tool_Com_Trap_Kit
+          auxiliary:
+          - Occ_Com_Radar
+          - Occ_Com_Radar
+          chipsets:
+          - Chip_Com_Run
+          - Chip_Com_Run
+        rewardCredits: 360000000000000033000000000000002e000000000000003200000000000000
+        rewardComponentNames:
+        - Arm_Psy_Plasma
+        challengerId: 
+        nextDayEventName: 
+        enemyEnergyCap: 300
+    cycleData:
+      selectedMissionsIds: 03000000040000000500000006000000
+      roundsDatas: 000000000000000000000000
+      hasInitTournament: 0
+      hasJoinedTournament: 0
+      hasDeclinedTournament: 0
+      tournamentRewardCredits: 
+      tournamentRewardBlueprints: []
+    cycleCount: 0
+    dayCount: -1
+    dayEvent:
+      eventName: 
+      faction: 0
+      shops: 
+      repairedComponentNames: []
+    pendingDayEventName: 
+    didStartTuto: 1
+    didUnlockReturnToHubPopup: 0
+    didUnlockRepareStation: 0
+    didUnlockRecycler: 0
+    didUnlockShops: 0
+    sequencesProgressions:
+      keys:
+      - FTUESequence
+      - MicroTuto0
+      values: 0000000001000000

@@ -12,6 +12,8 @@ public class ComponentFullDisplay : MonoBehaviour
 	[SerializeField] private TextMeshProUGUI m_priceTMP;
 	[SerializeField] private StatDisplay[] m_statDisplays;
 	[SerializeField] private ScrollRect m_statsScrollRect;
+	[SerializeField] private GameObject m_details;
+	[SerializeField] private GameObject m_emptyHint;
 	[SerializeField] private CurrencyDisplay m_priceDisplay;
 	[SerializeField] private TextMeshProUGUI m_recyclingDurationTMP;
 	[SerializeField] private TextMeshProUGUI m_gestureTMP;
@@ -38,10 +40,10 @@ public class ComponentFullDisplay : MonoBehaviour
 
 		ShowGesture(null);
 		EntityEquipmentData componentData = _componentSavedData != null ? _componentSavedData.GetData<EntityEquipmentData>() : null;
+		m_details.SetActive(componentData != null);
+		m_emptyHint.SetActive(componentData == null);
 		m_componentTypeIcon.sprite = componentData == null ? null : GameAssets.current.ui.componentIcons[componentData.GetEquipmentType()];
-		m_componentTypeIcon.gameObject.SetActive(componentData != null);
 		m_corpIcon.sprite = componentData == null ? null : GameAssets.current.ui.corporationsIcons[componentData.faction];
-		m_corpIcon.gameObject.SetActive(componentData != null);
 		//m_icon.sprite = componentData.icon;
 		m_titleTMP.text = componentData == null ? null : componentData.GetLocalizedName();
 		bool isRecycling = _displayMode == ComponentDisplay.DisplayMode.RecyclingStation;
@@ -62,11 +64,6 @@ public class ComponentFullDisplay : MonoBehaviour
 					m_statDisplays[i].Init(statsDescriptions[i]);
 				}
 			}
-		}
-		else
-		{
-			foreach(StatDisplay statDisplay in m_statDisplays)
-				statDisplay.gameObject.SetActive(false);
 		}
 
 		if (m_statsScrollRect != null)

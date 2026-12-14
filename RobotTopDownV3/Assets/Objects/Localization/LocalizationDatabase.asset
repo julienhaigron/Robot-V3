@@ -4504,3 +4504,11 @@ MonoBehaviour:
     values:
     - "Max enemy energy: {0}"
     - "\xC9nergie adverse max : {0}"
+  - key: hub/component_hint
+    values:
+    - "Hover a component to see its details."
+    - "Survolez un composant pour voir ses caract\xE9ristiques."
+  - key: hangar/free_slot
+    values:
+    - "FREE SLOT"
+    - "PLACE LIBRE"
