@@ -36,8 +36,6 @@ public class EntityConfigPanel : AUIPanel
 	[SerializeField] private ActionButton[] m_actionBtns;
 	[SerializeField] private UnitStatBlock m_statBlock;
 	[SerializeField] private Image m_dominentCorpoIcon;
-	[SerializeField] private EntityEquipmentData.SecondaryStat.StatType[] m_displayStaticStatsFilter;
-	[SerializeField] private EntityEquipmentData.SecondaryStat.StatType[] m_displayConditionalStatsFilter;
 	[SerializeField] private float m_extendedWidth = 419f;
 	[SerializeField] private float m_minimizedWidth = 279f;
 	[SerializeField] private SerializableDictionary<EntityEquipmentData.EquipmentType, GameObject> m_mainComponentSectionPlusIconGOs = new();
@@ -862,24 +860,6 @@ public class EntityConfigPanel : AUIPanel
 		Vector3 cursorPosition = m_filterCursorFO.transform.position;
 		cursorPosition.x = selectedBtn.transform.position.x;
 		m_filterCursorFO.transform.position = cursorPosition;
-	}
-
-	public List<EntityEquipmentData.SecondaryStat.StatType> GetDisplayedStats ( SerializableDictionary<EntityEquipmentData.SecondaryStat.StatType, EntityEquipmentData.StatDescription> _statsDescriptions )
-	{
-		List<EntityEquipmentData.SecondaryStat.StatType> keys = _statsDescriptions.Keys.ToList();
-
-		foreach (EntityEquipmentData.SecondaryStat.StatType stat in keys.ToArray())
-		{
-			bool conditionalPredicate = m_displayConditionalStatsFilter.Contains(stat)
-				&& ((_statsDescriptions[stat].floatValue != 0 && (_statsDescriptions[stat].Format == EntityEquipmentData.SecondaryStat.StatTypeFormat.Int || _statsDescriptions[stat].Format == EntityEquipmentData.SecondaryStat.StatTypeFormat.Percentage || _statsDescriptions[stat].Format == EntityEquipmentData.SecondaryStat.StatTypeFormat.Cell))
-				|| (_statsDescriptions[stat].Format == EntityEquipmentData.SecondaryStat.StatTypeFormat.String));
-			bool staticPredicate = m_displayStaticStatsFilter.Contains(stat);
-			if (!conditionalPredicate && !staticPredicate)
-				keys.Remove(stat);
-		}
-
-		List<EntityEquipmentData.SecondaryStat.StatType> order = GameConfig.current.ui.statsDisplayOrder.ToList();
-		return keys.OrderBy(e => order.IndexOf(e) < 0 ? int.MaxValue : order.IndexOf(e)).ToList();
 	}
 
 	private void OnInputFieldChange ()

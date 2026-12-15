@@ -150,7 +150,8 @@ public class UnitStatBlock : MonoBehaviour
 		SetDelta(m_hpDeltaTMP, isPreview, maxHp - _data.GetMaxHealth(), false);
 		string hpTip = localization.Get(LocalizationKey.stat_tip_hp);
 		if (_areStatsVisible && shownData.FrameData != null)
-			hpTip += "\n" + string.Format(localization.Get(LocalizationKey.stat_tip_hp_breakdown), shownData.FrameData.maxHealth, Value(shown, StatType.BaseHp).ToPercentText(), Mathf.RoundToInt(Value(shown, StatType.BonusHp)));
+			hpTip += "\n" + string.Format(localization.Get(LocalizationKey.stat_tip_hp_breakdown), shownData.FrameData.maxHealth
+				, shownData.GetPermanentStatBonus(StatType.BaseHp).ToPercentText(), Mathf.RoundToInt(shownData.GetPermanentStatBonus(StatType.BonusHp)));
 		m_hpTooltip.Init(StatType.BaseHp.GetLocalizedTitle(), hpTip);
 
 		bool hasCap = m_showEnergyCap && _areStatsVisible && shownData.FrameData != null;

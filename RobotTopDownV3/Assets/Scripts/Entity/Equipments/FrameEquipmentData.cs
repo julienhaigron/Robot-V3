@@ -200,8 +200,13 @@ public class EntitySavedData : INetworkSerializable
 
 	public System.Tuple<CurrencyType, ulong> GetRepairPrice ( bool _isFullRepair, bool _withDayEvent = true )
 	{
+		return GetRepairPrice(GetComponentsToRepair(_isFullRepair), _withDayEvent);
+	}
+
+	public static System.Tuple<CurrencyType, ulong> GetRepairPrice ( List<GameDatas.PlayerSave.Component> _components, bool _withDayEvent )
+	{
 		ulong price = 0ul;
-		foreach (GameDatas.PlayerSave.Component ep in GetComponentsToRepair(_isFullRepair))
+		foreach (GameDatas.PlayerSave.Component ep in _components)
 			price += GetBaseRepairPrice(ep);
 
 		float discount = GameAssets.current.game.RepairStationStructureUpgrade.GetCurrentRepairPriceBonusPerLevel();

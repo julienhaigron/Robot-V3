@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 public readonly struct UnitRepairInfo
 {
@@ -16,6 +17,7 @@ public readonly struct UnitRepairInfo
 		}
 	}
 
+	public readonly EntitySavedData unit;
 	public readonly List<DamagedPart> parts;
 	public readonly int componentCount;
 	public readonly int mainCount;
@@ -24,31 +26,30 @@ public readonly struct UnitRepairInfo
 
 	public bool IsOutOfService => mainCount > 0;
 
-	public UnitRepairInfo ( EntitySavedData _unit )
+	public UnitRepairInfo ( EntitySavedData _unit, List<GameDatas.PlayerSave.Component> _matchDamages = null )
 	{
+		unit = _unit;
 		parts = new();
-		mainCount = 0;
-		List<GameDatas.PlayerSave.Component> mains = _unit.GetComponentsToRepair(false);
-		foreach (GameDatas.PlayerSave.Component component in _unit.GetComponentsToRepair(true))
-		{
-			if (!component.TryGetData(out EntityEquipmentData data))
-				continue;
 
-			bool isMain = mains.Contains(component);
-			parts.Add(new DamagedPart(data, isMain));
-			if (isMain)
-				mainCount++;
-		}
+		List<GameDatas.PlayerSave.Component> components = _unit.GetAllEquipments();
+		List<GameDatas.PlayerSave.Component> mains = _unit.GetAllMainEquipments();
+		List<GameDatas.PlayerSave.Component> damaged = components.Where(component => component.isDamaged || (_matchDamages != null && _matchDamages.Contains(component))).ToList();
+		foreach (GameDatas.PlayerSave.Component component in damaged)
+			if (component.TryGetData(out EntityEquipmentData data))
+				parts.Add(new DamagedPart(data, mains.Contains(component)));
 
-		componentCount = _unit.GetAllEquipments().Count;
-		necessaryPriceText = mainCount > 0 ? PriceText(_unit, false) : NoPrice;
-		fullPriceText = parts.Count > 0 ? PriceText(_unit, true) : NoPrice;
+		componentCount = components.Count;
+		mainCount = parts.Count(part => part.isMain);
+
+		bool isRepairableToday = _matchDamages == null;
+		necessaryPriceText = mainCount > 0 ? PriceText(damaged.Where(mains.Contains).ToList(), isRepairableToday) : NoPrice;
+		fullPriceText = parts.Count > 0 ? PriceText(damaged, isRepairableToday) : NoPrice;
 	}
 
 	public const string NoPrice = "—";
 
-	private static string PriceText ( EntitySavedData _unit, bool _isFullRepair )
+	private static string PriceText ( List<GameDatas.PlayerSave.Component> _components, bool _withDayEvent )
 	{
-		return DayEventState.FormatPrice(_unit.GetRepairPrice(_isFullRepair).Item2, _unit.GetRepairPrice(_isFullRepair, false).Item2);
+		return DayEventState.FormatPrice(EntitySavedData.GetRepairPrice(_components, _withDayEvent).Item2, EntitySavedData.GetRepairPrice(_components, false).Item2);
 	}
 }

@@ -1068,16 +1068,16 @@ MonoBehaviour:
     - Prototype F-0
   - key: component/frame_cummy
     values:
-    - Dummy frame
-    - "Ch\xE2ssis (mannequin)"
+    - Dummy
+    - Mannequin
   - key: component/frame_dummy_base
     values:
-    - Dummy frame
-    - "Ch\xE2ssis (mannequin)"
+    - Dummy
+    - Mannequin
   - key: component/frame_dummy_immortal
     values:
-    - Dummy frame
-    - "Ch\xE2ssis (mannequin)"
+    - Dummy
+    - Mannequin
   - key: component/frame_pal_knight
     values:
     - Knight
@@ -1104,24 +1104,24 @@ MonoBehaviour:
     - "R\xF4deur"
   - key: component/frame_start
     values:
-    - Light frame
-    - "Ch\xE2ssis l\xE9ger"
+    - Light
+    - "L\xE9ger"
   - key: component/frame_start_cheat
     values:
-    - Cheat frame
-    - "Ch\xE2ssis (triche)"
+    - Cheat
+    - Triche
   - key: component/frame_wummy_dodge
     values:
-    - Dummy frame
-    - "Ch\xE2ssis (mannequin)"
+    - Dummy
+    - Mannequin
   - key: component/frame_wummy_flight
     values:
-    - Dummy frame
-    - "Ch\xE2ssis (mannequin)"
+    - Dummy
+    - Mannequin
   - key: component/frame_wummy_immortal
     values:
-    - Dummy frame
-    - "Ch\xE2ssis (mannequin)"
+    - Dummy
+    - Mannequin
   - key: component/neurint_com_optic
     values:
     - Optic
@@ -5261,3 +5261,35 @@ MonoBehaviour:
     - Rules of the game, and every component, action and status discovered so far.
     - "Les r\xE8gles du jeu, et chaque composant, action et statut d\xE9couverts
       jusqu'ici."
+  - key: endlevel/unit_intact
+    values:
+    - Intact
+    - Intacte
+  - key: endlevel/unit_damaged
+    values:
+    - Damaged
+    - "Endommag\xE9e"
+  - key: endlevel/unit_ko
+    values:
+    - K.O.
+    - K.O.
+  - key: hub/repair_none
+    values:
+    - None
+    - Aucune
+  - key: hub/repair_summary_none
+    values:
+    - "{0} frame \xB7 {1} components, no damage"
+    - "Ch\xE2ssis {0} \xB7 {1} composants, aucune avarie"
+  - key: hub/full_none
+    values:
+    - Nothing to repair.
+    - "Rien \xE0 r\xE9parer."
+  - key: stat_short/melee_evasion
+    values:
+    - melee evasion
+    - "esquive en m\xEAl\xE9e"
+  - key: endlevel/return_hub
+    values:
+    - Back to Hub
+    - Retour Hub

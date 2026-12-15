@@ -3,6 +3,8 @@ using UnityEngine.UI;
 using TMPro;
 using System.Linq;
 using System.Collections.Generic;
+using StatType = EntityEquipmentData.SecondaryStat.StatType;
+using StatDescription = EntityEquipmentData.StatDescription;
 
 public class RepareUnitFullDisplay : MonoBehaviour
 {
@@ -28,8 +30,13 @@ public class RepareUnitFullDisplay : MonoBehaviour
 
 	[Header("Damage and losses")]
 	[SerializeField] private DamageRow[] m_damageRows;
+	[SerializeField] private int m_maxDamageRows = 4;
+	[SerializeField] private GameObject m_noDamageGO;
 	[SerializeField] private TextMeshProUGUI m_moreDamagesTMP;
 	[SerializeField] private StatDisplay[] m_statDisplays;
+	[SerializeField] private int m_maxLossRows = 4;
+	[SerializeField] private GameObject m_noLossGO;
+	[SerializeField] private TextMeshProUGUI m_moreLossesTMP;
 
 	[Header("Repairs")]
 	[SerializeField] private TextMeshProUGUI m_necessaryPriceTMP;
@@ -42,7 +49,7 @@ public class RepareUnitFullDisplay : MonoBehaviour
 	[SerializeField] private Color m_secondaryKindColor = new(.6f, .61f, .69f);
 	[SerializeField] private ContentSwap m_swap;
 
-	private EntitySavedData m_unit;
+	private UnitRepairInfo m_info;
 
 	private void Awake ()
 	{
@@ -66,60 +73,76 @@ public class RepareUnitFullDisplay : MonoBehaviour
 
 	public void Show ( EntitySavedData _unit )
 	{
-		if (_unit != null && m_unit != null && _unit != m_unit && m_swap != null)
+		Show(_unit != null && !string.IsNullOrEmpty(_unit.name) ? new UnitRepairInfo(_unit) : default);
+	}
+
+	public void Show ( UnitRepairInfo _info )
+	{
+		if (_info.unit != null && m_info.unit != null && _info.unit != m_info.unit && m_swap != null)
 			m_swap.Play();
-		m_unit = _unit;
+		m_info = _info;
 		Refresh();
 	}
 
 	private void OnDisplayHovered ( RepareUnitDisplay _display )
 	{
-		if (gameObject.activeInHierarchy && _display.SavedData != null && _display.SavedData != m_unit)
+		if (gameObject.activeInHierarchy && _display.SavedData != null && _display.SavedData != m_info.unit)
 			Show(_display.SavedData);
 	}
 
 	private void Refresh ()
 	{
-		bool hasUnit = m_unit != null && !string.IsNullOrEmpty(m_unit.name);
-		m_contentRoot.SetActive(hasUnit);
-		m_emptyGO.SetActive(!hasUnit);
-		if (!hasUnit)
+		EntitySavedData unit = m_info.unit;
+		m_contentRoot.SetActive(unit != null);
+		m_emptyGO.SetActive(unit == null);
+		if (unit == null)
 			return;
 
-		UnitRepairInfo info = new(m_unit);
+		LocalizationManager localization = LocalizationManager.Instance;
+		int damageCount = m_info.parts.Count;
 
-		m_icon.sprite = m_unit.FrameData != null ? m_unit.FrameData.icon : null;
-		m_titleTMP.text = m_unit.name;
-		m_factionIcon.sprite = GameAssets.current.ui.corporationsIcons[m_unit.GetDominentFaction(out _)];
-		m_summaryTMP.text = string.Format(LocalizationManager.Instance.Get(info.parts.Count == 1 ? LocalizationKey.hub_repair_summary_one : LocalizationKey.hub_repair_summary),
-			m_unit.FrameData != null ? m_unit.FrameData.GetLocalizedName() : string.Empty, info.componentCount, info.parts.Count);
-		m_outOfServiceGO.SetActive(info.IsOutOfService);
+		m_icon.sprite = unit.FrameData != null ? unit.FrameData.icon : null;
+		m_titleTMP.text = unit.name;
+		m_factionIcon.sprite = GameAssets.current.ui.corporationsIcons[unit.GetDominentFaction(out _)];
+		m_summaryTMP.text = string.Format(localization.Get(damageCount switch
+			{
+				0 => LocalizationKey.hub_repair_summary_none,
+				1 => LocalizationKey.hub_repair_summary_one,
+				_ => LocalizationKey.hub_repair_summary
+			}), unit.FrameData != null ? unit.FrameData.GetLocalizedName() : string.Empty, m_info.componentCount, damageCount);
+		m_outOfServiceGO.SetActive(m_info.IsOutOfService);
 
-		RefreshDamageRows(info);
+		RefreshDamageRows();
 		RefreshLosses();
 
-		m_necessaryPriceTMP.text = info.necessaryPriceText;
-		m_necessaryDescriptionTMP.text = info.IsOutOfService
-			? string.Format(LocalizationManager.Instance.Get(LocalizationKey.hub_necessary_description),
-				string.Join(", ", info.parts.Where(part => part.isMain).Select(part => EntityEquipmentData.GetLocalizedTypeName(part.Type)).Distinct()))
-			: LocalizationManager.Instance.Get(LocalizationKey.hub_necessary_none);
-		m_fullPriceTMP.text = info.fullPriceText;
-		m_fullDescriptionTMP.text = string.Format(LocalizationManager.Instance.Get(info.parts.Count == 1 ? LocalizationKey.hub_full_description_one : LocalizationKey.hub_full_description), info.parts.Count);
+		m_necessaryPriceTMP.text = m_info.necessaryPriceText;
+		m_necessaryDescriptionTMP.text = m_info.IsOutOfService
+			? string.Format(localization.Get(LocalizationKey.hub_necessary_description),
+				string.Join(", ", m_info.parts.Where(part => part.isMain).Select(part => EntityEquipmentData.GetLocalizedTypeName(part.Type)).Distinct()))
+			: localization.Get(LocalizationKey.hub_necessary_none);
+		m_fullPriceTMP.text = m_info.fullPriceText;
+		m_fullDescriptionTMP.text = string.Format(localization.Get(damageCount switch
+			{
+				0 => LocalizationKey.hub_full_none,
+				1 => LocalizationKey.hub_full_description_one,
+				_ => LocalizationKey.hub_full_description
+			}), damageCount);
 	}
 
-	private void RefreshDamageRows ( UnitRepairInfo _info )
+	private void RefreshDamageRows ()
 	{
 		string mainLabel = LocalizationManager.Instance.Get(LocalizationKey.hub_repair_main);
 		string secondaryLabel = LocalizationManager.Instance.Get(LocalizationKey.hub_repair_secondary);
+		int shownCount = Mathf.Min(m_info.parts.Count, m_maxDamageRows);
 
 		for (int i = 0; i < m_damageRows.Length; i++)
 		{
-			bool isShown = i < _info.parts.Count;
+			bool isShown = i < shownCount;
 			m_damageRows[i].root.SetActive(isShown);
 			if (!isShown)
 				continue;
 
-			UnitRepairInfo.DamagedPart part = _info.parts[i];
+			UnitRepairInfo.DamagedPart part = m_info.parts[i];
 			m_damageRows[i].icon.sprite = GameAssets.current.ui.componentIcons[part.Type];
 			m_damageRows[i].icon.color = m_damagedIconColor;
 			m_damageRows[i].nameTMP.text = part.data.GetLocalizedName();
@@ -128,38 +151,72 @@ public class RepareUnitFullDisplay : MonoBehaviour
 			m_damageRows[i].kindTMP.color = part.isMain ? m_mainKindColor : m_secondaryKindColor;
 		}
 
-		int hiddenCount = _info.parts.Count - m_damageRows.Length;
-		m_moreDamagesTMP.gameObject.SetActive(hiddenCount > 0);
-		if (hiddenCount > 0)
-			m_moreDamagesTMP.text = string.Format(LocalizationManager.Instance.Get(hiddenCount == 1 ? LocalizationKey.hub_repair_more_one : LocalizationKey.hub_repair_more), hiddenCount);
+		m_noDamageGO.SetActive(m_info.parts.Count == 0);
+		RefreshMore(m_moreDamagesTMP, m_info.parts.Count - shownCount);
 	}
 
 	private void RefreshLosses ()
 	{
-		SerializableDictionary<EntityEquipmentData.SecondaryStat.StatType, EntityEquipmentData.StatDescription> damagedStats = GetDamagedComponentsStats(m_unit);
-		List<EntityEquipmentData.SecondaryStat.StatType> keys = UIManager.Instance.GetPanel<EntityConfigPanel>().GetDisplayedStats(damagedStats);
+		List<StatDescription> losses = GetLosses();
+		int shownCount = Mathf.Min(losses.Count, m_maxLossRows);
+
 		for (int i = 0; i < m_statDisplays.Length; i++)
 		{
-			bool isShown = i < keys.Count;
+			bool isShown = i < shownCount;
 			m_statDisplays[i].gameObject.SetActive(isShown);
 			if (isShown)
-				m_statDisplays[i].Init(damagedStats[keys[i]]);
+				m_statDisplays[i].Init(losses[i]);
 		}
+
+		m_noLossGO.SetActive(losses.Count == 0);
+		RefreshMore(m_moreLossesTMP, losses.Count - shownCount);
 	}
 
-	private static SerializableDictionary<EntityEquipmentData.SecondaryStat.StatType, EntityEquipmentData.StatDescription> GetDamagedComponentsStats ( EntitySavedData _unit )
+	private static void RefreshMore ( TextMeshProUGUI _moreTMP, int _hiddenCount )
 	{
-		SerializableDictionary<EntityEquipmentData.SecondaryStat.StatType, EntityEquipmentData.StatDescription> stats = new();
-		foreach (GameDatas.PlayerSave.Component component in _unit.GetAllEquipments())
-		{
-			if (component == null || !component.isDamaged || !component.TryGetData(out EntityEquipmentData componentData))
-				continue;
+		_moreTMP.gameObject.SetActive(_hiddenCount > 0);
+		_moreTMP.text = string.Format(LocalizationManager.Instance.Get(_hiddenCount == 1 ? LocalizationKey.hub_repair_more_one : LocalizationKey.hub_repair_more), _hiddenCount);
+	}
 
-			foreach (EntityEquipmentData.StatDescription stat in componentData.GetDesciption())
-				EntitySavedData.MergeDescription(stats, stat);
+	private List<StatDescription> GetLosses ()
+	{
+		List<StatDescription> losses = new();
+		foreach (UnitRepairInfo.DamagedPart part in m_info.parts)
+		{
+			foreach (StatDescription stat in part.data.GetDesciption().Where(IsStatLoss))
+				AddStatLoss(losses, stat);
+
+			foreach (string ability in part.data.GetAbilityNames())
+				if (!losses.Exists(loss => loss.customTitle == ability))
+					losses.Add(new() { ID = StatType.Action, customTitle = ability });
 		}
 
-		stats.Remove(EntityEquipmentData.SecondaryStat.StatType.EnergyCost);
-		return stats;
+		foreach (StatDescription loss in losses.Where(loss => loss.IsConditional))
+		{
+			loss.customTitle = "<i>" + loss.customTitle + "</i>";
+			loss.condition = Condition.ConditionType.Noone;
+		}
+
+		return losses;
+	}
+
+	private static bool IsStatLoss ( StatDescription _stat )
+	{
+		return !_stat.isInfo && _stat.ID != StatType.EnergyCost && !string.IsNullOrEmpty(_stat.stringValue)
+			&& (_stat.ID == StatType.VisionType || _stat.floatValue > 0f);
+	}
+
+	private static void AddStatLoss ( List<StatDescription> _losses, StatDescription _stat )
+	{
+		StatDescription merged = _stat.ID == StatType.BaseHp ? null : _losses.Find(loss => loss.ID == _stat.ID && loss.condition == _stat.condition);
+		if (merged != null)
+		{
+			merged.Add(_stat);
+			return;
+		}
+
+		string title = _stat.ID.GetLocalizedShortTitle();
+		_stat.customTitle = char.ToUpper(title[0]) + title[1..];
+		_losses.Add(_stat);
 	}
 }

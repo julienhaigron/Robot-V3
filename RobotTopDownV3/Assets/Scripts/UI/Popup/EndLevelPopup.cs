@@ -21,6 +21,10 @@ public class EndLevelPopup : AUIPopup
 	[SerializeField] private BlueprintRewardDisplay[] m_rewardBlueprintDisplays;
 	[SerializeField] private UnitRewardDisplay[] m_rewardUnitsDisplays;
 	[SerializeField] private EndLevelEntityDisplay[] m_unitDisplay;
+	[SerializeField] private TextMeshProUGUI m_damagedUnitsTMP;
+	[SerializeField] private PointerHoverRelay m_squadHover;
+	[SerializeField] private CanvasGroup m_unitDetailsGroup;
+	[SerializeField] private RepareUnitFullDisplay m_unitDetails;
 	[SerializeField] private BaseButton m_shortenFolderToggleBtn;
 	[SerializeField] private CollapsibleFolder m_structureFolder;
 
@@ -36,19 +40,27 @@ public class EndLevelPopup : AUIPopup
 	{
 		m_continueButton.onClick += OnClickContinue;
 		m_shortenFolderToggleBtn.onClick += OnClickShortenFolderToggle;
+		m_squadHover.onHoverChanged += OnSquadHoverChanged;
+		foreach (EndLevelEntityDisplay display in m_unitDisplay)
+			display.onHovered += OnUnitHovered;
 	}
 
 	private void OnDestroy ()
 	{
 		m_continueButton.onClick -= OnClickContinue;
-		LocalizationManager.onLanguageChanged -= RefreshResultLabel;
+		m_squadHover.onHoverChanged -= OnSquadHoverChanged;
+		foreach (EndLevelEntityDisplay display in m_unitDisplay)
+			display.onHovered -= OnUnitHovered;
+		LocalizationManager.onLanguageChanged -= RefreshLabels;
 	}
 
 	private GameResult m_gameResult;
 	private MissionData m_missionData;
 
-	private void RefreshResultLabel ()
+	private void RefreshLabels ()
 	{
+		m_damagedUnitsTMP.text = string.Format(LocalizationManager.Instance.Get(LocalizationKey.hub_damaged_units),
+			m_unitDisplay.Count(display => display.gameObject.activeSelf && display.Info.parts.Count > 0));
 		m_texte.text = LocalizationManager.Instance.Get(m_gameResult == GameResult.Win ? LocalizationKey.endlevel_victory
 			: m_gameResult == GameResult.Draw ? LocalizationKey.endlevel_draw : LocalizationKey.endlevel_defeat);
 
@@ -64,33 +76,10 @@ public class EndLevelPopup : AUIPopup
 	{
 		m_gameResult = _gameResult;
 		m_missionData = _missionData;
-		LocalizationManager.onLanguageChanged -= RefreshResultLabel;
-		LocalizationManager.onLanguageChanged += RefreshResultLabel;
-		RefreshResultLabel();
-
-		//damaged units
-		m_pendingDamagedComponents.Clear();
-		for (int i = 0; i < m_unitDisplay.Length; i++)
-		{
-			if (i >= GameManager.Instance.PlayersEntityAnchor[GameManager.Instance.PlayerID].Entities.Count
-				|| i >= GameDatas.current.currentPlayerSave.squadUnitsIndex.Count)
-				m_unitDisplay[i].Hide();
-			else
-			{
-				Entity entity = GameManager.Instance.PlayersEntityAnchor[GameManager.Instance.PlayerID].Entities[i];
-
-				float remainingHealthPercentage = entity.Equipment.LastingHealthRatio;
-				int destroiedComponentAmount = remainingHealthPercentage > .75f ? 0 : remainingHealthPercentage > .5f ? 1 : remainingHealthPercentage > .25f ? 2 : 3;
-
-				List<GameDatas.PlayerSave.Component> damagedComponent = new();
-				if (destroiedComponentAmount > 0)
-					damagedComponent = PickRandomComponents(GameDatas.current.currentPlayerSave.allBuiltUnits[GameDatas.current.currentPlayerSave.squadUnitsIndex[i]], destroiedComponentAmount);
-				m_pendingDamagedComponents.AddRange(damagedComponent);
-
-				m_unitDisplay[i].Init(GameDatas.current.currentPlayerSave.allBuiltUnits[GameDatas.current.currentPlayerSave.squadUnitsIndex[i]], damagedComponent);
-				m_unitDisplay[i].Show();
-			}
-		}
+		InitSquad();
+		LocalizationManager.onLanguageChanged -= RefreshLabels;
+		LocalizationManager.onLanguageChanged += RefreshLabels;
+		RefreshLabels();
 
 		//rewards
 		MissionData.RewardSet rewardSet = GetRewardSet(_gameResult, _missionData, out m_allocatedRewardPoint, out m_blueprintPicks);
@@ -146,6 +135,56 @@ public class EndLevelPopup : AUIPopup
 
 		OnInterractWithRewardBtn();
 
+	}
+
+	private void InitSquad ()
+	{
+		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
+		List<Entity> entities = GameManager.Instance.PlayersEntityAnchor[GameManager.Instance.PlayerID].Entities;
+		m_pendingDamagedComponents.Clear();
+		m_unitDetailsGroup.gameObject.SetActive(false);
+
+		for (int i = 0; i < m_unitDisplay.Length; i++)
+		{
+			if (i >= entities.Count || i >= save.squadUnitsIndex.Count)
+			{
+				m_unitDisplay[i].Hide();
+				continue;
+			}
+
+			EntitySavedData unit = save.allBuiltUnits[save.squadUnitsIndex[i]];
+			EntityEquipmentPlugin equipment = entities[i].Equipment;
+			float healthRatio = equipment.LastingHealthRatio;
+			int damageCount = healthRatio > .75f ? 0 : healthRatio > .5f ? 1 : healthRatio > .25f ? 2 : 3;
+			List<GameDatas.PlayerSave.Component> damagedComponents = PickRandomComponents(unit, damageCount);
+			m_pendingDamagedComponents.AddRange(damagedComponents);
+
+			m_unitDisplay[i].Init(new UnitRepairInfo(unit, damagedComponents), healthRatio, equipment.IsDead, damageCount);
+			m_unitDisplay[i].Show();
+		}
+	}
+
+	private void OnUnitHovered ( EndLevelEntityDisplay _display )
+	{
+		foreach (EndLevelEntityDisplay display in m_unitDisplay)
+			display.SetHighlighted(display == _display);
+
+		if (!m_unitDetailsGroup.gameObject.activeSelf)
+		{
+			m_unitDetailsGroup.gameObject.SetActive(true);
+			UIMotion.Swap(m_unitDetailsGroup);
+		}
+		m_unitDetails.Show(_display.Info);
+	}
+
+	private void OnSquadHoverChanged ( bool _isHovered )
+	{
+		if (_isHovered)
+			return;
+
+		m_unitDetailsGroup.gameObject.SetActive(false);
+		foreach (EndLevelEntityDisplay display in m_unitDisplay)
+			display.SetHighlighted(false);
 	}
 
 	private static MissionData.RewardSet GetRewardSet ( GameResult _gameResult, MissionData _missionData, out int _allocatedRewardPoint, out int _blueprintPicks )

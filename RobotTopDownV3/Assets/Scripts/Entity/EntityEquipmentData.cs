@@ -207,11 +207,22 @@ public class EntityEquipmentData : AParsableScriptableObject
 		return new() { ID = SecondaryStat.StatType.States, customTitle = _title, stringValue = _value, isInfo = true };
 	}
 
+	public IEnumerable<string> GetAbilityNames ()
+	{
+		IEnumerable<string> effects = passiveEffects == null ? Enumerable.Empty<string>()
+			: passiveEffects.Where(effect => effect.enumID != EntityPassiveEffectEnumID.Unknown).Select(effect => GameAssets.current.game.entityEffects[effect.enumID].GetLocalizedName());
+		return effects.Concat(GetKnownActions().Select(data => data.GetLocalizedName()));
+	}
+
+	private IEnumerable<EntityActionData> GetKnownActions ()
+	{
+		return knownedActions == null ? Enumerable.Empty<EntityActionData>()
+			: knownedActions.Select(id => GameAssets.current.game.entityActionsData.TryGetValue(id, out EntityActionData data) ? data : null).Where(data => data != null);
+	}
+
 	private string GetDamageText ()
 	{
-		List<EntityActionData> attacks = knownedActions
-			.Select(id => GameAssets.current.game.entityActionsData.TryGetValue(id, out EntityActionData data) ? data : null)
-			.Where(data => data != null && data.baseDamage > 0).ToList();
+		List<EntityActionData> attacks = GetKnownActions().Where(data => data.baseDamage > 0).ToList();
 		string DamageOf ( EntityActionData _data ) => _data.baseDamage + (_data.hitAmount > 1 ? " x" + _data.hitAmount : "");
 		return attacks.Count == 1 ? DamageOf(attacks[0]) : string.Join(", ", attacks.Select(data => data.GetLocalizedName() + " " + DamageOf(data)));
 	}

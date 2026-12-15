@@ -1255,6 +1255,14 @@ public enum LocalizationKey
     compendium_rule_goals,
     compendium_rule_goals_body,
     compendium_button_hint,
+    endlevel_unit_intact,
+    endlevel_unit_damaged,
+    endlevel_unit_ko,
+    hub_repair_none,
+    hub_repair_summary_none,
+    hub_full_none,
+    stat_short_melee_evasion,
+    endlevel_return_hub,
 }
 
 public static class LocalizationKeyExtensions
@@ -2517,6 +2525,14 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.compendium_rule_goals: return "compendium/rule_goals";
             case LocalizationKey.compendium_rule_goals_body: return "compendium/rule_goals_body";
             case LocalizationKey.compendium_button_hint: return "compendium/button_hint";
+            case LocalizationKey.endlevel_unit_intact: return "endlevel/unit_intact";
+            case LocalizationKey.endlevel_unit_damaged: return "endlevel/unit_damaged";
+            case LocalizationKey.endlevel_unit_ko: return "endlevel/unit_ko";
+            case LocalizationKey.hub_repair_none: return "hub/repair_none";
+            case LocalizationKey.hub_repair_summary_none: return "hub/repair_summary_none";
+            case LocalizationKey.hub_full_none: return "hub/full_none";
+            case LocalizationKey.stat_short_melee_evasion: return "stat_short/melee_evasion";
+            case LocalizationKey.endlevel_return_hub: return "endlevel/return_hub";
             default: return string.Empty;
         }
     }
