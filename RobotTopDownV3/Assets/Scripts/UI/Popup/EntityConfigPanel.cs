@@ -53,7 +53,6 @@ public class EntityConfigPanel : AUIPanel
 	private EntitySavedData m_entityData;
 	private AMatchSetupPanel m_originPanel;
 	public AMatchSetupPanel OriginPanel => m_originPanel;
-	private bool IsEditLocked => !m_isNewUnit && GameDatas.current.currentPlayerSave.IsUnitLockedByTournament(m_entityData);
 	public bool IsNewUnit => m_isNewUnit;
 	public bool IsCurrentUnitValid => m_entityData != null && m_entityData.IsUnitValid();
 	private bool m_isNewUnit = false;
@@ -225,13 +224,13 @@ public class EntityConfigPanel : AUIPanel
 
 	private void OnClickDisassembleBtn ()
 	{
-		if (m_entityData == null || IsEditLocked)
+		if (m_entityData == null)
 			return;
 
 		if (m_isNewUnit)
 			DiscardUnit();
 		else
-			GameDatas.current.currentPlayerSave.DisassembleUnit(m_entityData);
+			GameDatas.current.currentPlayerSave.DisassembleUnit(m_entityData, true);
 
 		m_entityData = null;
 		UIManager.Instance.OpenPanel<HangarPanel>();
@@ -357,21 +356,6 @@ public class EntityConfigPanel : AUIPanel
 		m_hoveredComponentFullInfoDisplay.Init(null);
 		RefreshVisuals();
 		RefreshSections(true);
-		RefreshEditLock();
-	}
-
-	private void RefreshEditLock ()
-	{
-		bool canEdit = !IsEditLocked;
-		foreach (ComponentSlot slot in m_mainComponentSlotDictionary.Values)
-			slot.SetInteractability(canEdit);
-
-		foreach (SubSlotContainer slotContainer in m_subComponentSlotDictionary.Values)
-			foreach (ComponentSlot slot in slotContainer.slots)
-				slot.SetInteractability(canEdit);
-
-		if (m_disassembleBtn != null)
-			m_disassembleBtn.SetInteractability(canEdit);
 	}
 
 	private GameDatas.PlayerSave.Component GetFrameSubComponentAt ( int _slotIndex )
@@ -431,8 +415,6 @@ public class EntityConfigPanel : AUIPanel
 
 	private Gesture.Refusal GetReleaseRefusal ( ComponentDisplay _display, EntityEquipmentData.EquipmentType? _mainType )
 	{
-		if (IsEditLocked)
-			return Gesture.Refusal.TournamentLocked;
 		if (!IsUndamaged(_display))
 			return Gesture.Refusal.Damaged;
 		return _mainType.HasValue && HasDamagedSubComponent(_mainType.Value) ? Gesture.Refusal.DamagedSubComponent : Gesture.Refusal.None;

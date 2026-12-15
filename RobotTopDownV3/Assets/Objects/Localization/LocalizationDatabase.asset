@@ -4190,8 +4190,8 @@ MonoBehaviour:
     - "Commando"
   - key: ladder/complete
     values:
-    - "All divisions won"
-    - "Toutes les divisions gagn\xE9es"
+    - "League champion"
+    - "Champion de la ligue"
   - key: ladder/division
     values:
     - "DIVISION {0} \xB7 {1}"
@@ -4512,3 +4512,287 @@ MonoBehaviour:
     values:
     - "FREE SLOT"
     - "PLACE LIBRE"
+  - key: ladder/today_challenge
+    values:
+    - "Today's challenge: {0} ({1})"
+    - "D\xE9fi du jour : {0} ({1})"
+  - key: ladder/next_challenge_on
+    values:
+    - "Next challenge: day {0} \xB7 {1}"
+    - "Prochain d\xE9fi : jour {0} \xB7 {1}"
+  - key: ladder/open_ladder
+    values:
+    - "Open the ladder"
+    - "Ouvrir le classement"
+  - key: ladder/zenith_team
+    values:
+    - "Z\xE9nith's stable \xB7 {0}"
+    - "\xC9curie Z\xE9nith \xB7 {0}"
+  - key: descent/goal
+    values:
+    - "Three levels down to the bottom of the Shaft. Z\xE9nith waits below."
+    - "Trois paliers jusqu'au fond du Puits. Z\xE9nith attend en bas."
+  - key: descent/launch
+    values:
+    - "GO DOWN\n<size=60%>{0}</size>"
+    - "DESCENDRE\n<size=60%>{0}</size>"
+  - key: descent/refuse
+    values:
+    - "REFUSE\n<size=60%>Z\xE9nith's offer</size>"
+    - "REFUSER\n<size=60%>l'offre de Z\xE9nith</size>"
+  - key: descent/next_cycle
+    values:
+    - "NEXT DESCENT: NEXT CYCLE"
+    - "PROCHAINE DESCENTE : CYCLE SUIVANT"
+  - key: descent/next_cycle_line
+    values:
+    - "Next Descent: next cycle"
+    - "Prochaine Descente : cycle suivant"
+  - key: descent/loss_hint
+    values:
+    - "Loss or draw: you stay at this level and retry on the next ranking day."
+    - "D\xE9faite ou nul : vous restez \xE0 ce palier et retentez au prochain jour de classement."
+  - key: descent/result_stop
+    values:
+    - "YOU STAY AT LEVEL {0}/{1}"
+    - "VOUS RESTEZ AU PALIER {0}/{1}"
+  - key: descent/result_climb
+    values:
+    - "LEVEL {0}/{1} CLEARED"
+    - "PALIER {0}/{1} FRANCHI"
+  - key: descent/result_champion
+    values:
+    - "LEAGUE CHAMPION"
+    - "CHAMPION DE LA LIGUE"
+  - key: descent/level
+    values:
+    - "level {0}/{1}"
+    - "palier {0}/{1}"
+  - key: descent/today
+    values:
+    - "The Descent: {0}"
+    - "La Descente : {0}"
+  - key: briefing/exhibition
+    values:
+    - "Exhibition \xB7 no title at stake"
+    - "Exhibition \xB7 pas de titre en jeu"
+  - key: briefing/descent
+    values:
+    - "The Descent \xB7 level {0}/{1}"
+    - "La Descente \xB7 palier {0}/{1}"
+  - key: hub/descent
+    values:
+    - "DESCENT"
+    - "DESCENTE"
+  - key: zenith/gala
+    values:
+    - "Exhibition gala \xB7 Z\xE9nith"
+    - "Gala d'exhibition \xB7 Z\xE9nith"
+  - key: zenith/exhibition
+    values:
+    - "Exhibition \xB7 Z\xE9nith"
+    - "Exhibition \xB7 Z\xE9nith"
+  - key: zenith/name
+    values:
+    - "Z\xE9nith"
+    - "Z\xE9nith"
+  - key: descent/gallery3
+    values:
+    - "Gallery 3"
+    - "Galerie 3"
+  - key: descent/rockfall_faces
+    values:
+    - "Rockfall's faces"
+    - "Fronts d'\xC9boulis"
+  - key: ending/crusher_title
+    values:
+    - "THE CRUSHER"
+    - "LE BROYEUR"
+  - key: ending/stop_crusher
+    values:
+    - "STOP THE CRUSHER"
+    - "ARR\xCATER LE BROYEUR"
+  - key: credits/title
+    values:
+    - "CREDITS"
+    - "CR\xC9DITS"
+  - key: credits/body
+    values:
+    - "Thank you for playing.\n\n[Credits to write]"
+    - "Merci d'avoir jou\xE9.\n\n[Cr\xE9dits \xE0 \xE9crire]"
+  - key: credits/continue
+    values:
+    - "KEEP PLAYING"
+    - "CONTINUER \xC0 JOUER"
+  - key: story/d1_arrival
+    values:
+    - "Two challengers to beat to move up. Up there, the prize money pays our debts. Down here, we sink."
+    - "Deux challengers \xE0 battre pour monter. En haut, les primes paient nos dettes. Ici, on coule."
+  - key: story/d1_gala_vox
+    values:
+    - "Gala night! Z\xE9nith comes down to the Upper Galleries for an exhibition. No title at stake: just the pleasure of watching the champion work."
+    - "Soir\xE9e de gala ! Z\xE9nith descend en Galeries hautes pour une exhibition. Pas de titre en jeu : juste le plaisir de voir le champion travailler."
+  - key: story/d1_gala_zenith
+    values:
+    - "An exhibition, nothing more. I want to see whether the Colony is still worth anything."
+    - "Une exhibition, rien de plus. Je veux voir si la Colonie vaut encore quelque chose."
+  - key: story/d1_promotion_ida
+    values:
+    - "Bastion is sponsoring us. Bastion, after what we read. We take the money, we save the stable, and we forget nothing."
+    - "Bastion nous sponsorise. Bastion, apr\xE8s ce qu'on a lu. On prend l'argent, on sauve l'\xE9curie, et on n'oublie rien."
+  - key: story/d1_promotion_screen
+    values:
+    - "Thank you, [Pseudo]."
+    - "Merci, [Pseudo]."
+  - key: story/d2_arrival
+    values:
+    - "The Veins. Here the stables have sponsors, titles, robots that don't tremble. We have you."
+    - "Les Veines. Ici, les \xE9curies ont des sponsors, des titres, des robots qui ne tremblent pas. Nous, on vous a."
+  - key: story/d2_exhibition_vox
+    values:
+    - "Exhibition tonight! Z\xE9nith fields\u2026 well, familiar faces. The robots of the challengers the Colony beat now play for the champion."
+    - "Exhibition ce soir ! Z\xE9nith aligne\u2026 tiens, des visages connus. Les robots des challengers battus par la Colonie jouent d\xE9sormais pour le champion."
+  - key: story/d2_exhibition_zenith
+    values:
+    - "Nothing goes to waste. Your former opponents work for me now."
+    - "Rien ne se perd. Vos anciens adversaires travaillent pour moi, maintenant."
+  - key: story/d2_confession_1
+    values:
+    - "Don't switch it off."
+    - "Ne l'\xE9teins pas."
+  - key: story/d2_confession_2
+    values:
+    - "It's me, in your Frame. I'm the one who brought you here: Ida never signed anything."
+    - "C'est moi, dans ton Frame. C'est moi qui t'ai fait venir : Ida n'a jamais rien sign\xE9."
+  - key: story/d2_confession_3
+    values:
+    - "And it's my voice that wakes them, all of them."
+    - "Et c'est ma voix qui les r\xE9veille, tous."
+  - key: story/d2_confession_4
+    values:
+    - "Mirage is looking for me. Z\xE9nith will be too, soon. Keep me."
+    - "Mirage me cherche. Z\xE9nith aussi, bient\xF4t. Garde-moi."
+  - key: story/d2_morning_ida
+    values:
+    - "You look like someone who hasn't slept."
+    - "Vous avez une t\xEAte de quelqu'un qui n'a pas dormi."
+  - key: story/d3_arrival_1
+    values:
+    - "You wonder why this Frame? It was cut from the vein of gallery 3, the only nacre dense enough to hold me."
+    - "Tu te demandes pourquoi ce Frame ? Il a \xE9t\xE9 taill\xE9 dans la veine de la galerie 3, la seule nacre assez dense pour me contenir."
+  - key: story/d3_arrival_2
+    values:
+    - "And in Z\xE9nith's robots I hear voices: those of the crushed robots. They're calling."
+    - "Et dans les robots de Z\xE9nith, j'entends des voix : celles des robots broy\xE9s. Ils appellent."
+  - key: story/d3_visit_1
+    values:
+    - "I know what sleeps in your Frame. Your debts for that Frame: I'll wipe them all out, tonight."
+    - "Je sais ce qui dort dans votre Frame. Vos dettes contre ce Frame : je les efface toutes, ce soir."
+  - key: story/d3_visit_2
+    values:
+    - "I don't know what you're talking about, and the answer is no. Get out."
+    - "Je ne sais pas de quoi vous parlez, et la r\xE9ponse est non. Sortez."
+  - key: story/d3_visit_3
+    values:
+    - "Think it over. The crusher always has room."
+    - "R\xE9fl\xE9chissez. Le broyeur a toujours de la place."
+  - key: story/d3_visit_4
+    values:
+    - "Say nothing."
+    - "Ne dis rien."
+  - key: story/d3_promotion_vox
+    values:
+    - "They cut my antenna. All I have left is you."
+    - "Ils ont coup\xE9 mon antenne. Il ne me reste que toi."
+  - key: story/d3_promotion_ida
+    values:
+    - "The bottom of the Shaft\u2026 No one has been down there since gallery 3."
+    - "Le fond du Puits\u2026 Personne n'y est descendu depuis la galerie 3."
+  - key: story/descent_1_vox
+    values:
+    - "Gallery 3. They reopened it for you. Forty names on the wall: look at them as you pass."
+    - "La galerie 3. Ils l'ont rouverte pour toi. Quarante noms sur la paroi : regarde-les en passant."
+  - key: story/descent_1_ida
+    values:
+    - "My grandfather is somewhere in there. Win."
+    - "Mon grand-p\xE8re est quelque part l\xE0-dedans. Gagnez."
+  - key: story/descent_2_vox
+    values:
+    - "Rockfall's faces, emptied. Z\xE9nith got here before us."
+    - "Les fronts d'\xC9boulis, vid\xE9s. Z\xE9nith est pass\xE9 avant nous."
+  - key: story/descent_final_vox
+    values:
+    - "Look who's playing for Z\xE9nith tonight. Firedamp's robot. The Queen's. And yours, [Pseudo]: the ones you recycled. They still bear their names."
+    - "Regarde qui joue pour Z\xE9nith ce soir. Le robot du Grisou. Celui de la Reine. Et les tiens, [Pseudo] : ceux que tu as recycl\xE9s. Ils portent encore leur nom."
+  - key: story/descent_final_zenith
+    values:
+    - "Give me your Frame: I'll leave you the title, I keep the crusher."
+    - "Donne-moi ton Frame : je te laisse le titre, je garde le broyeur."
+  - key: story/descent_final_ida
+    values:
+    - "The title is worth nothing without the Colony. And the Colony is worth nothing without that Frame."
+    - "Le titre ne vaut rien sans la Colonie. Et la Colonie ne vaut rien sans ce Frame."
+  - key: story/descent_final_vox2
+    values:
+    - "Don't give me to Z\xE9nith."
+    - "Ne me donne pas \xE0 Z\xE9nith."
+  - key: story/ending_vox
+    values:
+    - "Can you hear them? They're coming back up."
+    - "Tu les entends ? Ils remontent."
+  - key: story/ending_ida
+    values:
+    - "My grandfather used to say the mine always gives back what you entrust to it. I didn't believe it. Thank you. You can stay, if you want."
+    - "Mon grand-p\xE8re disait que la mine rend toujours ce qu'on lui confie. Je n'y croyais pas. Merci. Tu peux rester, si tu veux."
+  - key: story/endcard_1
+    values:
+    - "Nadir. Three centuries we've been digging it."
+    - "Nadir. Trois si\xE8cles qu'on la creuse."
+  - key: story/endcard_2
+    values:
+    - "This season, the Colony finished first. A first."
+    - "Cette saison, la Colonie a fini premi\xE8re. Une premi\xE8re."
+  - key: story/endcard_3
+    values:
+    - "The crusher has gone quiet. Those it held have come back up."
+    - "Le broyeur s'est tu. Ceux qu'il gardait sont remont\xE9s."
+  - key: story/endcard_4
+    values:
+    - "And me, I'm still here, in an old Frame, at the back of a hangar."
+    - "Et moi, je suis toujours l\xE0, dans un vieux Frame, au fond d'un hangar."
+  - key: story/endcard_5
+    values:
+    - "What goes down comes back up."
+    - "Ce qui descend remonte."
+  - key: event/story_colonieremonte
+    values:
+    - "The Colony climbs"
+    - "La Colonie remonte"
+  - key: event/story_colonieremonte_lore
+    values:
+    - "The Colony leaves the Upper Galleries! Bastion announces a partnership with the stable, without further details."
+    - "La Colonie quitte les Galeries hautes ! Bastion annonce un partenariat avec l'\xE9curie, sans plus de d\xE9tails."
+  - key: event/story_voxupdatefailed
+    values:
+    - "VOX update: failed"
+    - "Mise \xE0 jour de VOX : \xE9chec"
+  - key: event/story_voxupdatefailed_lore
+    values:
+    - "Mirage tried to update VOX: failed, core not found. The league apologizes for the inconvenience."
+    - "Mirage a tent\xE9 de mettre VOX \xE0 jour : \xE9chec, noyau introuvable. La ligue pr\xE9sente ses excuses pour la g\xEAne occasionn\xE9e."
+  - key: event/story_puitssetait
+    values:
+    - "The Shaft falls silent"
+    - "Le Puits se tait"
+  - key: event/story_puitssetait_lore
+    values:
+    - "The league suspends betting. The stands empty. Z\xE9nith has booked the bottom of the Shaft: the next trial will be the Descent."
+    - "La ligue suspend les paris. Les tribunes se vident. Z\xE9nith a r\xE9serv\xE9 le fond du Puits : la prochaine \xE9preuve sera la Descente."
+  - key: event/story_champion
+    values:
+    - "A new champion"
+    - "Un nouveau champion"
+  - key: event/story_champion_lore
+    values:
+    - "The league has a new champion: the Colony. The crusher concession is now theirs."
+    - "La ligue a un nouveau champion : la Colonie. La concession du broyeur lui revient."

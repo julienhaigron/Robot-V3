@@ -68,7 +68,7 @@ public class GameAssets : ScriptableObject
         public SerializableDictionary<PlaythroughPhase, UnitPresetList> enemyPresetsPerPhase = new();
         public SerializableDictionary<MissionData.MissionType, UnitPresetList> alliesPerMissionType = new();
 
-        [Title("Tournament")]
+        [Title("Ladder")]
         public List<ChallengerData> challengers = new();
         public List<DayEventData> dayEvents = new();
 

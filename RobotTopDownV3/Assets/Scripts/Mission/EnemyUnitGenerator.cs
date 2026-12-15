@@ -117,6 +117,26 @@ public static class EnemyUnitGenerator
 		return Shuffle(_pools).OrderBy(pool => (pool.faction == _favouredFaction) == isFavoured ? 0 : 1);
 	}
 
+	public static GeneratedUnitData FromSavedUnit ( EntitySavedData _unit )
+	{
+		return new GeneratedUnitData
+		{
+			displayName = _unit.name,
+			frame = _unit.frame?.dataID,
+			reactor = _unit.reactor?.dataID,
+			brain = _unit.brain?.dataID,
+			neuronalMembrane = _unit.neuronalMembrane?.dataID,
+			arms = ComponentNames(_unit.arms),
+			auxiliary = ComponentNames(_unit.auxiliar),
+			chipsets = ComponentNames(_unit.chipsets)
+		};
+	}
+
+	private static List<string> ComponentNames ( GameDatas.PlayerSave.Component[] _components )
+	{
+		return _components == null ? new List<string>() : _components.Where(component => component != null && !string.IsNullOrEmpty(component.dataID)).Select(component => component.dataID).ToList();
+	}
+
 	public static UnitPreset BuildPreset ( GeneratedUnitData _unit )
 	{
 		FrameEquipmentData frame = Find<FrameEquipmentData>(_unit?.frame);

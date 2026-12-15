@@ -125,9 +125,12 @@ public class GameManager : SingletonPersistant<GameManager>
 
 				string dayReport = GameDatas.current.currentPlayerSave.ProcessRecycledComponents(out List<GameDatas.PlayerSave.DayData.RecyclingComponentData> _recycledComponent);
 
-				if (m_returnFromMatch && GameDatas.current.currentPlayerSave.didUnlockReturnToHubPopup)
+				bool opensDayReport = m_returnFromMatch && GameDatas.current.currentPlayerSave.didUnlockReturnToHubPopup;
+				if (opensDayReport)
 					UIManager.Instance.OpenPopup<ReturnToHubPopup>().Init(dayReport, _recycledComponent);
 				UIManager.Instance.OpenPanel<SoloHubPanel>();
+				if (!opensDayReport)
+					StoryScenes.PlayPending();
 
 				ApplicationManager.Instance.SaveApplication();
 			}
@@ -462,7 +465,6 @@ public class GameManager : SingletonPersistant<GameManager>
 	{
 		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
 		bool isWin = _gameResult == EndLevelPopup.GameResult.Win;
-		bool wasTournamentMatch = save.IsInTournament;
 		if (isWin)
 		{
 			save.dayEvent.GrantVictoryBonus(save);
@@ -471,7 +473,7 @@ public class GameManager : SingletonPersistant<GameManager>
 		}
 
 		save.ladder.Resolve(isWin, save);
-		save.NewDay(wasTournamentMatch && !isWin);
+		save.NewDay();
 	}
 
 	/*private void SaveMacroChanges ()

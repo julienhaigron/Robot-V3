@@ -54,7 +54,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 375f382f2fe6ced4a856eff99f23c657, type: 2}
   - {fileID: 11400000, guid: 5edf076e2e7fa7f40899398bd8eacf95, type: 2}
   - {fileID: 11400000, guid: 7d2b176a03b632347870b1b5839a68d1, type: 2}
-  m_cycle1TournamentMissions:
   - {fileID: 11400000, guid: 8bc950661f8e4a04a95934b9a4f2fc57, type: 2}
   - {fileID: 11400000, guid: 4c89a94e7d2857c498bf0005d49fc66a, type: 2}
   - {fileID: 11400000, guid: fdc7f87acacf686458108fdeea27097e, type: 2}
@@ -107,5 +106,3 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 890636ba51bd9e3bdf87c47ea3111eec, type: 2}
   - {fileID: 11400000, guid: 5591219f48ec99b2417cb6fb5dedd074, type: 2}
   - {fileID: 11400000, guid: cd31b4dcc29a70a0502f2fb41a0e5565, type: 2}
-  - {fileID: 11400000, guid: e71a5b6dd0310a93076f9f7f6a591f0b, type: 2}
-  - {fileID: 11400000, guid: 2f5e303dc85f9db611dc2bfa4d98d934, type: 2}

@@ -103,9 +103,6 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
     public const int drawRewardPoints = 3;
     public const int defeatRewardPoints = 2;
 
-    public const int tournamentFinalLossRewardPoints = 3;
-    public const int tournamentSecondMatchLossRewardPoints = 2;
-
     public class RewardTemplate
     {
         public int creditCount;

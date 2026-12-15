@@ -10,10 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5140234df1cbcb640bad62a1df6c5324, type: 3}
-  m_Name: Day5_5
+  m_Name: Story_D2_Exhibition
   m_EditorClassIdentifier: RTD::DialogueData
   lines:
-  - characterName: League Employee
-    characterSprite: {fileID: 21300000, guid: 3ab256982cae8674388ec2dcdc0a1743, type: 3}
+  - characterName: VOX
+    characterSprite: {fileID: 0}
     isSpriteOnLeft: 1
-    sentence: "Vous pouvez maintenant vous lancer dans votre premier tournoi."
+    sentence: story/d2_exhibition_vox
+  - characterName: "Z\xE9nith"
+    characterSprite: {fileID: 0}
+    isSpriteOnLeft: 0
+    sentence: story/d2_exhibition_zenith

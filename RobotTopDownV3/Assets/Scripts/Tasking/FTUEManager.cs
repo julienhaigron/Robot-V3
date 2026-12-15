@@ -9,8 +9,6 @@ public class FTUEManager : Singleton<FTUEManager>
 	public MissionData Day0MissionData => m_day0MissionData;
 	[SerializeField] private MissionData[] m_cycle1Missions;
 	public MissionData[] Cycle1MatchMissions => m_cycle1Missions;
-	[SerializeField] private MissionData[] m_cycle1TournamentMissions;
-	public MissionData[] Cycle1TournamentMissions => m_cycle1TournamentMissions;
 	public UnitPreset[] playerStartingSquadUnits;
 
 	[Title("MicroTuto0")]
@@ -200,9 +198,9 @@ public class FTUEManager : Singleton<FTUEManager>
 		return _context.UI.currentPanel is SoloHubPanel && _context.UI.activePopup == null;
 	}
 
-	private static bool IsTournamentReached ( TaskManager.TaskContext _context )
+	private static bool IsMatchSetupReached ( TaskManager.TaskContext _context )
 	{
-		return _context.UI.currentPanel is TournamentPanel or InGamePanel;
+		return _context.UI.currentPanel is MissionPanel or InGamePanel;
 	}
 
 	private static System.Func<TaskManager.TaskContext, bool> IsMissionAlreadyLoaded ( MissionDataEnumID _missionID )
@@ -392,18 +390,15 @@ public class FTUEManager : Singleton<FTUEManager>
 		tutoSequence.Append(new DialogueHighlightTask("Go to hangar to create a unit", ( context ) => IsOnHubWithoutPopup(context)
 			&& GameDatas.current.currentPlayerSave.dayCount == 4, m_day5TutoDialogues[0], "hangarBtn"));
 		tutoSequence.Append(new DialogueHighlightTask("Create unit btn explenation", ( context ) => context.UI.currentPanel is HangarPanel, m_day5TutoDialogues[1], "createUnitBtn")
-			.SetSkipPredicate(IsTournamentReached));
+			.SetSkipPredicate(IsMatchSetupReached));
 		tutoSequence.Append(new HighlightMainComponentsTask("Highlight main components", ( context ) => context.UI.currentPanel is EntityConfigPanel panel && panel.IsNewUnit, true)
-			.SetSkipPredicate(IsTournamentReached));
+			.SetSkipPredicate(IsMatchSetupReached));
 		tutoSequence.Append(new DialogueHighlightTask("Core components explenation", null, m_day5TutoDialogues[2]
-			, new[] { "frameSlot", "brainSlot", "neuronalMembraneSlot", "reactorSlot" } ).SetSkipPredicate(IsTournamentReached));
+			, new[] { "frameSlot", "brainSlot", "neuronalMembraneSlot", "reactorSlot" } ).SetSkipPredicate(IsMatchSetupReached));
 		tutoSequence.Append(new HighlightMainComponentsTask("Stop highlighting main components", null, false));
 		tutoSequence.Append(new DialogueTask("Cycle explenation", ( context ) => context.UI.currentPanel is SoloHubPanel, m_day5TutoDialogues[3])
-			.SetSkipPredicate(IsTournamentReached));
-		tutoSequence.Append(new DialogueTask("Skip btn explenation", null, m_day5TutoDialogues[4]).SetSkipPredicate(IsTournamentReached));
-		tutoSequence.Append(new DialogueHighlightTask("Tournament btn explenation", null, m_day5TutoDialogues[5], "missionSection")
-			.SetSkipPredicate(IsTournamentReached));
-		tutoSequence.Append(new DialogueTask("Tournament squad warning", ( context ) => context.UI.currentPanel is TournamentPanel, m_day5TutoDialogues[6]));
+			.SetSkipPredicate(IsMatchSetupReached));
+		tutoSequence.Append(new DialogueTask("Skip btn explenation", null, m_day5TutoDialogues[4]).SetSkipPredicate(IsMatchSetupReached));
 
 		tutoSequence.SetSkipPredicate(( context ) => GameDatas.current.currentPlayerSave.dayCount > 4);
 		return tutoSequence;

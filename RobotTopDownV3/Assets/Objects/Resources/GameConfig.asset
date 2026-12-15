@@ -100,7 +100,21 @@ MonoBehaviour:
       classicUnits: {x: 3, y: 5}
       creditPerPoint: 45
       corpoCreditsPerWin: 30
-      promotionEvent: {fileID: 0}
+      promotionEvent: {fileID: 11400000, guid: 42e8e771d5867e24fa7fa35808e58d4c, type: 2}
+      arrivalScene: {fileID: 11400000, guid: 21d46dd1a57cd204987c2487b1d09956, type: 2}
+      promotionScene: {fileID: 11400000, guid: c905a733bdf297149becb05740381ead, type: 2}
+      thirdPlaceScene: {fileID: 0}
+      exhibition:
+        nameKey: zenith/gala
+        type: 0
+        map: {fileID: 0}
+        units: 5
+        energy: 900
+        challengerStarIds: []
+        recycledUnits: 0
+        briefing: {fileID: 11400000, guid: ca664f0bc7ec9bd4b95f7bfcf10d189b, type: 2}
+        launchLabelKey: 
+      descentRungs: []
       mapSizes: 0000000001000000
     - phase: 1
       nameKey: division/veines
@@ -115,7 +129,23 @@ MonoBehaviour:
       classicUnits: {x: 5, y: 6}
       creditPerPoint: 55
       corpoCreditsPerWin: 40
-      promotionEvent: {fileID: 0}
+      promotionEvent: {fileID: 11400000, guid: 1378e5964ba817d44878c1e995fde0fe, type: 2}
+      arrivalScene: {fileID: 11400000, guid: 3661c87e2561fe746939ea802d5711a0, type: 2}
+      promotionScene: {fileID: 11400000, guid: 568184e0f70a2ff41abb09433f56ddbb, type: 2}
+      thirdPlaceScene: {fileID: 0}
+      exhibition:
+        nameKey: zenith/exhibition
+        type: 1
+        map: {fileID: 0}
+        units: 6
+        energy: 1150
+        challengerStarIds:
+        - aoe
+        - pieges
+        recycledUnits: 0
+        briefing: {fileID: 11400000, guid: e2e45a1d557532748b6d80ee6273a597, type: 2}
+        launchLabelKey: 
+      descentRungs: []
       mapSizes: 01000000
     - phase: 2
       nameKey: division/coeur
@@ -130,7 +160,77 @@ MonoBehaviour:
       classicUnits: {x: 6, y: 8}
       creditPerPoint: 70
       corpoCreditsPerWin: 50
-      promotionEvent: {fileID: 0}
+      promotionEvent: {fileID: 11400000, guid: 05775ffde81e88642947f49b2a248ba9, type: 2}
+      arrivalScene: {fileID: 11400000, guid: ba104365b0e8b6e43a8dc8b205bf047e, type: 2}
+      promotionScene: {fileID: 11400000, guid: 8e398cd68e3588845b6f29c54a5129aa, type: 2}
+      thirdPlaceScene: {fileID: 11400000, guid: c4f49f1cecb5c574092fc6e1daeb6b28, type: 2}
+      exhibition:
+        nameKey: 
+        type: 0
+        map: {fileID: 0}
+        units: 5
+        energy: 900
+        challengerStarIds: []
+        recycledUnits: 0
+        briefing: {fileID: 0}
+        launchLabelKey: 
+      descentRungs: []
+      mapSizes: 0100000002000000
+    - phase: 2
+      nameKey: ladder/descent
+      numeral: IV
+      challengerIds: []
+      rivalCount: 0
+      rivalEnergy: {x: 1250, y: 1400}
+      rivalUnits: {x: 7, y: 8}
+      classicEnergy: {x: 1100, y: 1400}
+      classicUnits: {x: 7, y: 8}
+      creditPerPoint: 80
+      corpoCreditsPerWin: 60
+      promotionEvent: {fileID: 11400000, guid: 706ff9ea9dc43a743927f2e6ef5a02bd, type: 2}
+      arrivalScene: {fileID: 0}
+      promotionScene: {fileID: 0}
+      thirdPlaceScene: {fileID: 0}
+      exhibition:
+        nameKey: 
+        type: 0
+        map: {fileID: 0}
+        units: 5
+        energy: 900
+        challengerStarIds: []
+        recycledUnits: 0
+        briefing: {fileID: 0}
+        launchLabelKey: 
+      descentRungs:
+      - nameKey: descent/gallery3
+        type: 0
+        map: {fileID: 11400000, guid: 6341c2f1b4390fd9a8f8fd87a12c5543, type: 2}
+        units: 6
+        energy: 1250
+        challengerStarIds: []
+        recycledUnits: 0
+        briefing: {fileID: 11400000, guid: 62e6e75658de96441926507be2cd94fe, type: 2}
+        launchLabelKey: 
+      - nameKey: descent/rockfall_faces
+        type: 1
+        map: {fileID: 11400000, guid: 76c073831fb390c209e02c04bbb59afb, type: 2}
+        units: 7
+        energy: 1350
+        challengerStarIds: []
+        recycledUnits: 0
+        briefing: {fileID: 11400000, guid: bf06943fa2b650948ade8749576cc9cd, type: 2}
+        launchLabelKey: 
+      - nameKey: zenith/name
+        type: 0
+        map: {fileID: 11400000, guid: 61f067d1ce71c000730eb6520e29830e, type: 2}
+        units: 8
+        energy: 1550
+        challengerStarIds:
+        - aoe
+        - controle
+        recycledUnits: 2
+        briefing: {fileID: 11400000, guid: 19c39f9eeb293b745aa3480d21e249bd, type: 2}
+        launchLabelKey: descent/refuse
       mapSizes: 0100000002000000
     rankingFirstDay: 4
     rivalNameKeys:
@@ -162,6 +262,8 @@ MonoBehaviour:
     challengerWinBlueprints:
       offered: 5
       picked: 4
+    endingScene: {fileID: 11400000, guid: 6fae4b5c524b9574da994a88d12f8981, type: 2}
+    endCards: {fileID: 11400000, guid: 1f976515de1a3ec4f9587789bb090be2, type: 2}
     repairPriceRatio: 0.25
   input:
     interactionRayCastLength: 100
@@ -230,7 +332,7 @@ MonoBehaviour:
       pressDuration: 0.06
       shineAlpha: 0.3
       shineDuration: 0.45
-      swapDistance: 14
+      swapStartAlpha: 0.45
       swapDuration: 0.22
       fillDuration: 0.35
       growDuration: 0.22

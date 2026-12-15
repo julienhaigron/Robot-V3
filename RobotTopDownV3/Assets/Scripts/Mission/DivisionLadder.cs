@@ -11,14 +11,26 @@ public class LadderStable
 	public EntityEquipmentData.EntityFaction faction;
 	public int losses;
 	public GameDatas.ProceduralMatchData match = new();
+	public bool isZenith;
+	public string sceneName = "";
+	public string launchLabelKey = "";
 
 	public bool IsChallenger => !string.IsNullOrEmpty(challengerId);
+	public bool IsBoss => IsChallenger || isZenith;
 	public ChallengerData Challenger => ProceduralMatchGenerator.FindChallenger(challengerId);
 	public MissionData Mission => match.GetMissionData();
 
 	public string GetLocalizedName ()
 	{
 		return LocalizationManager.Instance.Get(nameKey);
+	}
+
+	public string GetIdentityText ()
+	{
+		LocalizationManager localization = LocalizationManager.Instance;
+		return isZenith ? string.Format(localization.Get(LocalizationKey.ladder_zenith_team), match.type.GetLocalizedTitle())
+			: IsChallenger ? string.Format(localization.Get(LocalizationKey.ladder_challenger_type), match.type.GetLocalizedTitle())
+			: string.Format(localization.Get(LocalizationKey.ladder_sponsor), EntityEquipmentData.GetLocalizedFactionName(faction));
 	}
 }
 
@@ -27,11 +39,18 @@ public class DivisionLadder
 {
 	public enum Result { None, Stay, Climb, Promotion }
 
+	private const int ThirdPlace = 3;
+
 	public int division;
 	public int playerRank;
 	public List<LadderStable> stables = new();
 	public List<string> usedNameKeys = new();
 	public bool isChallengeLaunched;
+	public bool isExhibitionLaunched;
+	public bool exhibitionDue;
+	[System.NonSerialized] public Result lastResult;
+	[System.NonSerialized] public int lastResultRank;
+	[System.NonSerialized] public int lastResultDivision;
 
 	public bool IsStarted => division > 0;
 	public GameConfig.DivisionRules Rules => GetRules(division);
@@ -39,6 +58,8 @@ public class DivisionLadder
 	public int StableCount => stables.Count + 1;
 	public LadderStable Opponent => playerRank >= 2 && playerRank - 2 < stables.Count ? stables[playerRank - 2] : null;
 	public float Progress => StableCount <= 1 ? 1f : (StableCount - playerRank) / (float)(StableCount - 1);
+	public bool IsDescent => Rules != null && Rules.IsDescent;
+	public int DescentLevel => StableCount - playerRank;
 
 	public static GameConfig.DivisionRules GetRules ( int _division )
 	{
@@ -63,42 +84,82 @@ public class DivisionLadder
 		return stables.IndexOf(_stable) >= playerRank - 1;
 	}
 
-	public void Start ( int _division )
+	public void Start ( int _division, GameDatas.PlayerSave _save )
 	{
 		division = _division;
 		stables.Clear();
 		isChallengeLaunched = false;
+		exhibitionDue = false;
 		playerRank = 1;
 
 		GameConfig.DivisionRules rules = Rules;
 		if (rules == null)
 			return;
 
-		for (int i = rules.challengerIds.Count - 1; i >= 0; i--)
+		if (rules.IsDescent)
+			AddDescentRungs(rules, _save);
+		else
 		{
-			ChallengerData challenger = ProceduralMatchGenerator.FindChallenger(rules.challengerIds[i]);
-			GameDatas.ProceduralMatchData match = challenger == null ? null : ProceduralMatchGenerator.GenerateChallengerMatch(challenger, rules);
+			AddChallengers(rules);
+			AddRivals(rules);
+		}
+
+		playerRank = StableCount;
+		_save.QueueStoryScene(rules.arrivalScene);
+	}
+
+	private void AddChallengers ( GameConfig.DivisionRules _rules )
+	{
+		for (int i = _rules.challengerIds.Count - 1; i >= 0; i--)
+		{
+			ChallengerData challenger = ProceduralMatchGenerator.FindChallenger(_rules.challengerIds[i]);
+			GameDatas.ProceduralMatchData match = challenger == null ? null : ProceduralMatchGenerator.GenerateChallengerMatch(challenger, _rules);
 			if (match == null)
 			{
-				Debug.LogWarning("Challenger " + rules.challengerIds[i] + " cannot join the ladder of division " + _division + ": missing data or maps.");
+				Debug.LogWarning("Challenger " + _rules.challengerIds[i] + " cannot join the ladder of division " + division + ": missing data or maps.");
 				continue;
 			}
 
 			stables.Add(new LadderStable { nameKey = challenger.NameKey, challengerId = challenger.id, faction = match.GetMissionData().GetDominantFaction(), match = match });
 		}
+	}
 
-		for (int i = 0; i < rules.rivalCount; i++)
+	private void AddRivals ( GameConfig.DivisionRules _rules )
+	{
+		for (int i = 0; i < _rules.rivalCount; i++)
 		{
-			float strength = rules.rivalCount <= 1 ? 1f : 1f - i / (float)(rules.rivalCount - 1);
-			int unitCount = Mathf.RoundToInt(Mathf.Lerp(rules.rivalUnits.x, rules.rivalUnits.y, strength));
-			int maxEnergy = Mathf.RoundToInt(Mathf.Lerp(rules.rivalEnergy.x, rules.rivalEnergy.y, strength));
+			float strength = _rules.rivalCount <= 1 ? 1f : 1f - i / (float)(_rules.rivalCount - 1);
+			int unitCount = Mathf.RoundToInt(Mathf.Lerp(_rules.rivalUnits.x, _rules.rivalUnits.y, strength));
+			int maxEnergy = Mathf.RoundToInt(Mathf.Lerp(_rules.rivalEnergy.x, _rules.rivalEnergy.y, strength));
 			EntityEquipmentData.EntityFaction faction = GameDatas.PlayerSave.DayData.ShopFactions[UnityEngine.Random.Range(0, GameDatas.PlayerSave.DayData.ShopFactions.Length)];
-			GameDatas.ProceduralMatchData match = ProceduralMatchGenerator.GenerateRivalMatch(rules, unitCount, maxEnergy, faction);
+			GameDatas.ProceduralMatchData match = ProceduralMatchGenerator.GenerateRivalMatch(_rules, unitCount, maxEnergy, faction);
 			if (match != null)
 				stables.Add(new LadderStable { nameKey = PickRivalName(), faction = faction, match = match });
 		}
+	}
 
-		playerRank = StableCount;
+	private void AddDescentRungs ( GameConfig.DivisionRules _rules, GameDatas.PlayerSave _save )
+	{
+		for (int i = _rules.descentRungs.Count - 1; i >= 0; i--)
+		{
+			GameConfig.ZenithMatchRules rung = _rules.descentRungs[i];
+			GameDatas.ProceduralMatchData match = ProceduralMatchGenerator.GenerateZenithMatch(rung, _rules, _save);
+			if (match == null)
+			{
+				Debug.LogWarning("Descente rung " + rung.nameKey + " cannot be generated: no map for " + rung.type + ".");
+				continue;
+			}
+
+			stables.Add(new LadderStable
+			{
+				nameKey = rung.nameKey,
+				isZenith = true,
+				sceneName = rung.briefing != null ? rung.briefing.name : "",
+				launchLabelKey = rung.launchLabelKey ?? "",
+				faction = match.GetMissionData().GetDominantFaction(),
+				match = match
+			});
+		}
 	}
 
 	private string PickRivalName ()
@@ -118,36 +179,81 @@ public class DivisionLadder
 	public static string GetDivisionName ( int _division )
 	{
 		GameConfig.DivisionRules rules = GetRules(_division);
-		return rules != null ? LocalizationManager.Instance.Get(rules.nameKey) : LocalizationManager.Instance.Get(LocalizationKey.ladder_descent);
+		return LocalizationManager.Instance.Get(rules != null ? rules.nameKey : LocalizationKey.ladder_complete.ToKey());
 	}
 
 	public string GetResultText ( bool _isWin )
 	{
+		return FormatResult(Preview(_isWin), playerRank, division);
+	}
+
+	public string GetLastResultText ()
+	{
+		return FormatResult(lastResult, lastResultRank, lastResultDivision);
+	}
+
+	private static string FormatResult ( Result _result, int _rank, int _division )
+	{
 		LocalizationManager localization = LocalizationManager.Instance;
-		return Preview(_isWin) switch
+		GameConfig.DivisionRules rules = GetRules(_division);
+		if (rules != null && rules.IsDescent)
 		{
-			Result.Stay => string.Format(localization.Get(LocalizationKey.ladder_result_stay), FormatRank(playerRank)),
-			Result.Climb => string.Format(localization.Get(LocalizationKey.ladder_result_climb), FormatRank(playerRank), FormatRank(playerRank - 1)),
-			Result.Promotion => string.Format(localization.Get(LocalizationKey.ladder_result_promotion), GetDivisionName(division + 1)),
+			int level = rules.descentRungs.Count + 2 - _rank;
+			return _result switch
+			{
+				Result.Stay => string.Format(localization.Get(LocalizationKey.descent_result_stop), level, rules.descentRungs.Count),
+				Result.Climb => string.Format(localization.Get(LocalizationKey.descent_result_climb), level, rules.descentRungs.Count),
+				Result.Promotion => localization.Get(LocalizationKey.descent_result_champion),
+				_ => ""
+			};
+		}
+
+		return _result switch
+		{
+			Result.Stay => string.Format(localization.Get(LocalizationKey.ladder_result_stay), FormatRank(_rank)),
+			Result.Climb => string.Format(localization.Get(LocalizationKey.ladder_result_climb), FormatRank(_rank), FormatRank(_rank - 1)),
+			Result.Promotion => string.Format(localization.Get(LocalizationKey.ladder_result_promotion), GetDivisionName(_division + 1)),
 			_ => ""
 		};
 	}
 
+	public string GetNextChallengeText ( GameDatas.PlayerSave _save )
+	{
+		LadderStable opponent = Opponent;
+		if (opponent == null)
+			return "";
+
+		LocalizationManager localization = LocalizationManager.Instance;
+		if (_save.CanChallenge)
+			return IsDescent ? string.Format(localization.Get(LocalizationKey.descent_today), opponent.GetLocalizedName())
+				: string.Format(localization.Get(LocalizationKey.ladder_today_challenge), opponent.GetLocalizedName(), FormatRank(playerRank - 1));
+		return string.Format(localization.Get(LocalizationKey.ladder_next_challenge_on), GameConfig.current.game.rankingFirstDay + 1, opponent.GetLocalizedName());
+	}
+
 	public string GetBriefingLabel ()
 	{
+		LocalizationManager localization = LocalizationManager.Instance;
+		if (isExhibitionLaunched)
+			return localization.Get(LocalizationKey.briefing_exhibition);
+
 		LadderStable opponent = Opponent;
 		if (!isChallengeLaunched || opponent == null)
 			return null;
 
-		LocalizationManager localization = LocalizationManager.Instance;
-		return opponent.IsChallenger
-			? string.Format(localization.Get(LocalizationKey.briefing_challenger), opponent.GetLocalizedName())
+		return IsDescent ? string.Format(localization.Get(LocalizationKey.briefing_descent), DescentLevel + 1, StableCount - 1)
+			: opponent.IsChallenger ? string.Format(localization.Get(LocalizationKey.briefing_challenger), opponent.GetLocalizedName())
 			: string.Format(localization.Get(LocalizationKey.briefing_ladder_challenge), FormatRank(playerRank), FormatRank(playerRank - 1));
 	}
 
 	public string GetStandingText ()
 	{
-		return IsStarted && !IsFinished ? GetDivisionName(division) + " \u00B7 " + FormatRank(playerRank) : IsFinished ? LocalizationManager.Instance.Get(LocalizationKey.ladder_complete) : "";
+		if (!IsStarted)
+			return "";
+		if (IsFinished)
+			return LocalizationManager.Instance.Get(LocalizationKey.ladder_complete);
+
+		string position = IsDescent ? string.Format(LocalizationManager.Instance.Get(LocalizationKey.descent_level), DescentLevel, StableCount - 1) : FormatRank(playerRank);
+		return GetDivisionName(division) + " \u00B7 " + position;
 	}
 
 	public Result Preview ( bool _isWin )
@@ -162,7 +268,12 @@ public class DivisionLadder
 	{
 		Result result = Preview(_isWin);
 		LadderStable opponent = Opponent;
+		GameConfig.DivisionRules rules = Rules;
 		isChallengeLaunched = false;
+		isExhibitionLaunched = false;
+		lastResult = result;
+		lastResultRank = playerRank;
+		lastResultDivision = division;
 
 		switch (result)
 		{
@@ -174,11 +285,18 @@ public class DivisionLadder
 				if (opponent.IsChallenger)
 					_save.MarkChallengerBeaten(opponent.challengerId);
 				playerRank--;
+				if (result == Result.Climb && playerRank == ThirdPlace)
+				{
+					exhibitionDue = rules.HasExhibition;
+					_save.QueueStoryScene(rules.thirdPlaceScene);
+				}
 				if (result == Result.Promotion)
 				{
-					if (Rules.promotionEvent != null)
-						_save.pendingDayEventName = Rules.promotionEvent.name;
-					Start(division + 1);
+					if (rules.promotionEvent != null)
+						_save.pendingDayEventName = rules.promotionEvent.name;
+					_save.QueueStoryScene(rules.promotionScene);
+					_save.pendingEnding = rules.IsDescent;
+					Start(division + 1, _save);
 				}
 				break;
 		}

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,7 @@ public class ReturnToHubPopup : AUIPopup
 	[SerializeField] private GameObject[] m_dayDisplays;
 	[SerializeField] private TextMeshProUGUI m_cycleTMP;
 	[SerializeField] private TextMeshProUGUI m_dayTMP;
+	[SerializeField] private TextMeshProUGUI m_ladderTMP;
 	[SerializeField] private RecyclingComponentInfoDisplay[] m_recycledComponentsDisplays;
 
 	[Header("Opening")]
@@ -52,8 +54,10 @@ public class ReturnToHubPopup : AUIPopup
 
 	private void OnClickClose ()
 	{
+		GameDatas.current.currentPlayerSave.ladder.lastResult = DivisionLadder.Result.None;
 		UIManager.Instance.GetPanel<SoloHubPanel>().RefreshVisual();
 		Close();
+		StoryScenes.PlayPending();
 	}
 
 	public void Init ( string _dayReport, List<GameDatas.PlayerSave.DayData.RecyclingComponentData> _recycledComponent )
@@ -90,6 +94,9 @@ public class ReturnToHubPopup : AUIPopup
 		m_effectTMP.text = string.Join("\n", save.dayEvent.GetEffectLines());
 		m_cycleTMP.text = string.Format(localization.Get(LocalizationKey.hub_cycle), save.cycleCount + 1);
 		m_dayTMP.text = string.Format(localization.Get(LocalizationKey.hub_day), save.dayCount + 1);
+		string challengeLine = save.IsTutorialCycle ? "" : save.ladder.GetNextChallengeText(save);
+		m_ladderTMP.text = string.Join("\n", new[] { save.ladder.GetLastResultText(), challengeLine }.Where(p => !string.IsNullOrEmpty(p)));
+		m_ladderTMP.gameObject.SetActive(m_ladderTMP.text.Length > 0);
 
 		for (int i = 0; i < m_dayDisplays.Length; i++)
 			m_dayDisplays[i].SetActive(save.dayCount >= i);

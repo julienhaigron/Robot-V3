@@ -29,7 +29,6 @@ public class ComponentSlot : ComponentContainer
     private EntityEquipmentData m_equipmentData;
     private GameDatas.PlayerSave.Component m_equipmentSavedData;
     public GameDatas.PlayerSave.Component Equipment => m_equipmentSavedData;
-    private bool m_canInteract = true;
     private Func<ComponentDisplay, Gesture.Refusal> m_releasePredicate;
     private bool m_isSwapping;
     public bool IsSwapping => m_isSwapping;
@@ -99,11 +98,6 @@ public class ComponentSlot : ComponentContainer
         return m_releasePredicate != null && _display is ComponentDisplay display ? m_releasePredicate(display) : Gesture.Refusal.None;
     }
 
-    public void SetInteractability (bool _canInterract)
-	{
-        m_canInteract = _canInterract;
-    }
-
     public void SetOutlineColor(Color _color )
 	{
         m_baseOutlineColor = _color;
@@ -133,9 +127,6 @@ public class ComponentSlot : ComponentContainer
 	{
         if (m_currentDisplay == _display)
             return Gesture.Refusal.Silent;
-
-        if (!m_canInteract)
-            return Gesture.Refusal.TournamentLocked;
 
         Gesture.Refusal refusal = base.GetRefusal(_display);
         if (refusal != Gesture.Refusal.None)

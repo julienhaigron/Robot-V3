@@ -38,13 +38,13 @@ public class SkipConfirmationPopup : AUIPopup
 		}
 		else if (GameDatas.current.currentPlayerSave.dayCount < 4)
 		{
-			//skip days to tournament (day 4)
+			//skip days to the ranking days (day 4)
 			daysAmountSkip = 4 - (GameDatas.current.currentPlayerSave.dayCount);
 			description = "Do you want to skip all days until tournament?\nThis will make you skip " + daysAmountSkip + " days.";
 		}
 		else
 		{
-			//skip tournament
+			//skip the ranking days
 			daysAmountSkip = 7 - (GameDatas.current.currentPlayerSave.dayCount);
 			description = "Do you want to skip this cycle's tournament and directly start next cycle?\nThis will make you skip " + daysAmountSkip + " days.";
 		}
@@ -65,12 +65,12 @@ public class SkipConfirmationPopup : AUIPopup
 		}
 		else if(GameDatas.current.currentPlayerSave.dayCount < 4)
 		{
-			//skip days to tournament (day 4)
+			//skip days to the ranking days (day 4)
 			daysAmountSkip = 4 - (GameDatas.current.currentPlayerSave.dayCount);
 		}
 		else
 		{
-			//skip tournament
+			//skip the ranking days
 			daysAmountSkip = 7 - (GameDatas.current.currentPlayerSave.dayCount);
 		}
 		string dayReport = "";
@@ -84,8 +84,6 @@ public class SkipConfirmationPopup : AUIPopup
 					FTUEManager.Instance.Day0MissionData.GiveAllRewards();
 				else if(skippedDay < FTUEManager.Instance.Cycle1MatchMissions.Length)
 					FTUEManager.Instance.Cycle1MatchMissions[skippedDay].GiveAllRewards();
-				else
-					FTUEManager.Instance.Cycle1TournamentMissions[skippedDay - FTUEManager.Instance.Cycle1MatchMissions.Length].GiveAllRewards();
 			}
 			GameDatas.current.currentPlayerSave.NewDay();
 

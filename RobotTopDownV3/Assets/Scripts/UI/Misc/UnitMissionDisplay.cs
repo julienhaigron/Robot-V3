@@ -106,7 +106,7 @@ public class UnitMissionDisplay : MonoBehaviour, IPointerEnterHandler, IPointerE
 		if (m_data == null)
 			return;
 
-		m_toggleSquadBtn.SetInteractability(!GameDatas.current.currentPlayerSave.IsInTournament && (m_isInSquad || m_data.CanAddToSquad()));
+		m_toggleSquadBtn.SetInteractability(m_isInSquad || m_data.CanAddToSquad());
 	}
 
 	private void RefreshToggleVisual ( bool _isInstant )
@@ -154,9 +154,6 @@ public class UnitMissionDisplay : MonoBehaviour, IPointerEnterHandler, IPointerE
 
 	private void OnClickToggleSquad ()
 	{
-		if (GameDatas.current.currentPlayerSave.IsInTournament)
-			return;
-
 		if (m_isInSquad)
 		{
 			m_isInSquad = false;

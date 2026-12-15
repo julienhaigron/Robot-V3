@@ -1099,6 +1099,77 @@ public enum LocalizationKey
     briefing_enemy_energy,
     hub_component_hint,
     hangar_free_slot,
+    ladder_today_challenge,
+    ladder_next_challenge_on,
+    ladder_open_ladder,
+    ladder_zenith_team,
+    descent_goal,
+    descent_launch,
+    descent_refuse,
+    descent_next_cycle,
+    descent_next_cycle_line,
+    descent_loss_hint,
+    descent_result_stop,
+    descent_result_climb,
+    descent_result_champion,
+    descent_level,
+    descent_today,
+    briefing_exhibition,
+    briefing_descent,
+    hub_descent,
+    zenith_gala,
+    zenith_exhibition,
+    zenith_name,
+    descent_gallery3,
+    descent_rockfall_faces,
+    ending_crusher_title,
+    ending_stop_crusher,
+    credits_title,
+    credits_body,
+    credits_continue,
+    story_d1_arrival,
+    story_d1_gala_vox,
+    story_d1_gala_zenith,
+    story_d1_promotion_ida,
+    story_d1_promotion_screen,
+    story_d2_arrival,
+    story_d2_exhibition_vox,
+    story_d2_exhibition_zenith,
+    story_d2_confession_1,
+    story_d2_confession_2,
+    story_d2_confession_3,
+    story_d2_confession_4,
+    story_d2_morning_ida,
+    story_d3_arrival_1,
+    story_d3_arrival_2,
+    story_d3_visit_1,
+    story_d3_visit_2,
+    story_d3_visit_3,
+    story_d3_visit_4,
+    story_d3_promotion_vox,
+    story_d3_promotion_ida,
+    story_descent_1_vox,
+    story_descent_1_ida,
+    story_descent_2_vox,
+    story_descent_final_vox,
+    story_descent_final_zenith,
+    story_descent_final_ida,
+    story_descent_final_vox2,
+    story_ending_vox,
+    story_ending_ida,
+    story_endcard_1,
+    story_endcard_2,
+    story_endcard_3,
+    story_endcard_4,
+    story_endcard_5,
+    event_story_colonieremonte,
+    event_story_colonieremonte_lore,
+    event_story_voxupdatefailed,
+    event_story_voxupdatefailed_lore,
+    event_story_puitssetait,
+    event_story_puitssetait_lore,
+    event_story_champion,
+    event_story_champion_lore,
 }
 
 public static class LocalizationKeyExtensions
@@ -2205,6 +2276,77 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.briefing_enemy_energy: return "briefing/enemy_energy";
             case LocalizationKey.hub_component_hint: return "hub/component_hint";
             case LocalizationKey.hangar_free_slot: return "hangar/free_slot";
+            case LocalizationKey.ladder_today_challenge: return "ladder/today_challenge";
+            case LocalizationKey.ladder_next_challenge_on: return "ladder/next_challenge_on";
+            case LocalizationKey.ladder_open_ladder: return "ladder/open_ladder";
+            case LocalizationKey.ladder_zenith_team: return "ladder/zenith_team";
+            case LocalizationKey.descent_goal: return "descent/goal";
+            case LocalizationKey.descent_launch: return "descent/launch";
+            case LocalizationKey.descent_refuse: return "descent/refuse";
+            case LocalizationKey.descent_next_cycle: return "descent/next_cycle";
+            case LocalizationKey.descent_next_cycle_line: return "descent/next_cycle_line";
+            case LocalizationKey.descent_loss_hint: return "descent/loss_hint";
+            case LocalizationKey.descent_result_stop: return "descent/result_stop";
+            case LocalizationKey.descent_result_climb: return "descent/result_climb";
+            case LocalizationKey.descent_result_champion: return "descent/result_champion";
+            case LocalizationKey.descent_level: return "descent/level";
+            case LocalizationKey.descent_today: return "descent/today";
+            case LocalizationKey.briefing_exhibition: return "briefing/exhibition";
+            case LocalizationKey.briefing_descent: return "briefing/descent";
+            case LocalizationKey.hub_descent: return "hub/descent";
+            case LocalizationKey.zenith_gala: return "zenith/gala";
+            case LocalizationKey.zenith_exhibition: return "zenith/exhibition";
+            case LocalizationKey.zenith_name: return "zenith/name";
+            case LocalizationKey.descent_gallery3: return "descent/gallery3";
+            case LocalizationKey.descent_rockfall_faces: return "descent/rockfall_faces";
+            case LocalizationKey.ending_crusher_title: return "ending/crusher_title";
+            case LocalizationKey.ending_stop_crusher: return "ending/stop_crusher";
+            case LocalizationKey.credits_title: return "credits/title";
+            case LocalizationKey.credits_body: return "credits/body";
+            case LocalizationKey.credits_continue: return "credits/continue";
+            case LocalizationKey.story_d1_arrival: return "story/d1_arrival";
+            case LocalizationKey.story_d1_gala_vox: return "story/d1_gala_vox";
+            case LocalizationKey.story_d1_gala_zenith: return "story/d1_gala_zenith";
+            case LocalizationKey.story_d1_promotion_ida: return "story/d1_promotion_ida";
+            case LocalizationKey.story_d1_promotion_screen: return "story/d1_promotion_screen";
+            case LocalizationKey.story_d2_arrival: return "story/d2_arrival";
+            case LocalizationKey.story_d2_exhibition_vox: return "story/d2_exhibition_vox";
+            case LocalizationKey.story_d2_exhibition_zenith: return "story/d2_exhibition_zenith";
+            case LocalizationKey.story_d2_confession_1: return "story/d2_confession_1";
+            case LocalizationKey.story_d2_confession_2: return "story/d2_confession_2";
+            case LocalizationKey.story_d2_confession_3: return "story/d2_confession_3";
+            case LocalizationKey.story_d2_confession_4: return "story/d2_confession_4";
+            case LocalizationKey.story_d2_morning_ida: return "story/d2_morning_ida";
+            case LocalizationKey.story_d3_arrival_1: return "story/d3_arrival_1";
+            case LocalizationKey.story_d3_arrival_2: return "story/d3_arrival_2";
+            case LocalizationKey.story_d3_visit_1: return "story/d3_visit_1";
+            case LocalizationKey.story_d3_visit_2: return "story/d3_visit_2";
+            case LocalizationKey.story_d3_visit_3: return "story/d3_visit_3";
+            case LocalizationKey.story_d3_visit_4: return "story/d3_visit_4";
+            case LocalizationKey.story_d3_promotion_vox: return "story/d3_promotion_vox";
+            case LocalizationKey.story_d3_promotion_ida: return "story/d3_promotion_ida";
+            case LocalizationKey.story_descent_1_vox: return "story/descent_1_vox";
+            case LocalizationKey.story_descent_1_ida: return "story/descent_1_ida";
+            case LocalizationKey.story_descent_2_vox: return "story/descent_2_vox";
+            case LocalizationKey.story_descent_final_vox: return "story/descent_final_vox";
+            case LocalizationKey.story_descent_final_zenith: return "story/descent_final_zenith";
+            case LocalizationKey.story_descent_final_ida: return "story/descent_final_ida";
+            case LocalizationKey.story_descent_final_vox2: return "story/descent_final_vox2";
+            case LocalizationKey.story_ending_vox: return "story/ending_vox";
+            case LocalizationKey.story_ending_ida: return "story/ending_ida";
+            case LocalizationKey.story_endcard_1: return "story/endcard_1";
+            case LocalizationKey.story_endcard_2: return "story/endcard_2";
+            case LocalizationKey.story_endcard_3: return "story/endcard_3";
+            case LocalizationKey.story_endcard_4: return "story/endcard_4";
+            case LocalizationKey.story_endcard_5: return "story/endcard_5";
+            case LocalizationKey.event_story_colonieremonte: return "event/story_colonieremonte";
+            case LocalizationKey.event_story_colonieremonte_lore: return "event/story_colonieremonte_lore";
+            case LocalizationKey.event_story_voxupdatefailed: return "event/story_voxupdatefailed";
+            case LocalizationKey.event_story_voxupdatefailed_lore: return "event/story_voxupdatefailed_lore";
+            case LocalizationKey.event_story_puitssetait: return "event/story_puitssetait";
+            case LocalizationKey.event_story_puitssetait_lore: return "event/story_puitssetait_lore";
+            case LocalizationKey.event_story_champion: return "event/story_champion";
+            case LocalizationKey.event_story_champion_lore: return "event/story_champion_lore";
             default: return string.Empty;
         }
     }

@@ -57,8 +57,8 @@ public class SoloHubPanel : AUIPanel
 	{
 		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
 		LocalizationManager localization = LocalizationManager.Instance;
-		if (save.IsTournamentAvailable)
-			m_missionBtnTMP.text = localization.Get(LocalizationKey.hub_tournament);
+		if (save.CanChallenge && save.ladder.IsDescent)
+			m_missionBtnTMP.text = localization.Get(LocalizationKey.hub_descent) + "\n<size=55%>" + save.ladder.Opponent.GetLocalizedName() + "</size>";
 		else if (save.CanChallenge)
 			m_missionBtnTMP.text = localization.Get(LocalizationKey.hub_challenge) + "\n<size=55%>" + DivisionLadder.FormatRank(save.ladder.playerRank - 1) + " \u00B7 " + save.ladder.Opponent.GetLocalizedName() + "</size>";
 		else
@@ -78,9 +78,7 @@ public class SoloHubPanel : AUIPanel
 	public static void OpenMatchPanel ()
 	{
 		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
-		if (save.IsTournamentAvailable)
-			UIManager.Instance.OpenPanel<TournamentPanel>();
-		else if (save.CanChallenge)
+		if (save.CanChallenge)
 			UIManager.Instance.OpenPanel<ClassementPanel>();
 		else
 			UIManager.Instance.OpenPanel<MissionPanel>();

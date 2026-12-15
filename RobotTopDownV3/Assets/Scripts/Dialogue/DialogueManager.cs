@@ -25,6 +25,8 @@ public class DialogueManager : Singleton<DialogueManager>
 	private int m_currentLineIndex;
 	private Tween m_currentTextTween;
 
+	public bool IsPlaying => m_currentDialogueData != null;
+
 	public override void Awake ()
 	{
 		base.Awake();
@@ -59,9 +61,11 @@ public class DialogueManager : Singleton<DialogueManager>
 	private void DisplayCurrentLine ()
 	{
 		DialogueData.Line line = m_currentDialogueData.lines[m_currentLineIndex];
+		string sentence = FormatSentence(line.sentence);
 
 		m_characterNameTMP.text = line.characterName;
 		m_dialogueImg.sprite = line.characterSprite;
+		m_dialogueImg.enabled = line.characterSprite != null;
 
 		/*RectTransform portraitRect = m_dialogueImg.rectTransform;
 		portraitRect.anchorMin = line.isSpriteOnLeft ? new Vector2(0, 0.5f) : new Vector2(1, 0.5f);
@@ -70,23 +74,29 @@ public class DialogueManager : Singleton<DialogueManager>
 
 		m_dialogueTMP.text = "";
 		m_isTextAnimationOn = true;
-		float duration = line.sentence.Length / m_charactersPerSecond;
+		float duration = sentence.Length / m_charactersPerSecond;
 
 		m_currentTextTween?.Kill();
 		m_currentTextTween = DOTween.To(
 			() => 0,
-			x => m_dialogueTMP.text = line.sentence.Substring(0, x),
-			line.sentence.Length,
+			x => m_dialogueTMP.text = sentence.Substring(0, x),
+			sentence.Length,
 			duration)
 			.SetEase(Ease.Linear)
 			.OnStart(() => m_dialogueTMP.text = "")
 			.OnComplete(() =>
 			{
-				m_dialogueTMP.text = line.sentence;
+				m_dialogueTMP.text = sentence;
 				m_isTextAnimationOn = false;
 			}
 		);
 
+	}
+
+	private static string FormatSentence ( string _sentence )
+	{
+		string playerName = GameDatas.current.currentPlayerSave?.saveName ?? "";
+		return LocalizationManager.Instance.Get(_sentence).Replace("[Pseudo]", playerName);
 	}
 
 	private void OnClickSkipDialogue ()

@@ -3,7 +3,7 @@ using System;
 public readonly struct Gesture
 {
     public enum Kind { Buy, Sell, Equip, Swap, Remove, TakeBack, Deposit }
-    public enum Refusal { None, Silent, TooExpensive, Damaged, DamagedSubComponent, OccupantLocked, TournamentLocked, NoFreeSlot, Recycling, WrongType, SlotOccupied, UsedToday, InventoryFull }
+    public enum Refusal { None, Silent, TooExpensive, Damaged, DamagedSubComponent, OccupantLocked, NoFreeSlot, Recycling, WrongType, SlotOccupied, UsedToday, InventoryFull }
 
     public readonly GestureContainer target;
     public readonly Kind kind;
@@ -65,7 +65,6 @@ public readonly struct Gesture
             Refusal.Damaged => LocalizationKey.component_refusal_damaged,
             Refusal.DamagedSubComponent => LocalizationKey.component_refusal_damaged_sub_component,
             Refusal.OccupantLocked => LocalizationKey.component_refusal_occupant_locked,
-            Refusal.TournamentLocked => LocalizationKey.component_refusal_tournament_locked,
             Refusal.NoFreeSlot => LocalizationKey.component_refusal_no_free_slot,
             Refusal.Recycling => LocalizationKey.component_refusal_recycling,
             Refusal.SlotOccupied => LocalizationKey.component_refusal_slot_occupied,

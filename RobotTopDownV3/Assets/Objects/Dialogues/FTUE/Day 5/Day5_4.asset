@@ -16,4 +16,4 @@ MonoBehaviour:
   - characterName: League Employee
     characterSprite: {fileID: 21300000, guid: 3ab256982cae8674388ec2dcdc0a1743, type: 3}
     isSpriteOnLeft: 1
-    sentence: "Pendant la premi\xE8re partie du cycle, vous pouvez d\xE9cider de passer le temps jusqu'au d\xE9but du tournoi. Pendant le tournoi, vous pouvez d\xE9cider de passer le temps jusqu'au d\xE9but du cycle suivant."
+    sentence: "Pendant la premi\xE8re partie du cycle, vous pouvez d\xE9cider de passer le temps jusqu'aux jours de classement. Pendant les jours de classement, vous pouvez d\xE9cider de passer le temps jusqu'au d\xE9but du cycle suivant."

@@ -14,9 +14,12 @@ public class HubTopCanvas : AUITopCanvas
 	[SerializeField] private BaseButton m_returnBtn;
 	[SerializeField] private SerializableDictionary<CurrencyType, CurrencyDisplay> m_currencyDisplays = new();
 	[SerializeField] private GameObject[] m_dayDisplays;
+	[SerializeField] private Image[] m_dayFrames;
 	[SerializeField] private TextMeshProUGUI m_cycleTMP;
 	[SerializeField] private TextMeshProUGUI m_divisionTMP;
 	[SerializeField] private BaseButton m_divisionBtn;
+	[SerializeField] private BaseButton m_challengeChip;
+	[SerializeField] private float m_challengeChipBelowEventOffset = 40f;
 	[SerializeField] private Color m_rankingDayColor = new(.91f, .761f, .11f, 1f);
 	[SerializeField] private DayEventChip m_dayEventChip;
 	[SerializeField] private Image m_returnBtnIMG;
@@ -33,6 +36,7 @@ public class HubTopCanvas : AUITopCanvas
 
 	private bool m_isStructureUpgradePopupOpened = false;
 	private AUIPanel m_folderPanel;
+	private float m_challengeChipBaseY;
 	private CurrencyType m_shopCurrency = CurrencyType.Unknown;
 	private readonly Dictionary<CurrencyType, ulong> m_shownCurrencies = new();
 	private readonly Dictionary<CurrencyType, Tween> m_currencyRolls = new();
@@ -52,6 +56,8 @@ public class HubTopCanvas : AUITopCanvas
 		UIManager.onFocusedWindowChanged += OnFocusedWindowChanged;
 		ShopPanel.onShopInitialized += OnShopInitialized;
 		m_divisionBtn.onClick += OnClickDivision;
+		m_challengeChip.onClick += OnClickDivision;
+		m_challengeChipBaseY = ((RectTransform)m_challengeChip.transform).anchoredPosition.y;
 	}
 
 	#region Callbacks
@@ -83,6 +89,7 @@ public class HubTopCanvas : AUITopCanvas
 		if (showsFolder && panel != m_folderPanel)
 			m_structureShortcutsFolder.SetCollapsed(isBuildingPanel);
 		m_folderPanel = panel;
+		RefreshChallengeChip();
 
 		if (panel is ShopPanel shop)
 			Init(true, shop);
@@ -295,15 +302,25 @@ public class HubTopCanvas : AUITopCanvas
 		for (int i = 0; i < m_dayDisplays.Length; i++)
 		{
 			m_dayDisplays[i].SetActive(save.dayCount >= i);
-			if (!save.IsTutorialCycle && i >= GameConfig.current.game.rankingFirstDay)
-				foreach (UnityEngine.UI.Image pip in m_dayDisplays[i].GetComponentsInChildren<UnityEngine.UI.Image>(true))
-					pip.color = m_rankingDayColor;
+			Color dayColor = !save.IsTutorialCycle && i >= GameConfig.current.game.rankingFirstDay ? m_rankingDayColor : Color.white;
+			foreach (Image pip in m_dayDisplays[i].GetComponentsInChildren<Image>(true))
+				pip.color = dayColor;
+			m_dayFrames[i].color = dayColor;
 		}
+		RefreshChallengeChip();
 
 		string standing = save.Ladder.GetStandingText();
 		m_divisionTMP.text = (string.IsNullOrEmpty(standing) ? LocalizationManager.Instance.Get(LocalizationKey.ladder_qualification) : standing).ToUpperInvariant();
 
 		m_dayEventChip.Refresh();
+	}
+
+	private void RefreshChallengeChip ()
+	{
+		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
+		m_challengeChip.gameObject.SetActive(save.CanChallenge && UIManager.Instance.currentPanel is not AMatchSetupPanel);
+		RectTransform chipRect = (RectTransform)m_challengeChip.transform;
+		chipRect.anchoredPosition = new Vector2(chipRect.anchoredPosition.x, m_challengeChipBaseY - (save.dayEvent.IsActive ? m_challengeChipBelowEventOffset : 0f));
 	}
 
 }

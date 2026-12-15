@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Sirenix.OdinInspector;
+using System.Linq;
 
 [CreateAssetMenu(fileName = "GameConfig", menuName = "ScriptableObject/GameConfig")]
 public partial class GameConfig : ScriptableObject
@@ -115,6 +116,30 @@ public partial class GameConfig : ScriptableObject
 		public BlueprintChoice rankingWinBlueprints = new() { offered = 3, picked = 2 };
 		public BlueprintChoice challengerWinBlueprints = new() { offered = 5, picked = 4 };
 
+		[Title("Story")]
+		public DialogueData endingScene;
+		public DialogueData endCards;
+
+		public DialogueData FindStoryScene ( string _name )
+		{
+			return string.IsNullOrEmpty(_name) ? null : GetStoryScenes().FirstOrDefault(scene => scene != null && scene.name == _name);
+		}
+
+		private IEnumerable<DialogueData> GetStoryScenes ()
+		{
+			yield return endingScene;
+			yield return endCards;
+			foreach (DivisionRules division in divisions ?? new DivisionRules[0])
+			{
+				yield return division.arrivalScene;
+				yield return division.promotionScene;
+				yield return division.thirdPlaceScene;
+				yield return division.exhibition?.briefing;
+				foreach (ZenithMatchRules rung in division.descentRungs ?? new List<ZenithMatchRules>())
+					yield return rung.briefing;
+			}
+		}
+
 		[Title("Economy")]
 		[Tooltip("Share of a component's credit cost paid to repair it.")]
 		[Range(0f, 1f)] public float repairPriceRatio = .25f;
@@ -147,8 +172,38 @@ public partial class GameConfig : ScriptableObject
 		[Min(1)] public int creditPerPoint = 45;
 		[Min(0)] public int corpoCreditsPerWin = 30;
 		public DayEventData promotionEvent;
+		public DialogueData arrivalScene;
+		public DialogueData promotionScene;
+		[Tooltip("Played the day after the player reaches 3rd.")]
+		public DialogueData thirdPlaceScene;
+		[Tooltip("Offered once among the day's matches after the player reaches 3rd. No name key: no exhibition.")]
+		public ZenithMatchRules exhibition = new();
+		[Tooltip("Not empty: this division is the Descente, from its first rung to the final.")]
+		public List<ZenithMatchRules> descentRungs = new();
+
+		public bool IsDescent => descentRungs != null && descentRungs.Count > 0;
+		public bool HasExhibition => exhibition != null && !string.IsNullOrEmpty(exhibition.nameKey);
 		[Tooltip("Map sizes this division can draw. Empty: any size.")]
 		public List<GridData.MapSize> mapSizes = new();
+	}
+
+	[System.Serializable]
+	public class ZenithMatchRules
+	{
+		public string nameKey;
+		public MissionData.MissionType type = MissionData.MissionType.Extermination;
+		[Tooltip("Empty: any map of the type.")]
+		public GridData map;
+		[Min(1)] public int units = 5;
+		[Tooltip("Energy budget of the whole squad, borrowed units included.")]
+		[Min(0)] public int energy = 900;
+		[Tooltip("Beaten challengers whose star unit plays for Zenith.")]
+		public List<string> challengerStarIds = new();
+		[Tooltip("How many of the player's last disassembled units play for Zenith.")]
+		[Min(0)] public int recycledUnits;
+		public DialogueData briefing;
+		[Tooltip("Launch button label key. Empty: the usual label.")]
+		public string launchLabelKey;
 	}
 
 	[System.Serializable]

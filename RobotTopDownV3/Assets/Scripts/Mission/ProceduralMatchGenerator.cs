@@ -70,7 +70,53 @@ public static class ProceduralMatchGenerator
 			matches.Add(match);
 		}
 
+		if (ladder.exhibitionDue)
+		{
+			ladder.exhibitionDue = false;
+			GameDatas.ProceduralMatchData exhibition = rules.HasExhibition ? GenerateZenithMatch(rules.exhibition, rules, _save) : null;
+			if (exhibition != null)
+			{
+				exhibition.isExhibition = true;
+				exhibition.briefingName = rules.exhibition.briefing != null ? rules.exhibition.briefing.name : "";
+				matches.Insert(0, exhibition);
+			}
+		}
+
 		return matches;
+	}
+
+	public static GameDatas.ProceduralMatchData GenerateZenithMatch ( GameConfig.ZenithMatchRules _zenith, GameConfig.DivisionRules _rules, GameDatas.PlayerSave _save )
+	{
+		List<GridData> maps = _zenith.map != null ? new List<GridData> { _zenith.map } : GetMaps(_zenith.type);
+		if (maps.Count == 0)
+			return null;
+
+		GameDatas.ProceduralMatchData match = new();
+		match.phase = _rules.phase;
+		match.type = _zenith.type;
+		Array strategies = Enum.GetValues(typeof(MatchStrategy));
+		match.strategy = (MatchStrategy)strategies.GetValue(UnityEngine.Random.Range(0, strategies.Length));
+		match.mapName = maps[UnityEngine.Random.Range(0, maps.Count)].name;
+		match.titleKey = _zenith.nameKey;
+
+		List<UnitPreset> stars = _zenith.challengerStarIds.Where(_save.beatenChallengers.Contains).Select(FindChallenger).Where(challenger => challenger != null)
+			.Select(GetStar).Where(star => star != null).ToList();
+		match.enemyPresetNames = stars.Select(star => star.name).ToList();
+		match.generatedEnemies = _save.disassembledUnits.AsEnumerable().Reverse().Take(_zenith.recycledUnits).ToList();
+		int usedEnergy = stars.Sum(star => star.GetEnergyCost())
+			+ match.generatedEnemies.Select(EnemyUnitGenerator.BuildPreset).Where(preset => preset != null).Sum(preset => preset.GetEnergyCost());
+		int freeUnits = _zenith.units - stars.Count - match.generatedEnemies.Count;
+		if (freeUnits > 0 && _zenith.energy > usedEnergy)
+			match.generatedEnemies.AddRange(EnemyUnitGenerator.GenerateSquad(freeUnits, _zenith.energy - usedEnergy));
+
+		match.SetRewards(MissionData.GenerateRewardSet(MissionData.RollRewardTemplate(), _rules.creditPerPoint));
+		return match;
+	}
+
+	private static UnitPreset GetStar ( ChallengerData _challenger )
+	{
+		List<UnitPreset> team = _challenger.team.Where(preset => preset != null).ToList();
+		return team.FirstOrDefault(preset => preset.name.StartsWith("Star_")) ?? team.FirstOrDefault();
 	}
 
 	public static GameDatas.ProceduralMatchData GenerateRivalMatch ( GameConfig.DivisionRules _rules, int _unitCount, int _maxEnergy, EntityEquipmentData.EntityFaction _faction )
@@ -240,41 +286,6 @@ public static class ProceduralMatchGenerator
 	public static ChallengerData FindChallenger ( string _id )
 	{
 		return string.IsNullOrEmpty(_id) ? null : GameAssets.current.game.challengers.FirstOrDefault(challenger => challenger != null && challenger.id == _id);
-	}
-
-	public static void RollTournamentReward ( List<ulong> _credits, List<string> _blueprints )
-	{
-		_credits.Clear();
-		_blueprints.Clear();
-
-		MissionData.RewardTemplate template = MissionData.RollRewardTemplate();
-		for (int i = 0; i < template.creditCount; i++)
-			_credits.Add(MissionData.RollCreditAmount(MissionData.creditBaseAmount));
-
-		AddBlueprints(template.mainComponentCount, true, _credits, _blueprints);
-		AddBlueprints(template.secondaryComponentCount, false, _credits, _blueprints);
-	}
-
-	private static void AddBlueprints ( int _count, bool _isMain, List<ulong> _credits, List<string> _blueprints )
-	{
-		for (int i = 0; i < _count; i++)
-		{
-			List<EntityEquipmentData> pool = GetLockedBlueprints(_isMain).Where(data => !_blueprints.Contains(data.name)).ToList();
-			if (pool.Count > 0)
-			{
-				_blueprints.Add(pool[UnityEngine.Random.Range(0, pool.Count)].name);
-				continue;
-			}
-
-			int creditCount = (_isMain ? MissionData.mainComponentPointValue : MissionData.secondaryComponentPointValue) / MissionData.creditPointValue;
-			for (int j = 0; j < creditCount; j++)
-				_credits.Add(MissionData.RollCreditAmount(MissionData.creditBaseAmount));
-		}
-	}
-
-	public static List<EntityEquipmentData> GetLockedBlueprints ( bool _isMain )
-	{
-		return GetLockedBlueprints().Where(data => data.IsMainComponent() == _isMain).ToList();
 	}
 
 	public static List<EntityEquipmentData> RollBlueprintOffers ( int _count, int _maxTier )

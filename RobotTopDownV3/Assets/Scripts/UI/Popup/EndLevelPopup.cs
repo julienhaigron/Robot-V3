@@ -154,35 +154,22 @@ public class EndLevelPopup : AUIPopup
 		bool isWin = _gameResult == GameResult.Win;
 		_blueprintPicks = 0;
 
-		if (!save.IsInTournament)
-		{
-			MissionData.RewardSet rewardSet = _missionData.GetRewardSet().Copy();
-			_allocatedRewardPoint = isWin
-				? rewardSet.GetTotalPoints()
-				: _gameResult == GameResult.Draw ? MissionData.drawRewardPoints : MissionData.defeatRewardPoints;
-			if (isWin && !save.IsTutorialCycle)
-				AddDivisionRewards(rewardSet, _missionData, save, out _blueprintPicks);
-			return rewardSet;
-		}
-
-		int round = save.TournamentRound;
-		bool isFinal = round >= 2;
-		MissionData.RewardSet tournamentReward = save.cycleData.GetTournamentRewardSet();
-		if (isWin)
-			_allocatedRewardPoint = isFinal ? tournamentReward.GetTotalPoints() : 0;
-		else
-			_allocatedRewardPoint = isFinal ? MissionData.tournamentFinalLossRewardPoints
-				: round == 1 ? MissionData.tournamentSecondMatchLossRewardPoints : 0;
-
-		return _allocatedRewardPoint > 0 ? tournamentReward : new MissionData.RewardSet();
+		MissionData.RewardSet rewardSet = _missionData.GetRewardSet().Copy();
+		_allocatedRewardPoint = isWin
+			? rewardSet.GetTotalPoints()
+			: _gameResult == GameResult.Draw ? MissionData.drawRewardPoints : MissionData.defeatRewardPoints;
+		if (isWin && !save.IsTutorialCycle)
+			AddDivisionRewards(rewardSet, _missionData, save, out _blueprintPicks);
+		return rewardSet;
 	}
 
 	private static void AddDivisionRewards ( MissionData.RewardSet _rewardSet, MissionData _missionData, GameDatas.PlayerSave _save, out int _blueprintPicks )
 	{
 		DivisionLadder ladder = _save.Ladder;
 		GameConfig.GameSettings settings = GameConfig.current.game;
-		GameConfig.BlueprintChoice choice = !ladder.isChallengeLaunched ? settings.classicWinBlueprints
-			: ladder.Opponent != null && ladder.Opponent.IsChallenger ? settings.challengerWinBlueprints : settings.rankingWinBlueprints;
+		GameConfig.BlueprintChoice choice = ladder.isExhibitionLaunched ? settings.challengerWinBlueprints
+			: !ladder.isChallengeLaunched ? settings.classicWinBlueprints
+			: ladder.Opponent != null && ladder.Opponent.IsBoss ? settings.challengerWinBlueprints : settings.rankingWinBlueprints;
 		_rewardSet.blueprints.AddRange(ProceduralMatchGenerator.RollBlueprintOffers(choice.offered, ladder.division));
 		_blueprintPicks = Mathf.Min(choice.picked, _rewardSet.blueprints.Count);
 

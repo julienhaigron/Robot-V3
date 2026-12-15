@@ -190,6 +190,9 @@ public partial class GameDatas : ScriptableObject
 		public List<string> ownedBlueprints = new();
 		public List<string> beatenChallengers = new();
 		public DivisionLadder ladder = new();
+		public List<string> pendingStoryScenes = new();
+		public List<GeneratedUnitData> disassembledUnits = new();
+		public bool pendingEnding;
 
 		public DayData dayData = new();
 		public CycleData cycleData = new();
@@ -198,20 +201,12 @@ public partial class GameDatas : ScriptableObject
 		public DayEventState dayEvent = new();
 		public string pendingDayEventName = "";
 
-		public bool IsTournamentDay => HasScriptedTournament && dayCount > 3;
-		public int TournamentRound => dayCount - 4;
-		public bool IsInTournament => IsTournamentDay && !cycleData.hasDeclinedTournament && (cycleData.hasJoinedTournament || dayCount > 4);
-		public bool CanJoinTournament => IsTournamentDay && dayCount == 4 && !cycleData.hasJoinedTournament && !cycleData.hasDeclinedTournament;
-		public bool IsTournamentAvailable => IsInTournament || CanJoinTournament;
-
-		public bool HasScriptedTournament => IsTutorialCycle;
-
 		public DivisionLadder Ladder
 		{
 			get
 			{
 				if (!ladder.IsStarted && !IsTutorialCycle)
-					ladder.Start(1);
+					ladder.Start(1, this);
 				return ladder;
 			}
 		}
@@ -230,12 +225,6 @@ public partial class GameDatas : ScriptableObject
 #endif
 				return cycleCount == 0;
 			}
-		}
-
-		public bool IsUnitLockedByTournament ( EntitySavedData _unit )
-		{
-			return IsInTournament && _unit != null && _unit.index >= 0 && _unit.index < allBuiltUnits.Count
-				&& allBuiltUnits[_unit.index] == _unit && squadUnitsIndex.Contains(_unit.index);
 		}
 
 		public bool IsBlueprintUnlocked ( string _componentName )
@@ -291,6 +280,12 @@ public partial class GameDatas : ScriptableObject
 			ownedBlueprints.Remove(_component.name);
 			UnlockBlueprint(_component.name);
 			return true;
+		}
+
+		public void QueueStoryScene ( DialogueData _scene )
+		{
+			if (_scene != null)
+				pendingStoryScenes.Add(_scene.name);
 		}
 
 		public void MarkChallengerBeaten ( string _challengerId )
@@ -361,10 +356,10 @@ public partial class GameDatas : ScriptableObject
 		}
 
 		[Button]
-		public void NewDay ( bool _endsCycle = false )
+		public void NewDay ()
 		{
 			dayCount++;
-			if (_endsCycle || dayCount >= GameConfig.current.game.nbOfDayInCycle)
+			if (dayCount >= GameConfig.current.game.nbOfDayInCycle)
 				NewCycle();
 
 			foreach (DayData.ShopComponentData shopData in dayData.itemsInShop)
@@ -514,54 +509,11 @@ public partial class GameDatas : ScriptableObject
 		public class CycleData
 		{
 			public List<MissionDataEnumID> selectedMissionsIds = new();
-			public MissionDataEnumID[] roundsDatas;
-
-			public bool hasInitTournament = false;
-			public bool hasJoinedTournament = false;
-			public bool hasDeclinedTournament = false;
-			public List<ulong> tournamentRewardCredits = new();
-			public List<string> tournamentRewardBlueprints = new();
-
-			public MissionData.RewardSet GetTournamentRewardSet ()
-			{
-				MissionData.RewardSet rewardSet = new();
-				rewardSet.creditAmounts.AddRange(tournamentRewardCredits);
-				foreach (string blueprintName in tournamentRewardBlueprints)
-				{
-					if (GameAssets.current.equipments.TryGetValue(blueprintName, out EntityEquipmentData blueprint))
-						rewardSet.blueprints.Add(blueprint);
-				}
-
-				return rewardSet;
-			}
-
-			public void EnsureTournamentReward ()
-			{
-				if (hasInitTournament && tournamentRewardCredits.Count == 0 && tournamentRewardBlueprints.Count == 0)
-					ProceduralMatchGenerator.RollTournamentReward(tournamentRewardCredits, tournamentRewardBlueprints);
-			}
-
-			public void StartTournament ()
-			{
-				hasInitTournament = true;
-				roundsDatas = new MissionDataEnumID[3];
-				for (int i = 0; i < roundsDatas.Length; i++)
-					roundsDatas[i] = FTUEManager.Instance.Cycle1TournamentMissions[i].enumID;
-
-				ProceduralMatchGenerator.RollTournamentReward(tournamentRewardCredits, tournamentRewardBlueprints);
-			}
 		}
 
 		[Button]
 		public void NewCycle ()
 		{
-			cycleData.hasInitTournament = false;
-			cycleData.hasJoinedTournament = false;
-			cycleData.hasDeclinedTournament = false;
-			cycleData.tournamentRewardCredits.Clear();
-			cycleData.tournamentRewardBlueprints.Clear();
-			cycleData.roundsDatas = new MissionDataEnumID[3];
-
 			cycleData.selectedMissionsIds.Clear();
 
 			cycleCount++;
@@ -620,11 +572,13 @@ public partial class GameDatas : ScriptableObject
 			equipmentInventory.Remove(_data);
 		}
 
-		public bool DisassembleUnit ( EntitySavedData _unit )
+		public bool DisassembleUnit ( EntitySavedData _unit, bool _joinsZenith = false )
 		{
 			if (_unit == null)
 				return false;
 
+			if (_joinsZenith)
+				disassembledUnits.Add(EnemyUnitGenerator.FromSavedUnit(_unit));
 			foreach (Component component in _unit.GetAllComponents())
 				AddEquipmentToInventory(component);
 

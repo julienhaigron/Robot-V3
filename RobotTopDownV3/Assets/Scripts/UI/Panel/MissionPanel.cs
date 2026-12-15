@@ -12,6 +12,8 @@ public class MissionPanel : AMatchSetupPanel
 	[SerializeField] private MissionButton[] m_missionBtns;
 	[SerializeField] private MissionButton m_tutoBtn;
 	[SerializeField] private BaseButton m_startMissionBtn;
+	[SerializeField] private BaseButton m_challengeReminder;
+	[SerializeField] private TextMeshProUGUI m_challengeReminderTMP;
 
 	[Title("Squad")]
 	[SerializeField] private List<UnitMissionDisplay> m_unitDisplays;
@@ -28,6 +30,7 @@ public class MissionPanel : AMatchSetupPanel
 	[SerializeField] private UnitRewardDisplay[] m_unitRewardDisplays;
 
 	private MissionButton m_currentMissionHovered;
+	private MissionButton DefaultMission => m_missionBtns.FirstOrDefault(button => button.IsVisible && !button.IsExhibition) ?? m_missionBtns[0];
 	private MissionButton m_currentMissionSelected;
 
 	private void Awake ()
@@ -38,6 +41,7 @@ public class MissionPanel : AMatchSetupPanel
 		UnitMissionDisplay.onAnyUnitHovered += OnAnyUnitHovered;
 		UnitMissionDisplay.onAnySquadToggled += OnAnySquadToggled;
 		m_startMissionBtn.onClick += OnClickStartMission;
+		m_challengeReminder.onClick += OnClickChallengeReminder;
 	}
 
 	protected override void OnShowStarted ()
@@ -46,8 +50,13 @@ public class MissionPanel : AMatchSetupPanel
 
 		RefreshMissionBtns();
 
-		m_currentMissionSelected = m_missionBtns[0];
+		m_currentMissionSelected = DefaultMission;
 		m_currentMissionSelected.SetHasSelected();
+	}
+
+	private void OnClickChallengeReminder ()
+	{
+		UIManager.Instance.OpenPanel<ClassementPanel>();
 	}
 
 	private void OnClickStartMission ()
@@ -55,9 +64,8 @@ public class MissionPanel : AMatchSetupPanel
 		if (m_currentMissionSelected == null || GameDatas.current.currentPlayerSave.squadUnitsIndex.Count == 0)
 			return;
 
-		if (GameDatas.current.currentPlayerSave.CanJoinTournament)
-			GameDatas.current.currentPlayerSave.cycleData.hasDeclinedTournament = true;
 		GameDatas.current.currentPlayerSave.ladder.isChallengeLaunched = false;
+		GameDatas.current.currentPlayerSave.ladder.isExhibitionLaunched = m_currentMissionSelected.IsExhibition;
 
 		if (m_currentMissionSelected.MissionData.preMissionDialogue != null)
 			DialogueManager.Instance.PlayDialogue(m_currentMissionSelected.MissionData.preMissionDialogue, () => GameManager.Instance.SetupLevel(m_currentMissionSelected.MissionData));
@@ -74,6 +82,10 @@ public class MissionPanel : AMatchSetupPanel
 			&& GameDatas.current.currentPlayerSave.dayCount >= 0
 			&& GameDatas.current.currentPlayerSave.cycleData.selectedMissionsIds.Count > GameDatas.current.currentPlayerSave.dayCount;
 		List<GameDatas.ProceduralMatchData> dayMatches = doTutoMission ? new() : GameDatas.current.currentPlayerSave.GetDayMatches();
+		bool showChallengeReminder = !doTutoMission && GameDatas.current.currentPlayerSave.CanChallenge;
+		m_challengeReminder.gameObject.SetActive(showChallengeReminder);
+		if (showChallengeReminder)
+			m_challengeReminderTMP.text = GameDatas.current.currentPlayerSave.ladder.GetNextChallengeText(GameDatas.current.currentPlayerSave);
 		for (int i = 0; i < m_missionBtns.Length; i++)
 		{
 			if (doTutoMission)
@@ -98,7 +110,7 @@ public class MissionPanel : AMatchSetupPanel
 		UnitMissionDisplay.RefreshPlayerUnits(m_unitDisplays);
 		RefreshSquadState();
 
-		OnAnyMissionHovered(m_missionBtns[0]);
+		OnAnyMissionHovered(DefaultMission);
 
 		UnitMissionDisplay firstUnit = m_unitDisplays.FirstOrDefault(display => display.gameObject.activeSelf && display.IsInSquad);
 		if (firstUnit == null)

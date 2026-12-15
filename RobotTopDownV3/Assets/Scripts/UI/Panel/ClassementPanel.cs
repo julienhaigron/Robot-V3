@@ -38,6 +38,7 @@ public class ClassementPanel : AMatchSetupPanel
 	[SerializeField] private UnitStatBlock m_hoveredUnitStatBlock;
 
 	private LadderStable m_selectedStable;
+	private int m_sceneDayStamp = -1;
 
 	private static GameDatas.PlayerSave Save => GameDatas.current.currentPlayerSave;
 
@@ -75,6 +76,19 @@ public class ClassementPanel : AMatchSetupPanel
 		UnitMissionDisplay firstUnit = m_unitDisplays.FirstOrDefault(display => display.gameObject.activeSelf && display.IsInSquad)
 			?? m_unitDisplays.FirstOrDefault(display => display.gameObject.activeSelf);
 		OnAnyUnitHovered(firstUnit);
+		PlayOpponentScene(ladder);
+	}
+
+	private void PlayOpponentScene ( DivisionLadder _ladder )
+	{
+		GameDatas.PlayerSave save = Save;
+		LadderStable opponent = _ladder.Opponent;
+		int dayStamp = save.cycleCount * 100 + save.dayCount;
+		if (!save.CanChallenge || opponent == null || string.IsNullOrEmpty(opponent.sceneName) || dayStamp == m_sceneDayStamp)
+			return;
+
+		m_sceneDayStamp = dayStamp;
+		DialogueManager.Instance.PlayDialogue(GameConfig.current.game.FindStoryScene(opponent.sceneName), null);
 	}
 
 	private void Refresh ()
@@ -94,6 +108,13 @@ public class ClassementPanel : AMatchSetupPanel
 		{
 			m_divisionTMP.text = localization.Get(LocalizationKey.ladder_complete);
 			m_promotionTMP.text = "";
+			return;
+		}
+
+		if (rules.IsDescent)
+		{
+			m_divisionTMP.text = localization.Get(rules.nameKey);
+			m_promotionTMP.text = localization.Get(LocalizationKey.descent_goal);
 			return;
 		}
 
@@ -125,7 +146,7 @@ public class ClassementPanel : AMatchSetupPanel
 
 			LadderStable stable = _ladder.stables[rank < _ladder.playerRank ? rank - 1 : rank - 2];
 			bool isBeaten = _ladder.IsBeaten(stable);
-			LadderRowDisplay.State state = isBeaten ? LadderRowDisplay.State.Beaten : stable.IsChallenger ? LadderRowDisplay.State.Challenger : LadderRowDisplay.State.Rival;
+			LadderRowDisplay.State state = isBeaten ? LadderRowDisplay.State.Beaten : stable.IsBoss ? LadderRowDisplay.State.Challenger : LadderRowDisplay.State.Rival;
 			string status = isBeaten ? localization.Get(LocalizationKey.ladder_beaten)
 				: stable == opponent ? localization.Get(canChallenge ? LocalizationKey.ladder_challenge_today : LocalizationKey.ladder_next_challenge) : "";
 			row.Init(stable, rank, state, status, OnClickRow);
@@ -153,10 +174,7 @@ public class ClassementPanel : AMatchSetupPanel
 
 		MissionData mission = stable.Mission;
 		m_stableNameTMP.text = stable.GetLocalizedName();
-		string identity = stable.IsChallenger
-			? string.Format(localization.Get(LocalizationKey.ladder_challenger_type), mission.type.GetLocalizedTitle())
-			: string.Format(localization.Get(LocalizationKey.ladder_sponsor), EntityEquipmentData.GetLocalizedFactionName(stable.faction));
-		m_stableInfoTMP.text = DivisionLadder.FormatRank(_ladder.GetRank(stable)) + " \u00B7 " + identity;
+		m_stableInfoTMP.text = DivisionLadder.FormatRank(_ladder.GetRank(stable)) + " \u00B7 " + stable.GetIdentityText();
 		m_stableDetails.SetActive(true);
 		m_squadIcon.gameObject.SetActive(true);
 		m_squadIcon.sprite = GameAssets.current.ui.corporationsIcons[stable.faction];
@@ -187,11 +205,11 @@ public class ClassementPanel : AMatchSetupPanel
 		for (int i = 0; i < m_signatureDisplays.Length && usedSlots + i < m_componentRewardDisplays.Length; i++)
 			((RectTransform)m_signatureDisplays[i].transform).anchoredPosition = ((RectTransform)m_componentRewardDisplays[usedSlots + i].transform).anchoredPosition;
 
-		GameConfig.BlueprintChoice choice = stable.IsChallenger ? GameConfig.current.game.challengerWinBlueprints : GameConfig.current.game.rankingWinBlueprints;
+		GameConfig.BlueprintChoice choice = stable.IsBoss ? GameConfig.current.game.challengerWinBlueprints : GameConfig.current.game.rankingWinBlueprints;
 		m_blueprintChoiceTMP.text = string.Format(localization.Get(LocalizationKey.ladder_blueprint_choice), choice.picked, choice.offered);
-		m_hintTMP.text = stable == _ladder.Opponent
-			? string.Format(localization.Get(LocalizationKey.ladder_stay_hint), DivisionLadder.FormatRank(_ladder.playerRank))
-			: localization.Get(LocalizationKey.ladder_same_squad);
+		m_hintTMP.text = stable != _ladder.Opponent ? localization.Get(LocalizationKey.ladder_same_squad)
+			: _ladder.IsDescent ? localization.Get(LocalizationKey.descent_loss_hint)
+			: string.Format(localization.Get(LocalizationKey.ladder_stay_hint), DivisionLadder.FormatRank(_ladder.playerRank));
 	}
 
 	private void RefreshStartButton ()
@@ -199,8 +217,13 @@ public class ClassementPanel : AMatchSetupPanel
 		LocalizationManager localization = LocalizationManager.Instance;
 		GameDatas.PlayerSave save = Save;
 		LadderStable opponent = save.Ladder.Opponent;
-		if (save.CanChallenge)
-			m_startLabelTMP.text = string.Format(localization.Get(LocalizationKey.ladder_launch), DivisionLadder.FormatRank(save.ladder.playerRank - 1), opponent.GetLocalizedName());
+		DivisionLadder ladder = save.ladder;
+		if (save.CanChallenge && ladder.IsDescent)
+			m_startLabelTMP.text = string.IsNullOrEmpty(opponent.launchLabelKey)
+				? string.Format(localization.Get(LocalizationKey.descent_launch), opponent.GetLocalizedName())
+				: localization.Get(opponent.launchLabelKey);
+		else if (save.CanChallenge)
+			m_startLabelTMP.text = string.Format(localization.Get(LocalizationKey.ladder_launch), DivisionLadder.FormatRank(ladder.playerRank - 1), opponent.GetLocalizedName());
 		else if (opponent != null)
 			m_startLabelTMP.text = string.Format(localization.Get(LocalizationKey.ladder_next_challenge_day), GameConfig.current.game.rankingFirstDay + 1);
 		else

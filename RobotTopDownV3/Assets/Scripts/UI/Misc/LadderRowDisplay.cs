@@ -71,9 +71,7 @@ public class LadderRowDisplay : MonoBehaviour
 		else
 		{
 			m_nameTMP.text = _stable.GetLocalizedName();
-			m_subTMP.text = _stable.IsChallenger
-				? string.Format(LocalizationManager.Instance.Get(LocalizationKey.ladder_challenger_type), _stable.match.type.GetLocalizedTitle())
-				: string.Format(LocalizationManager.Instance.Get(LocalizationKey.ladder_sponsor), EntityEquipmentData.GetLocalizedFactionName(_stable.faction));
+			m_subTMP.text = _stable.GetIdentityText();
 			m_corpoIcon.gameObject.SetActive(true);
 			m_corpoIcon.sprite = GameAssets.current.ui.corporationsIcons[_stable.faction];
 			m_corpoIcon.color = GameAssets.current.ui.corporationsColors[_stable.faction];

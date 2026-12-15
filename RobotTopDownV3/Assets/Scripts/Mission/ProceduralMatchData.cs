@@ -19,6 +19,9 @@ public partial class GameDatas
 		public string challengerId;
 		public string nextDayEventName = "";
 		public int enemyEnergyCap;
+		public string titleKey = "";
+		public string briefingName = "";
+		public bool isExhibition;
 
 		[NonSerialized] private MissionData m_missionData;
 
@@ -52,6 +55,7 @@ public partial class GameDatas
 			missionData.SetTeamStrategy(strategy);
 			missionData.SetNextDayEvent(DayEventState.Find(nextDayEventName));
 			missionData.SetEnemyEnergyCap(enemyEnergyCap);
+			missionData.preMissionDialogue = GameConfig.current.game.FindStoryScene(briefingName);
 
 			if (missionData.map == null)
 				Debug.LogError("Procedural match map " + mapName + " is no longer in GameAssets.game.mapsPerMissionType.");
