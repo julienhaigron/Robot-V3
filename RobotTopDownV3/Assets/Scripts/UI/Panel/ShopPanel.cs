@@ -261,8 +261,11 @@ public class ShopPanel : AUIPanel
 
 		foreach (GameDatas.PlayerSave.DayData.ShopComponentData shopData in GameDatas.current.currentPlayerSave.dayData.itemsInShop)
 		{
-			if (shopData != null && shopData.shopFaction == m_currentFaction)
-				m_shopGrid.CreateNewDisplay(null, shopData.component, ComponentDisplay.DisplayMode.ShopBuying).SetShopData(shopData);
+			if (shopData == null || shopData.shopFaction != m_currentFaction)
+				continue;
+
+			m_shopGrid.CreateNewDisplay(null, shopData.component, ComponentDisplay.DisplayMode.ShopBuying).SetShopData(shopData);
+			Compendium.DiscoverComponent(shopData.component.GetData<EntityEquipmentData>());
 		}
 	}
 

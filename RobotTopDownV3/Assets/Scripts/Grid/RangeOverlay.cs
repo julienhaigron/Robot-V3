@@ -336,15 +336,20 @@ public class RangeOverlay : MonoBehaviour
 
 	private static Mesh BuildGridQuad ( int _width, int _height )
 	{
+		return BuildGridQuad(_width, _height, k_heightAboveGround, "RangeOverlayQuad");
+	}
+
+	public static Mesh BuildGridQuad ( int _width, int _height, float _heightAboveGround, string _name )
+	{
 		GetGridBounds(_width, _height, out float minX, out float maxX, out float minZ, out float maxZ);
 
-		Mesh mesh = new Mesh { name = "RangeOverlayQuad" };
+		Mesh mesh = new Mesh { name = _name };
 		mesh.vertices = new Vector3[]
 		{
-			new Vector3(minX, k_heightAboveGround, minZ),
-			new Vector3(minX, k_heightAboveGround, maxZ),
-			new Vector3(maxX, k_heightAboveGround, maxZ),
-			new Vector3(maxX, k_heightAboveGround, minZ)
+			new Vector3(minX, _heightAboveGround, minZ),
+			new Vector3(minX, _heightAboveGround, maxZ),
+			new Vector3(maxX, _heightAboveGround, maxZ),
+			new Vector3(maxX, _heightAboveGround, minZ)
 		};
 		mesh.triangles = new int[] { 0, 1, 2, 0, 2, 3 };
 		mesh.RecalculateBounds();

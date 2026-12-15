@@ -96,38 +96,22 @@ public class PushOrPullPassiveEffect : AEntityPassiveEffect
 		if (collisionDamage <= 0)
 			return;
 
-		TakeCollisionDamage(_pushedEntity, collisionDamage, _pushedEntity.Data.name
-			+ (movementStrength > 0 ? " is pushed into " : " is pulled into ")
-			+ GetObstacleName(_blockingEntity, _blockingTile));
+		TakeCollisionDamage(_pushedEntity, collisionDamage);
 
 		if (_blockingEntity != null)
-			TakeCollisionDamage(_blockingEntity, collisionDamage, _blockingEntity.Data.name + " is rammed by " + _pushedEntity.Data.name);
+			TakeCollisionDamage(_blockingEntity, collisionDamage);
 
 		if (_blockingTile != null && _blockingTile.Wall != null && _blockingTile.Wall.Health > 0)
 			_blockingTile.Wall.TakeDamage(collisionDamage);
 	}
 
-	private string GetObstacleName ( Entity _blockingEntity, Tile _blockingTile )
-	{
-		if (_blockingEntity != null)
-			return _blockingEntity.Data.name;
-
-		if (_blockingTile == null)
-			return "the edge of the grid";
-
-		if (_blockingTile.Wall != null && _blockingTile.Wall.Health > 0)
-			return "the wall on tile " + _blockingTile.coordinates.ID;
-
-		return "tile " + _blockingTile.coordinates.ID;
-	}
-
-	private void TakeCollisionDamage ( Entity _entity, int _damage, string _collisionDescription )
+	private void TakeCollisionDamage ( Entity _entity, int _damage )
 	{
 		if (_entity.Equipment.IsDead)
 			return;
 
 		int damage = _entity.Equipment.GetDamageAfterResistances(_damage);
-		LogConsole.AddLog(_collisionDescription + " and takes " + damage + " collision damage", LogConsole.LogEventType.Damage);
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_collision_damage), LogConsole.Unit(_entity), LogConsole.Value(damage)), LogConsole.LogEventType.Damage, null, _entity);
 
 		_entity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback()
 		{

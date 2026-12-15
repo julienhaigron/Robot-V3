@@ -311,7 +311,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 			: GridManager.Instance.IsThereBlockingWallBetween(strikeTile, targetTile, true, out _coverTile) && !TryCurveShot(_attackAction, strikeTile, targetTile, out curveTile));
 		if (isBlocked)
 		{
-			_entry.steps.Add(LogCard.Note(LocalizationKey.log_card_wall, _targetEntity.Data.name));
+			_entry.steps.Add(LogCard.Note(LocalizationKey.log_card_wall, LogConsole.Unit(_targetEntity)));
 			return false;
 		}
 
@@ -329,7 +329,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		{
 			seenWith = GetWeakestCamoVisionOf(_targetEntity);
 			perceivedWith = GetStrongestPerceptionVision(_attackAction);
-			_entry.steps.Add(LogCard.Note(LocalizationKey.log_card_scanner, _targetEntity.Data.name));
+			_entry.steps.Add(LogCard.Note(LocalizationKey.log_card_scanner, LogConsole.Unit(_targetEntity)));
 		}
 
 		float targetCamo = GetCamoOf(_targetEntity, seenWith);
@@ -358,7 +358,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 			_coverTile = null;
 
 		LocalizationManager localization = LocalizationManager.Instance;
-		LogCard card = LogCard.Roll(LogCard.Kind.HitRoll, LocalizationKey.log_card_hit_roll, m_linkedEntity.Data.name, _targetEntity.Data.name, hitChance, roll, isAttackSuccessful
+		LogCard card = LogCard.Roll(LogCard.Kind.HitRoll, LocalizationKey.log_card_hit_roll, LogConsole.Unit(m_linkedEntity), LogConsole.Unit(_targetEntity), hitChance, roll, isAttackSuccessful
 			, LocalizationKey.log_card_hit, LocalizationKey.log_card_miss);
 		card.equation = string.Format(localization.Get(LocalizationKey.log_card_hit_equation), userHitScore.ToPercentText(), targetEvasionScore.ToPercentText(), finalScore.ToPercentText());
 
@@ -402,7 +402,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		riposte.targetedEntityIDs = new[] { _target.ID };
 		riposte.orientationAtPerform = GridManager.Instance.GetClosestOrientation(origin, targetTile);
 
-		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_riposte), m_linkedEntity.Data.name, _target.Data.name), LogConsole.LogEventType.ActionResolution);
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_riposte), LogConsole.Unit(m_linkedEntity), LogConsole.Unit(_target)), LogConsole.LogEventType.ActionResolution, null, m_linkedEntity);
 		riposte.ConflictCheckPrewarm();
 		riposte.Prepare(m_linkedEntity.State);
 
@@ -540,7 +540,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		float roll = Random.Range(0f, 1f);
 		bool isAttackSuccessful = roll < hitChance;
 
-		LogCard card = LogCard.Roll(LogCard.Kind.HitRoll, LocalizationKey.log_card_hit_roll, m_linkedEntity.Data.name, pointName, hitChance, roll, isAttackSuccessful
+		LogCard card = LogCard.Roll(LogCard.Kind.HitRoll, LocalizationKey.log_card_hit_roll, LogConsole.Unit(m_linkedEntity), pointName, hitChance, roll, isAttackSuccessful
 			, LocalizationKey.log_card_hit, LocalizationKey.log_card_miss);
 		LogCard.Column attack = card.AddColumn(LogCard.ColumnKind.Attack, LocalizationKey.log_card_attack, finalScore);
 		attack.Add(LocalizationKey.log_card_base_chance, baseChance);
@@ -561,7 +561,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		float roll = Random.Range(0f, 1f);
 		bool isAttackSuccessful = hitProba >= 1f || roll <= hitProba;
 
-		LogCard card = LogCard.Roll(LogCard.Kind.StatusRoll, LocalizationKey.log_card_status_roll, m_linkedEntity.Data.name, _target.Data.name, hitProba, roll, isAttackSuccessful
+		LogCard card = LogCard.Roll(LogCard.Kind.StatusRoll, LocalizationKey.log_card_status_roll, LogConsole.Unit(m_linkedEntity), LogConsole.Unit(_target), hitProba, roll, isAttackSuccessful
 			, LocalizationKey.log_card_applied, LocalizationKey.log_card_resisted);
 		card.status = _effect;
 		card.description = _effect.GetLocalizedDescription();
@@ -692,7 +692,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		if (reflected <= 0)
 			return;
 
-		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_thorns_reflect), m_linkedEntity.Data.name, reflected, attacker.Data.name), LogConsole.LogEventType.Status);
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_thorns_reflect), LogConsole.Unit(m_linkedEntity), LogConsole.Value(reflected), LogConsole.Unit(attacker)), LogConsole.LogEventType.Status, null, m_linkedEntity);
 		attacker.Equipment.TakeDamage(new TakeDamageCallback()
 		{
 			entityAttacker = m_linkedEntity,
@@ -749,14 +749,14 @@ public class EntityEquipmentPlugin : EntityPlugin
 		LocalizationManager localization = LocalizationManager.Instance;
 		LogCard card = new(LogCard.Kind.Death, localization.Get(LocalizationKey.log_card_destroyed))
 		{
-			actor = m_linkedEntity.Data.name,
+			actor = LogConsole.Unit(m_linkedEntity),
 			verdict = string.Format(localization.Get(LocalizationKey.log_card_tick), TurnManager.currentTick)
 		};
 
 		Entity attacker = _damageInfo.entityAttacker;
 		if (attacker != null && attacker != m_linkedEntity)
-			card.AddFact(LocalizationKey.log_card_by, attacker.LastPerformedAction == null ? attacker.Data.name
-				: attacker.Data.name + " · " + attacker.LastPerformedAction.Data.GetLocalizedName());
+			card.AddFact(LocalizationKey.log_card_by, attacker.LastPerformedAction == null ? LogConsole.Unit(attacker)
+				: LogConsole.Unit(attacker) + " · " + attacker.LastPerformedAction.Data.GetLocalizedName());
 
 		if (_damageInfo.damage > 0)
 			card.AddFact(LocalizationKey.log_card_killing_blow, _damageInfo.damage
@@ -783,8 +783,8 @@ public class EntityEquipmentPlugin : EntityPlugin
 		GridManager.Instance.ClearEntityFromAllTiles(m_linkedEntity);
 
 		LocalizationKey deathKey = _cause == DeathCause.Vanish ? LocalizationKey.log_illusion_vanished : LocalizationKey.log_death;
-		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(deathKey), m_linkedEntity.Data.name), LogConsole.LogEventType.Death
-			, new LogConsole.LogDetails(BuildDeathCard(_damageInfo)));
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(deathKey), LogConsole.Unit(m_linkedEntity)), LogConsole.LogEventType.Death
+			, new LogConsole.LogDetails(BuildDeathCard(_damageInfo)), m_linkedEntity, LogConsole.LogWeight.Important);
 
 		m_isDead = true;
 		onDeath?.Invoke(m_linkedEntity.ID);

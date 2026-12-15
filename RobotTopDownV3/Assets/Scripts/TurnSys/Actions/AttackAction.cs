@@ -196,8 +196,8 @@ public class AttackAction : AEntityAction
 
 	private void LogEntry ( LogCard _entry )
 	{
-		string header = string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_use_weapon), PerformingEntity.Data.name, _entry.target, Data.GetLocalizedName());
-		LogConsole.AddLog(TagLogMessage(_entry.Finish(header)), LogConsole.LogEventType.UseWeapon, _entry.HasDetails ? new LogConsole.LogDetails(_entry) : null);
+		string line = _entry.Finish(LogConsole.Unit(PerformingEntity), LogConsole.ActionName(Data.GetLocalizedName()));
+		LogConsole.AddLog(TagLogMessage(line), LogConsole.LogEventType.UseWeapon, _entry.HasDetails ? new LogConsole.LogDetails(_entry) : null, PerformingEntity);
 	}
 
 	private void AddDamageStep ( LogCard _entry, LogCard _damage, int _attackIndex )
@@ -206,7 +206,7 @@ public class AttackAction : AEntityAction
 		{
 			List<string> caughtNames = new();
 			foreach (Entity caughtEntity in GetEntitiesCaughtInAoEAt(_attackIndex))
-				caughtNames.Add(caughtEntity.Data.name);
+				caughtNames.Add(LogConsole.Unit(caughtEntity));
 			if (caughtNames.Count == 0)
 				return;
 
@@ -242,7 +242,7 @@ public class AttackAction : AEntityAction
 		m_hitEntityIDs.Clear();
 		if (targetedEntityIDs != null || (Data.aoeType != EntityActionData.AOEType.Noone && targetTileIDs != null))
 		{
-			LogCard entry = LogCard.Action(Data, PerformingEntity.Data.name, GetTargetLabel());
+			LogCard entry = LogCard.Action(Data, LogConsole.Unit(PerformingEntity), GetTargetLabel());
 
 			for (int attackCount = 0; attackCount < attacksInfos.Length; attackCount++)
 				PrepareSingleAttack(attackCount, entry, null);
@@ -289,13 +289,13 @@ public class AttackAction : AEntityAction
 		else if (!GridManager.Instance.IsDetectedBy(PerformingEntity.OwnerID, targetEntity))
 		{
 			attackInfo.isAttackSuccessfull = false;
-			entry.steps.Add(LogCard.Note(LocalizationKey.log_card_not_detected, targetEntity.Data.name));
+			entry.steps.Add(LogCard.Note(LocalizationKey.log_card_not_detected, LogConsole.Unit(targetEntity)));
 		}
 		else if (_forcedBend == null && DidDesignatedTargetEscapeReach(attackCount))
 		{
 			attackInfo.isAttackSuccessfull = false;
 			attackInfo.didTargetDodge = true;
-			entry.steps.Add(LogCard.Miss(PerformingEntity.Data.name, targetEntity.Data.name));
+			entry.steps.Add(LogCard.Miss(LogConsole.Unit(PerformingEntity), LogConsole.Unit(targetEntity)));
 		}
 		else
 			attackInfo.isAttackSuccessfull = PerformingEntity.Equipment.AttackRoll(this, attackInfo, targetEntity, entry, out coverHitted, _forcedBend);
@@ -368,7 +368,7 @@ public class AttackAction : AEntityAction
 			infos[^1] = new();
 			attacksInfos = infos;
 
-			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_rebound), PerformingEntity.Data.name, reboundTarget.Data.name), LogConsole.LogEventType.ActionResolution);
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_rebound), LogConsole.Unit(PerformingEntity), LogConsole.Unit(reboundTarget)), LogConsole.LogEventType.ActionResolution, null, PerformingEntity);
 			PrepareSingleAttack(attacksInfos.Length - 1, _entry, bounceTile);
 		}
 	}

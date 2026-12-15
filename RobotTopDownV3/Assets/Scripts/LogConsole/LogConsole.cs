@@ -4,6 +4,17 @@ using UnityEngine;
 
 public class LogConsole : SingletonPersistant<LogConsole>
 {
+	public enum LogSide { Neutral, Ally, Enemy }
+	public enum LogWeight { Detail, Normal, Important }
+
+	[Header("Palette")]
+	[SerializeField] private Color m_textColor = new(.8f, .83f, .9f, 1f);
+	[SerializeField] private Color m_allyColor = new(.43f, .76f, 1f, 1f);
+	[SerializeField] private Color m_enemyColor = new(1f, .5f, .44f, 1f);
+	[SerializeField] private Color m_actionColor = new(1f, .89f, .62f, 1f);
+	[SerializeField] private Color m_valueColor = Color.white;
+	[SerializeField] private Color m_mutedColor = new(.5f, .52f, .62f, 1f);
+
 	public static System.Action<Log> onLogAdded;
 	public static System.Action onCleared;
 
@@ -55,9 +66,45 @@ public class LogConsole : SingletonPersistant<LogConsole>
 		onCleared?.Invoke();
 	}
 
-	public static void AddLog (string _message, LogEventType _eventType, LogDetails _details = null )
+	public static LogSide SideOf ( Entity _entity )
 	{
-		Log newLog = new Log(_message, _eventType, _details);
+		return _entity == null || GameManager.Instance == null ? LogSide.Neutral
+			: _entity.IsAlliedTo(GameManager.Instance.PlayerID) ? LogSide.Ally : LogSide.Enemy;
+	}
+
+	public static string Paint ( string _text, Color _color )
+	{
+		return "<color=#" + ColorUtility.ToHtmlStringRGB(_color) + ">" + _text + "</color>";
+	}
+
+	public static string Unit ( Entity _entity )
+	{
+		return _entity == null ? string.Empty : Paint(_entity.Data.name, SideOf(_entity) == LogSide.Ally ? Instance.m_allyColor : Instance.m_enemyColor);
+	}
+
+	public static string ActionName ( string _name )
+	{
+		return Paint(_name, Instance.m_actionColor);
+	}
+
+	public static string Value ( object _value )
+	{
+		return "<b>" + Paint(_value.ToString(), Instance.m_valueColor) + "</b>";
+	}
+
+	public static string Status ( AEntityStatus _status )
+	{
+		return _status == null ? string.Empty : Paint(_status.GetLocalizedName(), _status.color);
+	}
+
+	public static string Muted ( string _text )
+	{
+		return Paint(_text, Instance.m_mutedColor);
+	}
+
+	public static void AddLog ( string _message, LogEventType _eventType, LogDetails _details = null, Entity _actor = null, LogWeight _weight = LogWeight.Normal )
+	{
+		Log newLog = new Log(_message, _eventType, _details, SideOf(_actor), _weight);
 		Instance.Counter++;
 
 		if (!Instance.Logs.ContainsKey(_eventType))
@@ -87,13 +134,17 @@ public class LogConsole : SingletonPersistant<LogConsole>
 		public LogEventType eventType;
 		public System.DateTime recordTime;
 		public LogDetails details;
+		public LogSide side;
+		public LogWeight weight;
 
-		public Log(string _message, LogEventType _eventType, LogDetails _details = null )
+		public Log(string _message, LogEventType _eventType, LogDetails _details = null, LogSide _side = LogSide.Neutral, LogWeight _weight = LogWeight.Normal )
 		{
 			message = _message;
 			eventType = _eventType;
 			recordTime = System.DateTime.Now;
 			details = _details;
+			side = _side;
+			weight = _weight;
 		}
 
 		public override string ToString ()
@@ -101,15 +152,15 @@ public class LogConsole : SingletonPersistant<LogConsole>
 			return Format(true);
 		}
 
-		public string Format ( bool _withDetailLink )
+		public string Format ( bool _isDebug )
 		{
-			string colored = "<color=#" + ColorUtility.ToHtmlStringRGB(GameConfig.current.meta.colorsPerType[eventType]) + ">" + message + "</color>";
+			if (!_isDebug)
+				return eventType == LogEventType.Round ? "<align=center>" + Muted(message) + "</align>" : Paint(message, Instance.m_textColor);
+
+			string colored = Paint(message, GameConfig.current.meta.colorsPerType[eventType]);
 			if (eventType == LogEventType.Round)
 				return "<align=center>" + colored + "</align>\n";
-			if (details == null)
-				return "- " + eventType + ": " + colored + "\n";
-
-			return _withDetailLink ? "- <link=" + details.ID + ">" + colored + "</link>\n" : "- " + colored + "\n";
+			return details == null ? "- " + eventType + ": " + colored + "\n" : "- <link=" + details.ID + ">" + colored + "</link>\n";
 		}
 	}
 

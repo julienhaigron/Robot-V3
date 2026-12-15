@@ -1,8 +1,9 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
-public class ComponentRewardDisplay : ARewardDisplay
+public class ComponentRewardDisplay : ARewardDisplay, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private TextMeshProUGUI m_nameTMP;
     [SerializeField] private TextMeshProUGUI m_priceTMP;
@@ -20,6 +21,17 @@ public class ComponentRewardDisplay : ARewardDisplay
         m_subIcon.sprite = GameAssets.current.ui.corporationsIcons[_component.faction];
         m_priceTMP.text = MissionData.GetPointValueOf(_component).ToString();
         InitSelection(_onSelected, _isLockedOnSelected);
+    }
+
+    public void OnPointerEnter ( PointerEventData _eventData )
+    {
+        ToolTipManager.Instance.ShowComponent(m_component, gameObject);
+    }
+
+    public void OnPointerExit ( PointerEventData _eventData )
+    {
+        if (ToolTipManager.Instance.IsShownFor(gameObject))
+            ToolTipManager.Instance.Hide();
     }
 
     protected virtual string GetDisplayedName ( EntityEquipmentData _component )

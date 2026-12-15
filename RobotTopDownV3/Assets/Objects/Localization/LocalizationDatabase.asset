@@ -4134,39 +4134,39 @@ MonoBehaviour:
     - PV
   - key: ladder/rank
     values:
-    - "#{0}"
-    - "{0}e"
+    - '#{0}'
+    - '{0}e'
   - key: ladder/result_climb
     values:
     - "CLIMB: {0} \u2192 {1}"
     - "MONT\xC9E : {0} \u2192 {1}"
   - key: ladder/result_stay
     values:
-    - "YOU STAY {0}"
-    - "VOUS RESTEZ {0}"
+    - YOU STAY {0}
+    - VOUS RESTEZ {0}
   - key: ladder/result_promotion
     values:
-    - "PROMOTION: {0}"
-    - "PROMOTION : {0}"
+    - 'PROMOTION: {0}'
+    - 'PROMOTION : {0}'
   - key: ladder/descent
     values:
-    - "The Descent"
-    - "La Descente"
+    - The Descent
+    - La Descente
   - key: endlevel/blueprint_picks
     values:
-    - "Blueprints: {0}/{1}"
-    - "Blueprints : {0}/{1}"
+    - 'Blueprints: {0}/{1}'
+    - 'Blueprints : {0}/{1}'
   - key: upgrade/requires_division
     values:
-    - "Division {0} required"
-    - "Division {0} requise"
+    - Division {0} required
+    - Division {0} requise
   - key: ladder/player_stable
     values:
-    - "THE COLONY"
-    - "LA COLONIE"
+    - THE COLONY
+    - LA COLONIE
   - key: ladder/player_stable_sub
     values:
-    - "Your stable"
+    - Your stable
     - "Votre \xE9curie"
   - key: ladder/challenger_type
     values:
@@ -4174,24 +4174,24 @@ MonoBehaviour:
     - "Challenger \xB7 {0}"
   - key: ladder/sponsor
     values:
-    - "Sponsor: {0}"
-    - "Sponsor : {0}"
+    - 'Sponsor: {0}'
+    - 'Sponsor : {0}'
   - key: faction/psy
     values:
-    - "Psy"
-    - "Psy"
+    - Psy
+    - Psy
   - key: faction/paladin
     values:
-    - "Paladin"
-    - "Paladin"
+    - Paladin
+    - Paladin
   - key: faction/commando
     values:
-    - "Commando"
-    - "Commando"
+    - Commando
+    - Commando
   - key: ladder/complete
     values:
-    - "League champion"
-    - "Champion de la ligue"
+    - League champion
+    - Champion de la ligue
   - key: ladder/division
     values:
     - "DIVISION {0} \xB7 {1}"
@@ -4202,39 +4202,39 @@ MonoBehaviour:
     - "BATTRE {0} ({1}) \u2192 {2}"
   - key: ladder/you
     values:
-    - "YOU"
-    - "VOUS"
+    - YOU
+    - VOUS
   - key: ladder/beaten
     values:
-    - "BEATEN"
-    - "BATTUS"
+    - BEATEN
+    - BATTUS
   - key: ladder/challenge_today
     values:
-    - "TODAY'S CHALLENGE"
+    - TODAY'S CHALLENGE
     - "D\xC9FI DU JOUR"
   - key: ladder/next_challenge
     values:
-    - "NEXT CHALLENGE"
+    - NEXT CHALLENGE
     - "PROCHAIN D\xC9FI"
   - key: ladder/record
     values:
-    - "Lost {0} time(s) to them"
+    - Lost {0} time(s) to them
     - "{0} d\xE9faite(s) contre eux"
   - key: ladder/record_never
     values:
-    - "Never faced"
+    - Never faced
     - "Jamais affront\xE9"
   - key: ladder/blueprint_choice
     values:
-    - "{0} BLUEPRINTS OUT OF {1}"
-    - "{0} BLUEPRINTS AU CHOIX SUR {1}"
+    - '{0} BLUEPRINTS OUT OF {1}'
+    - '{0} BLUEPRINTS AU CHOIX SUR {1}'
   - key: ladder/stay_hint
     values:
-    - "Loss or draw: you stay {0} and retry on the next ranking day."
+    - 'Loss or draw: you stay {0} and retry on the next ranking day.'
     - "D\xE9faite ou nul : vous restez {0} et retentez au prochain jour de classement."
   - key: ladder/same_squad
     values:
-    - "Same squad at every challenge."
+    - Same squad at every challenge.
     - "M\xEAme escouade \xE0 chaque d\xE9fi."
   - key: ladder/launch
     values:
@@ -4242,11 +4242,11 @@ MonoBehaviour:
     - "LANCER LE D\xC9FI\n<size=60%>{0} \xB7 {1}</size>"
   - key: ladder/next_challenge_day
     values:
-    - "NEXT CHALLENGE: DAY {0}"
+    - 'NEXT CHALLENGE: DAY {0}'
     - "PROCHAIN D\xC9FI : JOUR {0}"
   - key: hub/challenge
     values:
-    - "CHALLENGE"
+    - CHALLENGE
     - "D\xC9FI"
   - key: hub/cycle_ranking
     values:
@@ -4262,151 +4262,151 @@ MonoBehaviour:
     - "D\xE9fi de classement \xB7 {0} \u2192 {1}"
   - key: ladder/title
     values:
-    - "RANKING"
-    - "CLASSEMENT"
+    - RANKING
+    - CLASSEMENT
   - key: ladder/header_rank
     values:
     - "RANK \xB7 STABLE"
     - "RANG \xB7 \xC9CURIE"
   - key: ladder/header_power
     values:
-    - "POWER"
-    - "PUISSANCE"
+    - POWER
+    - PUISSANCE
   - key: ladder/if_you_win
     values:
-    - "IF YOU WIN"
-    - "SI VOUS GAGNEZ"
+    - IF YOU WIN
+    - SI VOUS GAGNEZ
   - key: ladder/their_squad
     values:
-    - "THEIR SQUAD"
-    - "LEUR ESCOUADE"
+    - THEIR SQUAD
+    - LEUR ESCOUADE
   - key: division/galeries_hautes
     values:
-    - "Upper Galleries"
-    - "Galeries hautes"
+    - Upper Galleries
+    - Galeries hautes
   - key: division/veines
     values:
-    - "Veins"
-    - "Veines"
+    - Veins
+    - Veines
   - key: division/coeur
     values:
-    - "Heart"
+    - Heart
     - "C\u0153ur"
   - key: stable/foreurs
     values:
-    - "The Drillers"
-    - "Les Foreurs"
+    - The Drillers
+    - Les Foreurs
   - key: stable/basalte
     values:
-    - "Basalt Stable"
+    - Basalt Stable
     - "\xC9curie Basalte"
   - key: stable/lampistes
     values:
-    - "The Lampmen"
-    - "Les Lampistes"
+    - The Lampmen
+    - Les Lampistes
   - key: stable/taupes
     values:
-    - "Shaft Moles"
-    - "Taupes du Puits"
+    - Shaft Moles
+    - Taupes du Puits
   - key: stable/remblais
     values:
-    - "The Backfillers"
-    - "Les Remblais"
+    - The Backfillers
+    - Les Remblais
   - key: stable/boiseurs
     values:
-    - "The Timbermen"
-    - "Les Boiseurs"
+    - The Timbermen
+    - Les Boiseurs
   - key: stable/haveurs
     values:
-    - "The Hewers"
-    - "Les Haveurs"
+    - The Hewers
+    - Les Haveurs
   - key: stable/galibots
     values:
-    - "The Pit Boys"
-    - "Les Galibots"
+    - The Pit Boys
+    - Les Galibots
   - key: stable/schiste
     values:
-    - "Shale Stable"
+    - Shale Stable
     - "\xC9curie Schiste"
   - key: stable/porions
     values:
-    - "The Overmen"
-    - "Les Porions"
+    - The Overmen
+    - Les Porions
   - key: stable/rouleurs
     values:
-    - "The Haulers"
-    - "Les Rouleurs"
+    - The Haulers
+    - Les Rouleurs
   - key: stable/boutefeux
     values:
-    - "The Shotfirers"
-    - "Les Boutefeux"
+    - The Shotfirers
+    - Les Boutefeux
   - key: stable/anthracite
     values:
-    - "Anthracite Stable"
+    - Anthracite Stable
     - "\xC9curie Anthracite"
   - key: stable/accrocheurs
     values:
-    - "The Couplers"
-    - "Les Accrocheurs"
+    - The Couplers
+    - Les Accrocheurs
   - key: stable/crible
     values:
-    - "The Sieve"
-    - "Le Crible"
+    - The Sieve
+    - Le Crible
   - key: stable/terrils
     values:
-    - "The Slag Heaps"
-    - "Les Terrils"
+    - The Slag Heaps
+    - Les Terrils
   - key: stable/chevalement
     values:
-    - "Headframe Stable"
+    - Headframe Stable
     - "\xC9curie Chevalement"
   - key: stable/veine_noire
     values:
-    - "Black Vein"
-    - "Veine Noire"
+    - Black Vein
+    - Veine Noire
   - key: ladder/qualification
     values:
-    - "QUALIFICATION"
-    - "QUALIFICATIONS"
+    - QUALIFICATION
+    - QUALIFICATIONS
   - key: mission/map
     values:
-    - "Map: {0}"
-    - "Carte : {0}"
+    - 'Map: {0}'
+    - 'Carte : {0}'
   - key: mission/objective
     values:
-    - "OBJECTIVE"
-    - "OBJECTIF"
+    - OBJECTIVE
+    - OBJECTIF
   - key: mission/credits
     values:
-    - "Credits"
+    - Credits
     - "Cr\xE9dits"
   - key: mission/units
     values:
-    - "Units"
+    - Units
     - "Unit\xE9s"
   - key: endlevel/squad
     values:
-    - "Squad"
-    - "Escouade"
+    - Squad
+    - Escouade
   - key: mission/day_matches
     values:
-    - "TODAY'S MATCHES"
-    - "MATCHS DU JOUR"
+    - TODAY'S MATCHES
+    - MATCHS DU JOUR
   - key: mission/map_label
     values:
-    - "MAP"
-    - "CARTE"
+    - MAP
+    - CARTE
   - key: ladder/record_label
     values:
-    - "RECORD"
-    - "BILAN"
+    - RECORD
+    - BILAN
   - key: ladder/squad_hidden
     values:
-    - "OPPOSING SQUAD UNKNOWN"
-    - "ESCOUADE ADVERSE INCONNUE"
+    - OPPOSING SQUAD UNKNOWN
+    - ESCOUADE ADVERSE INCONNUE
   - key: ladder/squad_hidden_sub
     values:
-    - "Revealed when the match starts."
+    - Revealed when the match starts.
     - "Elle se d\xE9voile au d\xE9but du match."
   - key: map/arene_anneau
     values:
@@ -4502,19 +4502,19 @@ MonoBehaviour:
     - "Trois piliers \xB7 \xCElots"
   - key: briefing/enemy_energy
     values:
-    - "Max enemy energy: {0}"
+    - 'Max enemy energy: {0}'
     - "\xC9nergie adverse max : {0}"
   - key: hub/component_hint
     values:
-    - "Hover a component to see its details."
+    - Hover a component to see its details.
     - "Survolez un composant pour voir ses caract\xE9ristiques."
   - key: hangar/free_slot
     values:
-    - "FREE SLOT"
-    - "PLACE LIBRE"
+    - FREE SLOT
+    - PLACE LIBRE
   - key: ladder/today_challenge
     values:
-    - "Today's challenge: {0} ({1})"
+    - 'Today''s challenge: {0} ({1})'
     - "D\xE9fi du jour : {0} ({1})"
   - key: ladder/next_challenge_on
     values:
@@ -4522,8 +4522,8 @@ MonoBehaviour:
     - "Prochain d\xE9fi : jour {0} \xB7 {1}"
   - key: ladder/open_ladder
     values:
-    - "Open the ladder"
-    - "Ouvrir le classement"
+    - Open the ladder
+    - Ouvrir le classement
   - key: ladder/zenith_team
     values:
     - "Z\xE9nith's stable \xB7 {0}"
@@ -4534,44 +4534,49 @@ MonoBehaviour:
     - "Trois paliers jusqu'au fond du Puits. Z\xE9nith attend en bas."
   - key: descent/launch
     values:
-    - "GO DOWN\n<size=60%>{0}</size>"
-    - "DESCENDRE\n<size=60%>{0}</size>"
+    - 'GO DOWN
+
+      <size=60%>{0}</size>'
+    - 'DESCENDRE
+
+      <size=60%>{0}</size>'
   - key: descent/refuse
     values:
     - "REFUSE\n<size=60%>Z\xE9nith's offer</size>"
     - "REFUSER\n<size=60%>l'offre de Z\xE9nith</size>"
   - key: descent/next_cycle
     values:
-    - "NEXT DESCENT: NEXT CYCLE"
-    - "PROCHAINE DESCENTE : CYCLE SUIVANT"
+    - 'NEXT DESCENT: NEXT CYCLE'
+    - 'PROCHAINE DESCENTE : CYCLE SUIVANT'
   - key: descent/next_cycle_line
     values:
-    - "Next Descent: next cycle"
-    - "Prochaine Descente : cycle suivant"
+    - 'Next Descent: next cycle'
+    - 'Prochaine Descente : cycle suivant'
   - key: descent/loss_hint
     values:
-    - "Loss or draw: you stay at this level and retry on the next ranking day."
-    - "D\xE9faite ou nul : vous restez \xE0 ce palier et retentez au prochain jour de classement."
+    - 'Loss or draw: you stay at this level and retry on the next ranking day.'
+    - "D\xE9faite ou nul : vous restez \xE0 ce palier et retentez au prochain jour
+      de classement."
   - key: descent/result_stop
     values:
-    - "YOU STAY AT LEVEL {0}/{1}"
-    - "VOUS RESTEZ AU PALIER {0}/{1}"
+    - YOU STAY AT LEVEL {0}/{1}
+    - VOUS RESTEZ AU PALIER {0}/{1}
   - key: descent/result_climb
     values:
-    - "LEVEL {0}/{1} CLEARED"
-    - "PALIER {0}/{1} FRANCHI"
+    - LEVEL {0}/{1} CLEARED
+    - PALIER {0}/{1} FRANCHI
   - key: descent/result_champion
     values:
-    - "LEAGUE CHAMPION"
-    - "CHAMPION DE LA LIGUE"
+    - LEAGUE CHAMPION
+    - CHAMPION DE LA LIGUE
   - key: descent/level
     values:
-    - "level {0}/{1}"
-    - "palier {0}/{1}"
+    - level {0}/{1}
+    - palier {0}/{1}
   - key: descent/today
     values:
-    - "The Descent: {0}"
-    - "La Descente : {0}"
+    - 'The Descent: {0}'
+    - 'La Descente : {0}'
   - key: briefing/exhibition
     values:
     - "Exhibition \xB7 no title at stake"
@@ -4582,8 +4587,8 @@ MonoBehaviour:
     - "La Descente \xB7 palier {0}/{1}"
   - key: hub/descent
     values:
-    - "DESCENT"
-    - "DESCENTE"
+    - DESCENT
+    - DESCENTE
   - key: zenith/gala
     values:
     - "Exhibition gala \xB7 Z\xE9nith"
@@ -4598,75 +4603,92 @@ MonoBehaviour:
     - "Z\xE9nith"
   - key: descent/gallery3
     values:
-    - "Gallery 3"
-    - "Galerie 3"
+    - Gallery 3
+    - Galerie 3
   - key: descent/rockfall_faces
     values:
-    - "Rockfall's faces"
+    - Rockfall's faces
     - "Fronts d'\xC9boulis"
   - key: ending/crusher_title
     values:
-    - "THE CRUSHER"
-    - "LE BROYEUR"
+    - THE CRUSHER
+    - LE BROYEUR
   - key: ending/stop_crusher
     values:
-    - "STOP THE CRUSHER"
+    - STOP THE CRUSHER
     - "ARR\xCATER LE BROYEUR"
   - key: credits/title
     values:
-    - "CREDITS"
+    - CREDITS
     - "CR\xC9DITS"
   - key: credits/body
     values:
-    - "Thank you for playing.\n\n[Credits to write]"
+    - 'Thank you for playing.
+
+
+      [Credits to write]'
     - "Merci d'avoir jou\xE9.\n\n[Cr\xE9dits \xE0 \xE9crire]"
   - key: credits/continue
     values:
-    - "KEEP PLAYING"
+    - KEEP PLAYING
     - "CONTINUER \xC0 JOUER"
   - key: story/d1_arrival
     values:
-    - "Two challengers to beat to move up. Up there, the prize money pays our debts. Down here, we sink."
-    - "Deux challengers \xE0 battre pour monter. En haut, les primes paient nos dettes. Ici, on coule."
+    - Two challengers to beat to move up. Up there, the prize money pays our debts.
+      Down here, we sink.
+    - "Deux challengers \xE0 battre pour monter. En haut, les primes paient nos dettes.
+      Ici, on coule."
   - key: story/d1_gala_vox
     values:
-    - "Gala night! Z\xE9nith comes down to the Upper Galleries for an exhibition. No title at stake: just the pleasure of watching the champion work."
-    - "Soir\xE9e de gala ! Z\xE9nith descend en Galeries hautes pour une exhibition. Pas de titre en jeu : juste le plaisir de voir le champion travailler."
+    - "Gala night! Z\xE9nith comes down to the Upper Galleries for an exhibition.
+      No title at stake: just the pleasure of watching the champion work."
+    - "Soir\xE9e de gala ! Z\xE9nith descend en Galeries hautes pour une exhibition.
+      Pas de titre en jeu : juste le plaisir de voir le champion travailler."
   - key: story/d1_gala_zenith
     values:
-    - "An exhibition, nothing more. I want to see whether the Colony is still worth anything."
-    - "Une exhibition, rien de plus. Je veux voir si la Colonie vaut encore quelque chose."
+    - An exhibition, nothing more. I want to see whether the Colony is still worth
+      anything.
+    - Une exhibition, rien de plus. Je veux voir si la Colonie vaut encore quelque
+      chose.
   - key: story/d1_promotion_ida
     values:
-    - "Bastion is sponsoring us. Bastion, after what we read. We take the money, we save the stable, and we forget nothing."
-    - "Bastion nous sponsorise. Bastion, apr\xE8s ce qu'on a lu. On prend l'argent, on sauve l'\xE9curie, et on n'oublie rien."
+    - Bastion is sponsoring us. Bastion, after what we read. We take the money, we
+      save the stable, and we forget nothing.
+    - "Bastion nous sponsorise. Bastion, apr\xE8s ce qu'on a lu. On prend l'argent,
+      on sauve l'\xE9curie, et on n'oublie rien."
   - key: story/d1_promotion_screen
     values:
-    - "Thank you, [Pseudo]."
-    - "Merci, [Pseudo]."
+    - Thank you, [Pseudo].
+    - Merci, [Pseudo].
   - key: story/d2_arrival
     values:
-    - "The Veins. Here the stables have sponsors, titles, robots that don't tremble. We have you."
-    - "Les Veines. Ici, les \xE9curies ont des sponsors, des titres, des robots qui ne tremblent pas. Nous, on vous a."
+    - The Veins. Here the stables have sponsors, titles, robots that don't tremble.
+      We have you.
+    - "Les Veines. Ici, les \xE9curies ont des sponsors, des titres, des robots qui
+      ne tremblent pas. Nous, on vous a."
   - key: story/d2_exhibition_vox
     values:
-    - "Exhibition tonight! Z\xE9nith fields\u2026 well, familiar faces. The robots of the challengers the Colony beat now play for the champion."
-    - "Exhibition ce soir ! Z\xE9nith aligne\u2026 tiens, des visages connus. Les robots des challengers battus par la Colonie jouent d\xE9sormais pour le champion."
+    - "Exhibition tonight! Z\xE9nith fields\u2026 well, familiar faces. The robots
+      of the challengers the Colony beat now play for the champion."
+    - "Exhibition ce soir ! Z\xE9nith aligne\u2026 tiens, des visages connus. Les
+      robots des challengers battus par la Colonie jouent d\xE9sormais pour le champion."
   - key: story/d2_exhibition_zenith
     values:
-    - "Nothing goes to waste. Your former opponents work for me now."
-    - "Rien ne se perd. Vos anciens adversaires travaillent pour moi, maintenant."
+    - Nothing goes to waste. Your former opponents work for me now.
+    - Rien ne se perd. Vos anciens adversaires travaillent pour moi, maintenant.
   - key: story/d2_confession_1
     values:
-    - "Don't switch it off."
+    - Don't switch it off.
     - "Ne l'\xE9teins pas."
   - key: story/d2_confession_2
     values:
-    - "It's me, in your Frame. I'm the one who brought you here: Ida never signed anything."
-    - "C'est moi, dans ton Frame. C'est moi qui t'ai fait venir : Ida n'a jamais rien sign\xE9."
+    - 'It''s me, in your Frame. I''m the one who brought you here: Ida never signed
+      anything.'
+    - "C'est moi, dans ton Frame. C'est moi qui t'ai fait venir : Ida n'a jamais
+      rien sign\xE9."
   - key: story/d2_confession_3
     values:
-    - "And it's my voice that wakes them, all of them."
+    - And it's my voice that wakes them, all of them.
     - "Et c'est ma voix qui les r\xE9veille, tous."
   - key: story/d2_confession_4
     values:
@@ -4674,35 +4696,41 @@ MonoBehaviour:
     - "Mirage me cherche. Z\xE9nith aussi, bient\xF4t. Garde-moi."
   - key: story/d2_morning_ida
     values:
-    - "You look like someone who hasn't slept."
+    - You look like someone who hasn't slept.
     - "Vous avez une t\xEAte de quelqu'un qui n'a pas dormi."
   - key: story/d3_arrival_1
     values:
-    - "You wonder why this Frame? It was cut from the vein of gallery 3, the only nacre dense enough to hold me."
-    - "Tu te demandes pourquoi ce Frame ? Il a \xE9t\xE9 taill\xE9 dans la veine de la galerie 3, la seule nacre assez dense pour me contenir."
+    - You wonder why this Frame? It was cut from the vein of gallery 3, the only
+      nacre dense enough to hold me.
+    - "Tu te demandes pourquoi ce Frame ? Il a \xE9t\xE9 taill\xE9 dans la veine
+      de la galerie 3, la seule nacre assez dense pour me contenir."
   - key: story/d3_arrival_2
     values:
-    - "And in Z\xE9nith's robots I hear voices: those of the crushed robots. They're calling."
-    - "Et dans les robots de Z\xE9nith, j'entends des voix : celles des robots broy\xE9s. Ils appellent."
+    - "And in Z\xE9nith's robots I hear voices: those of the crushed robots. They're
+      calling."
+    - "Et dans les robots de Z\xE9nith, j'entends des voix : celles des robots broy\xE9s.
+      Ils appellent."
   - key: story/d3_visit_1
     values:
-    - "I know what sleeps in your Frame. Your debts for that Frame: I'll wipe them all out, tonight."
-    - "Je sais ce qui dort dans votre Frame. Vos dettes contre ce Frame : je les efface toutes, ce soir."
+    - 'I know what sleeps in your Frame. Your debts for that Frame: I''ll wipe them
+      all out, tonight.'
+    - 'Je sais ce qui dort dans votre Frame. Vos dettes contre ce Frame : je les
+      efface toutes, ce soir.'
   - key: story/d3_visit_2
     values:
-    - "I don't know what you're talking about, and the answer is no. Get out."
+    - I don't know what you're talking about, and the answer is no. Get out.
     - "Je ne sais pas de quoi vous parlez, et la r\xE9ponse est non. Sortez."
   - key: story/d3_visit_3
     values:
-    - "Think it over. The crusher always has room."
+    - Think it over. The crusher always has room.
     - "R\xE9fl\xE9chissez. Le broyeur a toujours de la place."
   - key: story/d3_visit_4
     values:
-    - "Say nothing."
-    - "Ne dis rien."
+    - Say nothing.
+    - Ne dis rien.
   - key: story/d3_promotion_vox
     values:
-    - "They cut my antenna. All I have left is you."
+    - They cut my antenna. All I have left is you.
     - "Ils ont coup\xE9 mon antenne. Il ne me reste que toi."
   - key: story/d3_promotion_ida
     values:
@@ -4710,11 +4738,13 @@ MonoBehaviour:
     - "Le fond du Puits\u2026 Personne n'y est descendu depuis la galerie 3."
   - key: story/descent_1_vox
     values:
-    - "Gallery 3. They reopened it for you. Forty names on the wall: look at them as you pass."
-    - "La galerie 3. Ils l'ont rouverte pour toi. Quarante noms sur la paroi : regarde-les en passant."
+    - 'Gallery 3. They reopened it for you. Forty names on the wall: look at them
+      as you pass.'
+    - 'La galerie 3. Ils l''ont rouverte pour toi. Quarante noms sur la paroi : regarde-les
+      en passant.'
   - key: story/descent_1_ida
     values:
-    - "My grandfather is somewhere in there. Win."
+    - My grandfather is somewhere in there. Win.
     - "Mon grand-p\xE8re est quelque part l\xE0-dedans. Gagnez."
   - key: story/descent_2_vox
     values:
@@ -4722,77 +4752,512 @@ MonoBehaviour:
     - "Les fronts d'\xC9boulis, vid\xE9s. Z\xE9nith est pass\xE9 avant nous."
   - key: story/descent_final_vox
     values:
-    - "Look who's playing for Z\xE9nith tonight. Firedamp's robot. The Queen's. And yours, [Pseudo]: the ones you recycled. They still bear their names."
-    - "Regarde qui joue pour Z\xE9nith ce soir. Le robot du Grisou. Celui de la Reine. Et les tiens, [Pseudo] : ceux que tu as recycl\xE9s. Ils portent encore leur nom."
+    - "Look who's playing for Z\xE9nith tonight. Firedamp's robot. The Queen's. And
+      yours, [Pseudo]: the ones you recycled. They still bear their names."
+    - "Regarde qui joue pour Z\xE9nith ce soir. Le robot du Grisou. Celui de la Reine.
+      Et les tiens, [Pseudo] : ceux que tu as recycl\xE9s. Ils portent encore leur
+      nom."
   - key: story/descent_final_zenith
     values:
-    - "Give me your Frame: I'll leave you the title, I keep the crusher."
-    - "Donne-moi ton Frame : je te laisse le titre, je garde le broyeur."
+    - 'Give me your Frame: I''ll leave you the title, I keep the crusher.'
+    - 'Donne-moi ton Frame : je te laisse le titre, je garde le broyeur.'
   - key: story/descent_final_ida
     values:
-    - "The title is worth nothing without the Colony. And the Colony is worth nothing without that Frame."
-    - "Le titre ne vaut rien sans la Colonie. Et la Colonie ne vaut rien sans ce Frame."
+    - The title is worth nothing without the Colony. And the Colony is worth nothing
+      without that Frame.
+    - Le titre ne vaut rien sans la Colonie. Et la Colonie ne vaut rien sans ce Frame.
   - key: story/descent_final_vox2
     values:
     - "Don't give me to Z\xE9nith."
     - "Ne me donne pas \xE0 Z\xE9nith."
   - key: story/ending_vox
     values:
-    - "Can you hear them? They're coming back up."
-    - "Tu les entends ? Ils remontent."
+    - Can you hear them? They're coming back up.
+    - Tu les entends ? Ils remontent.
   - key: story/ending_ida
     values:
-    - "My grandfather used to say the mine always gives back what you entrust to it. I didn't believe it. Thank you. You can stay, if you want."
-    - "Mon grand-p\xE8re disait que la mine rend toujours ce qu'on lui confie. Je n'y croyais pas. Merci. Tu peux rester, si tu veux."
+    - My grandfather used to say the mine always gives back what you entrust to it.
+      I didn't believe it. Thank you. You can stay, if you want.
+    - "Mon grand-p\xE8re disait que la mine rend toujours ce qu'on lui confie. Je
+      n'y croyais pas. Merci. Tu peux rester, si tu veux."
   - key: story/endcard_1
     values:
-    - "Nadir. Three centuries we've been digging it."
+    - Nadir. Three centuries we've been digging it.
     - "Nadir. Trois si\xE8cles qu'on la creuse."
   - key: story/endcard_2
     values:
-    - "This season, the Colony finished first. A first."
+    - This season, the Colony finished first. A first.
     - "Cette saison, la Colonie a fini premi\xE8re. Une premi\xE8re."
   - key: story/endcard_3
     values:
-    - "The crusher has gone quiet. Those it held have come back up."
+    - The crusher has gone quiet. Those it held have come back up.
     - "Le broyeur s'est tu. Ceux qu'il gardait sont remont\xE9s."
   - key: story/endcard_4
     values:
-    - "And me, I'm still here, in an old Frame, at the back of a hangar."
+    - And me, I'm still here, in an old Frame, at the back of a hangar.
     - "Et moi, je suis toujours l\xE0, dans un vieux Frame, au fond d'un hangar."
   - key: story/endcard_5
     values:
-    - "What goes down comes back up."
-    - "Ce qui descend remonte."
+    - What goes down comes back up.
+    - Ce qui descend remonte.
   - key: event/story_colonieremonte
     values:
-    - "The Colony climbs"
-    - "La Colonie remonte"
+    - The Colony climbs
+    - La Colonie remonte
   - key: event/story_colonieremonte_lore
     values:
-    - "The Colony leaves the Upper Galleries! Bastion announces a partnership with the stable, without further details."
-    - "La Colonie quitte les Galeries hautes ! Bastion annonce un partenariat avec l'\xE9curie, sans plus de d\xE9tails."
+    - The Colony leaves the Upper Galleries! Bastion announces a partnership with
+      the stable, without further details.
+    - "La Colonie quitte les Galeries hautes ! Bastion annonce un partenariat avec
+      l'\xE9curie, sans plus de d\xE9tails."
   - key: event/story_voxupdatefailed
     values:
-    - "VOX update: failed"
+    - 'VOX update: failed'
     - "Mise \xE0 jour de VOX : \xE9chec"
   - key: event/story_voxupdatefailed_lore
     values:
-    - "Mirage tried to update VOX: failed, core not found. The league apologizes for the inconvenience."
-    - "Mirage a tent\xE9 de mettre VOX \xE0 jour : \xE9chec, noyau introuvable. La ligue pr\xE9sente ses excuses pour la g\xEAne occasionn\xE9e."
+    - 'Mirage tried to update VOX: failed, core not found. The league apologizes
+      for the inconvenience.'
+    - "Mirage a tent\xE9 de mettre VOX \xE0 jour : \xE9chec, noyau introuvable. La
+      ligue pr\xE9sente ses excuses pour la g\xEAne occasionn\xE9e."
   - key: event/story_puitssetait
     values:
-    - "The Shaft falls silent"
-    - "Le Puits se tait"
+    - The Shaft falls silent
+    - Le Puits se tait
   - key: event/story_puitssetait_lore
     values:
-    - "The league suspends betting. The stands empty. Z\xE9nith has booked the bottom of the Shaft: the next trial will be the Descent."
-    - "La ligue suspend les paris. Les tribunes se vident. Z\xE9nith a r\xE9serv\xE9 le fond du Puits : la prochaine \xE9preuve sera la Descente."
+    - "The league suspends betting. The stands empty. Z\xE9nith has booked the bottom
+      of the Shaft: the next trial will be the Descent."
+    - "La ligue suspend les paris. Les tribunes se vident. Z\xE9nith a r\xE9serv\xE9
+      le fond du Puits : la prochaine \xE9preuve sera la Descente."
   - key: event/story_champion
     values:
-    - "A new champion"
-    - "Un nouveau champion"
+    - A new champion
+    - Un nouveau champion
   - key: event/story_champion_lore
     values:
-    - "The league has a new champion: the Colony. The crusher concession is now theirs."
-    - "La ligue a un nouveau champion : la Colonie. La concession du broyeur lui revient."
+    - 'The league has a new champion: the Colony. The crusher concession is now theirs.'
+    - 'La ligue a un nouveau champion : la Colonie. La concession du broyeur lui
+      revient.'
+  - key: entity_config/unfed_reactor
+    values:
+    - 'Unfed reactor: {0} charges with {1} actions, and this unit has none.'
+    - "R\xE9acteur non aliment\xE9\_: {0} se charge avec les actions de {1}, et cette
+      unit\xE9 n'en a aucune."
+  - key: hub/recycle_slots
+    values:
+    - RECYCLING
+    - RECYCLAGE
+  - key: hub/repair_slots
+    values:
+    - REPAIR
+    - "R\xC9PARATION"
+  - key: hub/repair_units
+    values:
+    - UNITS
+    - "UNIT\xC9S"
+  - key: stat_block/defense
+    values:
+    - Defense
+    - "D\xE9fense"
+  - key: stat_tip/front_resistance
+    values:
+    - Added to the resistance against hits taken from the front. The total is capped
+      at {0}.
+    - "S'ajoute \xE0 la r\xE9sistance contre les coups re\xE7us de face. Le total
+      est plafonn\xE9 \xE0 {0}."
+  - key: stat_tip/damage_reflection
+    values:
+    - Share of the damage taken that is sent back to the attacker, capped at {0}.
+    - "Part des d\xE9g\xE2ts subis renvoy\xE9e \xE0 l'attaquant, plafonn\xE9e \xE0
+      {0}."
+  - key: stat_tip/ablative_armor
+    values:
+    - Damage absorbed each round, after shields. It refills at the start of every
+      round.
+    - "D\xE9g\xE2ts absorb\xE9s \xE0 chaque round, apr\xE8s les boucliers. Se recharge
+      au d\xE9but de chaque round."
+  - key: stat_tip/resistance_cap
+    values:
+    - Capped at {0}.
+    - "Plafonn\xE9e \xE0 {0}."
+  - key: stat_tip/hp_breakdown
+    values:
+    - Frame {0} x (1 + {1}) + {2} bonus HP.
+    - "Ch\xE2ssis {0} x (1 + {1}) + {2} PV bonus."
+  - key: stat_value/occult_optic
+    values:
+    - optic detection within {0} tiles only
+    - "d\xE9tection optique \xE0 {0} cases au plus"
+  - key: stat_value/occult_thermic
+    values:
+    - no heat bonus, walls block thermal
+    - pas de bonus de chaleur, les murs bloquent le thermique
+  - key: stat_value/occult_radar
+    values:
+    - never detected by radar
+    - "jamais d\xE9tect\xE9 au radar"
+  - key: stat_value/ability_ratio_typed
+    values:
+    - '{0} ticks of {1} per charge'
+    - '{0} ticks de {1} par charge'
+  - key: stat/sense_walls
+    values:
+    - Vision through walls
+    - "Vision \xE0 travers murs"
+  - key: stat/sense_hot
+    values:
+    - On a hot target
+    - Sur cible chaude
+  - key: stat/sense_motion
+    values:
+    - Moving targets
+    - Cibles en mouvement
+  - key: stat/signature_optic
+    values:
+    - Optic signature
+    - Signature optique
+  - key: stat/signature_thermic
+    values:
+    - Thermal signature
+    - Signature thermique
+  - key: stat/signature_radar
+    values:
+    - Radar signature
+    - Signature radar
+  - key: stat_value/signature_optic
+    values:
+    - '{0} tiles max'
+    - '{0} cases max'
+  - key: stat_value/signature_thermic
+    values:
+    - no heat
+    - sans chaleur
+  - key: stat_value/signature_radar
+    values:
+    - invisible
+    - invisible
+  - key: stat/ability_recharge_typed
+    values:
+    - Recharge ({0})
+    - Recharge ({0})
+  - key: stat_value/ticks_per_charge
+    values:
+    - '{0} ticks/charge'
+    - '{0} ticks/charge'
+  - key: stat_value/tiles
+    values:
+    - '{0} tiles'
+    - '{0} cases'
+  - key: ingame/ability_spend
+    values:
+    - -{0}
+    - -{0}
+  - key: ingame/ability_spend_hint_one
+    values:
+    - "Activation: 1 charge spent \u2192 {0} of effect."
+    - "Activation : 1 charge d\xE9pens\xE9e \u2192 {0} d'effet."
+  - key: ingame/ability_spend_hint
+    values:
+    - "Activation: {0} charges spent \u2192 {1} of effect."
+    - "Activation : {0} charges d\xE9pens\xE9es \u2192 {1} d'effet."
+  - key: log/action_line
+    values:
+    - "{0} \xB7 {1} \u2192 {2}"
+    - "{0} \xB7 {1} \u2192 {2}"
+  - key: log/action_line_result
+    values:
+    - "{0} \xB7 {1} \u2192 {2}: {3}"
+    - "{0} \xB7 {1} \u2192 {2} : {3}"
+  - key: log/action_line_groups
+    values:
+    - "{0} \xB7 {1}: {2}"
+    - "{0} \xB7 {1} : {2}"
+  - key: log/collision_damage
+    values:
+    - '{0} takes {1} collision damage'
+    - "{0} subit {1} d\xE9g\xE2ts de collision"
+  - key: ingame/log_filter_all
+    values:
+    - All
+    - Tout
+  - key: ingame/log_filter_mine
+    values:
+    - My units
+    - "Mes unit\xE9s"
+  - key: ingame/log_filter_enemies
+    values:
+    - Enemies
+    - Ennemis
+  - key: ingame/log_filter_important
+    values:
+    - Important
+    - Important
+  - key: compendium/title
+    values:
+    - Compendium
+    - Compendium
+  - key: compendium/tab_rules
+    values:
+    - Rules
+    - "R\xE8gles"
+  - key: compendium/tab_components
+    values:
+    - Components
+    - Composants
+  - key: compendium/tab_actions
+    values:
+    - Actions
+    - Actions
+  - key: compendium/tab_statuses
+    values:
+    - Statuses
+    - Statuts
+  - key: compendium/count
+    values:
+    - '{0} / {1} discovered'
+    - "{0} / {1} d\xE9couverts"
+  - key: compendium/locked_name
+    values:
+    - ???
+    - ???
+  - key: compendium/locked_title
+    values:
+    - Not discovered yet
+    - "Pas encore d\xE9couvert"
+  - key: compendium/locked_component
+    values:
+    - Own it, see it in a shop or face it in a match to unlock this sheet.
+    - "Poss\xE9dez-le, croisez-le en boutique ou affrontez-le en match pour d\xE9bloquer
+      cette fiche."
+  - key: compendium/locked_action
+    values:
+    - Own, see in a shop or face a component that carries this action to unlock its
+      sheet.
+    - "Poss\xE9dez, croisez en boutique ou affrontez un composant qui porte cette
+      action pour d\xE9bloquer sa fiche."
+  - key: compendium/locked_status
+    values:
+    - This status unlocks the first time it appears in a match.
+    - "Ce statut se d\xE9bloque la premi\xE8re fois qu'il appara\xEEt en match."
+  - key: compendium/rule
+    values:
+    - Game rule
+    - "R\xE8gle du jeu"
+  - key: compendium/status
+    values:
+    - Status
+    - Statut
+  - key: compendium/carried_by
+    values:
+    - Carried by
+    - "Port\xE9 par"
+  - key: compendium/applied_by
+    values:
+    - Applied by
+    - "Inflig\xE9 par"
+  - key: compendium/unknown_one
+    values:
+    - 1 undiscovered
+    - "1 non d\xE9couvert"
+  - key: compendium/unknown_many
+    values:
+    - '{0} undiscovered'
+    - "{0} non d\xE9couverts"
+  - key: compendium/total_duration
+    values:
+    - Total duration
+    - "Dur\xE9e totale"
+  - key: compendium/phase_preparation
+    values:
+    - Preparation
+    - "Pr\xE9paration"
+  - key: compendium/phase_perform
+    values:
+    - Execution
+    - "Ex\xE9cution"
+  - key: compendium/phase_cooldown
+    values:
+    - Cooldown
+    - Refroidissement
+  - key: compendium/targets
+    values:
+    - Targets
+    - Cibles
+  - key: compendium/duration_tick
+    values:
+    - Lasts a number of ticks
+    - Dure un nombre de ticks
+  - key: compendium/duration_round
+    values:
+    - Lasts until the end of the round
+    - "Dure jusqu'\xE0 la fin du tour"
+  - key: compendium/duration_charges
+    values:
+    - Spent like charges
+    - Se consomme comme des charges
+  - key: compendium/rule_rounds
+    values:
+    - Rounds and ticks
+    - Tours et ticks
+  - key: compendium/rule_rounds_body
+    values:
+    - 'A round is played in two parts. During the order phase, you plan each unit''s
+      action queue. Then every unit acts at the same time, tick by tick: a round
+      lasts {0} ticks. Each action takes up ticks for its preparation, its execution
+      and its cooldown, as its segments in the queue show. Status durations are counted
+      in ticks as well.'
+    - "Un tour se joue en deux temps. Pendant la phase d'ordres, vous planifiez la
+      file d'actions de chaque unit\xE9. Puis toutes les unit\xE9s agissent en m\xEAme
+      temps, tick par tick : un tour dure {0} ticks. Chaque action occupe des ticks
+      pour sa pr\xE9paration, son ex\xE9cution et son refroidissement, comme le montrent
+      ses segments dans la file. Les dur\xE9es des statuts se comptent aussi en ticks."
+  - key: compendium/rule_interception
+    values:
+    - Simultaneous actions
+    - "Actions simultan\xE9es"
+  - key: compendium/rule_interception_body
+    values:
+    - 'Every action has a type: Movement, Shot, Melee or Special. When an attack''s
+      target changes tile on the same tick, the attack aims where the target arrives:
+      leaving its range dodges it. But if the attack intercepts its target''s action,
+      a movement or a rush, it hits the target on the tile it leaves. Hover an action
+      to see what it intercepts.'
+    - "Chaque action a un type : D\xE9placement, Tir, M\xEAl\xE9e ou Sp\xE9cial.
+      Quand la cible d'une attaque change de case au m\xEAme tick, l'attaque la vise
+      l\xE0 o\xF9 elle arrive : sortir de sa port\xE9e permet de l'esquiver. Mais
+      si l'attaque intercepte l'action de sa cible, un d\xE9placement ou une ru\xE9e,
+      elle la touche sur la case qu'elle quitte. Survolez une action pour voir ce
+      qu'elle intercepte."
+  - key: compendium/rule_hit
+    values:
+    - Hit chance
+    - Chance de toucher
+  - key: compendium/rule_hit_body
+    values:
+    - 'A targeted attack can only aim at an enemy your squad detects. Its hit chance
+      is: base ({0}) + Accuracy + angle + previous action - Evasion - Stealth - cover.
+      The angle adds {1} from the front side, {2} from the rear side and {3} from
+      the back. A target detected only by radar removes {4}. The result stays between
+      {5} and {6}. Hover a line of the log to see each roll in detail.'
+    - "Une attaque cibl\xE9e ne peut viser qu'un ennemi d\xE9tect\xE9 par votre escouade.
+      Sa chance de toucher vaut : base ({0}) + Pr\xE9cision + angle + action pr\xE9c\xE9dente
+      - Esquive - Furtivit\xE9 - couvert. L'angle ajoute {1} par le c\xF4t\xE9 avant,
+      {2} par le c\xF4t\xE9 arri\xE8re et {3} de dos. Une cible d\xE9tect\xE9e seulement
+      au radar retire {4}. Le r\xE9sultat reste entre {5} et {6}. Survolez une ligne
+      du journal pour voir le d\xE9tail de chaque jet."
+  - key: compendium/rule_area
+    values:
+    - Area attacks
+    - Attaques de zone
+  - key: compendium/rule_area_body
+    values:
+    - 'An area attack hits everything in its zone, even units that are not detected.
+      Evasion and cover still give a chance to dodge: a unit that dodges takes only
+      {0} of the damage.'
+    - "Une attaque de zone touche tout ce qui se trouve dans sa zone, m\xEAme les
+      unit\xE9s non d\xE9tect\xE9es. L'Esquive et le couvert donnent tout de m\xEAme
+      une chance d'esquiver : une unit\xE9 qui esquive ne prend que {0} des d\xE9g\xE2ts."
+  - key: compendium/rule_damage
+    values:
+    - Damage
+    - "D\xE9g\xE2ts"
+  - key: compendium/rule_damage_body
+    values:
+    - Damage starts from the action's base damage. The attacker's damage bonuses
+      are added and the target's resistance is taken off (at most {0}); front resistance
+      only counts against hits from the front. The angle adds {1} from the front
+      side, {2} from the rear side and {3} from the back. Ablative armour is a pool
+      of points, refilled every round, that absorbs damage before the hull. Reflection
+      sends part of the damage taken back to the attacker (at most {4}).
+    - "Les d\xE9g\xE2ts partent des d\xE9g\xE2ts de base de l'action. Les bonus de
+      d\xE9g\xE2ts de l'attaquant s'ajoutent et la r\xE9sistance de la cible se retranche
+      (au plus {0}) ; la r\xE9sistance de face ne compte que contre les coups re\xE7us
+      de face. L'angle ajoute {1} par le c\xF4t\xE9 avant, {2} par le c\xF4t\xE9
+      arri\xE8re et {3} de dos. Le blindage ablatif est une r\xE9serve de points,
+      remplie \xE0 chaque tour, qui absorbe les d\xE9g\xE2ts avant la coque. Le renvoi
+      retourne une part des d\xE9g\xE2ts subis \xE0 l'attaquant (au plus {4})."
+  - key: compendium/rule_detection
+    values:
+    - Detection
+    - "D\xE9tection"
+  - key: compendium/rule_detection_body
+    values:
+    - A unit can only target an enemy that its squad detects. Every unit sees in
+      optic, and its neuronal membrane can add a second sense, thermal or radar.
+    - "Une unit\xE9 ne peut cibler qu'un ennemi d\xE9tect\xE9 par son escouade. Toutes
+      les unit\xE9s voient en optique, et leur membrane neuronale peut ajouter un
+      second sens, thermique ou radar."
+  - key: compendium/rule_stealth
+    values:
+    - Stealth and occultors
+    - "Furtivit\xE9 et occulteurs"
+  - key: compendium/rule_stealth_body
+    values:
+    - 'Stealth is taken off the enemy''s hit chance, for the sense the enemy sees
+      the unit with. An occultor also hides the unit from its sense: with an optic
+      occultor, it is only seen within {0} tiles; a thermal occultor hides its heat
+      and needs a line of sight; a radar occultor never shows on radar.'
+    - "La Furtivit\xE9 est retir\xE9e \xE0 la chance de toucher ennemie, selon le
+      sens avec lequel l'ennemi voit l'unit\xE9. Un occulteur cache aussi l'unit\xE9
+      de son sens : avec un occulteur optique, elle n'est vue qu'\xE0 {0} cases ou
+      moins ; un occulteur thermique masque sa chaleur et exige une ligne de vue
+      ; un occulteur radar ne s'affiche jamais au radar."
+  - key: compendium/rule_items
+    values:
+    - Items and summons
+    - Objets et invocations
+  - key: compendium/rule_items_body
+    values:
+    - An action that places an item or summons a unit on a tile is cancelled if a
+      unit moves onto that tile on the same tick.
+    - "Une action qui pose un objet ou invoque une unit\xE9 sur une case est annul\xE9e
+      si une unit\xE9 s'y d\xE9place au m\xEAme tick."
+  - key: compendium/rule_statuses
+    values:
+    - Statuses
+    - Statuts
+  - key: compendium/rule_statuses_body
+    values:
+    - 'An action that can inflict a status rolls for it: the action''s status chance,
+      plus the unit''s bonus, minus the target''s status resistance. Most statuses
+      last a number of ticks; some last until the end of the round, others are spent
+      like charges. Some units also shorten the statuses they suffer, by at most
+      {0}. A status unlocks in the Compendium the first time it appears in a match.'
+    - "Une action qui peut infliger un statut fait un jet : chance de statut de l'action,
+      plus le bonus de l'unit\xE9, moins la r\xE9sistance aux statuts de la cible.
+      La plupart des statuts durent un nombre de ticks ; certains durent jusqu'\xE0
+      la fin du tour, d'autres se consomment comme des charges. Certaines unit\xE9s
+      raccourcissent aussi les statuts qu'elles subissent, de {0} au plus. Un statut
+      se d\xE9bloque dans le Compendium la premi\xE8re fois qu'il appara\xEEt en
+      match."
+  - key: compendium/rule_reactors
+    values:
+    - Reactors and abilities
+    - "R\xE9acteurs et capacit\xE9s"
+  - key: compendium/rule_reactors_body
+    values:
+    - 'Every reactor carries a special ability. It charges while its unit performs
+      actions of its type: its recharge tells how many ticks earn one charge, up
+      to its maximum. Placed on an action of that type, the ability spends every
+      charge: one charge gives one tick of effect. A reactor whose unit has no action
+      of its type never charges.'
+    - "Chaque r\xE9acteur porte une capacit\xE9 sp\xE9ciale. Il se charge pendant
+      que son unit\xE9 ex\xE9cute des actions de son type : sa recharge indique combien
+      de ticks valent une charge, jusqu'\xE0 son maximum. Pos\xE9e sur une action
+      de ce type, la capacit\xE9 d\xE9pense toutes les charges : une charge donne
+      un tick d'effet. Un r\xE9acteur dont l'unit\xE9 n'a aucune action de son type
+      ne se charge jamais."
+  - key: compendium/rule_goals
+    values:
+    - Match goals
+    - Objectifs de match
+  - key: compendium/rule_goals_body
+    values:
+    - Every match has a goal, shown in its briefing.
+    - "Chaque match a un objectif, affich\xE9 dans son briefing."
+  - key: compendium/button_hint
+    values:
+    - Rules of the game, and every component, action and status discovered so far.
+    - "Les r\xE8gles du jeu, et chaque composant, action et statut d\xE9couverts
+      jusqu'ici."

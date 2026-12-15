@@ -5,6 +5,9 @@ using UnityEngine.Rendering;
 public class PylonWalls : MonoBehaviour
 {
 	private const string k_settingsResourcePath = "PylonWallSettings";
+	private static readonly int s_gridWorldToLocalID = Shader.PropertyToID("_ArenaGridWorldToLocal");
+	private static readonly int s_hexRadiiID = Shader.PropertyToID("_ArenaHexRadii");
+	private static readonly int s_floorYID = Shader.PropertyToID("_ArenaFloorY");
 	private const string k_wallLayerName = "Wall";
 	private const int k_batchSize = 1023;
 	private const int k_wallMaterial = 0;
@@ -136,6 +139,7 @@ public class PylonWalls : MonoBehaviour
 	private static PylonWalls s_instance;
 
 	public static PoolData DustPool => s_instance != null ? s_instance.m_settings.dustPool : null;
+	public static Material FloorMaterial => s_instance != null ? s_instance.m_floorMaterial : null;
 
 	private PylonWallSettings m_settings;
 	private GridManager m_grid;
@@ -178,6 +182,7 @@ public class PylonWalls : MonoBehaviour
 		pylonsObject.transform.SetParent(_grid.transform, false);
 		s_instance = pylonsObject.AddComponent<PylonWalls>();
 		s_instance.Init(_grid, settings);
+		ObjectiveOverlay.Build(_grid, settings);
 	}
 
 	public static void Bury ()
@@ -197,7 +202,11 @@ public class PylonWalls : MonoBehaviour
 		m_grid = _grid;
 		m_settings = _settings;
 		m_layer = Mathf.Max(0, LayerMask.NameToLayer(k_wallLayerName));
-		GameAssets.current.ui.tileGroundMaterials.TryGetValue(TileGroundType.Empty, out m_floorMaterial);
+		m_floorMaterial = _settings.floorMaterial;
+		if (m_floorMaterial == null)
+			GameAssets.current.ui.tileGroundMaterials.TryGetValue(TileGroundType.Empty, out m_floorMaterial);
+		Shader.SetGlobalMatrix(s_gridWorldToLocalID, _grid.transform.worldToLocalMatrix);
+		Shader.SetGlobalVector(s_hexRadiiID, new Vector4(Tile.innerRadius, Tile.outerRadius, 0f, 0f));
 		for (int group = 0; group < m_groups.Length; group++)
 			m_groups[group] = new DrawGroup();
 
@@ -250,7 +259,11 @@ public class PylonWalls : MonoBehaviour
 			m_plateTop = transform.InverseTransformPoint(bounds.max).y;
 			m_plateRadius = Mathf.Max(bounds.extents.x, bounds.extents.z);
 			m_plateThickness = bounds.size.y;
+			Shader.SetGlobalFloat(s_floorYID, bounds.max.y);
 		}
+
+		if (m_floorMaterial != null)
+			groundRenderer.sharedMaterial = m_floorMaterial;
 
 		m_plates.Add(new Plate
 		{
@@ -1016,7 +1029,7 @@ public class PylonWalls : MonoBehaviour
 			}
 		}
 
-		Material plateMaterial = m_floorMaterial != null ? m_floorMaterial : m_voidPlugs.Count > 0 ? m_voidPlugs[0].plate.material : wallMaterial;
+		Material plateMaterial = m_settings.voidMaterial != null ? m_settings.voidMaterial : m_floorMaterial != null ? m_floorMaterial : wallMaterial;
 		m_plateCopyParams = new RenderParams(plateMaterial)
 		{
 			layer = m_plates.Count > 0 ? m_plates[0].renderer.gameObject.layer : m_layer,

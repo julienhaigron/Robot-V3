@@ -11,6 +11,8 @@ public class EntityUIPlugin : EntityPlugin
 	[SerializeField] private HealthBar m_healthBar;
 	[SerializeField] private ActionPhaseIndicator m_actionPhaseIndicator;
 	[SerializeField, FormerlySerializedAs("m_flyingNumberManagerDamage")] private FlyingTextManager m_flyingTextManagerDamage;
+	[SerializeField] private Color m_allyAbilityTextColor = new(.18f, .9f, 1f, 1f);
+	[SerializeField] private Color m_enemyAbilityTextColor = new(1f, .55f, .26f, 1f);
 	[SerializeField] private Color m_damageTextColor = Color.white;
 	[SerializeField] private Color m_absorbedTextColor = new(.35f, .85f, 1f);
 	[SerializeField] private Color m_healTextColor = new(.45f, 1f, .45f);
@@ -136,6 +138,11 @@ public class EntityUIPlugin : EntityPlugin
 	public void ShowText ( string _text, Color? _colorOverride = null )
 	{
 		m_flyingTextManagerDamage.ShowText(_text, _colorOverride);
+	}
+
+	public void ShowAbilityText ( string _abilityName, bool _isAlly )
+	{
+		ShowText(_abilityName.ToUpperInvariant(), _isAlly ? m_allyAbilityTextColor : m_enemyAbilityTextColor);
 	}
 
 	public void ShowMissText ()

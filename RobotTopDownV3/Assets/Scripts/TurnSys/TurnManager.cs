@@ -505,6 +505,12 @@ public class TurnManager : Singleton<TurnManager>
 		return false;
 	}
 
+	public int GetPlannedAbilityTick ( int _entityID )
+	{
+		return TryGetSpecialAbilityHost(_entityID, out RecordedAction host) ? host.action.timeAtStart
+			: IsSpecialAbilityPending(_entityID) ? GetNextActionStartTime(_entityID) : -1;
+	}
+
 	public int PredictSpecialAbilityCharges ( Entity _entity, int _tick )
 	{
 		m_recordedActionInput.TryGetValue(_entity.ID, out Queue<RecordedAction> queue);
@@ -523,8 +529,7 @@ public class TurnManager : Singleton<TurnManager>
 		if (ability == null || ability.data.abilityEffect != EntityActionData.SpecialAbilityEffect.Status || ability.data.abilityStatus != _statusID)
 			return false;
 
-		int activationTick = TryGetSpecialAbilityHost(_entity.ID, out RecordedAction host) ? host.action.timeAtStart
-			: IsSpecialAbilityPending(_entity.ID) ? GetNextActionStartTime(_entity.ID) : -1;
+		int activationTick = GetPlannedAbilityTick(_entity.ID);
 		return activationTick >= 0 && _tick >= activationTick && _tick < activationTick + PredictSpecialAbilityCharges(_entity, activationTick);
 	}
 
@@ -1878,8 +1883,8 @@ public class TurnManager : Singleton<TurnManager>
 					if (resultInfo.replacedFreeAction != null)
 						resultInfo.replacedFreeAction.OnModActionAdded(resultInfo.replacedAction);
 					if (recordedAction.freeAction is SpecialAbilityAction && resultInfo.replacedFreeAction != recordedAction.freeAction && entity.IsAlliedTo(GameManager.Instance.PlayerID))
-						LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_ability_not_activated), entity.Data.name, recordedAction.freeAction.Data.GetLocalizedName())
-							, LogConsole.LogEventType.ActionResolution);
+						LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_ability_not_activated), LogConsole.Unit(entity), LogConsole.ActionName(recordedAction.freeAction.Data.GetLocalizedName()))
+							, LogConsole.LogEventType.ActionResolution, null, entity);
 
 					resultInfo.replacedAction.wasReplacedByAI = true;
 
@@ -2469,6 +2474,8 @@ public class TurnManager : Singleton<TurnManager>
 				LogControlPoints();
 				break;
 		}
+
+		ObjectiveOverlay.FlashHeldAreas();
 	}
 
 	private void LogControlPoints ()
@@ -2476,7 +2483,7 @@ public class TurnManager : Singleton<TurnManager>
 		int playerID = GameManager.Instance.PlayerID;
 		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_control_points)
 			, GameManager.Instance.GetPlayerPoints(playerID), GameManager.Instance.GetPlayerPoints(1 - playerID), GridManager.Instance.ControlPoints.Count)
-			, LogConsole.LogEventType.Round);
+			, LogConsole.LogEventType.Round, null, null, LogConsole.LogWeight.Important);
 	}
 
 	private void LogZoneControl ( int _controllingPlayer )
@@ -2486,7 +2493,7 @@ public class TurnManager : Singleton<TurnManager>
 			: _controllingPlayer == playerID ? LocalizationKey.log_zone_point_ally : LocalizationKey.log_zone_point_enemy;
 
 		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(key), GameManager.Instance.GetPlayerPoints(playerID), GameManager.Instance.GetPlayerPoints(1 - playerID))
-			, LogConsole.LogEventType.Round);
+			, LogConsole.LogEventType.Round, null, null, LogConsole.LogWeight.Important);
 	}
 
 	public int GetControllingPlayer ( HashSet<Tile> _tiles )

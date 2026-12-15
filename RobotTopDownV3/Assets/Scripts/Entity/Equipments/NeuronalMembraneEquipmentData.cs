@@ -48,9 +48,42 @@ public class NeuronalMembraneEquipmentData : EntityEquipmentData
         description.Add(new() { ID = SecondaryStat.StatType.EquipmentSlot, floatValue = equipmentSlotAvailable, stringValue = null });
         //description.Add(new() { ID = SecondaryStat.StatType.VisionRange, floatValue = visionRange, stringValue = visionRange + " C" });
         description.Add(new() { ID = SecondaryStat.StatType.VisionType, floatValue = 0, stringValue = visionType.GetLocalizedTitle() });
+        description.AddRange(GetSenseDescriptions());
 
         return description.ToArray();
     }
+
+	private IEnumerable<StatDescription> GetSenseDescriptions ()
+	{
+		GameConfig.GameSettings rules = GameConfig.current.game;
+		LocalizationManager localization = LocalizationManager.Instance;
+		int range = rules.rangePerVisionType[visionType];
+		string Tiles ( int _range ) => string.Format(localization.Get(LocalizationKey.stat_value_tiles), _range);
+		switch (visionType)
+		{
+			case VisionTypes.Thermic:
+				yield return Info(localization.Get(LocalizationKey.stat_sense_walls), Tiles(range));
+				yield return Info(localization.Get(LocalizationKey.stat_sense_hot), Tiles(Mathf.Max(range, rules.heatedThermicRange)));
+				break;
+			case VisionTypes.Radar:
+				yield return Info(localization.Get(LocalizationKey.stat_sense_motion), Tiles(range));
+				break;
+			default:
+				yield return Info(SecondaryStat.StatType.VisionRange.GetLocalizedTitle(), Tiles(range));
+				break;
+		}
+	}
+
+	public static string GetOccultationText ( VisionTypes _vision )
+	{
+		LocalizationManager localization = LocalizationManager.Instance;
+		return _vision switch
+		{
+			VisionTypes.Thermic => localization.Get(LocalizationKey.stat_value_occult_thermic),
+			VisionTypes.Radar => localization.Get(LocalizationKey.stat_value_occult_radar),
+			_ => string.Format(localization.Get(LocalizationKey.stat_value_occult_optic), GameConfig.current.game.occultedOpticRange)
+		};
+	}
 
 	public override void OnParse ( ImportedData _data )
 	{

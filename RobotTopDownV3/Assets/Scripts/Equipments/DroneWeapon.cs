@@ -98,7 +98,7 @@ public class DroneWeapon : BulletWeapon
 		StartFlight();
 		m_deployedTile = null;
 		if (m_user != null && !m_user.Equipment.IsDead)
-			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_drone_recalled), m_user.Data.name), LogConsole.LogEventType.ActionResolution);
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_drone_recalled), LogConsole.Unit(m_user)), LogConsole.LogEventType.ActionResolution, null, m_user);
 	}
 
 	private void StartFlight ()

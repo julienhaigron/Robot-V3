@@ -2,6 +2,7 @@ using UnityEngine;
 using Sirenix.OdinInspector;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -104,13 +105,16 @@ public class EntityEquipmentData : AParsableScriptableObject
 	public class StatDescription
 	{
 		public SecondaryStat.StatType ID;
-		public string title => ID.GetLocalizedTitle();
+		public string customTitle;
+		public bool isInfo;
+		public string title => string.IsNullOrEmpty(customTitle) ? ID.GetLocalizedTitle() : customTitle;
 		public string stringValue;
 		public float floatValue;
 		public Condition.ConditionType condition;
 
 		public bool IsConditional => condition != Condition.ConditionType.Noone;
 		public string FullTitle => IsConditional ? title + " <i>(" + condition.GetLocalizedTitle() + ")</i>" : title;
+		public string DisplayValue => string.IsNullOrEmpty(stringValue) ? floatValue.ToString("0.##") : stringValue;
 
 		public SecondaryStat.StatTypeFormat Format => GameConfig.current.meta.formatPerStartTypeDictionary[ID];
 
@@ -186,12 +190,30 @@ public class EntityEquipmentData : AParsableScriptableObject
 			for (int i = 0; i < knownedActions.Length; i++)
 			{
 				if(knownedActions[i] != EntityActionEnumID.Unknowned && GameAssets.current.game.entityActionsData.ContainsKey(knownedActions[i]))
-					allActionsInString += GameAssets.current.game.entityActionsData[knownedActions[i]].GetLocalizedName() + (i + 1 < knownedActions.Length ? ", " : "");
+					allActionsInString += ToolTipManager.ActionLink(knownedActions[i], GameAssets.current.game.entityActionsData[knownedActions[i]].GetLocalizedName(), this) + (i + 1 < knownedActions.Length ? ", " : "");
 			}
 			description.Add(new() { ID = SecondaryStat.StatType.Action, floatValue = 0, stringValue = allActionsInString });
+
+			string damage = GetDamageText();
+			if (!string.IsNullOrEmpty(damage))
+				description.Add(new() { ID = SecondaryStat.StatType.BaseDamage, stringValue = damage, isInfo = true });
 		}
 
 		return description.ToArray();
+	}
+
+	protected static StatDescription Info ( string _title, string _value )
+	{
+		return new() { ID = SecondaryStat.StatType.States, customTitle = _title, stringValue = _value, isInfo = true };
+	}
+
+	private string GetDamageText ()
+	{
+		List<EntityActionData> attacks = knownedActions
+			.Select(id => GameAssets.current.game.entityActionsData.TryGetValue(id, out EntityActionData data) ? data : null)
+			.Where(data => data != null && data.baseDamage > 0).ToList();
+		string DamageOf ( EntityActionData _data ) => _data.baseDamage + (_data.hitAmount > 1 ? " x" + _data.hitAmount : "");
+		return attacks.Count == 1 ? DamageOf(attacks[0]) : string.Join(", ", attacks.Select(data => data.GetLocalizedName() + " " + DamageOf(data)));
 	}
 
 	public EquipmentType GetEquipmentType ()
@@ -263,7 +285,7 @@ public class EntityEquipmentData : AParsableScriptableObject
 
 	public System.Tuple<CurrencyType, ulong> GetBlueprintProcessingPrice ()
 	{
-		return GetShopSellingPrice(faction);
+		return GetSellingPrice();
 	}
 
 	public System.Tuple<CurrencyType, ulong> GetRecyclingPrice ( int _yieldBonusPercent )

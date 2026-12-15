@@ -1226,6 +1226,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2758057669880435731}
   - component: {fileID: 4266813803977406031}
+  - component: {fileID: 7501881147241494774}
   m_Layer: 5
   m_Name: Row4
   m_TagString: Untagged
@@ -1275,6 +1276,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: 0
   m_LayoutPriority: 1
+--- !u!114 &7501881147241494774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739547493018049159}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cce4a6ea3f14a44cbfe6ccb093c1399, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::ToolTipTrigger
+  m_tooltipTitle: 
+  m_tooltipDescription: 
 --- !u!1 &2137284427578063779
 GameObject:
   m_ObjectHideFlags: 0
@@ -1758,7 +1773,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1895,7 +1910,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.91, g: 0.27, b: 0.24, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2837,6 +2852,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5554446877205728785}
   - component: {fileID: 7304298667520755216}
+  - component: {fileID: 2671951552568417386}
   m_Layer: 5
   m_Name: Row1
   m_TagString: Untagged
@@ -2886,6 +2902,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: 0
   m_LayoutPriority: 1
+--- !u!114 &2671951552568417386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3236064527852728355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cce4a6ea3f14a44cbfe6ccb093c1399, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::ToolTipTrigger
+  m_tooltipTitle: 
+  m_tooltipDescription: 
 --- !u!1 &3289308534081626913
 GameObject:
   m_ObjectHideFlags: 0
@@ -4153,6 +4183,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6885203973055836767}
   - component: {fileID: 6527529548807606411}
+  - component: {fileID: 7365996321388113890}
   m_Layer: 5
   m_Name: Row2
   m_TagString: Untagged
@@ -4202,6 +4233,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: 0
   m_LayoutPriority: 1
+--- !u!114 &7365996321388113890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4847181255822214191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cce4a6ea3f14a44cbfe6ccb093c1399, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::ToolTipTrigger
+  m_tooltipTitle: 
+  m_tooltipDescription: 
 --- !u!1 &4860585158272023729
 GameObject:
   m_ObjectHideFlags: 0
@@ -4535,7 +4580,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.91, g: 0.27, b: 0.24, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -4838,7 +4883,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.91, g: 0.27, b: 0.24, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -4913,7 +4958,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -5001,6 +5046,7 @@ GameObject:
   m_Component:
   - component: {fileID: 389060919362869704}
   - component: {fileID: 5478116735682966391}
+  - component: {fileID: 2978803040632195929}
   m_Layer: 5
   m_Name: Row3
   m_TagString: Untagged
@@ -5050,6 +5096,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: 0
   m_LayoutPriority: 1
+--- !u!114 &2978803040632195929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6713432531611800393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cce4a6ea3f14a44cbfe6ccb093c1399, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::ToolTipTrigger
+  m_tooltipTitle: 
+  m_tooltipDescription: 
 --- !u!1 &6957069538992291854
 GameObject:
   m_ObjectHideFlags: 0
@@ -5183,18 +5243,22 @@ MonoBehaviour:
     icon: {fileID: 5457656705416845296}
     nameTMP: {fileID: 6795433315740941230}
     kindTMP: {fileID: 5834277172671919632}
+    tooltip: {fileID: 2671951552568417386}
   - root: {fileID: 4847181255822214191}
     icon: {fileID: 5071002482493448944}
     nameTMP: {fileID: 8819276023297407253}
     kindTMP: {fileID: 2989076700916017396}
+    tooltip: {fileID: 7365996321388113890}
   - root: {fileID: 6713432531611800393}
     icon: {fileID: 4726249075231598335}
     nameTMP: {fileID: 2899493875780626931}
     kindTMP: {fileID: 5234078799059201659}
+    tooltip: {fileID: 2978803040632195929}
   - root: {fileID: 1739547493018049159}
     icon: {fileID: 2471896655715097006}
     nameTMP: {fileID: 2449194252504660764}
     kindTMP: {fileID: 1981894987969949190}
+    tooltip: {fileID: 7501881147241494774}
   m_moreDamagesTMP: {fileID: 5816346916456653864}
   m_statDisplays:
   - {fileID: 3246681062405440012}
@@ -5221,6 +5285,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &5453893657310013207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7194101089313587555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5360251c467d68e4a9e1519264a18a2f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::ContentSwap
+  m_group: {fileID: 3179739228128315908}
 --- !u!1 &7339755302280408678
 GameObject:
   m_ObjectHideFlags: 0
@@ -5506,7 +5583,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -5780,7 +5857,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.91, g: 0.27, b: 0.24, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -6568,7 +6645,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -7243,16 +7320,3 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &5453893657310013207
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7194101089313587555}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5360251c467d68e4a9e1519264a18a2f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: RTD::ContentSwap
-  m_group: {fileID: 3179739228128315908}

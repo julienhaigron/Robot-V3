@@ -33,7 +33,8 @@ public class TileUIPlugin : MonoBehaviour
 
 	public void UpdateGroundMaterial ()
 	{
-		m_groundMeshRendered.sharedMaterial = GameAssets.current.ui.tileGroundMaterials[m_linkedTile.GroundType];
+		Material floor = Application.isPlaying ? PylonWalls.FloorMaterial : null;
+		m_groundMeshRendered.sharedMaterial = floor != null ? floor : GameAssets.current.ui.tileGroundMaterials[m_linkedTile.GroundType];
 	}
 
 	public void ResetOutline ()

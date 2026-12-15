@@ -17,6 +17,11 @@ public class ToolTipManager : Singleton<ToolTipManager>
 	private int m_pinCount;
 	private LogConsole.LogDetails m_hoveredLog;
 	private GameObject m_hoveredLogOwner;
+	private GameObject m_linkedActionOwner;
+
+	private const string c_actionLinkPrefix = "action:";
+	private const string c_actionLinkColor = "8FD8F8";
+	private const char c_actionLinkSourceSeparator = '@';
 
 	private LogTooltip HoverLogTooltip => m_logTooltips[0];
 
@@ -65,6 +70,43 @@ public class ToolTipManager : Singleton<ToolTipManager>
 		m_textTooltip.Show(_title, _description, _owner == null ? null : _owner.transform as RectTransform, _icon, _accent);
 	}
 
+	public void ShowComponent ( EntityEquipmentData _component, GameObject _owner )
+	{
+		if (_component == null)
+			return;
+
+		string text = EntityEquipmentData.GetLocalizedTypeName(_component.GetEquipmentType());
+		string faction = EntityEquipmentData.GetLocalizedFactionName(_component.faction);
+		if (!string.IsNullOrEmpty(faction))
+			text += " · " + faction;
+		text += TextTooltip.ROWS_GAP;
+		foreach (EntityEquipmentData.StatDescription stat in _component.GetDesciption())
+			text += TextTooltip.Line(stat.FullTitle, stat.DisplayValue);
+
+		Color? accent = GameAssets.current.ui.corporationsColors.TryGetValue(_component.faction, out Color color) ? color : null;
+		Show(_component.GetLocalizedName(), text, _owner, _component.icon, accent);
+	}
+
+	public static string ActionLink ( EntityActionEnumID _id, string _label, EntityEquipmentData _source = null )
+	{
+		string source = _source is ReactorEquipmentData ? c_actionLinkSourceSeparator + _source.name : "";
+		return "<link=\"" + c_actionLinkPrefix + _id + source + "\"><color=#" + c_actionLinkColor + ">" + _label + "</color></link>";
+	}
+
+	private static bool TryGetLinkedAction ( string _linkID, out EntityActionData _action, out ReactorEquipmentData _reactor )
+	{
+		_action = null;
+		_reactor = null;
+		if (_linkID == null || !_linkID.StartsWith(c_actionLinkPrefix))
+			return false;
+
+		string[] parts = _linkID.Substring(c_actionLinkPrefix.Length).Split(c_actionLinkSourceSeparator);
+		if (parts.Length > 1 && GameAssets.current.equipments.TryGetValue(parts[1], out EntityEquipmentData source))
+			_reactor = source as ReactorEquipmentData;
+		return System.Enum.TryParse(parts[0], out EntityActionEnumID id)
+			&& GameAssets.current.game.entityActionsData.TryGetValue(id, out _action) && _action != null;
+	}
+
 	public void ShowAction ( ActionTooltipContent _content, GameObject _owner, string _footer = null )
 	{
 		m_textTooltip.Hide();
@@ -105,12 +147,20 @@ public class ToolTipManager : Singleton<ToolTipManager>
 
 	private void OnTMPHover ( string _id, TMP_Text _text )
 	{
-		if (LogConsole.Instance.LogsDetails.TryGetValue(_id, out LogConsole.LogDetails details))
+		if (TryGetLinkedAction(_id, out EntityActionData action, out ReactorEquipmentData reactor))
+		{
+			ShowAction(new ActionTooltipContent(action, null, null, reactor), _text.gameObject);
+			m_linkedActionOwner = _text.gameObject;
+		}
+		else if (LogConsole.Instance.LogsDetails.TryGetValue(_id, out LogConsole.LogDetails details))
 			ShowLog(details, _text.gameObject);
 	}
 
 	private void OnTMPUnhover ()
 	{
+		if (m_linkedActionOwner != null && IsShownFor(m_linkedActionOwner))
+			Hide();
+		m_linkedActionOwner = null;
 		HideLog(m_hoveredLogOwner);
 	}
 

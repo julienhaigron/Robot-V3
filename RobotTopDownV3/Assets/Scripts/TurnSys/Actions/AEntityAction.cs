@@ -425,8 +425,9 @@ public abstract class AEntityAction : INetworkSerializable
 		foreach (int targetID in targetedEntityIDs)
 		{
 			Entity target = GameManager.Instance.GetEntityFromID(targetID);
-			if (target != null && !targetNames.Contains(target.Data.name))
-				targetNames.Add(target.Data.name);
+			string name = target != null ? LogConsole.Unit(target) : null;
+			if (name != null && !targetNames.Contains(name))
+				targetNames.Add(name);
 		}
 
 		return targetNames;

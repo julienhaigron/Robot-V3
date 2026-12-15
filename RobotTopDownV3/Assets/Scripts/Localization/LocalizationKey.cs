@@ -1170,6 +1170,91 @@ public enum LocalizationKey
     event_story_puitssetait_lore,
     event_story_champion,
     event_story_champion_lore,
+    entity_config_unfed_reactor,
+    hub_recycle_slots,
+    hub_repair_slots,
+    hub_repair_units,
+    stat_block_defense,
+    stat_tip_front_resistance,
+    stat_tip_damage_reflection,
+    stat_tip_ablative_armor,
+    stat_tip_resistance_cap,
+    stat_tip_hp_breakdown,
+    stat_value_occult_optic,
+    stat_value_occult_thermic,
+    stat_value_occult_radar,
+    stat_value_ability_ratio_typed,
+    stat_sense_walls,
+    stat_sense_hot,
+    stat_sense_motion,
+    stat_signature_optic,
+    stat_signature_thermic,
+    stat_signature_radar,
+    stat_value_signature_optic,
+    stat_value_signature_thermic,
+    stat_value_signature_radar,
+    stat_ability_recharge_typed,
+    stat_value_ticks_per_charge,
+    stat_value_tiles,
+    ingame_ability_spend,
+    ingame_ability_spend_hint_one,
+    ingame_ability_spend_hint,
+    log_action_line,
+    log_action_line_result,
+    log_action_line_groups,
+    log_collision_damage,
+    ingame_log_filter_all,
+    ingame_log_filter_mine,
+    ingame_log_filter_enemies,
+    ingame_log_filter_important,
+    compendium_title,
+    compendium_tab_rules,
+    compendium_tab_components,
+    compendium_tab_actions,
+    compendium_tab_statuses,
+    compendium_count,
+    compendium_locked_name,
+    compendium_locked_title,
+    compendium_locked_component,
+    compendium_locked_action,
+    compendium_locked_status,
+    compendium_rule,
+    compendium_status,
+    compendium_carried_by,
+    compendium_applied_by,
+    compendium_unknown_one,
+    compendium_unknown_many,
+    compendium_total_duration,
+    compendium_phase_preparation,
+    compendium_phase_perform,
+    compendium_phase_cooldown,
+    compendium_targets,
+    compendium_duration_tick,
+    compendium_duration_round,
+    compendium_duration_charges,
+    compendium_rule_rounds,
+    compendium_rule_rounds_body,
+    compendium_rule_interception,
+    compendium_rule_interception_body,
+    compendium_rule_hit,
+    compendium_rule_hit_body,
+    compendium_rule_area,
+    compendium_rule_area_body,
+    compendium_rule_damage,
+    compendium_rule_damage_body,
+    compendium_rule_detection,
+    compendium_rule_detection_body,
+    compendium_rule_stealth,
+    compendium_rule_stealth_body,
+    compendium_rule_items,
+    compendium_rule_items_body,
+    compendium_rule_statuses,
+    compendium_rule_statuses_body,
+    compendium_rule_reactors,
+    compendium_rule_reactors_body,
+    compendium_rule_goals,
+    compendium_rule_goals_body,
+    compendium_button_hint,
 }
 
 public static class LocalizationKeyExtensions
@@ -2347,6 +2432,91 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.event_story_puitssetait_lore: return "event/story_puitssetait_lore";
             case LocalizationKey.event_story_champion: return "event/story_champion";
             case LocalizationKey.event_story_champion_lore: return "event/story_champion_lore";
+            case LocalizationKey.entity_config_unfed_reactor: return "entity_config/unfed_reactor";
+            case LocalizationKey.hub_recycle_slots: return "hub/recycle_slots";
+            case LocalizationKey.hub_repair_slots: return "hub/repair_slots";
+            case LocalizationKey.hub_repair_units: return "hub/repair_units";
+            case LocalizationKey.stat_block_defense: return "stat_block/defense";
+            case LocalizationKey.stat_tip_front_resistance: return "stat_tip/front_resistance";
+            case LocalizationKey.stat_tip_damage_reflection: return "stat_tip/damage_reflection";
+            case LocalizationKey.stat_tip_ablative_armor: return "stat_tip/ablative_armor";
+            case LocalizationKey.stat_tip_resistance_cap: return "stat_tip/resistance_cap";
+            case LocalizationKey.stat_tip_hp_breakdown: return "stat_tip/hp_breakdown";
+            case LocalizationKey.stat_value_occult_optic: return "stat_value/occult_optic";
+            case LocalizationKey.stat_value_occult_thermic: return "stat_value/occult_thermic";
+            case LocalizationKey.stat_value_occult_radar: return "stat_value/occult_radar";
+            case LocalizationKey.stat_value_ability_ratio_typed: return "stat_value/ability_ratio_typed";
+            case LocalizationKey.stat_sense_walls: return "stat/sense_walls";
+            case LocalizationKey.stat_sense_hot: return "stat/sense_hot";
+            case LocalizationKey.stat_sense_motion: return "stat/sense_motion";
+            case LocalizationKey.stat_signature_optic: return "stat/signature_optic";
+            case LocalizationKey.stat_signature_thermic: return "stat/signature_thermic";
+            case LocalizationKey.stat_signature_radar: return "stat/signature_radar";
+            case LocalizationKey.stat_value_signature_optic: return "stat_value/signature_optic";
+            case LocalizationKey.stat_value_signature_thermic: return "stat_value/signature_thermic";
+            case LocalizationKey.stat_value_signature_radar: return "stat_value/signature_radar";
+            case LocalizationKey.stat_ability_recharge_typed: return "stat/ability_recharge_typed";
+            case LocalizationKey.stat_value_ticks_per_charge: return "stat_value/ticks_per_charge";
+            case LocalizationKey.stat_value_tiles: return "stat_value/tiles";
+            case LocalizationKey.ingame_ability_spend: return "ingame/ability_spend";
+            case LocalizationKey.ingame_ability_spend_hint_one: return "ingame/ability_spend_hint_one";
+            case LocalizationKey.ingame_ability_spend_hint: return "ingame/ability_spend_hint";
+            case LocalizationKey.log_action_line: return "log/action_line";
+            case LocalizationKey.log_action_line_result: return "log/action_line_result";
+            case LocalizationKey.log_action_line_groups: return "log/action_line_groups";
+            case LocalizationKey.log_collision_damage: return "log/collision_damage";
+            case LocalizationKey.ingame_log_filter_all: return "ingame/log_filter_all";
+            case LocalizationKey.ingame_log_filter_mine: return "ingame/log_filter_mine";
+            case LocalizationKey.ingame_log_filter_enemies: return "ingame/log_filter_enemies";
+            case LocalizationKey.ingame_log_filter_important: return "ingame/log_filter_important";
+            case LocalizationKey.compendium_title: return "compendium/title";
+            case LocalizationKey.compendium_tab_rules: return "compendium/tab_rules";
+            case LocalizationKey.compendium_tab_components: return "compendium/tab_components";
+            case LocalizationKey.compendium_tab_actions: return "compendium/tab_actions";
+            case LocalizationKey.compendium_tab_statuses: return "compendium/tab_statuses";
+            case LocalizationKey.compendium_count: return "compendium/count";
+            case LocalizationKey.compendium_locked_name: return "compendium/locked_name";
+            case LocalizationKey.compendium_locked_title: return "compendium/locked_title";
+            case LocalizationKey.compendium_locked_component: return "compendium/locked_component";
+            case LocalizationKey.compendium_locked_action: return "compendium/locked_action";
+            case LocalizationKey.compendium_locked_status: return "compendium/locked_status";
+            case LocalizationKey.compendium_rule: return "compendium/rule";
+            case LocalizationKey.compendium_status: return "compendium/status";
+            case LocalizationKey.compendium_carried_by: return "compendium/carried_by";
+            case LocalizationKey.compendium_applied_by: return "compendium/applied_by";
+            case LocalizationKey.compendium_unknown_one: return "compendium/unknown_one";
+            case LocalizationKey.compendium_unknown_many: return "compendium/unknown_many";
+            case LocalizationKey.compendium_total_duration: return "compendium/total_duration";
+            case LocalizationKey.compendium_phase_preparation: return "compendium/phase_preparation";
+            case LocalizationKey.compendium_phase_perform: return "compendium/phase_perform";
+            case LocalizationKey.compendium_phase_cooldown: return "compendium/phase_cooldown";
+            case LocalizationKey.compendium_targets: return "compendium/targets";
+            case LocalizationKey.compendium_duration_tick: return "compendium/duration_tick";
+            case LocalizationKey.compendium_duration_round: return "compendium/duration_round";
+            case LocalizationKey.compendium_duration_charges: return "compendium/duration_charges";
+            case LocalizationKey.compendium_rule_rounds: return "compendium/rule_rounds";
+            case LocalizationKey.compendium_rule_rounds_body: return "compendium/rule_rounds_body";
+            case LocalizationKey.compendium_rule_interception: return "compendium/rule_interception";
+            case LocalizationKey.compendium_rule_interception_body: return "compendium/rule_interception_body";
+            case LocalizationKey.compendium_rule_hit: return "compendium/rule_hit";
+            case LocalizationKey.compendium_rule_hit_body: return "compendium/rule_hit_body";
+            case LocalizationKey.compendium_rule_area: return "compendium/rule_area";
+            case LocalizationKey.compendium_rule_area_body: return "compendium/rule_area_body";
+            case LocalizationKey.compendium_rule_damage: return "compendium/rule_damage";
+            case LocalizationKey.compendium_rule_damage_body: return "compendium/rule_damage_body";
+            case LocalizationKey.compendium_rule_detection: return "compendium/rule_detection";
+            case LocalizationKey.compendium_rule_detection_body: return "compendium/rule_detection_body";
+            case LocalizationKey.compendium_rule_stealth: return "compendium/rule_stealth";
+            case LocalizationKey.compendium_rule_stealth_body: return "compendium/rule_stealth_body";
+            case LocalizationKey.compendium_rule_items: return "compendium/rule_items";
+            case LocalizationKey.compendium_rule_items_body: return "compendium/rule_items_body";
+            case LocalizationKey.compendium_rule_statuses: return "compendium/rule_statuses";
+            case LocalizationKey.compendium_rule_statuses_body: return "compendium/rule_statuses_body";
+            case LocalizationKey.compendium_rule_reactors: return "compendium/rule_reactors";
+            case LocalizationKey.compendium_rule_reactors_body: return "compendium/rule_reactors_body";
+            case LocalizationKey.compendium_rule_goals: return "compendium/rule_goals";
+            case LocalizationKey.compendium_rule_goals_body: return "compendium/rule_goals_body";
+            case LocalizationKey.compendium_button_hint: return "compendium/button_hint";
             default: return string.Empty;
         }
     }

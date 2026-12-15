@@ -14,14 +14,17 @@ public class ChargeGaugeGraphic : MaskableGraphic
 	[SerializeField] private Color m_chargeColor = new(.91f, .7f, .23f, 1f);
 	[SerializeField] private Color m_partialColor = new(.48f, .37f, .13f, 1f);
 	[SerializeField] private Color m_activeColor = new(.18f, .9f, 1f, 1f);
+	[SerializeField] private Color m_plannedColor = new(.55f, .95f, 1f, 1f);
 
 	private int m_segments = 1;
 	private int m_filled;
 	private float m_partial;
 	private bool m_isActive;
+	private int m_planned;
 
-	public void Show ( SpecialAbilityState _ability, int _absoluteTick )
+	public void Show ( SpecialAbilityState _ability, int _absoluteTick, int _plannedSpend = 0 )
 	{
+		m_planned = _plannedSpend;
 		int remaining = _ability.GetRemainingActiveTicks(_absoluteTick);
 		m_isActive = remaining > 0;
 		m_segments = Mathf.Max(1, m_isActive ? _ability.WindowLength : _ability.chargeMax);
@@ -38,7 +41,9 @@ public class ChargeGaugeGraphic : MaskableGraphic
 
 		for (int i = 0; i < m_segments; i++)
 		{
-			if (i < m_filled)
+			if (!m_isActive && i < m_planned)
+				AddSegment(_vh, rect, i, 0f, 1f, m_plannedColor);
+			else if (i < m_filled)
 				AddSegment(_vh, rect, i, 0f, 1f, fillColor);
 			else if (i == m_filled && m_partial > 0f)
 			{

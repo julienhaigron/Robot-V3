@@ -419,8 +419,8 @@ public class Weapon : MonoBehaviour
 		int damage = Mathf.RoundToInt(GetDamage(m_user, _entity, _attackAction, hitTile, out _, _attackInfo.ShotOrigin) * factor);
 
 		if (factor < 1f && _attackAction.Data.baseDamage > 0)
-			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_aoe_mitigation), _entity.Data.name, evadeChance.ToPercentText())
-				, LogConsole.LogEventType.Damage);
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_aoe_mitigation), LogConsole.Unit(_entity), evadeChance.ToPercentText())
+				, LogConsole.LogEventType.Damage, null, _entity);
 
 		return damage;
 	}
@@ -943,8 +943,8 @@ public class Weapon : MonoBehaviour
 		LocalizationManager localization = LocalizationManager.Instance;
 		LogCard card = new(LogCard.Kind.Damage, localization.Get(LocalizationKey.log_card_damage))
 		{
-			actor = _user.Data.name,
-			target = hasTarget ? _target.Data.name : localization.Get(LocalizationKey.log_use_weapon_ground)
+			actor = LogConsole.Unit(_user),
+			target = hasTarget ? LogConsole.Unit(_target) : localization.Get(LocalizationKey.log_use_weapon_ground)
 		};
 		_card = card;
 

@@ -23,6 +23,8 @@ public sealed class InGamePanel : AUIPanel
 	[SerializeField] private BaseButton m_visionLayersButton;
 	[SerializeField] private Image m_visionLayersIcon;
 	[SerializeField] private ToolTipTrigger m_visionLayersTooltip;
+	[SerializeField] private BaseButton m_compendiumButton;
+	[SerializeField] private ToolTipTrigger m_compendiumTooltip;
 	[SerializeField] private Color m_visionLayersOnColor = new(0.35f, 0.85f, 1f, 1f);
 	[SerializeField] private Color m_visionLayersOffColor = new(1f, 1f, 1f, 0.45f);
 	[SerializeField] private TextMeshProUGUI m_phaseTitleTmp;
@@ -62,6 +64,7 @@ public sealed class InGamePanel : AUIPanel
 		LocalizationManager.onLanguageChanged += RefreshPhaseLabel;
 		LocalizationManager.onLanguageChanged += RefreshObjectiveDisplay;
 		LocalizationManager.onLanguageChanged += RefreshVisionLayersTooltip;
+		LocalizationManager.onLanguageChanged += RefreshCompendiumTooltip;
 		GameManager.onPlayersPointsChanged += RefreshObjectiveDisplay;
 		SabotagePoints.onAnyChanged += RefreshObjectiveDisplay;
 		Item.onAnyItemPlaced += OnAnyItemPlaced;
@@ -74,6 +77,8 @@ public sealed class InGamePanel : AUIPanel
 		m_followUnitsButton.onClick += OnClickFollowUnitsBtn;
 		m_optionsButton.onClick += OnClickOptionsBtn;
 		m_visionLayersButton.onClick += OnClickVisionLayersBtn;
+		m_compendiumButton.onClick += OnClickCompendiumBtn;
+		RefreshCompendiumTooltip();
 	}
 
 	private void OnActionAdded ( TurnManager.RecordedAction _recordedAction )
@@ -150,6 +155,7 @@ public sealed class InGamePanel : AUIPanel
 		LocalizationManager.onLanguageChanged -= RefreshPhaseLabel;
 		LocalizationManager.onLanguageChanged -= RefreshObjectiveDisplay;
 		LocalizationManager.onLanguageChanged -= RefreshVisionLayersTooltip;
+		LocalizationManager.onLanguageChanged -= RefreshCompendiumTooltip;
 		GameManager.onPlayersPointsChanged -= RefreshObjectiveDisplay;
 		SabotagePoints.onAnyChanged -= RefreshObjectiveDisplay;
 		Item.onAnyItemPlaced -= OnAnyItemPlaced;
@@ -162,6 +168,7 @@ public sealed class InGamePanel : AUIPanel
 		m_followUnitsButton.onClick -= OnClickFollowUnitsBtn;
 		m_optionsButton.onClick -= OnClickOptionsBtn;
 		m_visionLayersButton.onClick -= OnClickVisionLayersBtn;
+		m_compendiumButton.onClick -= OnClickCompendiumBtn;
 	}
 
 	public void Init ()
@@ -275,6 +282,16 @@ public sealed class InGamePanel : AUIPanel
 	private void OnClickOptionsBtn ()
 	{
 		UIManager.Instance.OpenPopup<OptionPopup>();
+	}
+
+	private void OnClickCompendiumBtn ()
+	{
+		UIManager.Instance.OpenPopup<CompendiumPopup>();
+	}
+
+	private void RefreshCompendiumTooltip ()
+	{
+		m_compendiumTooltip.Init(LocalizationManager.Instance.Get(LocalizationKey.compendium_title), LocalizationManager.Instance.Get(LocalizationKey.compendium_button_hint));
 	}
 
 	private void OnClickVisionLayersBtn ()

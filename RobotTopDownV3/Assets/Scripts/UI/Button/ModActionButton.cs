@@ -113,7 +113,12 @@ public class ModActionButton : ActionButton
 		if (!IsSpecialAbility || SelectedEntity == null)
 			return base.GetTooltipHint(_content);
 
-		TurnManager.Instance.CanPlanSpecialAbility(SelectedEntity, out LocalizationKey reason);
-		return string.Format(LocalizationManager.Instance.Get(reason), _content.CarrierTypeLabel);
+		TurnManager turns = TurnManager.Instance;
+		Entity entity = SelectedEntity;
+		bool canPlan = turns.CanPlanSpecialAbility(entity, out LocalizationKey reason);
+		string hint = string.Format(LocalizationManager.Instance.Get(reason), _content.CarrierTypeLabel);
+		int tick = turns.GetPlannedAbilityTick(entity.ID);
+		int spend = canPlan ? turns.PredictSpecialAbilityCharges(entity, tick >= 0 ? tick : turns.GetNextActionStartTime(entity.ID)) : 0;
+		return spend > 0 ? hint + "\n" + entity.SpecialAbility.GetSpendHint(spend) : hint;
 	}
 }

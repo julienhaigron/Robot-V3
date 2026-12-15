@@ -30,8 +30,11 @@ MonoBehaviour:
   waveSpread: 1.6
   sinkDuration: 0.45
   dustPool: {fileID: 11400000, guid: 07e4f6a2ab5c83d010a5339a53304621, type: 2}
-  voidDepth: 1
-  voidMaterial: {fileID: 2100000, guid: 8b6e5113b3e5e51a20d1a0410083060d, type: 2}
+  voidDepth: 1.8
+  voidMaterial: {fileID: 2100000, guid: 337f7650b79d6b84c847f49736a7c6a8, type: 2}
+  floorMaterial: {fileID: 2100000, guid: 7109631c8b7040e478c9ef822e7af243, type: 2}
+  objectiveMaterial: {fileID: 2100000, guid: 5dbd5d548bf57f943b1e647439f88071, type: 2}
+  objectiveLabelPrefab: {fileID: 661206387037688914, guid: 3845a01df51ba7b4bb76a85ec3262189, type: 3}
   shakeAmplitude: 0.12
   shakeFrequency: 18
   wallMaterial: {fileID: 2100000, guid: aab230c87ce32ba9a30856c5580887e3, type: 2}
@@ -40,4 +43,3 @@ MonoBehaviour:
   shaftMesh: {fileID: 0}
   capMesh: {fileID: 0}
   capHeight: 0.112
-

@@ -12,6 +12,7 @@ public class SoloHubPanel : AUIPanel
 	[SerializeField] private TextMeshProUGUI m_missionBtnTMP;
 	[SerializeField] private BaseButton m_classicMatchBtn;
 	[SerializeField] private TextMeshProUGUI m_classicMatchBtnTMP;
+	[SerializeField] private BaseButton m_compendiumBtn;
 
 
 	private void Awake ()
@@ -20,6 +21,12 @@ public class SoloHubPanel : AUIPanel
 		m_skipDayBtn.onClick += OnClickSkipDay;
 		if (m_classicMatchBtn != null)
 			m_classicMatchBtn.onClick += OnClickClassicMatchBtn;
+		m_compendiumBtn.onClick += OnClickCompendiumBtn;
+	}
+
+	private void OnClickCompendiumBtn ()
+	{
+		UIManager.Instance.OpenPopup<CompendiumPopup>();
 	}
 
 	private void OnEnable ()

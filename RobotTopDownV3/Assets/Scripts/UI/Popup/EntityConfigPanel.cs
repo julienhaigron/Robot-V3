@@ -29,6 +29,8 @@ public class EntityConfigPanel : AUIPanel
 	[SerializeField] private BaseButton m_disassembleBtn;
 	[SerializeField] private BaseButton m_createUnitBtn;
 	[SerializeField] private TextMeshProUGUI m_unitCreationStatusTMP;
+	[SerializeField] private GameObject m_reactorWarningGO;
+	[SerializeField] private TextMeshProUGUI m_reactorWarningTMP;
 	[SerializeField] private Color m_unitReadyColor = new(0.47058827f, 0.9686275f, 0.28627452f, 1f);
 	[SerializeField] private Color m_unitNotReadyColor = new(1f, 0.30980393f, 0.42745098f, 1f);
 	[SerializeField] private ActionButton[] m_actionBtns;
@@ -189,6 +191,7 @@ public class EntityConfigPanel : AUIPanel
 	{
 		RefreshFilterVisuals();
 		RefreshUnitCreation();
+		RefreshReactorWarning();
 	}
 
 	private void OnDestroy ()
@@ -293,6 +296,15 @@ public class EntityConfigPanel : AUIPanel
 		m_createUnitBtn.SetInteractability(isValid);
 		m_unitCreationStatusTMP.color = isValid ? m_unitReadyColor : m_unitNotReadyColor;
 		m_unitCreationStatusTMP.text = isValid ? LocalizationManager.Instance.Get(LocalizationKey.entity_config_unit_ready) : string.Join("\n", GetUnitCreationProblems());
+	}
+
+	private void RefreshReactorWarning ()
+	{
+		EntityActionData ability = null;
+		bool isUnfed = m_entityData != null && m_entityData.TryGetUnfedAbility(out ability);
+		m_reactorWarningGO.SetActive(isUnfed);
+		if (isUnfed)
+			m_reactorWarningTMP.text = string.Format(LocalizationManager.Instance.Get(LocalizationKey.entity_config_unfed_reactor), ability.GetLocalizedName(), ability.GetCarrierTypeLabel());
 	}
 
 	private List<string> GetUnitCreationProblems ()
@@ -534,6 +546,7 @@ public class EntityConfigPanel : AUIPanel
 	{
 		onConfigChanged?.Invoke();
 		RefreshUnitCreation();
+		RefreshReactorWarning();
 
 		//actions
 		List<EntityActionEnumID> actions = new();

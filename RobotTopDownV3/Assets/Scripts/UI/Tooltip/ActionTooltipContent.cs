@@ -22,6 +22,7 @@ public sealed class ActionTooltipContent
 	public readonly EntityActionData data;
 	public readonly EntitySavedData unit;
 	public readonly SpecialAbilityState ability;
+	public readonly ReactorEquipmentData reactor;
 	public readonly int preparation;
 	public readonly int cooldown;
 	public readonly int maxRange;
@@ -35,11 +36,12 @@ public sealed class ActionTooltipContent
 	private readonly List<OwnedEffect> m_effects = new();
 	private readonly EntityActionData.MainActionType m_mainType;
 
-	public ActionTooltipContent ( EntityActionData _data, EntitySavedData _unit, SpecialAbilityState _ability = null )
+	public ActionTooltipContent ( EntityActionData _data, EntitySavedData _unit, SpecialAbilityState _ability = null, ReactorEquipmentData _reactor = null )
 	{
 		data = _data;
 		unit = _unit;
 		ability = _ability;
+		reactor = _reactor != null ? _reactor : _unit?.ReactorData;
 		m_mainType = _data.GetMainActionType();
 		CollectEffects();
 
@@ -65,15 +67,15 @@ public sealed class ActionTooltipContent
 
 	public bool IsSpecialAbility => data.IsSpecialAbility;
 
-	public string CarrierTypeLabel => data.type.GetLocalizedTitle().ToLowerInvariant();
+	public string CarrierTypeLabel => data.GetCarrierTypeLabel();
 
 	public string AbilityChargesValue => ability != null
 		? ability.Charges + " / " + ability.chargeMax
-		: string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_charges_max), SpecialAbilityState.GetChargeMax(data, unit?.ReactorData));
+		: string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_charges_max), SpecialAbilityState.GetChargeMax(data, reactor));
 
 	public string AbilityRechargeValue => ability != null
 		? string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_recharge_value), ability.PointsTowardNextCharge, ability.ratio)
-		: string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_ratio_value), SpecialAbilityState.GetRatio(data, unit?.ReactorData));
+		: string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ability_ratio_value), SpecialAbilityState.GetRatio(data, reactor));
 
 	public string TargetLabel
 	{

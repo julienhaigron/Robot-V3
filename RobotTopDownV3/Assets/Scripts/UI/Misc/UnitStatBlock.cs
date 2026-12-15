@@ -5,6 +5,7 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Serialization;
 using StatType = EntityEquipmentData.SecondaryStat.StatType;
 using StatDescription = EntityEquipmentData.StatDescription;
 using StatDescriptions = SerializableDictionary<EntityEquipmentData.SecondaryStat.StatType, EntityEquipmentData.StatDescription>;
@@ -56,6 +57,7 @@ public class UnitStatBlock : MonoBehaviour
 	}
 
 	private static readonly VisionType[] s_visions = { VisionType.Optic, VisionType.Thermic, VisionType.Radar };
+	private static readonly StatType[] s_statsOutsideChips = { StatType.GeneralDamageResistance, StatType.FrontResistance, StatType.DamageReflection, StatType.AblativeArmor, StatType.BonusHp };
 
 	[Header("Vitals")]
 	[SerializeField] private bool m_showHp = true;
@@ -71,6 +73,10 @@ public class UnitStatBlock : MonoBehaviour
 	[SerializeField] private Image m_visionIcon;
 	[SerializeField] private TextMeshProUGUI m_visionTMP;
 	[SerializeField] private ToolTipTrigger m_visionTooltip;
+	[SerializeField] private GameObject m_reactorPill;
+	[SerializeField] private Image m_reactorIcon;
+	[SerializeField] private TextMeshProUGUI m_reactorTMP;
+	[SerializeField] private ToolTipTrigger m_reactorTooltip;
 
 	[Header("Combat matrix")]
 	[SerializeField] private StatCell m_rangedAccuracy;
@@ -81,8 +87,8 @@ public class UnitStatBlock : MonoBehaviour
 	[Header("Defense, bonuses, hidden stats")]
 	[SerializeField] private DefenseTile[] m_stealthTiles;
 	[SerializeField] private ToolTipTrigger m_stealthTooltip;
-	[SerializeField] private DefenseTile m_resistanceTile;
-	[SerializeField] private ToolTipTrigger m_resistanceTooltip;
+	[SerializeField] private DefenseTile[] m_defenseTiles;
+	[SerializeField, FormerlySerializedAs("m_resistanceTooltip")] private ToolTipTrigger m_defenseTooltip;
 	[SerializeField] private HorizontalLayoutGroup m_bonusRow;
 	[SerializeField] private TextMeshProUGUI m_noBonusTMP;
 	[SerializeField] private BonusChip[] m_bonusChips;
@@ -142,7 +148,10 @@ public class UnitStatBlock : MonoBehaviour
 		m_hpPill.SetActive(m_showHp);
 		m_hpTMP.text = _areStatsVisible ? maxHp.ToString() : "?";
 		SetDelta(m_hpDeltaTMP, isPreview, maxHp - _data.GetMaxHealth(), false);
-		m_hpTooltip.Init(StatType.BaseHp.GetLocalizedTitle(), localization.Get(LocalizationKey.stat_tip_hp));
+		string hpTip = localization.Get(LocalizationKey.stat_tip_hp);
+		if (_areStatsVisible && shownData.FrameData != null)
+			hpTip += "\n" + string.Format(localization.Get(LocalizationKey.stat_tip_hp_breakdown), shownData.FrameData.maxHealth, Value(shown, StatType.BaseHp).ToPercentText(), Mathf.RoundToInt(Value(shown, StatType.BonusHp)));
+		m_hpTooltip.Init(StatType.BaseHp.GetLocalizedTitle(), hpTip);
 
 		bool hasCap = m_showEnergyCap && _areStatsVisible && shownData.FrameData != null;
 		m_energyTMP.text = _areStatsVisible ? Mathf.RoundToInt(Value(shown, StatType.EnergyCost)).ToString() : "?";
@@ -156,6 +165,7 @@ public class UnitStatBlock : MonoBehaviour
 		m_visionIcon.color = membrane == null ? m_neutralColor : GameConfig.current.ui.GetVisionColor(membrane.visionType);
 		m_visionTMP.text = membrane != null ? membrane.visionType.GetLocalizedTitle() : _areStatsVisible ? "-" : "?";
 		m_visionTooltip.Init(StatType.VisionType.GetLocalizedTitle(), membrane == null ? "" : VisionTip(membrane.visionType, shownData));
+		SetReactor(shownData, _areStatsVisible);
 
 		GameConfig.GameSettings game = GameConfig.current.game;
 		string flank = MaxOf(game.entityFlankRatio.Values).ToPercentText();
@@ -172,13 +182,14 @@ public class UnitStatBlock : MonoBehaviour
 		{
 			float stealth = Value(shown, NeuronalMembraneEquipmentData.GetCamoStat(s_visions[i]));
 			string vision = s_visions[i].GetLocalizedTitle();
-			SetTile(m_stealthTiles[i], GameConfig.current.ui.GetVisionColor(s_visions[i]), stealth, vision, _areStatsVisible);
+			string occultation = _areStatsVisible && shownData.HasOccultorAgainst(s_visions[i]) ? NeuronalMembraneEquipmentData.GetOccultationText(s_visions[i]) : null;
+			SetTile(m_stealthTiles[i], GameConfig.current.ui.GetVisionColor(s_visions[i]), stealth, true, vision, occultation, _areStatsVisible);
 			if (_areStatsVisible)
-				stealthTip.Append(TextTooltip.Row(vision, stealth.ToPercentText()));
+				stealthTip.Append(TextTooltip.Line(vision, stealth.ToPercentText() + (occultation != null ? " · " + occultation : "")));
 		}
 		m_stealthTooltip.Init(localization.Get(LocalizationKey.stat_block_stealth), stealthTip.ToString());
 
-		SetResistance(shownData, _areStatsVisible);
+		SetDefense(shownData, shown, _areStatsVisible);
 		SetBonuses(shown, shownData, _areStatsVisible);
 	}
 
@@ -214,28 +225,70 @@ public class UnitStatBlock : MonoBehaviour
 		_tmp.color = (_delta > 0) != _isCost ? m_upColor : m_downColor;
 	}
 
-	private void SetResistance ( EntitySavedData _data, bool _isVisible )
+	private void SetReactor ( EntitySavedData _data, bool _isVisible )
+	{
+		ReactorEquipmentData reactor = _isVisible ? _data.ReactorData : null;
+		EntityActionData ability = reactor != null ? reactor.SpecialAbility : null;
+		m_reactorPill.SetActive(ability != null);
+		if (ability == null)
+			return;
+
+		LocalizationManager localization = LocalizationManager.Instance;
+		bool isUnfed = _data.TryGetUnfedAbility(out _);
+		Color color = isUnfed ? m_downColor : m_textColor;
+		m_reactorIcon.sprite = ability.icon;
+		m_reactorIcon.color = color;
+		m_reactorTMP.text = SpecialAbilityState.GetChargeMax(ability, reactor).ToString();
+		m_reactorTMP.color = color;
+
+		StringBuilder tip = new(TextTooltip.Line(localization.Get(LocalizationKey.tooltip_ability_charges), reactor.GetChargesText()).TrimStart());
+		tip.Append(TextTooltip.Line(localization.Get(LocalizationKey.tooltip_ability_recharge), reactor.GetRatioText()));
+		tip.Append(TextTooltip.ROWS_GAP).Append("\n").Append(localization.Get(LocalizationKey.keyword_special_ability_note));
+		if (isUnfed)
+			tip.Append(TextTooltip.ROWS_GAP).Append("\n<color=#").Append(ColorUtility.ToHtmlStringRGB(m_downColor)).Append(">")
+				.Append(string.Format(localization.Get(LocalizationKey.entity_config_unfed_reactor), ability.GetLocalizedName(), ability.GetCarrierTypeLabel())).Append("</color>");
+		m_reactorTooltip.Init(ability.GetLocalizedName(), tip.ToString(), ability.icon, null);
+	}
+
+	private void SetDefense ( EntitySavedData _data, StatDescriptions _stats, bool _isVisible )
 	{
 		LocalizationManager localization = LocalizationManager.Instance;
+		GameConfig.GameSettings rules = GameConfig.current.game;
+		string resistanceCap = rules.maxDamageResistance.ToPercentText();
 		float resistance = 1f - _data.GetPermanentDamageTakenFactor();
-		string name = StatType.GeneralDamageResistance.GetLocalizedTitle();
-		m_resistanceTile.icon.sprite = GameAssets.current.ui.damageIcon;
-		SetTile(m_resistanceTile, m_resistanceColor, resistance, name, _isVisible);
+		float front = Value(_stats, StatType.FrontResistance);
+		float reflection = Mathf.Min(Value(_stats, StatType.DamageReflection), rules.maxDamageReflection);
+		float ablative = Value(_stats, StatType.AblativeArmor);
+
+		m_defenseTiles[0].icon.sprite = GameAssets.current.ui.damageIcon;
+		SetTile(m_defenseTiles[0], m_resistanceColor, resistance, true, StatType.GeneralDamageResistance.GetLocalizedTitle()
+			, localization.Get(LocalizationKey.stat_tip_resistances) + " " + string.Format(localization.Get(LocalizationKey.stat_tip_resistance_cap), resistanceCap), _isVisible);
+		SetTile(m_defenseTiles[1], m_resistanceColor, front, true, StatType.FrontResistance.GetLocalizedTitle()
+			, string.Format(localization.Get(LocalizationKey.stat_tip_front_resistance), resistanceCap), _isVisible);
+		SetTile(m_defenseTiles[2], m_damageColor, reflection, true, StatType.DamageReflection.GetLocalizedTitle()
+			, string.Format(localization.Get(LocalizationKey.stat_tip_damage_reflection), rules.maxDamageReflection.ToPercentText()), _isVisible);
+		SetTile(m_defenseTiles[3], m_resistanceColor, ablative, false, StatType.AblativeArmor.GetLocalizedTitle()
+			, localization.Get(LocalizationKey.stat_tip_ablative_armor), _isVisible);
 
 		StringBuilder tip = new(localization.Get(LocalizationKey.stat_tip_resistances));
 		if (_isVisible)
-			tip.Append(TextTooltip.ROWS_GAP).Append(TextTooltip.Row(name, resistance.ToPercentText()));
-		m_resistanceTooltip.Init(localization.Get(LocalizationKey.stat_block_resistances), tip.ToString());
+			tip.Append(TextTooltip.ROWS_GAP)
+				.Append(TextTooltip.Line(StatType.GeneralDamageResistance.GetLocalizedTitle(), resistance.ToPercentText()))
+				.Append(TextTooltip.Line(StatType.FrontResistance.GetLocalizedTitle(), front.ToPercentText()))
+				.Append(TextTooltip.Line(StatType.DamageReflection.GetLocalizedTitle(), reflection.ToPercentText()))
+				.Append(TextTooltip.Line(StatType.AblativeArmor.GetLocalizedTitle(), Mathf.RoundToInt(ablative).ToString()));
+		m_defenseTooltip.Init(localization.Get(LocalizationKey.stat_block_defense), tip.ToString());
 	}
 
-	private void SetTile ( DefenseTile _tile, Color _color, float _value, string _name, bool _isVisible )
+	private void SetTile ( DefenseTile _tile, Color _color, float _value, bool _isPercent, string _name, string _tip, bool _isVisible )
 	{
 		float alpha = _isVisible && Mathf.Abs(_value) >= .005f ? 1f : m_zeroAlpha;
 		Color textColor = _isVisible && _value < 0f ? m_downColor : m_textColor;
 		_tile.icon.color = new Color(_color.r, _color.g, _color.b, alpha);
 		_tile.value.color = new Color(textColor.r, textColor.g, textColor.b, alpha);
-		_tile.value.text = _isVisible ? Mathf.RoundToInt(_value * 100f).ToString() : "?";
-		_tile.tooltip.Init(_name, _isVisible ? _value.ToPercentText() : "?", _tile.icon.sprite, _color);
+		_tile.value.text = !_isVisible ? "?" : _isPercent ? Mathf.RoundToInt(_value * 100f).ToString() : Mathf.RoundToInt(_value).ToString();
+		string value = !_isVisible ? "?" : _isPercent ? _value.ToPercentText() : Mathf.RoundToInt(_value).ToString();
+		_tile.tooltip.Init(_name, string.IsNullOrEmpty(_tip) ? value : value + "\n" + _tip, _tile.icon.sprite, _color);
 	}
 
 
@@ -312,7 +365,7 @@ public class UnitStatBlock : MonoBehaviour
 	private void AddBonuses ( StatType[] _family, StatDescriptions _stats )
 	{
 		foreach (StatType stat in _family)
-			if (_stats.TryGetValue(stat, out StatDescription description) && description.floatValue != 0f)
+			if (Array.IndexOf(s_statsOutsideChips, stat) < 0 && _stats.TryGetValue(stat, out StatDescription description) && description.floatValue != 0f)
 				AddBonus(description);
 	}
 

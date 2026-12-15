@@ -225,19 +225,11 @@ public static class EnemyUnitGenerator
 	private static ReactorEquipmentData PickFedReactor ( FactionPool _pool, MainComponents _main, EntityEquipmentData _weapon )
 	{
 		EntityEquipmentData[] components = { _main.frame, _main.brain, _main.membrane, _weapon };
-		if (CanFeed(_main.reactor, components))
+		if (_main.reactor.IsFedBy(components))
 			return _main.reactor;
 
-		List<ReactorEquipmentData> fedReactors = _pool.reactors.Where(reactor => reactor.energyCost <= _main.reactor.energyCost && CanFeed(reactor, components)).ToList();
+		List<ReactorEquipmentData> fedReactors = _pool.reactors.Where(reactor => reactor.energyCost <= _main.reactor.energyCost && reactor.IsFedBy(components)).ToList();
 		return fedReactors.Count > 0 ? PickRandom(fedReactors) : _main.reactor;
-	}
-
-	private static bool CanFeed ( ReactorEquipmentData _reactor, EntityEquipmentData[] _components )
-	{
-		var actions = GameAssets.current.game.entityActionsData;
-		EntityActionData ability = _reactor.knownedActions?.Select(id => actions.TryGetValue(id, out EntityActionData data) ? data : null).FirstOrDefault(data => data != null && data.IsSpecialAbility);
-		return ability == null || _components.Any(component => component != null && component.knownedActions != null
-			&& component.knownedActions.Any(id => actions.TryGetValue(id, out EntityActionData data) && data != null && data.CanCarrySpecialAbility(ability)));
 	}
 
 	private static MainComponents PickMainComponents ( FactionPool _pool, int _maxEnergy, int _energyToExceed )

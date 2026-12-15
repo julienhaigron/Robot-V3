@@ -26,6 +26,9 @@ public abstract class ARewardDisplay : MonoBehaviour
 	private Sequence m_feedbackTween;
 	private Tween m_popTween;
 
+	private Graphic m_buttonGraphic;
+	private Graphic ButtonGraphic => m_buttonGraphic != null ? m_buttonGraphic : m_buttonGraphic = m_btn.Button.GetComponent<Graphic>();
+
 	private void OnDisable ()
 	{
 		m_feedbackTween?.Complete();
@@ -84,7 +87,8 @@ public abstract class ARewardDisplay : MonoBehaviour
 		m_selectedGO.SetActive(isTaken);
 		m_checkBadge.SetActive(isTaken);
 		m_emptyBadge.SetActive(isChoosable && !m_isSelected);
-		m_canvasGroup.blocksRaycasts = isChoosable;
+		m_canvasGroup.blocksRaycasts = true;
+		ButtonGraphic.raycastTarget = isChoosable;
 
 		m_feedbackTween?.Kill();
 		if (!_animate || !isActiveAndEnabled)

@@ -189,6 +189,7 @@ public partial class GameDatas : ScriptableObject
 		public List<string> unlockedBlueprints = new();
 		public List<string> ownedBlueprints = new();
 		public List<string> beatenChallengers = new();
+		public List<string> discoveredEntries = new();
 		public DivisionLadder ladder = new();
 		public List<string> pendingStoryScenes = new();
 		public List<GeneratedUnitData> disassembledUnits = new();

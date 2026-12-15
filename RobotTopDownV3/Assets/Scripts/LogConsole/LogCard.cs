@@ -154,11 +154,15 @@ public class LogCard
 		};
 	}
 
-	public string Finish ( string _header )
+	public string Finish ( string _actor, string _action )
 	{
 		SetActionVerdict();
-		string result = Summarize();
-		return string.IsNullOrEmpty(result) ? _header : _header + " -> " + result;
+		string result = Summarize(out bool isGrouped);
+		LocalizationManager localization = LocalizationManager.Instance;
+		if (string.IsNullOrEmpty(result))
+			return string.Format(localization.Get(LocalizationKey.log_action_line), _actor, _action, target);
+		return isGrouped ? string.Format(localization.Get(LocalizationKey.log_action_line_groups), _actor, _action, result)
+			: string.Format(localization.Get(LocalizationKey.log_action_line_result), _actor, _action, target, result);
 	}
 
 	private void SetActionVerdict ()
@@ -190,20 +194,28 @@ public class LogCard
 		}
 	}
 
-	private string Summarize ()
+	private string Summarize ( out bool _isGrouped )
 	{
 		LocalizationManager localization = LocalizationManager.Instance;
 		List<string> targets = new();
 		Dictionary<string, List<string>> tokens = new();
+		HashSet<string> damagedTargets = new();
+		foreach (LogCard step in steps)
+			if (step.kind == Kind.Damage)
+				damagedTargets.Add(step.target ?? string.Empty);
+
 		foreach (LogCard step in steps)
 		{
 			string token = step.kind switch
 			{
-				Kind.HitRoll => localization.Get(step.verdictTone == Tone.Up ? LocalizationKey.log_card_hit : LocalizationKey.log_card_miss).ToLower(),
-				Kind.StatusRoll => step.status.GetLocalizedName() + " " + localization.Get(step.verdictTone == Tone.Up ? LocalizationKey.log_card_applied : LocalizationKey.log_card_resisted).ToLower(),
-				Kind.Damage => string.Format(localization.Get(LocalizationKey.log_exchange_damage), step.verdict),
-				Kind.Status => step.title,
-				Kind.Note => step.title.ToLower(),
+				Kind.HitRoll => step.verdictTone == Tone.Up
+					? damagedTargets.Contains(step.target ?? string.Empty) ? null : localization.Get(LocalizationKey.log_card_hit).ToLower()
+					: LogConsole.Muted(localization.Get(LocalizationKey.log_card_miss).ToLower()),
+				Kind.StatusRoll => step.verdictTone == Tone.Up ? LogConsole.Status(step.status)
+					: LogConsole.Muted(step.status.GetLocalizedName() + " " + localization.Get(LocalizationKey.log_card_resisted).ToLower()),
+				Kind.Damage => string.Format(localization.Get(LocalizationKey.log_exchange_damage), LogConsole.Value(step.verdict)),
+				Kind.Status => step.status != null ? LogConsole.Status(step.status) : step.title,
+				Kind.Note => LogConsole.Muted(step.title.ToLower()),
 				_ => null
 			};
 			if (string.IsNullOrEmpty(token))
@@ -219,10 +231,12 @@ public class LogCard
 		}
 
 		List<string> groups = new(targets.Count);
+		_isGrouped = false;
 		foreach (string key in targets)
 		{
 			string joined = string.Join(", ", tokens[key]);
 			bool isNamed = key.Length > 0 && (targets.Count > 1 || key != target);
+			_isGrouped |= isNamed;
 			groups.Add(isNamed ? string.Format(localization.Get(LocalizationKey.log_exchange_target), key, joined) : joined);
 		}
 

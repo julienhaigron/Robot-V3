@@ -113,8 +113,8 @@ public partial class GameConfig : ScriptableObject
 		public List<string> rivalNameKeys = new();
 		[Range(0f, 1f)] public float rivalFactionShare = .75f;
 		public BlueprintChoice classicWinBlueprints = new() { offered = 2, picked = 1 };
-		public BlueprintChoice rankingWinBlueprints = new() { offered = 3, picked = 2 };
-		public BlueprintChoice challengerWinBlueprints = new() { offered = 5, picked = 4 };
+		public BlueprintChoice rankingWinBlueprints = new() { offered = 3, picked = 1 };
+		public BlueprintChoice challengerWinBlueprints = new() { offered = 5, picked = 3 };
 
 		[Title("Story")]
 		public DialogueData endingScene;

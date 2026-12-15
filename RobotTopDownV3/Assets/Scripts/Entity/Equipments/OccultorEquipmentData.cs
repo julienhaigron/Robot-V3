@@ -35,6 +35,14 @@ public class OccultorEquipmentData : EntityEquipmentData
         foreach (SecondaryStat bonus in statBonuses)
             description.Add(bonus.GetDescription());
 
+        LocalizationManager localization = LocalizationManager.Instance;
+        if (visualCamo > 0f)
+            description.Add(Info(localization.Get(LocalizationKey.stat_signature_optic), string.Format(localization.Get(LocalizationKey.stat_value_signature_optic), GameConfig.current.game.occultedOpticRange)));
+        if (thermicCamo > 0f)
+            description.Add(Info(localization.Get(LocalizationKey.stat_signature_thermic), localization.Get(LocalizationKey.stat_value_signature_thermic)));
+        if (soundCamo > 0f)
+            description.Add(Info(localization.Get(LocalizationKey.stat_signature_radar), localization.Get(LocalizationKey.stat_value_signature_radar)));
+
         return description.ToArray();
 	}
 }

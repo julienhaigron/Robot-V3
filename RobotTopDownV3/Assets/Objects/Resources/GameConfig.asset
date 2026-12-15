@@ -258,10 +258,10 @@ MonoBehaviour:
       picked: 1
     rankingWinBlueprints:
       offered: 3
-      picked: 2
+      picked: 1
     challengerWinBlueprints:
       offered: 5
-      picked: 4
+      picked: 3
     endingScene: {fileID: 11400000, guid: 6fae4b5c524b9574da994a88d12f8981, type: 2}
     endCards: {fileID: 11400000, guid: 1f976515de1a3ec4f9587789bb090be2, type: 2}
     repairPriceRatio: 0.25

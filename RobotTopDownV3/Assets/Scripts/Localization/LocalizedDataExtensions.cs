@@ -11,6 +11,11 @@ public static class LocalizedDataExtensions
 		return _data == null ? "" : LocalizationManager.Instance.Get(KeyOf(_data, "action"), _data.displayName);
 	}
 
+	public static string GetCarrierTypeLabel ( this EntityActionData _ability )
+	{
+		return _ability == null ? "" : _ability.type.GetLocalizedTitle().ToLowerInvariant();
+	}
+
 	public static string GetLocalizedDescription ( this EntityActionData _data )
 	{
 		if (_data != null && _data.IsSpecialAbility && _data.abilityEffect == EntityActionData.SpecialAbilityEffect.Status)

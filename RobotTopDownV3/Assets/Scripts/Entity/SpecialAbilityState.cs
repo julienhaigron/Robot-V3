@@ -46,6 +46,19 @@ public sealed class SpecialAbilityState
 
 	public int WindowLength => m_windowEnd - m_windowStart;
 
+	public string GetEffectDurationText ( int _charges )
+	{
+		int ticks = data.GetAbilityWindowLength(_charges);
+		return string.Format(LocalizationManager.Instance.Get(ticks > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick), ticks);
+	}
+
+	public string GetSpendHint ( int _charges )
+	{
+		LocalizationManager localization = LocalizationManager.Instance;
+		return _charges == 1 ? string.Format(localization.Get(LocalizationKey.ingame_ability_spend_hint_one), GetEffectDurationText(_charges))
+			: string.Format(localization.Get(LocalizationKey.ingame_ability_spend_hint), _charges, GetEffectDurationText(_charges));
+	}
+
 	public bool IsActiveAt ( int _absoluteTick )
 	{
 		return _absoluteTick >= m_windowStart && _absoluteTick < m_windowEnd;

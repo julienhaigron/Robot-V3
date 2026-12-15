@@ -57,6 +57,11 @@ public class PylonWallSettings : ScriptableObject
 	[Range(0.3f, 6f)] public float voidDepth = 1f;
 	public Material voidMaterial;
 
+	[Title("Floor and objectives", "One neutral floor for every tile; zones and control points drawn by the objective overlay")]
+	public Material floorMaterial;
+	public Material objectiveMaterial;
+	public TMPro.TextMeshPro objectiveLabelPrefab;
+
 	[Title("Shake", "Played only in the missions that tick shakeOnWallRise")]
 	[Range(0f, 0.5f)] public float shakeAmplitude = 0.12f;
 	[Range(1f, 40f)] public float shakeFrequency = 18f;

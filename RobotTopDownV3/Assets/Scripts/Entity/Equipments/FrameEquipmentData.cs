@@ -171,6 +171,14 @@ public class EntitySavedData : INetworkSerializable
 		return GetTotalEnergyUsed() <= EnergyCapacity;
 	}
 
+	public bool TryGetUnfedAbility ( out EntityActionData _ability )
+	{
+		ReactorEquipmentData reactor = ReactorData;
+		_ability = reactor != null ? reactor.SpecialAbility : null;
+		return _ability != null && !reactor.IsFedBy(GetAllEquipments().Where(component => !component.isDamaged)
+			.Select(component => component.TryGetData(out EntityEquipmentData data) ? data : null));
+	}
+
 	public bool IsDamaged ()
 	{
 		foreach (GameDatas.PlayerSave.Component ep in GetAllEquipments())
@@ -515,6 +523,9 @@ public class EntitySavedData : INetworkSerializable
 
 	public static void MergeDescription ( SerializableDictionary<EntityEquipmentData.SecondaryStat.StatType, EntityEquipmentData.StatDescription> _stats, EntityEquipmentData.StatDescription _stat )
 	{
+		if (_stat.isInfo)
+			return;
+
 		if (_stats.TryGetValue(_stat.ID, out EntityEquipmentData.StatDescription merged))
 			merged.Add(_stat);
 		else

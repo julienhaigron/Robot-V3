@@ -27,30 +27,14 @@ public class HangarEntityDisplay : MonoBehaviour
 	[SerializeField] private Color m_valueColor = Color.white;
 	[SerializeField] private Color m_energyExceededColor = new(1f, .36f, .36f);
 
-	public System.Action<GameDatas.PlayerSave.Component> onComponentHovered;
-
 	private EntitySavedData m_savedData;
 	private int m_index;
 	private bool m_isSelected;
-
-	[System.Serializable]
-	public class SubDamagedSlotContainer
-	{
-		public List<DamagedSlotDisplay> slots = new();
-	}
 
 	private void Awake ()
 	{
 		m_selectBtn.onClick += OnClickSelect;
 		m_configBtn.onClick += OnClickConfig;
-
-		foreach (DamagedSlotDisplay slot in m_mainComponentSlots.Values.Concat(m_subSlots))
-			slot.onHovered += OnComponentSlotHovered;
-	}
-
-	private void OnComponentSlotHovered ( GameDatas.PlayerSave.Component _component )
-	{
-		onComponentHovered?.Invoke(_component);
 	}
 
 	public void Init ( EntitySavedData _data, int _index, bool _isSelected, bool _showAllSubComponents = false )
@@ -160,6 +144,6 @@ public class HangarEntityDisplay : MonoBehaviour
 		if (componentData == null)
 			_slot.Hide();
 		else
-			_slot.Init(componentData.icon, _component.isDamaged, hasDamagedSub, _component);
+			_slot.Init(componentData, _component.isDamaged, hasDamagedSub);
 	}
 }

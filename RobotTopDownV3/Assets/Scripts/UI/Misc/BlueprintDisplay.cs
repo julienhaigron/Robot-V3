@@ -1,8 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.EventSystems;
 
-public class BlueprintDisplay : MonoBehaviour
+public class BlueprintDisplay : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
 	[SerializeField] private Image m_icon;
 	[SerializeField] private TextMeshProUGUI m_nameTMP;
@@ -44,6 +45,17 @@ public class BlueprintDisplay : MonoBehaviour
 		m_component = null;
 		m_onProcess = null;
 		gameObject.SetActive(false);
+	}
+
+	public void OnPointerEnter ( PointerEventData _eventData )
+	{
+		ToolTipManager.Instance.ShowComponent(m_component, gameObject);
+	}
+
+	public void OnPointerExit ( PointerEventData _eventData )
+	{
+		if (ToolTipManager.Instance.IsShownFor(gameObject))
+			ToolTipManager.Instance.Hide();
 	}
 
 	private void OnClickProcess ()

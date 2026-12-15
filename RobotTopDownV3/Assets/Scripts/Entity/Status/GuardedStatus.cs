@@ -16,7 +16,7 @@ public class GuardedStatus : AEntityStatus
 		_damageInfo.isRedirected = true;
 		_damageInfo.entityTargeted = guardian;
 		_damageInfo.hitTile = guardian.Displacement.Coordinates.GetTile();
-		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_guard_intercept), guardian.Data.name, _holder.Data.name), LogConsole.LogEventType.Status);
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_guard_intercept), LogConsole.Unit(guardian), LogConsole.Unit(_holder)), LogConsole.LogEventType.Status, null, guardian);
 		return true;
 	}
 

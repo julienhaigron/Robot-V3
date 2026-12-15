@@ -13,6 +13,7 @@ public class RepareUnitFullDisplay : MonoBehaviour
 		public Image icon;
 		public TextMeshProUGUI nameTMP;
 		public TextMeshProUGUI kindTMP;
+		public ToolTipTrigger tooltip;
 	}
 
 	[SerializeField] private GameObject m_contentRoot;
@@ -122,6 +123,7 @@ public class RepareUnitFullDisplay : MonoBehaviour
 			m_damageRows[i].icon.sprite = GameAssets.current.ui.componentIcons[part.Type];
 			m_damageRows[i].icon.color = m_damagedIconColor;
 			m_damageRows[i].nameTMP.text = part.data.GetLocalizedName();
+			m_damageRows[i].tooltip.InitComponent(part.data);
 			m_damageRows[i].kindTMP.text = part.isMain ? mainLabel : secondaryLabel;
 			m_damageRows[i].kindTMP.color = part.isMain ? m_mainKindColor : m_secondaryKindColor;
 		}

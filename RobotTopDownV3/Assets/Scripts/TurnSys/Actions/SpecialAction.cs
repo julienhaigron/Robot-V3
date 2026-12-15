@@ -36,12 +36,12 @@ public class SpecialAction : AEntityAction
 
 		LocalizationManager localization = LocalizationManager.Instance;
 		string targetLabel = targetNames.Count == 0 ? localization.Get(LocalizationKey.log_use_weapon_ground) : string.Join(", ", targetNames);
-		LogCard entry = LogCard.Action(Data, user.Data.name, targetLabel);
+		LogCard entry = LogCard.Action(Data, LogConsole.Unit(user), targetLabel);
 		foreach (ApplyStatusPassiveEffect statusEffect in Data.GetAppliedStatusEffects(this, user, firstTarget))
 			entry.steps.Add(LogCard.Status(statusEffect.Status, null, statusEffect.duration, statusEffect.duration));
 
-		string header = string.Format(localization.Get(LocalizationKey.log_use_tool), user.Data.name, Data.GetLocalizedName(), targetLabel);
-		LogConsole.AddLog(TagLogMessage(entry.Finish(header)), LogConsole.LogEventType.UseTool, entry.HasDetails ? new LogConsole.LogDetails(entry) : null);
+		string line = entry.Finish(LogConsole.Unit(user), LogConsole.ActionName(Data.GetLocalizedName()));
+		LogConsole.AddLog(TagLogMessage(line), LogConsole.LogEventType.UseTool, entry.HasDetails ? new LogConsole.LogDetails(entry) : null, user);
 	}
 
 	public override void ConflictCheckPrewarm ()

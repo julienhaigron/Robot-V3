@@ -96,6 +96,7 @@ public class Entity : MonoBehaviour
 	private bool m_isVisible = false;
 	public bool IsVisible => m_isVisible;
 	private bool m_isVisibilityApplied = false;
+	private bool m_isInCompendium = false;
 	private int m_heatTick = -1;
 	public bool IsHot => TurnManager.Instance != null && TurnManager.Instance.IsWithinLastTicks(m_heatTick, GameConfig.current.game.heatDuration);
 	private NeuronalMembraneEquipmentData.VisionTypes m_howIsUnitVisible = NeuronalMembraneEquipmentData.VisionTypes.Radar;
@@ -254,7 +255,7 @@ public class Entity : MonoBehaviour
 			if (damageInfo.entityAttacker == null || damageInfo.entityAttacker.Equipment.IsDead)
 				damageInfo.entityAttacker = null;
 
-			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_echo_damage), m_data.name, damageInfo.damage), LogConsole.LogEventType.Status);
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_echo_damage), LogConsole.Unit(this), LogConsole.Value(damageInfo.damage)), LogConsole.LogEventType.Status, null, this);
 			m_equipment.TakeDamage(damageInfo);
 		}
 	}
@@ -298,7 +299,8 @@ public class Entity : MonoBehaviour
 
 				string tickEffect = status.GetTickEffectText(remainingDuration, this);
 				if (!string.IsNullOrEmpty(tickEffect))
-					LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_effect), tickEffect), LogConsole.LogEventType.Status);
+					LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_effect), tickEffect), LogConsole.LogEventType.Status, null, this
+						, IsShownToLocalPlayer ? LogConsole.LogWeight.Normal : LogConsole.LogWeight.Detail);
 			}
 		}
 
@@ -469,6 +471,20 @@ public class Entity : MonoBehaviour
 		}
 
 		LastSeenMarkers.Instance.OnVisibilityChanged(this, wasVisible);
+		if (IsShownToLocalPlayer)
+			DiscoverInCompendium();
+	}
+
+	private void DiscoverInCompendium ()
+	{
+		if (!m_isInCompendium)
+		{
+			m_isInCompendium = true;
+			Compendium.DiscoverUnit(m_data);
+		}
+
+		foreach (EntityStatusEnumID status in m_status)
+			Compendium.DiscoverStatus(status);
 	}
 
 	public int GetRemainingStatusDuration ( EntityStatusEnumID _statusID )
@@ -508,6 +524,8 @@ public class Entity : MonoBehaviour
 			return;
 		}
 
+		if (IsShownToLocalPlayer)
+			Compendium.DiscoverStatus(_statusID);
 		ShowStatusVisual(_statusID, status);
 
 		LogStatus(status, duration, duration);
@@ -642,9 +660,9 @@ public class Entity : MonoBehaviour
 			AEntityStatus.DurationType.Round => LocalizationKey.log_status_affected_rounds,
 			_ => LocalizationKey.log_status_affected_charges
 		};
-		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(key), m_data.name, _status.GetLocalizedName(), _remaining)
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(key), LogConsole.Unit(this), LogConsole.Status(_status), _remaining)
 			, LogConsole.LogEventType.Status
-			, new LogConsole.LogDetails(LogCard.Status(_status, m_data.name, _duration, _remaining)));
+			, new LogConsole.LogDetails(LogCard.Status(_status, LogConsole.Unit(this), _duration, _remaining)), this, LogConsole.LogWeight.Detail);
 	}
 
 	public void RemoveStatus ( EntityStatusEnumID _statusID )
@@ -817,8 +835,8 @@ public class Entity : MonoBehaviour
 			RefreshPlannedAbilityStatus(_recordedAction.action);
 		}
 		else if (IsAlliedTo(GameManager.Instance.PlayerID))
-			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_ability_not_activated), m_data.name, m_specialAbility.data.GetLocalizedName())
-				, LogConsole.LogEventType.ActionResolution);
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_ability_not_activated), LogConsole.Unit(this), LogConsole.ActionName(m_specialAbility.data.GetLocalizedName()))
+				, LogConsole.LogEventType.ActionResolution, null, this);
 	}
 
 	private void ActivateSpecialAbility ( int _charges )
@@ -828,8 +846,12 @@ public class Entity : MonoBehaviour
 		string duration = string.Format(LocalizationManager.Instance.Get(_charges > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick), _charges);
 		if (data.abilityEffect == EntityActionData.SpecialAbilityEffect.Retreat)
 			duration += " " + LocalizationManager.Instance.Get(LocalizationKey.log_ability_back);
-		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_ability_activated), m_data.name, data.GetLocalizedName(), duration)
-			, LogConsole.LogEventType.ActionResolution);
+		if (IsShownToLocalPlayer)
+		{
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_ability_activated), LogConsole.Unit(this), LogConsole.ActionName(data.GetLocalizedName()), LogConsole.Value(duration))
+				, LogConsole.LogEventType.ActionResolution, null, this, LogConsole.LogWeight.Important);
+			m_ui.ShowAbilityText(data.GetLocalizedName(), IsAlliedTo(GameManager.Instance.PlayerID));
+		}
 
 		switch (data.abilityEffect)
 		{
@@ -856,7 +878,7 @@ public class Entity : MonoBehaviour
 		if (destination == null || destination == m_displacement.Coordinates.GetTile())
 			return;
 
-		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_retreat), m_data.name), LogConsole.LogEventType.ActionResolution);
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_retreat), LogConsole.Unit(this)), LogConsole.LogEventType.ActionResolution, null, this);
 		m_displacement.TeleportToTile(destination.coordinates.ID, null, true);
 		m_displacement.RegisterOnCurrentTile();
 	}
@@ -883,7 +905,7 @@ public class Entity : MonoBehaviour
 		illusion.Equipment.onDeath += OnIllusionDeath;
 		m_equipment.onDeath += OnIllusionSourceDeath;
 		LearnAction(EntityActionEnumID.SwapWithIllusion, m_data.reactor != null ? m_data.reactor.ID : string.Empty);
-		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_illusion_summoned), m_data.name), LogConsole.LogEventType.ActionResolution);
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_illusion_summoned), LogConsole.Unit(this)), LogConsole.LogEventType.ActionResolution, null, this);
 	}
 
 	private void BecomeIllusionOf ( Entity _source, int _ticks )
