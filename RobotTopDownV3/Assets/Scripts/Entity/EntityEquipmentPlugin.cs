@@ -611,7 +611,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 		foreach (Shield shield in GetShieldsCovering(GetIncomingSide(_damageInfo)))
 		{
-			int absorbed = shield.Absorb(_damageInfo.damage);
+			int absorbed = shield.Absorb(_damageInfo.damage, GetHitOrigin(_damageInfo).transform.position);
 			if (absorbed <= 0)
 				continue;
 
@@ -713,9 +713,13 @@ public class EntityEquipmentPlugin : EntityPlugin
 		if (_damageInfo.entityAttacker == null)
 			return -1;
 
-		Tile shotOrigin = _damageInfo.shotOrigin != null ? _damageInfo.shotOrigin : _damageInfo.entityAttacker.Displacement.Coordinates.GetTile();
 		Tile hitTile = _damageInfo.hitTile != null ? _damageInfo.hitTile : m_linkedEntity.Displacement.Coordinates.GetTile();
-		return GridManager.Instance.GetIncomingSide(shotOrigin, hitTile);
+		return GridManager.Instance.GetIncomingSide(GetHitOrigin(_damageInfo), hitTile);
+	}
+
+	private static Tile GetHitOrigin ( TakeDamageCallback _damageInfo )
+	{
+		return _damageInfo.shotOrigin != null ? _damageInfo.shotOrigin : _damageInfo.entityAttacker.Displacement.Coordinates.GetTile();
 	}
 
 	public enum DeathCause { Default, Doom, Vanish }

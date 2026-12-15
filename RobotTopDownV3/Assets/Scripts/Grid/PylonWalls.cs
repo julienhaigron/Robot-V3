@@ -26,8 +26,6 @@ public class PylonWalls : MonoBehaviour
 	private const float k_pitWallInset = 0.004f;
 	private const float k_pitWallOverlap = 1.01f;
 	private const float k_voidOvershoot = 1.4f;
-	private const float k_rippleSettleFactor = 5f;
-	private const float k_rippleFarFalloff = 0.5f;
 
 	private enum Kind
 	{
@@ -83,19 +81,21 @@ public class PylonWalls : MonoBehaviour
 		public MeshRenderer renderer;
 		public Mesh mesh;
 		public Material material;
-		public float baseY;
-		public float rippleStart;
-		public float rippleAmplitude;
-		public bool isRippling;
+		public float thickness;
+		public float baseScale;
+		public float waveStart;
+		public float peak;
+		public bool isInWave;
 		public Column voidPlug;
 
-		public float Offset => transform.localPosition.y - baseY;
+		public float Lift { get; private set; }
 
-		public void SetOffset ( float _offset )
+		public void SetLift ( float _lift )
 		{
-			Vector3 position = transform.localPosition;
-			position.y = baseY + _offset;
-			transform.localPosition = position;
+			Lift = _lift;
+			Vector3 scale = transform.localScale;
+			scale.y = baseScale * (1f + _lift / thickness);
+			transform.localScale = scale;
 		}
 	}
 
@@ -152,6 +152,8 @@ public class PylonWalls : MonoBehaviour
 	private int m_layer;
 	private bool m_isDirty;
 	private bool m_isShakePending;
+	private bool m_isBuried;
+	private bool m_isCheckerWaveRunning;
 	private float m_shakeTime;
 	private float m_shakeDuration;
 	private int m_nextDust;
@@ -195,6 +197,22 @@ public class PylonWalls : MonoBehaviour
 	{
 		if (s_instance != null)
 			s_instance.PlayRise(_shake);
+	}
+
+	public static bool AreTilesSettled ( HashSet<Tile> _tiles )
+	{
+		if (s_instance == null)
+			return true;
+		if (s_instance.m_isBuried)
+			return false;
+		if (!s_instance.m_isCheckerWaveRunning)
+			return true;
+
+		foreach (Plate plate in s_instance.m_plates)
+			if (plate.isInWave && _tiles.Contains(plate.tile))
+				return false;
+
+		return true;
 	}
 
 	private void Init ( GridManager _grid, PylonWallSettings _settings )
@@ -272,7 +290,8 @@ public class PylonWalls : MonoBehaviour
 			renderer = groundRenderer,
 			mesh = groundFilter.sharedMesh,
 			material = groundRenderer.sharedMaterial,
-			baseY = groundRenderer.transform.localPosition.y
+			thickness = Mathf.Max(0.01f, m_plateThickness),
+			baseScale = groundRenderer.transform.localScale.y
 		});
 		return true;
 	}
@@ -553,7 +572,7 @@ public class PylonWalls : MonoBehaviour
 
 	#endregion
 
-	#region Ripple, rise and sink
+	#region Checker wave, rise and sink
 
 	private void SetIntroStart ()
 	{
@@ -566,8 +585,8 @@ public class PylonWalls : MonoBehaviour
 
 		foreach (Plate plate in m_plates)
 		{
-			plate.isRippling = false;
-			plate.SetOffset(0f);
+			plate.isInWave = false;
+			plate.SetLift(0f);
 			if (plate.voidPlug != null)
 			{
 				plate.renderer.sharedMaterial = m_floorMaterial != null ? m_floorMaterial : plate.material;
@@ -578,6 +597,7 @@ public class PylonWalls : MonoBehaviour
 		m_pendingDust.Clear();
 		m_nextDust = 0;
 		m_isShakePending = false;
+		m_isBuried = true;
 		m_isDirty = true;
 	}
 
@@ -592,19 +612,20 @@ public class PylonWalls : MonoBehaviour
 
 		foreach (Plate plate in m_plates)
 		{
-			plate.isRippling = false;
-			plate.SetOffset(0f);
+			plate.isInWave = false;
+			plate.SetLift(0f);
 			if (plate.voidPlug != null)
 				OpenPlate(plate);
 		}
 
+		m_isBuried = false;
 		m_isDirty = true;
 	}
 
 	private static void OpenPlate ( Plate _plate )
 	{
-		_plate.isRippling = false;
-		_plate.SetOffset(0f);
+		_plate.isInWave = false;
+		_plate.SetLift(0f);
 		_plate.renderer.sharedMaterial = _plate.material;
 		_plate.renderer.enabled = false;
 	}
@@ -612,10 +633,11 @@ public class PylonWalls : MonoBehaviour
 	private void PlayRise ( bool _shake )
 	{
 		SetIntroStart();
-		float rippleStart = Time.time + k_riseLeadIn;
-		StartRipple(rippleStart);
+		float checkerStart = Time.time + k_riseLeadIn;
+		StartCheckerWave(checkerStart);
+		m_isBuried = false;
 
-		float waveStart = rippleStart + m_settings.riseDelay;
+		float waveStart = checkerStart + m_settings.riseDelay;
 		float waveLength = Schedule();
 		Curve curve = RiseCurve();
 		foreach (Column column in m_columns)
@@ -640,27 +662,44 @@ public class PylonWalls : MonoBehaviour
 		m_shakeDuration = waveLength;
 	}
 
-	private void StartRipple ( float _startTime )
+	private void StartCheckerWave ( float _startTime )
 	{
-		HashSet<Tile> occupiedTiles = GetOccupiedTiles();
-		Vector3 origin = m_settings.order == PylonWallSettings.RiseOrder.FromPlayers ? GetPlayersCenter() : m_gridCenter;
-		float farthest = 0f;
+		if (m_plates.Count == 0)
+			return;
+
+		HashSet<Tile> occupiedTiles = GetVisiblyOccupiedTiles();
+		TileCoordinates origin = GetClosestPlate(m_settings.order == PylonWallSettings.RiseOrder.FromPlayers ? GetPlayersCenter() : m_gridCenter).tile.coordinates;
+		int lastRing = 1;
 		foreach (Plate plate in m_plates)
-			farthest = Mathf.Max(farthest, PlanarDistance(plate.tile.transform.localPosition, origin));
+			lastRing = Mathf.Max(lastRing, origin.DistanceTo(plate.tile.coordinates));
 
 		foreach (Plate plate in m_plates)
 		{
 			if (occupiedTiles.Contains(plate.tile))
 				continue;
 
-			float progress = farthest > 0f ? PlanarDistance(plate.tile.transform.localPosition, origin) / farthest : 0f;
-			plate.rippleStart = _startTime + progress * m_settings.rippleSpread;
-			plate.rippleAmplitude = m_settings.rippleAmplitude * (1f - k_rippleFarFalloff * progress);
-			plate.isRippling = plate.rippleAmplitude > 0f;
+			TileCoordinates coordinates = plate.tile.coordinates;
+			bool isLow = ((coordinates.OffsetX + coordinates.OffsetZ) & 1) == 0;
+			plate.waveStart = _startTime + m_settings.checkerSpread * origin.DistanceTo(coordinates) / lastRing;
+			plate.peak = m_settings.checkerHeight * (isLow ? m_settings.checkerLowRatio : 1f);
+			plate.isInWave = plate.peak > 0f;
+			m_isCheckerWaveRunning |= plate.isInWave;
 		}
 	}
 
-	private static HashSet<Tile> GetOccupiedTiles ()
+	private Plate GetClosestPlate ( Vector3 _position )
+	{
+		Plate closest = m_plates[0];
+		foreach (Plate plate in m_plates)
+		{
+			if (PlanarDistance(plate.tile.transform.localPosition, _position) < PlanarDistance(closest.tile.transform.localPosition, _position))
+				closest = plate;
+		}
+
+		return closest;
+	}
+
+	private static HashSet<Tile> GetVisiblyOccupiedTiles ()
 	{
 		HashSet<Tile> occupiedTiles = new();
 		if (GameManager.Instance == null)
@@ -670,7 +709,7 @@ public class PylonWalls : MonoBehaviour
 		{
 			foreach (Entity entity in anchor.Entities)
 			{
-				Tile tile = entity != null ? entity.Displacement.Coordinates.GetTile() : null;
+				Tile tile = entity != null && entity.IsShownToLocalPlayer ? entity.Displacement.Coordinates.GetTile() : null;
 				if (tile != null)
 					occupiedTiles.Add(tile);
 			}
@@ -679,29 +718,30 @@ public class PylonWalls : MonoBehaviour
 		return occupiedTiles;
 	}
 
-	private void UpdateRipple ( float _now )
+	private void UpdateCheckerWave ( float _now )
 	{
-		float settleTime = k_rippleSettleFactor * m_settings.rippleDamping;
-		float angularFrequency = 2f * Mathf.PI * m_settings.rippleFrequency;
+		if (!m_isCheckerWaveRunning)
+			return;
+
+		float dropTime = m_settings.checkerRiseDuration + m_settings.checkerHoldDuration;
+		m_isCheckerWaveRunning = false;
 		foreach (Plate plate in m_plates)
 		{
-			if (!plate.isRippling || _now < plate.rippleStart)
+			m_isCheckerWaveRunning |= plate.isInWave;
+			if (!plate.isInWave || _now < plate.waveStart)
 				continue;
 
-			float time = _now - plate.rippleStart;
-			if (time >= settleTime)
-			{
-				plate.isRippling = false;
-				plate.SetOffset(0f);
-			}
-			else
-				plate.SetOffset(plate.rippleAmplitude * Mathf.Exp(-time / m_settings.rippleDamping) * Mathf.Sin(angularFrequency * time));
+			float time = _now - plate.waveStart;
+			float rise = 1f - Mathf.Clamp01(time / m_settings.checkerRiseDuration);
+			float drop = Mathf.Clamp01((time - dropTime) / m_settings.checkerDropDuration);
+			plate.SetLift(plate.peak * (time < dropTime ? 1f - rise * rise * rise : 1f - drop * drop));
+			plate.isInWave = drop < 1f;
 		}
 	}
 
 	private static void OpenVoid ( Column _plug )
 	{
-		_plug.fromY += _plug.plate.Offset;
+		_plug.fromY += _plug.plate.Lift;
 		_plug.isOpen = true;
 		OpenPlate(_plug.plate);
 	}
@@ -943,7 +983,7 @@ public class PylonWalls : MonoBehaviour
 	private void Update ()
 	{
 		float now = Time.time;
-		UpdateRipple(now);
+		UpdateCheckerWave(now);
 
 		foreach (Column column in m_columns)
 		{

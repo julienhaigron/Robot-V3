@@ -24,6 +24,7 @@ public class ShieldMarker : GroundDisplay
 	[SerializeField] private float m_flashDuration = .3f;
 	[SerializeField] private float m_breakDuration = .6f;
 	[SerializeField] private float m_aimPulseSpeed = 7f;
+	[SerializeField] private EnergyBarrier m_barrier;
 
 	private Shield m_shield;
 	private Renderer m_numberRenderer;
@@ -86,7 +87,14 @@ public class ShieldMarker : GroundDisplay
 	{
 		m_shield = _shield;
 		s_bound.Add(this);
-		m_yaw = RotateEntityAction.GetFacingYaw(_shield.Orientation);
+		ResetState();
+		if (m_barrier != null)
+			m_barrier.Bind(_shield.CoveredSides, _shield.BarrierHeight, _shield.IsUp);
+	}
+
+	private void ResetState ()
+	{
+		m_yaw = RotateEntityAction.GetFacingYaw(m_shield.Orientation);
 		m_slideStart = m_drainStart = m_flashStart = m_breakStart = -1f;
 		m_onSlideEnd = null;
 		m_fill = m_drainFrom = HealthShare;
@@ -98,8 +106,10 @@ public class ShieldMarker : GroundDisplay
 
 	public void Raise ()
 	{
-		Bind(m_shield);
+		ResetState();
 		m_flashStart = Time.time;
+		if (m_barrier != null)
+			m_barrier.Raise();
 	}
 
 	public void SetAimed ( bool _isAimed )
@@ -127,13 +137,21 @@ public class ShieldMarker : GroundDisplay
 		m_onSlideEnd = _onArrived;
 	}
 
-	public void RefreshHealth ()
+	public void RefreshHealth ( Vector3 _hitFrom )
 	{
 		m_drainFrom = m_fill;
 		m_drainStart = Time.time;
 		m_flashStart = Time.time;
-		if (m_shield.CurrentHp <= 0)
+		bool isBroken = m_shield.CurrentHp <= 0;
+		if (isBroken)
 			m_breakStart = Time.time;
+		if (m_barrier == null)
+			return;
+
+		Vector3 direction = _hitFrom - m_shield.LinkedEntity.Displacement.FeetPosition;
+		m_barrier.Hit(Mathf.DeltaAngle(m_yaw, Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg));
+		if (isBroken)
+			m_barrier.Break();
 	}
 
 	private Color TeamColorOf ( Shield _shield )
@@ -165,14 +183,17 @@ public class ShieldMarker : GroundDisplay
 		float breakProgress = m_breakStart < 0f ? 1f : (Time.time - m_breakStart) / m_breakDuration;
 		SetShown(isVisible && isIntact);
 		AnimateShards(isVisible && !isIntact ? breakProgress : 1f);
-		if (!isVisible || (!isIntact && breakProgress >= 1f))
+		bool isBarrierShown = m_barrier != null && m_barrier.Refresh(isVisible, isIntact);
+		if (!isVisible || (!isIntact && !isBarrierShown && breakProgress >= 1f))
 			return;
 
 		transform.SetPositionAndRotation(owner.Displacement.FeetPosition, Quaternion.Euler(0f, UpdateYaw(), 0f));
+		Color team = TeamColorOf(m_shield);
+		if (isBarrierShown)
+			m_barrier.Draw(team, HealthShare, AimGlow());
 		if (!isIntact)
 			return;
 
-		Color team = TeamColorOf(m_shield);
 		if (team != m_teamColor)
 		{
 			m_teamColor = team;
@@ -221,8 +242,12 @@ public class ShieldMarker : GroundDisplay
 		if (flash <= 0f)
 			m_flashStart = -1f;
 
-		float aim = m_isAimed ? .25f + .25f * Mathf.Sin(Time.time * m_aimPulseSpeed) : 0f;
-		return Mathf.Max(flash * .65f, aim);
+		return Mathf.Max(flash * .65f, AimGlow());
+	}
+
+	private float AimGlow ()
+	{
+		return m_isAimed ? .25f + .25f * Mathf.Sin(Time.time * m_aimPulseSpeed) : 0f;
 	}
 
 	private void Redraw ( Color _color, float _fill )

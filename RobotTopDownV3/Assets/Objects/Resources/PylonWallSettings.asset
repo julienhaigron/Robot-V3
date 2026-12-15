@@ -19,10 +19,12 @@ MonoBehaviour:
   seed: 93476
   wallHeight: 2
   coverHeight: 1
-  rippleSpread: 1.4
-  rippleAmplitude: 0.12
-  rippleFrequency: 1.8
-  rippleDamping: 0.35
+  checkerSpread: 1.4
+  checkerHeight: 0.9
+  checkerLowRatio: 0.5
+  checkerRiseDuration: 0.14
+  checkerHoldDuration: 0.36
+  checkerDropDuration: 0.14
   riseDelay: 1
   order: 1
   motion: 0

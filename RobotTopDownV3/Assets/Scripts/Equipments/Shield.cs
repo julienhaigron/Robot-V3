@@ -19,6 +19,7 @@ public class Shield : ToolEquipment
 	public int CurrentHp => m_currentHp;
 	public int MaxHp => ShieldData != null ? ShieldData.hp : 0;
 	public int CoveredSides => ShieldData != null ? Mathf.Clamp(ShieldData.coveredSides, 1, 3) : 1;
+	public float BarrierHeight => ShieldData != null ? ShieldData.barrierHeight : 0f;
 	public bool IsActivable => ShieldData != null && ShieldData.activeDuration > 0;
 	public bool IsUp => m_currentHp > 0;
 	public bool IsShownToLocalPlayer => m_user != null && m_user.IsShownToLocalPlayer;
@@ -74,7 +75,7 @@ public class Shield : ToolEquipment
 			m_currentHp = 0;
 	}
 
-	public int Absorb ( int _damage )
+	public int Absorb ( int _damage, Vector3 _hitFrom )
 	{
 		if (m_currentHp <= 0 || _damage <= 0)
 			return 0;
@@ -82,7 +83,7 @@ public class Shield : ToolEquipment
 		int absorbed = Mathf.Min(_damage, m_currentHp);
 		m_currentHp -= absorbed;
 		if (m_marker != null)
-			m_marker.RefreshHealth();
+			m_marker.RefreshHealth(_hitFrom);
 		return absorbed;
 	}
 

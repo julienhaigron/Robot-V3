@@ -21,6 +21,7 @@ public class ObjectiveOverlay : MonoBehaviour
 	private const float k_labelHeight = 0.045f;
 	private const float k_flashDuration = 0.8f;
 	private const float k_labelBlinkPeriod = 0.6f;
+	private const float k_unlitState = -1f;
 
 	private static readonly int s_dataID = Shader.PropertyToID("_ObjectiveData");
 	private static readonly int s_gridID = Shader.PropertyToID("_ObjectiveGrid");
@@ -159,8 +160,9 @@ public class ObjectiveOverlay : MonoBehaviour
 				area.knownState = state;
 
 			float flash = Mathf.Clamp01(1f - (Time.time - area.flashStart) / k_flashDuration);
-			m_states[i] = new Vector4((int)area.knownState, area.isDimmed ? 1f : 0f, flash, area.flashSide);
-			RefreshLabel(area);
+			bool isLit = PylonWalls.AreTilesSettled(area.tiles);
+			m_states[i] = new Vector4(isLit ? (int)area.knownState : k_unlitState, area.isDimmed ? 1f : 0f, flash, area.flashSide);
+			RefreshLabel(area, isLit);
 		}
 
 		m_block.SetVectorArray(s_statesID, m_states);
@@ -201,10 +203,12 @@ public class ObjectiveOverlay : MonoBehaviour
 		return true;
 	}
 
-	private void RefreshLabel ( Area _area )
+	private void RefreshLabel ( Area _area, bool _isLit )
 	{
 		if (_area.label == null)
 			return;
+
+		_area.label.gameObject.SetActive(_isLit);
 
 		AreaState shown = _area.knownState == AreaState.Contested
 			? (Mathf.Repeat(Time.time, k_labelBlinkPeriod * 2f) < k_labelBlinkPeriod ? AreaState.Ally : AreaState.Enemy)

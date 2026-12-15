@@ -121,6 +121,8 @@ Shader "Arena/ObjectiveOverlay"
                 int index = (area > 0 ? area : contourArea) - 1;
                 float4 center = _AreaCenters[index];
                 float4 state = _AreaStates[index];
+                if (state.x < -0.5)
+                    discard;
                 float2 tileCenter = i.grid - local;
                 float phase = length(tileCenter - center.xy) / (2.0 * inner) * _WaveScale - _Time.y * _WaveSpeed;
                 float pulse = max(0.0, cos(phase));

@@ -680,200 +680,200 @@ MonoBehaviour:
     - PV
   - key: action/chain_throw
     values:
-    - Chain_Throw
-    - Chain_Throw
+    - Chain throw
+    - "Lancer en cha\xEEne"
   - key: action/charged_punch
     values:
-    - Charged_Punch
-    - Charged_Punch
+    - Charged punch
+    - "Coup de poing charg\xE9"
   - key: action/charged_strike
     values:
-    - Charged_Strike
-    - Charged_Strike
+    - Charged strike
+    - "Frappe charg\xE9e"
   - key: action/crushing
     values:
-    - Crushing
-    - Crushing
+    - Crushing blow
+    - "\xC9crasement"
   - key: action/gravipatate
     values:
-    - GraviPatate
+    - Gravity punch
     - GraviPatate
   - key: action/perforate
     values:
     - Perforate
-    - Perforate
+    - Perforation
   - key: action/punch
     values:
     - Punch
-    - Punch
+    - Coup de poing
   - key: action/rush
     values:
     - Rush
-    - Rush
+    - "Ru\xE9e"
   - key: action/simple_strike
     values:
-    - Simple_Strike
-    - Simple_Strike
+    - Strike
+    - Frappe
   - key: action/spear_strike
     values:
-    - Spear_Strike
-    - Spear_Strike
+    - Spear strike
+    - Coup de lance
   - key: action/spear_strike_flurry
     values:
-    - Spear_Strike_Flurry
-    - Spear_Strike_Flurry
+    - Spear flurry
+    - Rafale de lance
   - key: action/throw
     values:
     - Throw
-    - Throw
+    - Lancer
   - key: action/thrust
     values:
     - Thrust
-    - Thrust
+    - Estoc
   - key: action/thrust_flurry
     values:
-    - Thrust_Flurry
-    - Thrust_Flurry
+    - Thrust flurry
+    - Rafale d'estocs
   - key: action/leap
     values:
-    - Saut
+    - Leap
     - Saut
   - key: action/ride
     values:
-    - "Mont\xE9e"
+    - Ride
     - "Mont\xE9e"
   - key: action/rotateentity
     values:
-    - Tourner
+    - Turn
     - Tourner
   - key: action/rotatetoentity
     values:
     - Turn to target
-    - Turn to target
+    - Se tourner vers la cible
   - key: action/wait
     values:
-    - Attendre
+    - Wait
     - Attendre
   - key: action/walk
     values:
-    - Marche
+    - Walk
     - Marche
   - key: action/walkbutdodge
     values:
-    - Marche
+    - Walk
     - Marche
   - key: action/deploy_amplifier
     values:
-    - Deploy_Amplifier
-    - Deploy_Amplifier
+    - Deploy amplifier
+    - "D\xE9ployer l'amplificateur"
   - key: action/dooming
     values:
-    - Dooming
-    - Dooming
+    - Doom
+    - Condamnation
   - key: action/explode
     values:
     - Explosion
     - Explosion
   - key: action/incendiary_grenade
     values:
-    - Incendiary_Grenade
-    - Incendiary_Grenade
+    - Incendiary grenade
+    - Grenade incendiaire
   - key: action/land
     values:
-    - Atterissage
-    - Atterissage
+    - Land
+    - Atterrissage
   - key: action/move_portal
     values:
-    - Move_Portal
-    - Move_Portal
+    - Move portal
+    - "D\xE9placer le portail"
   - key: action/push_plasma
     values:
-    - Push_Plasma
-    - Push_Plasma
+    - Push plasma
+    - "Plasma r\xE9pulsif"
   - key: action/repel
     values:
     - Repel
-    - Repel
+    - "R\xE9pulsion"
   - key: action/set_mine
     values:
-    - Set_Mine
-    - Set_Mine
+    - Set mine
+    - Poser une mine
   - key: action/set_portal
     values:
-    - Set_Portal
-    - Set_Portal
+    - Set portal
+    - Poser un portail
   - key: action/set_trap_marking
     values:
-    - Set_Trap_Marking
-    - Set_Trap_Marking
+    - Set marking trap
+    - "Poser un pi\xE8ge marqueur"
   - key: action/set_trap_shock
     values:
-    - Set_Trap_Shock
-    - Set_Trap_Shock
+    - Set shock trap
+    - "Poser un pi\xE8ge \xE0 choc"
   - key: action/shield_repositioning
     values:
-    - Shield_Repositioning
-    - Shield_Repositioning
+    - Reposition shield
+    - "R\xE9orienter le bouclier"
   - key: action/smoke_grenade
     values:
-    - Smoke_Grenade
-    - Smoke_Grenade
+    - Smoke grenade
+    - "Grenade fumig\xE8ne"
   - key: action/soar
     values:
-    - Envol
+    - Take off
     - Envol
   - key: action/stun_plasma
     values:
-    - Stun_Plasma
-    - Stun_Plasma
+    - Stun plasma
+    - "Plasma \xE9tourdissant"
   - key: action/attractive_shot
     values:
-    - Munition Attirante
-    - Munition Attirante
+    - Attractor round
+    - Munition attirante
   - key: action/boom_plasma
     values:
-    - Boom_Plasma
-    - Boom_Plasma
+    - Plasma blast
+    - Explosion de plasma
   - key: action/firetir
     values:
-    - FireTir
-    - FireTir
+    - Fire shot
+    - Tir incendiaire
   - key: action/flame_jet
     values:
-    - Trait de feu
+    - Flame jet
     - Trait de feu
   - key: action/missile_barrage
     values:
-    - Barrage de missile
-    - Barrage de missile
+    - Missile barrage
+    - Barrage de missiles
   - key: action/repulsive_shot
     values:
-    - Munition Repoussante
-    - Munition Repoussante
+    - Repulsor round
+    - Munition repoussante
   - key: action/shrapnel_grenade
     values:
-    - Shrapnel Grenade
-    - Shrapnel Grenade
+    - Shrapnel grenade
+    - "Grenade \xE0 fragmentation"
   - key: action/sniper_shot
     values:
-    - Tir de sniper
+    - Sniper shot
     - Tir de sniper
   - key: action/sweep_shot_flamethrower
     values:
-    - Balayage
-    - Balayage
+    - Flame sweep
+    - Balayage de flammes
   - key: action/sweep_shot_minigun
     values:
-    - Balayage
+    - Bullet sweep
     - Balayage
   - key: action/targeted_salves
     values:
-    - "Rafales Cibl\xE9es"
-    - "Rafales Cibl\xE9es"
+    - Targeted salvos
+    - "Rafales cibl\xE9es"
   - key: component/arm_broken
     values:
-    - Arm_Broken
-    - Arm_Broken
+    - Broken plating
+    - "Blindage cass\xE9"
   - key: component/arm_com_mag
     values:
     - Absorbing Armouring
@@ -920,104 +920,104 @@ MonoBehaviour:
     - "Absorbant l\xE9ger"
   - key: component/aim_com_chi
     values:
-    - AIM_Chi
-    - AIM_Chi
+    - Multi-chipset module
+    - Module multi-chipset
   - key: component/aim_com_def
     values:
-    - AIM_Def
-    - AIM_Def
+    - Defensive module
+    - "Module d\xE9fensif"
   - key: component/aim_com_mel
     values:
-    - AIM_Mel
-    - AIM_Mel
+    - Melee module
+    - "Module de m\xEAl\xE9e"
   - key: component/aim_com_off
     values:
-    - AIM_Off
-    - AIM_Off
+    - Offensive module
+    - Module offensif
   - key: component/aim_com_sho
     values:
-    - AIM_Sho
-    - AIM_Sho
+    - Ranged module
+    - Module de tir
   - key: component/aim_dummy
     values:
-    - AIM_Dummy
-    - AIM_Dummy
+    - Dummy module
+    - Module (mannequin)
   - key: component/aim_pal_chi
     values:
-    - AIM_Chi
-    - AIM_Chi
+    - Multi-chipset module
+    - Module multi-chipset
   - key: component/aim_pal_def
     values:
-    - AIM_Def
-    - AIM_Def
+    - Defensive module
+    - "Module d\xE9fensif"
   - key: component/aim_pal_mel
     values:
-    - AIM_Mel
-    - AIM_Mel
+    - Melee module
+    - "Module de m\xEAl\xE9e"
   - key: component/aim_pal_off
     values:
-    - AIM_Off
-    - AIM_Off
+    - Offensive module
+    - Module offensif
   - key: component/aim_pal_sho
     values:
-    - AIM_Sho
-    - AIM_Sho
+    - Ranged module
+    - Module de tir
   - key: component/aim_psy_chi
     values:
-    - AIM_Chi
-    - AIM_Chi
+    - Multi-chipset module
+    - Module multi-chipset
   - key: component/aim_psy_def
     values:
-    - AIM_Def
-    - AIM_Def
+    - Defensive module
+    - "Module d\xE9fensif"
   - key: component/aim_psy_mel
     values:
-    - AIM_Mel
-    - AIM_Mel
+    - Melee module
+    - "Module de m\xEAl\xE9e"
   - key: component/aim_psy_off
     values:
-    - AIM_Off
-    - AIM_Off
+    - Offensive module
+    - Module offensif
   - key: component/aim_psy_sho
     values:
-    - AIM_Sho
-    - AIM_Sho
+    - Ranged module
+    - Module de tir
   - key: component/aim_starting_melee
     values:
-    - AIM_Starting_Melee
-    - AIM_Starting_Melee
+    - Light melee module
+    - "Module de m\xEAl\xE9e l\xE9ger"
   - key: component/aim_starting_shoot
     values:
-    - AIM_Starting_Shoot
-    - AIM_Starting_Shoot
+    - Light ranged module
+    - "Module de tir l\xE9ger"
   - key: component/aim_starting_status
     values:
-    - AIM_Starting_Status
-    - AIM_Starting_Status
+    - Light support module
+    - "Module de soutien l\xE9ger"
   - key: component/chip_com_assault
     values:
     - Assault Chipset
-    - Assault Chipset
+    - Chipset assaut
   - key: component/chip_com_run
     values:
-    - Run Chipset
-    - Run Chipset
+    - Runner Chipset
+    - Chipset coureur
   - key: component/chip_pal_cool
     values:
-    - Cool Chipset
-    - Cool Chipset
+    - Cooldown Chipset
+    - Chipset refroidissement
   - key: component/chip_pal_safe
     values:
-    - Safe Chipset
-    - Safe Chipset
+    - Standoff Chipset
+    - Chipset distance
   - key: component/chip_psy_prep
     values:
     - Prep Chipset
-    - Prep Chipset
+    - "Chipset pr\xE9paration"
   - key: component/chip_psy_travel
     values:
     - Travel Chipset
-    - Travel Chipset
+    - Chipset explorateur
   - key: component/chip_pal_bulwark
     values:
     - Bulwark Chipset
@@ -1053,7 +1053,7 @@ MonoBehaviour:
   - key: component/frame_com_assault
     values:
     - Assault
-    - Assault
+    - Assaut
   - key: component/frame_com_goliath
     values:
     - Goliath
@@ -1068,244 +1068,244 @@ MonoBehaviour:
     - Prototype F-0
   - key: component/frame_cummy
     values:
-    - Cummy Frame
-    - Cummy Frame
+    - Dummy frame
+    - "Ch\xE2ssis (mannequin)"
   - key: component/frame_dummy_base
     values:
-    - Dummy Frame
-    - Dummy Frame
+    - Dummy frame
+    - "Ch\xE2ssis (mannequin)"
   - key: component/frame_dummy_immortal
     values:
-    - Dummy Frame
-    - Dummy Frame
+    - Dummy frame
+    - "Ch\xE2ssis (mannequin)"
   - key: component/frame_pal_knight
     values:
     - Knight
-    - Knight
+    - Chevalier
   - key: component/frame_pal_tankv1
     values:
-    - TankV1
-    - TankV1
+    - Tank Mk I
+    - Tank Mk I
   - key: component/frame_pal_tankv2
     values:
-    - TankV2
-    - TankV2
+    - Tank Mk II
+    - Tank Mk II
   - key: component/frame_psy_armoured
     values:
     - Armoured
-    - Armoured
+    - "Blind\xE9"
   - key: component/frame_psy_marksman
     values:
     - Marksman
-    - Marksman
+    - "Tireur d'\xE9lite"
   - key: component/frame_psy_rogue
     values:
     - Rogue
-    - Rogue
+    - "R\xF4deur"
   - key: component/frame_start
     values:
-    - Frame_Start
-    - Frame_Start
+    - Light frame
+    - "Ch\xE2ssis l\xE9ger"
   - key: component/frame_start_cheat
     values:
-    - Frame_Start_Cheat
-    - Frame_Start_Cheat
+    - Cheat frame
+    - "Ch\xE2ssis (triche)"
   - key: component/frame_wummy_dodge
     values:
-    - Dummy Frame
-    - Dummy Frame
+    - Dummy frame
+    - "Ch\xE2ssis (mannequin)"
   - key: component/frame_wummy_flight
     values:
-    - Dummy Frame
-    - Dummy Frame
+    - Dummy frame
+    - "Ch\xE2ssis (mannequin)"
   - key: component/frame_wummy_immortal
     values:
-    - Dummy Frame
-    - Dummy Frame
+    - Dummy frame
+    - "Ch\xE2ssis (mannequin)"
   - key: component/neurint_com_optic
     values:
     - Optic
-    - Optic
+    - Optique
   - key: component/neurint_com_radar
     values:
     - Radar
     - Radar
   - key: component/neurint_com_thermic
     values:
-    - Thermic
-    - Thermic
+    - Thermal
+    - Thermique
   - key: component/neurint_dummy
     values:
-    - NeurInt_Dummy
-    - NeurInt_Dummy
+    - Dummy membrane
+    - Membrane (mannequin)
   - key: component/neurint_pal_optic
     values:
     - Optic
-    - Optic
+    - Optique
   - key: component/neurint_pal_radar
     values:
     - Radar
     - Radar
   - key: component/neurint_pal_thermic
     values:
-    - Thermic
-    - Thermic
+    - Thermal
+    - Thermique
   - key: component/neurint_psy_optic
     values:
     - Optic
-    - Optic
+    - Optique
   - key: component/neurint_psy_radar
     values:
     - Radar
     - Radar
   - key: component/neurint_psy_thermic
     values:
-    - Thermic
-    - Thermic
+    - Thermal
+    - Thermique
   - key: component/neurint_start_optic
     values:
-    - NeurInt_Start_Optic
-    - NeurInt_Start_Optic
+    - Light optic
+    - "Optique l\xE9g\xE8re"
   - key: component/neurint_start_radar
     values:
-    - NeurInt_Start_Radar
-    - NeurInt_Start_Radar
+    - Light radar
+    - "Radar l\xE9ger"
   - key: component/neurint_start_thermic
     values:
-    - NeurInt_Start_Thermic
-    - NeurInt_Start_Thermic
+    - Light thermal
+    - "Thermique l\xE9g\xE8re"
   - key: component/occ_broken
     values:
-    - Occ_Broken
-    - Occ_Broken
+    - Broken occultor
+    - "Occulteur cass\xE9"
   - key: component/occ_com_radar
     values:
-    - Radar Occ
-    - Radar Occ
+    - Radar occultor
+    - Occulteur radar
   - key: component/occ_com_thermic
     values:
-    - Thermic Occ
-    - Thermic Occ
+    - Thermal occultor
+    - Occulteur thermique
   - key: component/occ_dum_optic
     values:
-    - Optic Occ
-    - Optic Occ
+    - Dummy optic occultor
+    - Occulteur optique (mannequin)
   - key: component/occ_dum_radar
     values:
-    - Radar Occ
-    - Radar Occ
+    - Dummy radar occultor
+    - Occulteur radar (mannequin)
   - key: component/occ_dum_thermic
     values:
-    - Thermic Occ
-    - Thermic Occ
+    - Dummy thermal occultor
+    - Occulteur thermique (mannequin)
   - key: component/occ_pal_optic
     values:
-    - Optic Occ
-    - Optic Occ
+    - Optic occultor
+    - Occulteur optique
   - key: component/occ_pal_thermic
     values:
-    - Thermic Occ
-    - Thermic Occ
+    - Thermal occultor
+    - Occulteur thermique
   - key: component/occ_psy_optic
     values:
-    - Optic Occ
-    - Optic Occ
+    - Optic occultor
+    - Occulteur optique
   - key: component/occ_psy_radar
     values:
-    - Radar Occ
-    - Radar Occ
+    - Radar occultor
+    - Occulteur radar
   - key: component/occ_psy_silence
     values:
     - Silence
     - Silence
   - key: component/occ_start_radar
     values:
-    - Radar Occ
-    - Radar Occ
+    - Light radar occultor
+    - "Occulteur radar l\xE9ger"
   - key: component/occ_start_thermic
     values:
-    - Thermic Occ
-    - Thermic Occ
+    - Light thermal occultor
+    - "Occulteur thermique l\xE9ger"
   - key: component/reactor_com_mel_en
     values:
-    - Mel_En
-    - Mel_En
+    - Assault Reactor (En)
+    - "R\xE9acteur d'assaut (En)"
   - key: component/reactor_com_mel_ult
     values:
-    - Mel_Ult
-    - Mel_Ult
+    - Assault Reactor (Ult)
+    - "R\xE9acteur d'assaut (Ult)"
   - key: component/reactor_com_mvt_en
     values:
-    - Mvt_En
-    - Mvt_En
+    - Retreat Reactor (En)
+    - "R\xE9acteur de retraite (En)"
   - key: component/reactor_com_mvt_ult
     values:
-    - Mvt_Ult
-    - Mvt_Ult
+    - Retreat Reactor (Ult)
+    - "R\xE9acteur de retraite (Ult)"
   - key: component/reactor_com_sho_en
     values:
-    - Sho_En
-    - Sho_En
+    - Scanner Reactor (En)
+    - "R\xE9acteur scanner (En)"
   - key: component/reactor_com_sho_ult
     values:
-    - Sho_Ult
-    - Sho_Ult
+    - Scanner Reactor (Ult)
+    - "R\xE9acteur scanner (Ult)"
   - key: component/reactor_dummy
     values:
-    - Reactor_Dummy
-    - Reactor_Dummy
+    - Dummy reactor
+    - "R\xE9acteur (mannequin)"
   - key: component/reactor_pal_mel_en
     values:
-    - Mel_En
-    - Mel_En
+    - Riposte Reactor (En)
+    - "R\xE9acteur de riposte (En)"
   - key: component/reactor_pal_mel_ult
     values:
-    - Mel_Ult
-    - Mel_Ult
+    - Riposte Reactor (Ult)
+    - "R\xE9acteur de riposte (Ult)"
   - key: component/reactor_pal_mvt_en
     values:
-    - Mvt_En
-    - Mvt_En
+    - Anchoring Reactor (En)
+    - "R\xE9acteur d'ancrage (En)"
   - key: component/reactor_pal_mvt_ult
     values:
-    - Mvt_Ult
-    - Mvt_Ult
+    - Anchoring Reactor (Ult)
+    - "R\xE9acteur d'ancrage (Ult)"
   - key: component/reactor_pal_sho_en
     values:
-    - Sho_En
-    - Sho_En
+    - Overdrive Reactor (En)
+    - "R\xE9acteur de surr\xE9gime (En)"
   - key: component/reactor_pal_sho_ult
     values:
-    - Sho_Ult
-    - Sho_Ult
+    - Overdrive Reactor (Ult)
+    - "R\xE9acteur de surr\xE9gime (Ult)"
   - key: component/reactor_psy_mel_en
     values:
-    - Mel_En
-    - Mel_En
+    - Echo Reactor (En)
+    - "R\xE9acteur d'\xE9cho (En)"
   - key: component/reactor_psy_mel_ult
     values:
-    - Mel_Ult
-    - Mel_Ult
+    - Echo Reactor (Ult)
+    - "R\xE9acteur d'\xE9cho (Ult)"
   - key: component/reactor_psy_mvt_en
     values:
-    - Mvt_En
-    - Mvt_En
+    - Illusion Reactor (En)
+    - "R\xE9acteur d'illusion (En)"
   - key: component/reactor_psy_mvt_ult
     values:
-    - Mvt_Ult
-    - Mvt_Ult
+    - Illusion Reactor (Ult)
+    - "R\xE9acteur d'illusion (Ult)"
   - key: component/reactor_psy_sho_en
     values:
-    - Sho_En
-    - Sho_En
+    - Rebound Reactor (En)
+    - "R\xE9acteur de rebond (En)"
   - key: component/reactor_psy_sho_ult
     values:
-    - Sho_Ult
-    - Sho_Ult
+    - Rebound Reactor (Ult)
+    - "R\xE9acteur de rebond (Ult)"
   - key: component/reactor_start
     values:
-    - Reactor_Start
-    - Reactor_Start
+    - Light reactor
+    - "R\xE9acteur l\xE9ger"
   - key: component/reactor_pal_sab_en
     values:
     - Sabotage Reactor (En)
@@ -1333,63 +1333,63 @@ MonoBehaviour:
   - key: component/tool_com_mine_kit
     values:
     - Mine kit
-    - Mine kit
+    - Kit de mines
   - key: component/tool_com_trap_kit
     values:
     - Trap kit
-    - Trap kit
+    - "Kit de pi\xE8ges"
   - key: component/tool_pal_defense_amplifier
     values:
-    - Defense Amplifier
-    - Defense Amplifier
+    - Defensive amplifier
+    - "Amplificateur d\xE9fensif"
   - key: component/tool_pal_shield
     values:
     - Shield
-    - Shield
+    - Bouclier
   - key: component/tool_psy_repulsor
     values:
     - Repulsor
-    - Repulsor
+    - "R\xE9pulseur"
   - key: component/tool_psy_teleporter
     values:
     - Teleporter
-    - Teleporter
+    - "T\xE9l\xE9porteur"
   - key: component/tool_start_doomgun
     values:
     - DoomGun
     - DoomGun
   - key: component/weap_com_flame_thrower
     values:
-    - Flame Thrower
-    - Flame Thrower
+    - Flamethrower
+    - Lance-flammes
   - key: component/weap_com_gauntlet
     values:
     - Gauntlet
-    - Gauntlet
+    - Gantelet
   - key: component/weap_com_grenade_launcher
     values:
     - Grenade launcher
-    - Grenade launcher
+    - Lance-grenades
   - key: component/weap_com_rapier
     values:
     - Rapier
-    - Rapier
+    - "Rapi\xE8re"
   - key: component/weap_pal_flail
     values:
     - Flail
-    - Flail
+    - "Fl\xE9au"
   - key: component/weap_pal_hammer
     values:
     - Hammer
-    - Hammer
+    - Marteau
   - key: component/weap_pal_minigun
     values:
     - Minigun
     - Minigun
   - key: component/weap_pal_missil_array
     values:
-    - Missil array
-    - Missil array
+    - Missile array
+    - Batterie de missiles
   - key: component/weap_psy_glaive
     values:
     - Glaive
@@ -1400,120 +1400,120 @@ MonoBehaviour:
     - Railgun
   - key: component/weap_psy_sniper
     values:
-    - Sniper
-    - Sniper
+    - Sniper rifle
+    - Fusil de sniper
   - key: component/weap_psy_spear
     values:
     - Spear
-    - Spear
+    - Lance
   - key: component/weap_start_firegun
     values:
-    - FireGun
-    - FireGun
+    - Fire gun
+    - Pistolet incendiaire
   - key: component/weap_start_hammag
     values:
     - Gravitox
     - Gravitox
   - key: component/weap_start_plasmacannon
     values:
-    - Plasma Cannon
-    - Plasma Cannon
+    - Plasma cannon
+    - "Canon \xE0 plasma"
   - key: effect/applyburning1status
     values:
-    - ApplyBurning1Status
-    - ApplyBurning1Status
+    - Burning
+    - "Br\xFBlure"
   - key: effect/applydoomstatus
     values:
-    - ApplyDoomStatus
-    - ApplyDoomStatus
+    - Doomed
+    - "Condamn\xE9"
   - key: effect/applyflyingstatus
     values:
-    - ApplyFlyingStatus
-    - ApplyFlyingStatus
+    - Flying
+    - Vol
   - key: effect/applymarkedstatus
     values:
-    - ApplyMarkedStatus
-    - ApplyMarkedStatus
+    - Marked
+    - "Marqu\xE9"
   - key: effect/applyrootedstatus
     values:
-    - ApplyRootedStatus
-    - ApplyRootedStatus
+    - Rooted
+    - "Entrav\xE9"
   - key: effect/applysmokedstatus
     values:
-    - ApplySmokedStatus
-    - ApplySmokedStatus
+    - Smoke
+    - "Fum\xE9e"
   - key: effect/applystunstatus
     values:
-    - ApplyStunStatus
-    - ApplyStunStatus
+    - Stunned
+    - "\xC9tourdi"
   - key: effect/cooldowncostreduction
     values:
-    - CooldownCostReduction
-    - CooldownCostReduction
+    - Faster cooldown
+    - "Refroidissement r\xE9duit"
   - key: effect/damageuponmarked
     values:
     - +30% damage on marked targets
     - "+30 % de d\xE9g\xE2ts sur cible marqu\xE9e"
   - key: effect/deathexplosion100
     values:
-    - DeathExplosion100
-    - DeathExplosion100
+    - Death explosion (100)
+    - "Explosion \xE0 la mort (100)"
   - key: effect/deathexplosion50
     values:
-    - DeathExplosion50
-    - DeathExplosion50
+    - Death explosion (50)
+    - "Explosion \xE0 la mort (50)"
   - key: effect/doubledamage
     values:
-    - DoubleDamage
-    - DoubleDamage
+    - Double damage
+    - "D\xE9g\xE2ts doubl\xE9s"
   - key: effect/hitamountboost
     values:
-    - HitAmountBoost
-    - HitAmountBoost
+    - Extra hits
+    - "Coups suppl\xE9mentaires"
   - key: effect/instantdeath
     values:
-    - InstantDeath
-    - InstantDeath
+    - Instant death
+    - "Mort instantan\xE9e"
   - key: effect/maxaoerangeup
     values:
-    - MaxAoERangeUp
-    - MaxAoERangeUp
+    - Wider area
+    - "Zone \xE9largie"
   - key: effect/maxrangeup
     values:
-    - MaxRangeUp
-    - MaxRangeUp
+    - Longer range
+    - "Port\xE9e accrue"
   - key: effect/maxtargetup
     values:
-    - MaxTargetUp
-    - MaxTargetUp
+    - Extra targets
+    - "Cibles suppl\xE9mentaires"
   - key: effect/preparationcostreduction
     values:
     - Preparation -1 when stationary
     - "Pr\xE9paration -1 \xE0 l'arr\xEAt"
   - key: effect/pull1
     values:
-    - Pull1
-    - Pull1
+    - Pull 1
+    - Attraction 1
   - key: effect/push1
     values:
-    - Push1
-    - Push1
+    - Push 1
+    - "R\xE9pulsion 1"
   - key: effect/push3
     values:
-    - Push3
-    - Push3
+    - Push 3
+    - "R\xE9pulsion 3"
   - key: effect/quickdraw
     values:
-    - QuickDraw
-    - QuickDraw
+    - Quick draw
+    - "D\xE9gaine rapide"
   - key: effect/removeflyingstatus
     values:
-    - RemoveFlyingStatus
-    - RemoveFlyingStatus
+    - Landing
+    - Atterrissage
   - key: effect/trajectorycontrol
     values:
-    - TrajectoryControl
-    - TrajectoryControl
+    - Trajectory control
+    - "Contr\xF4le de trajectoire"
   - key: currency/commandocredit
     values:
     - CommandoCredit

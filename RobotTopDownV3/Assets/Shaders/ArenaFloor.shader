@@ -27,12 +27,13 @@ Shader "Arena/Floor"
         struct Input
         {
             float3 worldPos;
+            float3 worldNormal;
         };
 
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
             float2 local;
-            float2 grid = mul(_ArenaGridWorldToLocal, float4(IN.worldPos, 1.0)).xz;
+            float2 grid = mul(_ArenaGridWorldToLocal, float4(IN.worldPos - IN.worldNormal * 0.05, 1.0)).xz;
             float2 radii = _ArenaHexRadii.x > 0.0 ? _ArenaHexRadii.xy : float2(0.8660254, 1.0);
             float variation = (HexHash(HexCellOf(HexAxialOf(grid, radii.x, radii.y, local))) - 0.5) * 2.0 * _TintVariation;
             o.Albedo = _Color.rgb * (1.0 + variation);

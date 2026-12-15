@@ -38,11 +38,13 @@ public class PylonWallSettings : ScriptableObject
 	[Min(0.1f)] public float wallHeight = 2f;
 	[Min(0.1f)] public float coverHeight = 1f;
 
-	[Title("Ripple", "First wave: every tile bobs like a water drop ripple")]
-	[Range(0.3f, 4f)] public float rippleSpread = 1.4f;
-	[Range(0f, 0.2f)] public float rippleAmplitude = 0.12f;
-	[Range(0.5f, 4f)] public float rippleFrequency = 1.8f;
-	[Range(0.1f, 1f)] public float rippleDamping = 0.35f;
+	[Title("Checker wave", "First wave: ring by ring, one tile in two rises high, the other stops lower, then each drops flat")]
+	[Range(0.3f, 4f)] public float checkerSpread = 1.4f;
+	[Range(0f, 1.5f)] public float checkerHeight = 0.9f;
+	[Range(0f, 1f)] public float checkerLowRatio = 0.5f;
+	[Range(0.02f, 0.6f)] public float checkerRiseDuration = 0.14f;
+	[Range(0f, 1.5f)] public float checkerHoldDuration = 0.36f;
+	[Range(0.02f, 0.6f)] public float checkerDropDuration = 0.14f;
 
 	[Title("Rise", "Second wave: walls rise and holes open")]
 	[Range(0f, 3f)] public float riseDelay = 1f;
