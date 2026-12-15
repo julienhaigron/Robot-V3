@@ -1768,8 +1768,8 @@ MonoBehaviour:
     - Annuler les modifications
   - key: entity_config/disassemble
     values:
-    - Disassemble unit
-    - "D\xE9sassembler l unit\xE9"
+    - Dismantle
+    - "D\xE9monter"
   - key: entity_config/all_components
     values:
     - All components
@@ -3091,10 +3091,6 @@ MonoBehaviour:
     values:
     - SQUAD OPERATIONAL
     - "ESCOUADE OP\xC9RATIONNELLE"
-  - key: stat_block/resistances
-    values:
-    - Resistance
-    - "R\xE9sistance"
   - key: stat_tip/resistances
     values:
     - Share of the damage the unit negates.
@@ -4856,10 +4852,6 @@ MonoBehaviour:
     values:
     - UNITS
     - "UNIT\xC9S"
-  - key: stat_block/defense
-    values:
-    - Defense
-    - "D\xE9fense"
   - key: stat_tip/front_resistance
     values:
     - Added to the resistance against hits taken from the front. The total is capped
@@ -5293,3 +5285,59 @@ MonoBehaviour:
     values:
     - Back to Hub
     - Retour Hub
+  - key: component_card/energy
+    values:
+    - energy
+    - "\xE9nergie"
+  - key: component_card/capacity
+    values:
+    - capacity
+    - "capacit\xE9"
+  - key: component_card/equipment
+    values:
+    - equipment
+    - "\xE9quipement"
+  - key: component_card/no_ability
+    values:
+    - No special ability.
+    - "Sans capacit\xE9 sp\xE9ciale."
+  - key: component_card/ability_charges
+    values:
+    - "{0} charges at most, one every {1} {2} ticks."
+    - "{0} charges au maximum, une tous les {1} ticks de {2}."
+  - key: component_card/sense_optic
+    values:
+    - Sees units in full up to {0} tiles. Walls and smoke block it.
+    - "Voit les unit\xE9s en entier jusqu'\xE0 {0} cases. Les murs et la fum\xE9e la bloquent."
+  - key: component_card/sense_thermic
+    values:
+    - Through walls and smoke up to {0} tiles, and up to {1} tiles for a unit that attacked in the last {2} ticks.
+    - "\xC0 travers murs et fum\xE9e jusqu'\xE0 {0} cases, et jusqu'\xE0 {1} cases une unit\xE9 qui a attaqu\xE9 dans les {2} derniers ticks."
+  - key: component_card/sense_radar
+    values:
+    - Through walls and smoke up to {0} tiles, shows the units that moved in the last {1} ticks.
+    - "\xC0 travers murs et fum\xE9e jusqu'\xE0 {0} cases, montre les unit\xE9s qui ont boug\xE9 dans les {1} derniers ticks."
+  - key: stat_tip/bonus_hp
+    values:
+    - Added to the frame's hit points.
+    - "S'ajoutent aux points de vie du ch\xE2ssis."
+  - key: ingame/end_turn
+    values:
+    - End turn
+    - Fin du tour
+  - key: ingame/help
+    values:
+    - Help
+    - Aide
+  - key: entity_state/patroling
+    values:
+    - Aggression
+    - Agression
+  - key: entity_state/no_ai_change
+    values:
+    - Execution
+    - "Ex\xE9cution"
+  - key: entity_state/fleeing
+    values:
+    - Flee
+    - Fuite

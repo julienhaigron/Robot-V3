@@ -26,6 +26,11 @@ public static class Utils
 		return string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_percent), _ratio.ToPercent());
 	}
 
+	public static string FirstCharToUpper ( this string _text )
+	{
+		return string.IsNullOrEmpty(_text) ? _text : char.ToUpper(_text[0]) + _text[1..];
+	}
+
 	public static T RandomElement<T> ( this List<T> _list )
 	{
 		return _list[UnityEngine.Random.Range(0, _list.Count)];

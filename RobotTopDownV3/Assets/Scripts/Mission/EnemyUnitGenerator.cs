@@ -156,7 +156,6 @@ public static class EnemyUnitGenerator
 		preset.arms = FindAll<EntityEquipmentData>(_unit.arms);
 		preset.auxiliary = FindAll<EntityEquipmentData>(_unit.auxiliary);
 		preset.chipsets = FindAll<ChipsetEquipmentData>(_unit.chipsets);
-		preset.icon = frame.icon;
 		preset.aiRole = EnnemiAIRole.Aggressive;
 		return preset;
 	}

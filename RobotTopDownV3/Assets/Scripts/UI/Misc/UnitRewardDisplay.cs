@@ -33,7 +33,7 @@ public class UnitRewardDisplay : ARewardDisplay
 	public void Init ( UnitPreset _unit, System.Action _onSelected, bool _isLockedOnSelected = false )
 	{
 		m_unitPreset = _unit;
-		m_mainIcon.sprite = _unit.icon;
+		m_mainIcon.sprite = _unit.icon != null ? _unit.icon : _unit.frame.icon;
 		m_subIcon.sprite = GameAssets.current.ui.corporationsIcons[_unit.GetSavedData().GetDominentFaction(out float percentage)];
 		SetDismantled(false);
 

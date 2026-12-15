@@ -215,8 +215,7 @@ public class RepareUnitFullDisplay : MonoBehaviour
 			return;
 		}
 
-		string title = _stat.ID.GetLocalizedShortTitle();
-		_stat.customTitle = char.ToUpper(title[0]) + title[1..];
+		_stat.customTitle = _stat.ID.GetLocalizedShortTitle().FirstCharToUpper();
 		_losses.Add(_stat);
 	}
 }

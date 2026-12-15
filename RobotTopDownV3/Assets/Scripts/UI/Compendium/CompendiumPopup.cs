@@ -11,15 +11,12 @@ public class CompendiumPopup : AUIPopup
 	{
 		public Compendium.Category category;
 		public BaseButton button;
-		public TextMeshProUGUI label;
 		public GameObject underline;
 	}
 
 	[Header("Compendium")]
 	[SerializeField] private BaseButton m_closeBtn;
 	[SerializeField] private CategoryTab[] m_tabs;
-	[SerializeField] private Color m_tabSelectedColor = Color.white;
-	[SerializeField] private Color m_tabIdleColor = new(.5f, .52f, .62f, 1f);
 
 	[Header("List")]
 	[SerializeField] private CompendiumEntryView m_entryPrefab;
@@ -91,7 +88,7 @@ public class CompendiumPopup : AUIPopup
 		foreach (CategoryTab tab in m_tabs)
 		{
 			bool isSelected = tab.category == m_category;
-			tab.label.color = isSelected ? m_tabSelectedColor : m_tabIdleColor;
+			tab.button.SetInteractability(!isSelected);
 			tab.underline.SetActive(isSelected);
 		}
 

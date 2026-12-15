@@ -238,7 +238,19 @@ public partial class GameConfig : ScriptableObject
 		public Color opticVisionColor = new(.93f, .95f, .97f);
 		public Color thermalVisionColor = new(1f, .42f, .24f);
 		public Color radarVisionColor = new(.49f, 1f, .42f);
+		public Color damageBonusColor = new(1f, .55f, .26f);
+		public Color resistanceBonusColor = new(.36f, .78f, 1f);
+		public Color statusBonusColor = new(.96f, .84f, .43f);
+		public Color neutralBonusColor = new(.6f, .64f, .72f);
 		public PanelMotion motion = new();
+
+		public Color GetBonusColor ( EntityEquipmentData.SecondaryStat.StatType _stat )
+		{
+			return System.Array.IndexOf(damageStats, _stat) >= 0 ? damageBonusColor
+				: System.Array.IndexOf(resistanceStats, _stat) >= 0 ? resistanceBonusColor
+				: System.Array.IndexOf(statusStats, _stat) >= 0 ? statusBonusColor
+				: neutralBonusColor;
+		}
 
 		public Color GetVisionColor ( NeuronalMembraneEquipmentData.VisionTypes _vision )
 		{

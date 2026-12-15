@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine.UI;
 using DG.Tweening;
 
@@ -13,7 +12,6 @@ public class InGameLogConsole : MonoBehaviour
 	{
 		public LogFilter filter;
 		public BaseButton button;
-		public TextMeshProUGUI label;
 		public GameObject underline;
 	}
 
@@ -30,8 +28,6 @@ public class InGameLogConsole : MonoBehaviour
 	[SerializeField] private Transform m_content;
 	[SerializeField] private int m_maxVisibleLogs = 150;
 	[SerializeField] private FilterTab[] m_filterTabs;
-	[SerializeField] private Color m_tabSelectedColor = Color.white;
-	[SerializeField] private Color m_tabIdleColor = new(.5f, .52f, .62f, 1f);
 
 	private LogFilter m_filter = LogFilter.All;
 
@@ -127,9 +123,8 @@ public class InGameLogConsole : MonoBehaviour
 		foreach (FilterTab tab in m_filterTabs)
 		{
 			bool isSelected = tab.filter == m_filter;
-			tab.label.color = isSelected ? m_tabSelectedColor : m_tabIdleColor;
-			if (tab.underline != null)
-				tab.underline.SetActive(isSelected);
+			tab.button.SetInteractability(!isSelected);
+			tab.underline.SetActive(isSelected);
 		}
 	}
 

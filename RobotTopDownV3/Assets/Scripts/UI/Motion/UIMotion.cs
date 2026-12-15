@@ -8,6 +8,11 @@ public static class UIMotion
 
 	public static Tween Scale ( Transform _target, float _scale, float _duration )
 	{
+		return Scale(_target, Vector3.one * _scale, _duration);
+	}
+
+	public static Tween Scale ( Transform _target, Vector3 _scale, float _duration )
+	{
 		return _target.DOScale(_scale, _duration).SetEase(Ease.OutCubic).SetUpdate(true);
 	}
 

@@ -181,7 +181,7 @@ public class TutoConsole : MonoBehaviour
 	{
 		StopBlink();
 		m_dialogueParent.SetActive(false);
-		m_showBtn.SetVisible(true, true);
+		m_showBtn.SetVisible(m_allDialogs.Count > 0, true);
 		m_hideBtn.SetVisible(false, true);
 	}
 

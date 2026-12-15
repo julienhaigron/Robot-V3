@@ -750,7 +750,6 @@ public enum LocalizationKey
     briefing_unit_transfer,
     briefing_unit_online,
     briefing_squad_ready,
-    stat_block_resistances,
     stat_tip_resistances,
     stat_short_visual_perception,
     stat_short_radar_perception,
@@ -1174,7 +1173,6 @@ public enum LocalizationKey
     hub_recycle_slots,
     hub_repair_slots,
     hub_repair_units,
-    stat_block_defense,
     stat_tip_front_resistance,
     stat_tip_damage_reflection,
     stat_tip_ablative_armor,
@@ -1263,6 +1261,20 @@ public enum LocalizationKey
     hub_full_none,
     stat_short_melee_evasion,
     endlevel_return_hub,
+    component_card_energy,
+    component_card_capacity,
+    component_card_equipment,
+    component_card_no_ability,
+    component_card_ability_charges,
+    component_card_sense_optic,
+    component_card_sense_thermic,
+    component_card_sense_radar,
+    stat_tip_bonus_hp,
+    ingame_end_turn,
+    ingame_help,
+    entity_state_patroling,
+    entity_state_no_ai_change,
+    entity_state_fleeing,
 }
 
 public static class LocalizationKeyExtensions
@@ -2020,7 +2032,6 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.briefing_unit_transfer: return "briefing/unit_transfer";
             case LocalizationKey.briefing_unit_online: return "briefing/unit_online";
             case LocalizationKey.briefing_squad_ready: return "briefing/squad_ready";
-            case LocalizationKey.stat_block_resistances: return "stat_block/resistances";
             case LocalizationKey.stat_tip_resistances: return "stat_tip/resistances";
             case LocalizationKey.stat_short_visual_perception: return "stat_short/visual_perception";
             case LocalizationKey.stat_short_radar_perception: return "stat_short/radar_perception";
@@ -2444,7 +2455,6 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.hub_recycle_slots: return "hub/recycle_slots";
             case LocalizationKey.hub_repair_slots: return "hub/repair_slots";
             case LocalizationKey.hub_repair_units: return "hub/repair_units";
-            case LocalizationKey.stat_block_defense: return "stat_block/defense";
             case LocalizationKey.stat_tip_front_resistance: return "stat_tip/front_resistance";
             case LocalizationKey.stat_tip_damage_reflection: return "stat_tip/damage_reflection";
             case LocalizationKey.stat_tip_ablative_armor: return "stat_tip/ablative_armor";
@@ -2533,6 +2543,20 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.hub_full_none: return "hub/full_none";
             case LocalizationKey.stat_short_melee_evasion: return "stat_short/melee_evasion";
             case LocalizationKey.endlevel_return_hub: return "endlevel/return_hub";
+            case LocalizationKey.component_card_energy: return "component_card/energy";
+            case LocalizationKey.component_card_capacity: return "component_card/capacity";
+            case LocalizationKey.component_card_equipment: return "component_card/equipment";
+            case LocalizationKey.component_card_no_ability: return "component_card/no_ability";
+            case LocalizationKey.component_card_ability_charges: return "component_card/ability_charges";
+            case LocalizationKey.component_card_sense_optic: return "component_card/sense_optic";
+            case LocalizationKey.component_card_sense_thermic: return "component_card/sense_thermic";
+            case LocalizationKey.component_card_sense_radar: return "component_card/sense_radar";
+            case LocalizationKey.stat_tip_bonus_hp: return "stat_tip/bonus_hp";
+            case LocalizationKey.ingame_end_turn: return "ingame/end_turn";
+            case LocalizationKey.ingame_help: return "ingame/help";
+            case LocalizationKey.entity_state_patroling: return "entity_state/patroling";
+            case LocalizationKey.entity_state_no_ai_change: return "entity_state/no_ai_change";
+            case LocalizationKey.entity_state_fleeing: return "entity_state/fleeing";
             default: return string.Empty;
         }
     }

@@ -777,7 +777,7 @@ MonoBehaviour:
   m_timeBetweenEachBullet: 0.3
   m_aimDuration: 0.3
   m_shootCooldownDuration: 0.3
-  m_drone: {fileID: 4396442845897558699}
+  m_drone: {fileID: 8542392866473794929}
   m_rotors:
   - {fileID: 2357134276361187650}
   - {fileID: 8959693450706369052}
@@ -983,6 +983,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4396442845897558699}
+  - component: {fileID: 8542392866473794929}
   m_Layer: 0
   m_Name: DroneModel
   m_TagString: Untagged
@@ -1016,6 +1017,29 @@ Transform:
   - {fileID: 763418006491767877}
   m_Father: {fileID: 8468956102018556867}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8542392866473794929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6300201958196485656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca57434ea763aad488b52d26a6600930, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::DroneBody
+  m_renderers:
+  - {fileID: 3677099730072026602}
+  - {fileID: 6819842318456775778}
+  - {fileID: 7687480121419381605}
+  - {fileID: 4440493021314136362}
+  - {fileID: 5015540088844106150}
+  - {fileID: 1642644256624697631}
+  - {fileID: 1455400386167438130}
+  - {fileID: 3600725264073020134}
+  - {fileID: 8932240715391177614}
+  - {fileID: 4989486342784017396}
 --- !u!1 &6502423412104968823
 GameObject:
   m_ObjectHideFlags: 0

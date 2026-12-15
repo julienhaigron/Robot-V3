@@ -74,6 +74,31 @@ public class NeuronalMembraneEquipmentData : EntityEquipmentData
 		}
 	}
 
+	public string GetSenseSummary ()
+	{
+		GameConfig.GameSettings rules = GameConfig.current.game;
+		LocalizationManager localization = LocalizationManager.Instance;
+		int range = rules.rangePerVisionType[visionType];
+		return visionType switch
+		{
+			VisionTypes.Thermic => string.Format(localization.Get(LocalizationKey.component_card_sense_thermic), range, Mathf.Max(range, rules.heatedThermicRange), rules.heatDuration),
+			VisionTypes.Radar => string.Format(localization.Get(LocalizationKey.component_card_sense_radar), range, rules.radarMotionDuration),
+			_ => string.Format(localization.Get(LocalizationKey.component_card_sense_optic), range)
+		};
+	}
+
+	public static string GetVisionTip ( VisionTypes _vision, int _opticRange, int _range, int _heatedRange )
+	{
+		GameConfig.GameSettings rules = GameConfig.current.game;
+		LocalizationManager localization = LocalizationManager.Instance;
+		return _vision switch
+		{
+			VisionTypes.Thermic => string.Format(localization.Get(LocalizationKey.stat_tip_vision_thermic), _opticRange, _range, _heatedRange, rules.heatDuration),
+			VisionTypes.Radar => string.Format(localization.Get(LocalizationKey.stat_tip_vision_radar), _opticRange, _range, rules.radarMotionDuration, rules.radarShotPenalty.ToPercentText()),
+			_ => string.Format(localization.Get(LocalizationKey.stat_tip_vision_optic), _opticRange, rules.occultedOpticRange)
+		};
+	}
+
 	public static string GetOccultationText ( VisionTypes _vision )
 	{
 		LocalizationManager localization = LocalizationManager.Instance;

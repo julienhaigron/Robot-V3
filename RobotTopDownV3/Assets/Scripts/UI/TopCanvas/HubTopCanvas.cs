@@ -196,7 +196,7 @@ public class HubTopCanvas : AUITopCanvas
 
 	private void OnClickDivision ()
 	{
-		if (GameDatas.current.currentPlayerSave.Ladder.IsStarted && UIManager.Instance.currentPanel is not AMatchSetupPanel)
+		if (UIManager.Instance.currentPanel is not ClassementPanel)
 			UIManager.Instance.OpenPanel<ClassementPanel>();
 	}
 
@@ -310,7 +310,8 @@ public class HubTopCanvas : AUITopCanvas
 		RefreshChallengeChip();
 
 		string standing = save.Ladder.GetStandingText();
-		m_divisionTMP.text = (string.IsNullOrEmpty(standing) ? LocalizationManager.Instance.Get(LocalizationKey.ladder_qualification) : standing).ToUpperInvariant();
+		m_divisionTMP.text = string.IsNullOrEmpty(standing) ? LocalizationManager.Instance.Get(LocalizationKey.ladder_qualification) : standing;
+		m_divisionBtn.SetInteractability(save.Ladder.IsStarted);
 
 		m_dayEventChip.Refresh();
 	}

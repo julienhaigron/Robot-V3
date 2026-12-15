@@ -11,7 +11,13 @@ public class PressMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 	private bool m_isHovered;
 	private bool m_isPressed;
 	private bool m_isScaled;
+	private Vector3 m_restScale;
 	private Tween m_tween;
+
+	private void Awake ()
+	{
+		m_restScale = m_target.localScale;
+	}
 
 	private void OnDisable ()
 	{
@@ -21,7 +27,7 @@ public class PressMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 			return;
 
 		m_tween?.Kill();
-		m_target.localScale = Vector3.one;
+		m_target.localScale = m_restScale;
 		m_isScaled = false;
 	}
 
@@ -59,7 +65,7 @@ public class PressMotion : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 			return;
 
 		m_tween?.Kill();
-		m_tween = UIMotion.Scale(m_target, scale, m_isPressed ? settings.pressDuration : settings.hoverDuration);
+		m_tween = UIMotion.Scale(m_target, m_restScale * scale, m_isPressed ? settings.pressDuration : settings.hoverDuration);
 		m_isScaled = !Mathf.Approximately(scale, 1f);
 	}
 }

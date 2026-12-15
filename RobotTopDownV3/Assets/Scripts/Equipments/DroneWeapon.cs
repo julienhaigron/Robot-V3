@@ -3,7 +3,7 @@ using UnityEngine;
 public class DroneWeapon : BulletWeapon
 {
 	[Header("Drone")]
-	[SerializeField] private Transform m_drone;
+	[SerializeField] private DroneBody m_drone;
 	[SerializeField] private Transform[] m_rotors;
 	[SerializeField] private Vector3 m_hoverOffset = new(.45f, 2.3f, -.15f);
 	[SerializeField] private float m_deployedHeight = 1.6f;
@@ -41,8 +41,10 @@ public class DroneWeapon : BulletWeapon
 		base.Init(_user, _data, _id);
 		if (m_drone != null)
 		{
-			m_drone.SetParent(_user.transform, true);
-			m_drone.position = HoverAnchor;
+			m_drone.transform.SetParent(_user.transform, true);
+			m_drone.transform.position = HoverAnchor;
+			m_drone.SetShown(false);
+			m_drone.onLateUpdate = UpdateDrone;
 		}
 
 		TurnManager.onNewRoundStart -= OnTick;
@@ -106,7 +108,7 @@ public class DroneWeapon : BulletWeapon
 		if (m_drone == null)
 			return;
 
-		m_flightFrom = m_drone.position;
+		m_flightFrom = m_drone.transform.position;
 		m_flightProgress = 0f;
 	}
 
@@ -192,17 +194,16 @@ public class DroneWeapon : BulletWeapon
 	public override void PlayShotRecoil ( EntityActionData _data )
 	{
 		if (m_drone != null && _data != null && _data.shotRecoilStrength > 0f)
-			m_kick = -m_drone.forward * m_recoilDistance * _data.shotRecoilStrength;
+			m_kick = -m_drone.transform.forward * m_recoilDistance * _data.shotRecoilStrength;
 	}
 
-	private void LateUpdate ()
+	private void UpdateDrone ()
 	{
-		if (m_drone == null || m_user == null)
+		if (m_user == null)
 			return;
 
 		bool isShown = IsShown;
-		if (m_drone.gameObject.activeSelf != isShown)
-			m_drone.gameObject.SetActive(isShown);
+		m_drone.SetShown(isShown);
 		if (!isShown)
 			return;
 
@@ -215,12 +216,12 @@ public class DroneWeapon : BulletWeapon
 		}
 
 		m_kick = Vector3.Lerp(m_kick, Vector3.zero, Time.deltaTime * m_recoilRecovery);
-		m_drone.position = target + m_kick;
+		m_drone.transform.position = target + m_kick;
 
-		Vector3 look = Time.time - m_aimTime < m_aimHold ? m_aimPoint - m_drone.position : Facing * Vector3.forward;
+		Vector3 look = Time.time - m_aimTime < m_aimHold ? m_aimPoint - m_drone.transform.position : Facing * Vector3.forward;
 		look.y = 0f;
 		if (look.sqrMagnitude > .0001f)
-			m_drone.rotation = Quaternion.RotateTowards(m_drone.rotation, Quaternion.LookRotation(look), m_turnSpeed * Time.deltaTime);
+			m_drone.transform.rotation = Quaternion.RotateTowards(m_drone.transform.rotation, Quaternion.LookRotation(look), m_turnSpeed * Time.deltaTime);
 
 		foreach (Transform rotor in m_rotors)
 		{

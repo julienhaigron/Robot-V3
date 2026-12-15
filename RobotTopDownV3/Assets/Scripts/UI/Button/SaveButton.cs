@@ -60,7 +60,7 @@ public class SaveButton : BaseButton
 			m_name.text = save.saveName;
 
 			if (m_lastSaveTimeTMP != null)
-				m_lastSaveTimeTMP.text = save.GetLastSaveTimeText();
+				m_lastSaveTimeTMP.text = string.Format(LocalizationManager.Instance.Get(LocalizationKey.hub_cycle), save.cycleCount + 1) + " · " + save.GetLastSaveTimeText();
 
 			if (m_nameInput != null)
 				m_nameInput.SetTextWithoutNotify(save.saveName);

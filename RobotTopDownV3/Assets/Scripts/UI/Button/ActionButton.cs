@@ -11,11 +11,10 @@ public class ActionButton : BaseButton, IPointerExitHandler
 	protected static ActionButton m_selectedBtn;
 
 	[SerializeField] protected Image m_icon;
-	/*[SerializeField] private TextMeshProUGUI m_name;
-	[SerializeField] private TextMeshProUGUI m_tokenCost;*/
-	//[SerializeField] protected BaseButton m_modActionBtn;
 	[SerializeField] protected GameObject m_selectionOutline;
 	[SerializeField] private TutorialHighlightZone m_zone;
+	[SerializeField] private GameObject m_ticksRoot;
+	[SerializeField] private TextMeshProUGUI m_ticksTMP;
 	[SerializeField] private GameObject m_invocationCountRoot;
 	[SerializeField] private TextMeshProUGUI m_invocationCountTMP;
 	[SerializeField] private Color m_invocationCountColor = Color.white;
@@ -56,8 +55,6 @@ public class ActionButton : BaseButton, IPointerExitHandler
 		m_icon.sprite = data.icon;
 		if (m_zone != null)
 			m_zone.SetId(gameObject.name + "_" + _action);
-		/*m_name.text = data.displayName;
-		m_tokenCost.text = data.GetTokenTotalCost(null, null, null).ToString();*/
 		m_isOnlyVisual = false;
 		SyncSelectionWithTurnManager();
 		RefreshVisual();
@@ -74,6 +71,8 @@ public class ActionButton : BaseButton, IPointerExitHandler
 			m_selectedBtn = null;
 		m_selectionOutline.SetActive(false);
 		SetInvocationCountVisible(false);
+		if (m_ticksRoot != null)
+			m_ticksRoot.SetActive(false);
 		SetInteractability(true);
 	}
 
@@ -103,10 +102,12 @@ public class ActionButton : BaseButton, IPointerExitHandler
 
 		AEntityAction action = TurnManager.Instance.GetAction(m_actionType, PlayerController.Instance.SelectedEntity.ID, m_linkedEquipmentData, timeAtStart);
 
-		bool hasEnoughToken = TurnManager.Instance.RemainingActionToken.TryGetValue(entityID, out int remainingToken)
-			&& remainingToken >= action.Data.GetTokenTotalCost(action, PlayerController.Instance.SelectedEntity, null);
+		int tickCost = action.Data.GetTokenTotalCost(action, PlayerController.Instance.SelectedEntity, null);
+		bool hasEnoughToken = TurnManager.Instance.RemainingActionToken.TryGetValue(entityID, out int remainingToken) && remainingToken >= tickCost;
 		bool canInvoke = action.Data.CanInvokeMore(PlayerController.Instance.SelectedEntity, m_linkedEquipmentData);
 
+		if (m_ticksTMP != null)
+			m_ticksTMP.text = tickCost.ToString();
 		RefreshInvocationCount(action.Data, PlayerController.Instance.SelectedEntity);
 		SetInteractability(hasEnoughToken && canInvoke && Condition.UseConditionPredicate(action, PlayerController.Instance.SelectedEntity, null, action.Data.conditionType));
 	}

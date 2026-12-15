@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
+using StatType = EntityEquipmentData.SecondaryStat.StatType;
 
 /// <summary>
 /// Traduit les enums affiches en UI via la LocalizationDatabase.
@@ -92,6 +95,36 @@ public static class LocalizedEnumExtensions
 	public static string GetLocalizedTitle ( this Condition.ConditionType _type )
 	{
 		return LocalizationManager.Instance.Get("condition/" + ToSnakeCase(_type.ToString()));
+	}
+
+	public static string GetLocalizedActivation ( this Condition.ConditionType _type )
+	{
+		return _type == Condition.ConditionType.Noone ? "" : string.Format(LocalizationManager.Instance.Get(LocalizationKey.stat_tip_conditional), _type.GetLocalizedTitle());
+	}
+
+	public static string GetLocalizedTip ( this StatType _type )
+	{
+		GameConfig.GameSettings rules = GameConfig.current.game;
+		GameConfig.UI ui = GameConfig.current.ui;
+		LocalizationManager localization = LocalizationManager.Instance;
+		return _type switch
+		{
+			StatType.BaseHp => localization.Get(LocalizationKey.stat_tip_hp),
+			StatType.BonusHp => localization.Get(LocalizationKey.stat_tip_bonus_hp),
+			StatType.EnergyCost => localization.Get(LocalizationKey.stat_tip_energy),
+			StatType.DistanceAccuracy => string.Format(localization.Get(LocalizationKey.stat_tip_ranged_accuracy), rules.entityFlankRatio.Values.Max().ToPercentText(), rules.baseHitChance.ToPercentText()),
+			StatType.MeleeAccuracy => string.Format(localization.Get(LocalizationKey.stat_tip_melee_accuracy), rules.entityFlankRatio.Values.Max().ToPercentText(), rules.baseHitChance.ToPercentText()),
+			StatType.DistanceEvasion => string.Format(localization.Get(LocalizationKey.stat_tip_ranged_evasion), rules.coverBonusPerGroundType.Values.Max().ToPercentText()),
+			StatType.MeleeEvasion => localization.Get(LocalizationKey.stat_tip_melee_evasion),
+			StatType.GeneralDamageResistance => localization.Get(LocalizationKey.stat_tip_resistances) + " " + string.Format(localization.Get(LocalizationKey.stat_tip_resistance_cap), rules.maxDamageResistance.ToPercentText()),
+			StatType.FrontResistance => string.Format(localization.Get(LocalizationKey.stat_tip_front_resistance), rules.maxDamageResistance.ToPercentText()),
+			StatType.DamageReflection => string.Format(localization.Get(LocalizationKey.stat_tip_damage_reflection), rules.maxDamageReflection.ToPercentText()),
+			StatType.AblativeArmor => localization.Get(LocalizationKey.stat_tip_ablative_armor),
+			_ when Array.IndexOf(ui.damageStats, _type) >= 0 => localization.Get(LocalizationKey.stat_tip_bonus_damage),
+			_ when Array.IndexOf(ui.resistanceStats, _type) >= 0 => localization.Get(LocalizationKey.stat_tip_bonus_resistance),
+			_ when Array.IndexOf(ui.statusStats, _type) >= 0 => localization.Get(LocalizationKey.stat_tip_bonus_status),
+			_ => ""
+		};
 	}
 
 	private static string ToSnakeCase ( string _name )

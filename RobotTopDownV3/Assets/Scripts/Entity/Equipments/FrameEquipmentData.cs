@@ -319,12 +319,6 @@ public class EntitySavedData : INetworkSerializable
 					yield return bonus;
 	}
 
-	public float GetPermanentDamageTakenFactor ()
-	{
-		return 1f + DamageModifiers.Combine(0f, Mathf.Min(GetPermanentStatBonus(EntityEquipmentData.SecondaryStat.StatType.GeneralDamageResistance)
-			, GameConfig.current.game.maxDamageResistance));
-	}
-
 	public List<AEntityPassiveEffect.PassiveEffectContainer> GetPassiveEffects ( EntityActionEnumID _actionID )
 	{
 		List<AEntityPassiveEffect.PassiveEffectContainer> passiveEffects = new();

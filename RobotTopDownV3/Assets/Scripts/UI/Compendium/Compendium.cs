@@ -408,14 +408,12 @@ public static class Compendium
 	{
 		GameConfig.GameSettings rules = Rules;
 		int optic = rules.rangePerVisionType[NeuronalMembraneEquipmentData.VisionTypes.Optic];
-		int thermic = rules.rangePerVisionType[NeuronalMembraneEquipmentData.VisionTypes.Thermic];
-		int radar = rules.rangePerVisionType[NeuronalMembraneEquipmentData.VisionTypes.Radar];
 		StringBuilder text = new(Get(LocalizationKey.compendium_rule_detection_body));
-		AppendParagraph(text, NeuronalMembraneEquipmentData.VisionTypes.Optic.GetLocalizedTitle(), Format(LocalizationKey.stat_tip_vision_optic, optic, rules.occultedOpticRange));
-		AppendParagraph(text, NeuronalMembraneEquipmentData.VisionTypes.Thermic.GetLocalizedTitle()
-			, Format(LocalizationKey.stat_tip_vision_thermic, optic, thermic, Mathf.Max(rules.heatedThermicRange, thermic), rules.heatDuration));
-		AppendParagraph(text, NeuronalMembraneEquipmentData.VisionTypes.Radar.GetLocalizedTitle()
-			, Format(LocalizationKey.stat_tip_vision_radar, optic, radar, rules.radarMotionDuration, rules.radarShotPenalty.ToPercentText()));
+		foreach (NeuronalMembraneEquipmentData.VisionTypes vision in Enum.GetValues(typeof(NeuronalMembraneEquipmentData.VisionTypes)))
+		{
+			int range = rules.rangePerVisionType[vision];
+			AppendParagraph(text, vision.GetLocalizedTitle(), NeuronalMembraneEquipmentData.GetVisionTip(vision, optic, range, Mathf.Max(rules.heatedThermicRange, range)));
+		}
 		return text.ToString();
 	}
 

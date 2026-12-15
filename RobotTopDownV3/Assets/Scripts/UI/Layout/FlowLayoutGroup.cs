@@ -6,6 +6,8 @@ public class FlowLayoutGroup : LayoutGroup
 	[SerializeField] private float m_horizontalSpacing = 6f;
 	[SerializeField] private float m_verticalSpacing = 6f;
 
+	public float HorizontalSpacing => m_horizontalSpacing;
+
 	public override void CalculateLayoutInputHorizontal ()
 	{
 		base.CalculateLayoutInputHorizontal();

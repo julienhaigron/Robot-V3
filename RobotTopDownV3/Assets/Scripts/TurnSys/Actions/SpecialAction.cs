@@ -250,7 +250,7 @@ public class SpecialAction : AEntityAction
 
 		if (Data.projectilePool == null || user == null || (targetTile == null && targetEntity == null)
 			|| !TryLaunchProjectile(user, targetTile, targetEntity
-				, () => { wasEffectApplied = true; ApplyActionEffect(); }
+				, () => { wasEffectApplied = isProjectileDone = true; ApplyActionEffect(); }
 				, () => isProjectileDone = true))
 		{
 			if (isAiming)

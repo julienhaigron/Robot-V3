@@ -20,14 +20,16 @@ public class ChipsetEquipmentData : EntityEquipmentData
 
 	public override StatDescription[] GetDesciption ()
 	{
-		List<StatDescription> description = base.GetDesciption().ToList();
+		return base.GetDesciption().Concat(GetBonusDescriptions()).ToArray();
+	}
+
+	public IEnumerable<StatDescription> GetBonusDescriptions ()
+	{
 		foreach (ConditionalStatBonus bonus in statBonuses)
 		{
-			StatDescription bonusDescription = bonus.bonus.GetDescription();
-			bonusDescription.condition = bonus.conditionType;
-			description.Add(bonusDescription);
+			StatDescription description = bonus.bonus.GetDescription();
+			description.condition = bonus.conditionType;
+			yield return description;
 		}
-
-		return description.ToArray();
 	}
 }

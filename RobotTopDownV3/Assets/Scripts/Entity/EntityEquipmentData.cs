@@ -115,6 +115,8 @@ public class EntityEquipmentData : AParsableScriptableObject
 		public bool IsConditional => condition != Condition.ConditionType.Noone;
 		public string FullTitle => IsConditional ? title + " <i>(" + condition.GetLocalizedTitle() + ")</i>" : title;
 		public string DisplayValue => string.IsNullOrEmpty(stringValue) ? floatValue.ToString("0.##") : stringValue;
+		public string SignedValue => (floatValue > 0f ? "+" : "")
+			+ (Format == SecondaryStat.StatTypeFormat.Percentage ? floatValue.ToPercentText() : Mathf.RoundToInt(floatValue).ToString());
 
 		public SecondaryStat.StatTypeFormat Format => GameConfig.current.meta.formatPerStartTypeDictionary[ID];
 
@@ -209,12 +211,17 @@ public class EntityEquipmentData : AParsableScriptableObject
 
 	public IEnumerable<string> GetAbilityNames ()
 	{
-		IEnumerable<string> effects = passiveEffects == null ? Enumerable.Empty<string>()
-			: passiveEffects.Where(effect => effect.enumID != EntityPassiveEffectEnumID.Unknown).Select(effect => GameAssets.current.game.entityEffects[effect.enumID].GetLocalizedName());
-		return effects.Concat(GetKnownActions().Select(data => data.GetLocalizedName()));
+		return GetPassiveEffects().Select(effect => GameAssets.current.game.entityEffects[effect.enumID].GetLocalizedName())
+			.Concat(GetKnownActions().Select(data => data.GetLocalizedName()));
 	}
 
-	private IEnumerable<EntityActionData> GetKnownActions ()
+	public IEnumerable<AEntityPassiveEffect.PassiveEffectContainer> GetPassiveEffects ()
+	{
+		return passiveEffects == null ? Enumerable.Empty<AEntityPassiveEffect.PassiveEffectContainer>()
+			: passiveEffects.Where(effect => effect.enumID != EntityPassiveEffectEnumID.Unknown);
+	}
+
+	public IEnumerable<EntityActionData> GetKnownActions ()
 	{
 		return knownedActions == null ? Enumerable.Empty<EntityActionData>()
 			: knownedActions.Select(id => GameAssets.current.game.entityActionsData.TryGetValue(id, out EntityActionData data) ? data : null).Where(data => data != null);
