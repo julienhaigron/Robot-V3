@@ -23,12 +23,14 @@ public readonly struct UnitRepairInfo
 	public readonly int mainCount;
 	public readonly string necessaryPriceText;
 	public readonly string fullPriceText;
+	public readonly bool isRepairOffered;
 
 	public bool IsOutOfService => mainCount > 0;
 
-	public UnitRepairInfo ( EntitySavedData _unit, List<GameDatas.PlayerSave.Component> _matchDamages = null )
+	public UnitRepairInfo ( EntitySavedData _unit, List<GameDatas.PlayerSave.Component> _matchDamages = null, bool _isRepairOffered = false )
 	{
 		unit = _unit;
+		isRepairOffered = _isRepairOffered;
 		parts = new();
 
 		List<GameDatas.PlayerSave.Component> components = _unit.GetAllEquipments();

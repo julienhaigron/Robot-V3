@@ -13,6 +13,8 @@ public class DialogueManager : Singleton<DialogueManager>
 	[SerializeField] private GameObject m_dialogueParent;
 	[SerializeField] private TextMeshProUGUI m_dialogueTMP;
 	[SerializeField] private TextMeshProUGUI m_characterNameTMP;
+	[SerializeField] private TextMeshProUGUI m_lineCountTMP;
+	[SerializeField] private GameObject m_portraitGO;
 	[SerializeField] private Image m_dialogueImg;
 	[SerializeField] private BaseButton m_shipDialogueButton;
 
@@ -64,33 +66,22 @@ public class DialogueManager : Singleton<DialogueManager>
 		string sentence = FormatSentence(line.sentence);
 
 		m_characterNameTMP.text = line.characterName;
+		m_lineCountTMP.text = m_currentDialogueData.lines.Count > 1 ? (m_currentLineIndex + 1) + " / " + m_currentDialogueData.lines.Count : "";
+		m_portraitGO.SetActive(line.characterSprite != null);
 		m_dialogueImg.sprite = line.characterSprite;
-		m_dialogueImg.enabled = line.characterSprite != null;
 
-		/*RectTransform portraitRect = m_dialogueImg.rectTransform;
-		portraitRect.anchorMin = line.isSpriteOnLeft ? new Vector2(0, 0.5f) : new Vector2(1, 0.5f);
-		portraitRect.anchorMax = portraitRect.anchorMin;
-		portraitRect.anchoredPosition3D = new Vector3(0, portraitRect.localPosition.y, portraitRect.localPosition.z);*/
-
-		m_dialogueTMP.text = "";
+		m_dialogueTMP.text = sentence;
+		m_dialogueTMP.maxVisibleCharacters = 0;
 		m_isTextAnimationOn = true;
-		float duration = sentence.Length / m_charactersPerSecond;
 
 		m_currentTextTween?.Kill();
 		m_currentTextTween = DOTween.To(
-			() => 0,
-			x => m_dialogueTMP.text = sentence.Substring(0, x),
+			() => m_dialogueTMP.maxVisibleCharacters,
+			count => m_dialogueTMP.maxVisibleCharacters = count,
 			sentence.Length,
-			duration)
+			sentence.Length / m_charactersPerSecond)
 			.SetEase(Ease.Linear)
-			.OnStart(() => m_dialogueTMP.text = "")
-			.OnComplete(() =>
-			{
-				m_dialogueTMP.text = sentence;
-				m_isTextAnimationOn = false;
-			}
-		);
-
+			.OnComplete(() => m_isTextAnimationOn = false);
 	}
 
 	private static string FormatSentence ( string _sentence )

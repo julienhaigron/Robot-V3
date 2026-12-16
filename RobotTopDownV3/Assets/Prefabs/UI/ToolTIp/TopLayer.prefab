@@ -180,10 +180,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RTD::DialogueManager
   m_dialogueParent: {fileID: 3874922505893743111}
-  m_dialogueTMP: {fileID: 3309878116342487604}
-  m_characterNameTMP: {fileID: 2927791102740531260}
-  m_dialogueImg: {fileID: 4974535075059911252}
-  m_shipDialogueButton: {fileID: 7052321130854980224}
+  m_dialogueTMP: {fileID: 3832278152022587059}
+  m_characterNameTMP: {fileID: 5566925814006845378}
+  m_lineCountTMP: {fileID: 6761613995181566437}
+  m_portraitGO: {fileID: 8205541885748386306}
+  m_dialogueImg: {fileID: 7147481414626099529}
+  m_shipDialogueButton: {fileID: 3602128151185867112}
   m_charactersPerSecond: 30
 --- !u!1001 &1792042983596599616
 PrefabInstance:
@@ -337,20 +339,20 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1312021692253215306, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
   m_PrefabInstance: {fileID: 2198895286629886590}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2927791102740531260 stripped
+--- !u!114 &3602128151185867112 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3901685052148081218, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3420870855406955286, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
   m_PrefabInstance: {fileID: 2198895286629886590}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Script: {fileID: 11500000, guid: 188bed51bf7dbd84b9b789ba9bfb59f6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &3309878116342487604 stripped
+  m_EditorClassIdentifier: RTD::BaseButton
+--- !u!114 &3832278152022587059 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3705062818642669642, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3146599075773750477, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
   m_PrefabInstance: {fileID: 2198895286629886590}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -364,9 +366,31 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 3117184604292538489, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
   m_PrefabInstance: {fileID: 2198895286629886590}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4974535075059911252 stripped
+--- !u!114 &5566925814006845378 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6596949746184626218, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6036435473223542204, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
+  m_PrefabInstance: {fileID: 2198895286629886590}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &6761613995181566437 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4850974410271720347, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
+  m_PrefabInstance: {fileID: 2198895286629886590}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &7147481414626099529 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9058146116752911159, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
   m_PrefabInstance: {fileID: 2198895286629886590}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -375,17 +399,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
---- !u!114 &7052321130854980224 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9176905751229985022, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
+--- !u!1 &8205541885748386306 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8024283422518538364, guid: 0e209182d240e8c4e815673461c7df8d, type: 3}
   m_PrefabInstance: {fileID: 2198895286629886590}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 188bed51bf7dbd84b9b789ba9bfb59f6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &3815780060963542928
 PrefabInstance:
   m_ObjectHideFlags: 0

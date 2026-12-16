@@ -97,6 +97,7 @@ public class Entity : MonoBehaviour
 	private bool m_isVisible = false;
 	public bool IsVisible => m_isVisible;
 	private bool m_isVisibilityApplied = false;
+	private bool m_isInTheOpen = false;
 	private bool m_isInCompendium = false;
 	private int m_heatTick = -1;
 	public bool IsHot => TurnManager.Instance != null && TurnManager.Instance.IsWithinLastTicks(m_heatTick, GameConfig.current.game.heatDuration);
@@ -505,18 +506,19 @@ public class Entity : MonoBehaviour
 		onDeselect?.Invoke();
 	}
 
-	public void SetVisibility ( bool _isVisible, NeuronalMembraneEquipmentData.VisionTypes _visionType )
+	public void SetVisibility ( bool _isVisible, NeuronalMembraneEquipmentData.VisionTypes _visionType, bool _isInTheOpen )
 	{
 		bool wasVisible = m_isVisible;
-		if (!m_isVisibilityApplied || _isVisible != m_isVisible || (_isVisible && _visionType != m_howIsUnitVisible))
+		if (!m_isVisibilityApplied || _isVisible != m_isVisible || _isInTheOpen != m_isInTheOpen || (_isVisible && _visionType != m_howIsUnitVisible))
 		{
 			m_isVisibilityApplied = true;
 			m_isVisible = _isVisible;
+			m_isInTheOpen = _isInTheOpen;
 			if (_isVisible)
 				m_howIsUnitVisible = _visionType;
 			m_ui.ShowDetection(m_isVisible, m_howIsUnitVisible);
 			if (m_isVisible)
-				m_skin.Show(m_howIsUnitVisible);
+				m_skin.Show(m_howIsUnitVisible, m_isInTheOpen);
 			else
 				m_skin.Hide();
 		}

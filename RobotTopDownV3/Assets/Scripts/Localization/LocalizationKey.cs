@@ -440,7 +440,6 @@ public enum LocalizationKey
     entity_config_cancel,
     entity_config_disassemble,
     entity_config_all_components,
-    entity_config_unit_ready,
     entity_config_missing_component,
     entity_config_damaged_component,
     entity_config_energy_exceeded,
@@ -1471,6 +1470,8 @@ public enum LocalizationKey
     multiplayer_quick_match,
     multiplayer_lan,
     multiplayer_invite,
+    endlevel_repair_offered,
+    entity_config_create_unit,
 }
 
 public static class LocalizationKeyExtensions
@@ -1918,7 +1919,6 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.entity_config_cancel: return "entity_config/cancel";
             case LocalizationKey.entity_config_disassemble: return "entity_config/disassemble";
             case LocalizationKey.entity_config_all_components: return "entity_config/all_components";
-            case LocalizationKey.entity_config_unit_ready: return "entity_config/unit_ready";
             case LocalizationKey.entity_config_missing_component: return "entity_config/missing_component";
             case LocalizationKey.entity_config_damaged_component: return "entity_config/damaged_component";
             case LocalizationKey.entity_config_energy_exceeded: return "entity_config/energy_exceeded";
@@ -2949,6 +2949,8 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.multiplayer_quick_match: return "multiplayer/quick_match";
             case LocalizationKey.multiplayer_lan: return "multiplayer/lan";
             case LocalizationKey.multiplayer_invite: return "multiplayer/invite";
+            case LocalizationKey.endlevel_repair_offered: return "endlevel/repair_offered";
+            case LocalizationKey.entity_config_create_unit: return "entity_config/create_unit";
             default: return string.Empty;
         }
     }

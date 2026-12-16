@@ -460,6 +460,17 @@ public class TurnManager : Singleton<TurnManager>
 		SelectAction(_action, _linkedEquipmentID, _isResetingAction, true);
 	}
 
+	public void LeaveSelectedDisplay ()
+	{
+		if (EntityActionDisplay.SelectedDisplay == null || hasModActionSelected)
+			return;
+
+		EntityActionEnumID pendingAction = m_currentActionTypeSelected;
+		string pendingEquipmentID = m_currentEquipmentLinkedToActionTypeSelected;
+		EntityActionDisplay.SelectedDisplay.Deselect();
+		SetCurrentActionSelected(pendingAction, pendingEquipmentID, true);
+	}
+
 	private void SelectAction ( EntityActionEnumID _action, string _linkedEquipmentID, bool _isResetingAction, bool _isModAction )
 	{
 		if (PlayerController.Instance.SelectedEntity == null)
@@ -1438,36 +1449,29 @@ public class TurnManager : Singleton<TurnManager>
 
 	public void RegisterAction ( int _entityID, AEntityAction _action, Entity.EntityState _state )
 	{
-		if (EntityActionDisplay.SelectedDisplay != null)
-		{
-			RecordedAction recordedAction = EntityActionDisplay.SelectedDisplay.RecordedAction;
-			AEntityAction replacedAction = hasModActionSelected ? recordedAction.freeAction : recordedAction.action;
-			if (replacedAction != null && replacedAction != _action)
-				replacedAction.CancelAction();
-
-			if (m_currentActionTargetTiles.Count > 0)
-				WriteCurrentTargetTilesInto(_action);
-			m_currentActionTargetTiles.Clear();
-			if (hasModActionSelected)
-			{
-				recordedAction.freeAction = _action;
-				recordedAction.freeActionType = _action.enumID;
-			}
-			else
-			{
-				recordedAction.action = _action;
-				recordedAction.type = _action.enumID;
-			}
-			recordedAction.entityState = _state;
-			onActionTargetsChanged?.Invoke();
-		}
-		else if (hasModActionSelected)
+		if (!hasModActionSelected)
+			AddAction(_entityID, _action, _state);
+		else if (EntityActionDisplay.SelectedDisplay != null)
+			ReplaceModActionOf(EntityActionDisplay.SelectedDisplay.RecordedAction, _action, _state);
+		else
 		{
 			m_currentEntityModAction = _action;
 			hasModActionSelected = false;
 		}
-		else
-			AddAction(_entityID, _action, _state);
+	}
+
+	private void ReplaceModActionOf ( RecordedAction _host, AEntityAction _modAction, Entity.EntityState _state )
+	{
+		if (_host.freeAction != null && _host.freeAction != _modAction)
+			_host.freeAction.CancelAction();
+
+		if (m_currentActionTargetTiles.Count > 0)
+			WriteCurrentTargetTilesInto(_modAction);
+		m_currentActionTargetTiles.Clear();
+		_host.freeAction = _modAction;
+		_host.freeActionType = _modAction.enumID;
+		_host.entityState = _state;
+		onActionTargetsChanged?.Invoke();
 	}
 
 	public bool AddAction ( int _entityID, EntityActionEnumID _actionType, Entity.EntityState _state, string _linkedEquipmentID )
@@ -1487,7 +1491,7 @@ public class TurnManager : Singleton<TurnManager>
 		if (!m_recordedActionInput.ContainsKey(_entityID))
 			m_recordedActionInput.Add(_entityID, new());
 
-		if (m_remainingActionToken[_entityID] <= 0)
+		if (m_remainingActionToken[_entityID] < Mathf.Max(1, _action.TotalDuration))
 			return false;
 
 		if (m_currentActionTargetTiles.Count > 0)
@@ -1672,7 +1676,10 @@ public class TurnManager : Singleton<TurnManager>
 		PlayerController.Instance.ClearGhostEntitiesAndItems();
 		PlayerController.Instance.ClearAoEPreviewOutlines();
 
-		if (_selectedEntityID.HasValue && _isResetingAction)
+		AEntityAction editedAction = GetSelectedDisplayAction();
+		if (_isResetingAction && editedAction != null && editedAction == m_currentEntityAction)
+			AnnounceSelectedAction(editedAction);
+		else if (_selectedEntityID.HasValue && _isResetingAction)
 		{
 			Entity selectedEntity = GameManager.Instance.GetEntityFromID(_selectedEntityID.Value);
 			EntityActionData selectedActionData = GameAssets.current.game.entityActionsData[m_currentActionTypeSelected];

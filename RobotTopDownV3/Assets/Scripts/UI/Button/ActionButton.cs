@@ -205,6 +205,9 @@ public class ActionButton : BaseButton, IPointerExitHandler
 
 	protected virtual void SelectActionInTurnManager ()
 	{
+		if (EntityActionDisplay.SelectedDisplay != null)
+			EntityActionDisplay.SelectedDisplay.Deselect();
+
 		TurnManager.Instance.SetCurrentActionSelected(m_actionType, m_linkedEquipmentData, true);
 	}
 

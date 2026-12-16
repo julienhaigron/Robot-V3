@@ -409,6 +409,7 @@ public class PlayerController : Singleton<PlayerController>
 				if (m_turnManager.CurrentActionSelected.Data.DoesResolveItsOwnTarget())
 					return;
 
+				m_turnManager.LeaveSelectedDisplay();
 				m_turnManager.CurrentActionSelected.RegisterInteraction(_tile);
 				m_turnManager.CurrentActionSelected.OnSelectActionTileInteractPredicatePrewarm();
 			}

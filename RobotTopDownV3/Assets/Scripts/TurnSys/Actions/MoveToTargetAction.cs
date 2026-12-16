@@ -102,7 +102,6 @@ public class MoveToTargetAction : AMovementAction
 			return;
 
 		path.Reverse();
-		int actionCount = 0;
 		for (int i = 0; i < path.Count - 1;)
 		{
 			MoveToTargetAction action = new MoveToTargetAction();
@@ -119,12 +118,11 @@ public class MoveToTargetAction : AMovementAction
 			for (int j = i + 1; j <= stepEnd; j++)
 				tileIDList.Add(path[j].coordinates.ID);
 			action.targetTileIDs = tileIDList.ToArray();
-			action.Init(Data, linkedEquipmentId, performingEntityID, path[i].coordinates.ID, timeAtStart + (actionCount * Data.tokenDuration));
+			action.Init(Data, linkedEquipmentId, performingEntityID, path[i].coordinates.ID, TurnManager.Instance.GetNextActionStartTime(performingEntityID));
 
 			if (_tile.TryGetPlannedItemAt(timeAtStart + i, out Item _item))
 				_item.Data.OnRegisterInteraction(action, _item);
 
-			actionCount++;
 			TurnManager.Instance.RegisterAction(performingEntityID, action, TurnManager.Instance.GetDefaultStateOf(performingEntityID));
 			i = stepEnd;
 

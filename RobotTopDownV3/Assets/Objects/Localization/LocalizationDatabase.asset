@@ -1774,10 +1774,6 @@ MonoBehaviour:
     values:
     - All components
     - Tous les composants
-  - key: entity_config/unit_ready
-    values:
-    - Unit ready
-    - "Unit\xE9 pr\xEAte"
   - key: entity_config/missing_component
     values:
     - 'Missing: {0}'
@@ -6002,9 +5998,8 @@ MonoBehaviour:
     - "Lire les r\xE8gles du classement"
   - key: tuto/league_shop
     values:
-    - The shops are open to you. Each corporation sells its parts for its own credits.
-    - "Les boutiques vous sont ouvertes. Chaque corpo vend ses pi\xE8ces contre ses
-      propres cr\xE9dits."
+    - "The shops are open to you. Each corp sells its parts for its own credits: every match offer shows which one pays."
+    - "Les boutiques vous sont ouvertes. Chaque corpo vend ses pi\xE8ces contre ses propres cr\xE9dits : l'offre de chaque match montre laquelle paie."
   - key: tuto/league_shop_goal
     values:
     - Visit a shop
@@ -6070,9 +6065,8 @@ MonoBehaviour:
     - Vu au radar seulement
   - key: tip/radar
     values:
-    - The radar says where it is, nothing more. Your shots at it lose {0} to hit.
-    - "Le radar dit o\xF9 il est, rien de plus. Vos tirs y perdent {0} de chances
-      de toucher."
+    - "Radar tells you where it is: an outline in the open, a dot behind a wall. Your shots lose {0} of their chance to hit."
+    - "Le radar le situe : une silhouette \xE0 d\xE9couvert, un point derri\xE8re un mur. Vos tirs y perdent {0} de chances de toucher."
   - key: tip/interception_title
     values:
     - Interception
@@ -6231,3 +6225,11 @@ MonoBehaviour:
     values:
     - Invite a friend
     - Inviter un ami
+  - key: endlevel/repair_offered
+    values:
+    - Ida covers all repairs through day {0}. After that, damage taken in a match will break components.
+    - "R\xE9parations offertes par Ida jusqu'au jour {0}. Ensuite, les d\xE9g\xE2ts subis en match ab\xEEmeront des composants."
+  - key: entity_config/create_unit
+    values:
+    - Create this unit
+    - "Cr\xE9er l'unit\xE9"

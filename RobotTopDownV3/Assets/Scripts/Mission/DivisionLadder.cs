@@ -18,7 +18,15 @@ public class LadderStable
 	public bool IsChallenger => !string.IsNullOrEmpty(challengerId);
 	public bool IsBoss => IsChallenger || isZenith;
 	public ChallengerData Challenger => ProceduralMatchGenerator.FindChallenger(challengerId);
-	public MissionData Mission => match.GetMissionData();
+	public MissionData Mission
+	{
+		get
+		{
+			MissionData mission = match.GetMissionData();
+			mission.SetSponsor(faction);
+			return mission;
+		}
+	}
 
 	public string GetLocalizedName ()
 	{

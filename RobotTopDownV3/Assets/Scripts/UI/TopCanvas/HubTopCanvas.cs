@@ -160,8 +160,11 @@ public class HubTopCanvas : AUITopCanvas
 	{
 		m_shownCurrencies[_type] = _value;
 		m_currencyDisplays[_type].Text.text = _type == CurrencyType.SoftCurrency ? _value.ToString() : _value + "r";
-		if (_type == m_shopCurrency)
-			m_shopFactionCurrencyDisplay.Init(_type, _value.ToString(), true);
+		if (_type != m_shopCurrency)
+			return;
+
+		m_shopFactionCurrencyDisplay.Init(_type, _value.ToString(), true);
+		m_shopFactionCurrencyDisplay.Icon.color = m_shopFactionCurrencyDisplay.Text.color = m_currencyDisplays[_type].Icon.color;
 	}
 
 	private void OnNewDay ()

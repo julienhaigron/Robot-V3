@@ -1587,9 +1587,26 @@ public class GridManager : Singleton<GridManager>
 					continue;
 
 				bool isDetected = TryGetDetectionOf(playerID, entity, out NeuronalMembraneEquipmentData.VisionTypes vision);
-				entity.SetVisibility(isDetected, vision);
+				bool isInTheOpen = isDetected && vision == NeuronalMembraneEquipmentData.VisionTypes.Radar && IsInTheOpenFor(playerID, entity.Displacement.Coordinates.GetTile());
+				entity.SetVisibility(isDetected, vision, isInTheOpen);
 			}
 		}
+	}
+
+	private bool IsInTheOpenFor ( int _ownerID, Tile _tile )
+	{
+		foreach (Entity observer in m_entitiesVisions[_ownerID].entitiesVisionRange.Keys)
+		{
+			if (observer == null || observer.Equipment.IsDead || observer.IsPendingInvocation)
+				continue;
+
+			Tile from = observer.Displacement.Coordinates.GetTile();
+			if (from.coordinates.DistanceTo(_tile.coordinates) <= Mathf.Max(observer.Data.GetOpticRange(), observer.Data.GetVisionRange())
+				&& !IsThereBlockingWallBetween(from, _tile, true, out _))
+				return true;
+		}
+
+		return false;
 	}
 
 	private void RefreshLastKnownEnemyPositions ()

@@ -9,9 +9,6 @@ public enum MissionDataEnumID
 	Day2Tuto,
 	Day3Tuto,
 	Day4Tuto,
-	Day5Tuto,
-	Day6Tuto,
-	Day7Tuto,
 
 	//#END#MISSIONDATAENUMID#//
 

@@ -31,8 +31,6 @@ public class EntityConfigPanel : AUIPanel
 	[SerializeField] private TextMeshProUGUI m_unitCreationStatusTMP;
 	[SerializeField] private GameObject m_reactorWarningGO;
 	[SerializeField] private TextMeshProUGUI m_reactorWarningTMP;
-	[SerializeField] private Color m_unitReadyColor = new(0.47058827f, 0.9686275f, 0.28627452f, 1f);
-	[SerializeField] private Color m_unitNotReadyColor = new(1f, 0.30980393f, 0.42745098f, 1f);
 	[SerializeField] private ActionButton[] m_actionBtns;
 	[SerializeField] private UnitStatBlock m_statBlock;
 	[SerializeField] private Image m_dominentCorpoIcon;
@@ -285,16 +283,13 @@ public class EntityConfigPanel : AUIPanel
 	{
 		if (m_disassembleBtn != null)
 			m_disassembleBtn.gameObject.SetActive(!m_isNewUnit);
-		m_createUnitBtn.gameObject.SetActive(m_isNewUnit);
-		m_unitCreationStatusTMP.gameObject.SetActive(m_isNewUnit);
 
-		if (!m_isNewUnit || m_entityData == null)
-			return;
-
-		bool isValid = IsCurrentUnitValid;
-		m_createUnitBtn.SetInteractability(isValid);
-		m_unitCreationStatusTMP.color = isValid ? m_unitReadyColor : m_unitNotReadyColor;
-		m_unitCreationStatusTMP.text = isValid ? LocalizationManager.Instance.Get(LocalizationKey.entity_config_unit_ready) : string.Join("\n", GetUnitCreationProblems());
+		bool isReady = m_isNewUnit && IsCurrentUnitValid;
+		bool isIncomplete = m_isNewUnit && m_entityData != null && !isReady;
+		m_createUnitBtn.gameObject.SetActive(isReady);
+		m_unitCreationStatusTMP.gameObject.SetActive(isIncomplete);
+		if (isIncomplete)
+			m_unitCreationStatusTMP.text = string.Join("\n", GetUnitCreationProblems());
 	}
 
 	private void RefreshReactorWarning ()

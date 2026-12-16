@@ -55,6 +55,7 @@ public static class ProceduralMatchGenerator
 		int maxEnergy = Mathf.RoundToInt(Mathf.Lerp(rules.classicEnergy.x, rules.classicEnergy.y, progress));
 		DayEventState dayEvent = _save.dayEvent;
 		bool canPromiseEvent = !_save.IsTomorrowScripted;
+		List<EntityEquipmentData.EntityFaction> sponsors = GameDatas.PlayerSave.DayData.ShopFactions.OrderBy(_ => UnityEngine.Random.value).ToList();
 		List<GameDatas.ProceduralMatchData> matches = new();
 		for (int i = 0; i < dayEvent.DailyMatchCount; i++)
 		{
@@ -67,6 +68,7 @@ public static class ProceduralMatchGenerator
 				DayEventData nextDayEvent = DayEventState.PickRandom(dayEvent.eventName);
 				match.nextDayEventName = nextDayEvent == null ? "" : nextDayEvent.name;
 			}
+			match.sponsor = sponsors[matches.Count % sponsors.Count];
 			matches.Add(match);
 		}
 

@@ -18,6 +18,7 @@ public partial class GameDatas
 		public List<string> rewardComponentNames = new();
 		public string challengerId;
 		public string nextDayEventName = "";
+		public EntityEquipmentData.EntityFaction sponsor;
 		public int enemyEnergyCap;
 		public string titleKey = "";
 		public string briefingName = "";
@@ -52,6 +53,7 @@ public partial class GameDatas
 			missionData.equipmentRewards = new();
 			missionData.unitReward = new();
 			missionData.SetFixedRewardSet(BuildRewardSet());
+			missionData.SetSponsor(sponsor);
 			missionData.SetTeamStrategy(strategy);
 			missionData.SetNextDayEvent(DayEventState.Find(nextDayEventName));
 			missionData.SetEnemyEnergyCap(enemyEnergyCap);

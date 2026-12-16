@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 public static class MapSceneBuilder
 {
 	private const string k_sceneFolder = "Assets/Scenes/Maps";
-	private const string k_templateScene = "Assets/Scenes/FTUE/Day5Tuto.unity";
+	private const string k_templateScene = "Assets/Editor/Grid/MapTemplate.unity";
 
 	[MenuItem("Tools/LD/Construire les maps")]
 	private static void BuildMissingScenes () => Build(false);

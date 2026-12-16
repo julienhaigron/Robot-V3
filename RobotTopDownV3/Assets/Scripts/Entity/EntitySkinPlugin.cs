@@ -10,6 +10,7 @@ public class EntitySkinPlugin : EntityPlugin
 	[SerializeField] private GameObject m_radarRoot;
 	[SerializeField] private GameObject m_thermicRoot;
 	[SerializeField] private Material m_thermicMaterial;
+	[SerializeField] private Material m_radarMaterial;
 	[SerializeField] private Transform m_center;
 	public Transform Center => m_center;
 	public Transform StatusVisualParent => m_visualRoot != null ? m_visualRoot.transform : transform;
@@ -47,7 +48,7 @@ public class EntitySkinPlugin : EntityPlugin
 	private AEntityAction m_performedAction;
 	private Weapon m_guardWeapon;
 
-	private bool m_isThermicLookWanted;
+	private Material m_visionLook;
 	private Material m_forcedLook;
 	private Material m_appliedLook;
 	private readonly List<Renderer> m_lookRenderers = new();
@@ -314,16 +315,16 @@ public class EntitySkinPlugin : EntityPlugin
 		Hide();
 	}
 
-	public void Show ( NeuronalMembraneEquipmentData.VisionTypes _type)
+	public void Show ( NeuronalMembraneEquipmentData.VisionTypes _type, bool _isInTheOpen )
 	{
 		bool isThermic = _type == NeuronalMembraneEquipmentData.VisionTypes.Thermic;
-		bool hasThermicMesh = isThermic && m_thermicMaterial != null && m_visualRoot != null;
+		bool isRadar = _type == NeuronalMembraneEquipmentData.VisionTypes.Radar;
 
-		m_isThermicLookWanted = hasThermicMesh;
+		m_visionLook = m_visualRoot == null ? null : isThermic ? m_thermicMaterial : isRadar && _isInTheOpen ? m_radarMaterial : null;
 		RefreshLook();
-		SetRootActive(m_visualRoot, _type == NeuronalMembraneEquipmentData.VisionTypes.Optic || hasThermicMesh);
-		SetRootActive(m_thermicRoot, isThermic && !hasThermicMesh);
-		SetRootActive(m_radarRoot, _type == NeuronalMembraneEquipmentData.VisionTypes.Radar);
+		SetRootActive(m_visualRoot, _type == NeuronalMembraneEquipmentData.VisionTypes.Optic || m_visionLook != null);
+		SetRootActive(m_thermicRoot, isThermic && m_visionLook == null);
+		SetRootActive(m_radarRoot, isRadar);
 	}
 
 	public void Hide ()
@@ -347,7 +348,7 @@ public class EntitySkinPlugin : EntityPlugin
 
 	private void RefreshLook ()
 	{
-		Material wantedLook = m_forcedLook != null ? m_forcedLook : m_isThermicLookWanted ? m_thermicMaterial : null;
+		Material wantedLook = m_forcedLook != null ? m_forcedLook : m_visionLook;
 		if (wantedLook == m_appliedLook)
 			return;
 

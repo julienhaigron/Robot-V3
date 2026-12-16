@@ -13,6 +13,9 @@ public class EndLevelPopup : AUIPopup
 	[SerializeField] private TextMeshProUGUI m_blueprintPicksTMP;
 	[SerializeField] private GameObject m_ladderResultRoot;
 	[SerializeField] private TextMeshProUGUI m_ladderResultTMP;
+	[SerializeField] private GameObject m_currenciesTitle;
+	[SerializeField] private CurrencyTotal m_creditTotal;
+	[SerializeField] private CurrencyTotal m_corpoTotal;
 	[SerializeField] private GameObject m_componentsTitle;
 	[SerializeField] private GameObject m_unitsTitle;
 	[SerializeField] private ScrollRect m_rewardsScroll;
@@ -30,6 +33,24 @@ public class EndLevelPopup : AUIPopup
 	[SerializeField] private CollapsibleFolder m_structureFolder;
 
 	public enum GameResult { Win, Draw, Loose }
+
+	[System.Serializable]
+	private class CurrencyTotal
+	{
+		public GameObject root;
+		public TextMeshProUGUI amountTMP;
+		public Image icon;
+
+		public void Show ( bool _isShown, CurrencyType _type, ulong _amount )
+		{
+			root.SetActive(_isShown);
+			if (!_isShown)
+				return;
+
+			amountTMP.text = "+" + _amount;
+			icon.sprite = GameAssets.current.currencies[_type].icon;
+		}
+	}
 
 	private int m_allocatedRewardPoint;
 	private int m_blueprintPicks;
@@ -85,27 +106,12 @@ public class EndLevelPopup : AUIPopup
 		bool isWin = _gameResult == GameResult.Win;
 		bool keepsEverything = isWin || GameDatas.current.currentPlayerSave.IsTutorialPhase;
 
-		for (int i = 0; i < m_rewardCurrencyDisplays.Length; i++)
-		{
-			if (rewardSet.creditAmounts.Count > i)
-			{
-				m_rewardCurrencyDisplays[i].Show();
-				m_rewardCurrencyDisplays[i].Init(CurrencyType.SoftCurrency, rewardSet.creditAmounts[i], true, OnInterractWithRewardBtn);
-				m_rewardCurrencyDisplays[i].SetIsSelected(keepsEverything);
-			}
-			else if (rewardSet.creditAmounts.Count == i && rewardSet.corpoCredits > 0)
-			{
-				m_rewardCurrencyDisplays[i].Show();
-				m_rewardCurrencyDisplays[i].Init(rewardSet.corpoCurrency, rewardSet.corpoCredits, true, OnInterractWithRewardBtn, true);
-			}
-			else
-				m_rewardCurrencyDisplays[i].Hide();
-		}
-
+		CurrencyRewardDisplay.InitAll(m_rewardCurrencyDisplays, rewardSet, OnInterractWithRewardBtn, keepsEverything);
 		ComponentRewardDisplay.InitAll(m_rewardComponentDisplays, rewardSet.components, OnInterractWithRewardBtn, keepsEverything);
 		ComponentRewardDisplay.InitAll(m_rewardBlueprintDisplays, rewardSet.blueprints, OnInterractWithRewardBtn, isWin && m_blueprintPicks == 0);
 		for (int i = 0; i < m_blueprintPicks && i < m_rewardBlueprintDisplays.Length; i++)
 			m_rewardBlueprintDisplays[i].SetIsSelected(true);
+		m_currenciesTitle.SetActive(rewardSet.creditAmounts.Count > 0 || rewardSet.corpoCredits > 0);
 		m_componentsTitle.SetActive(rewardSet.components.Count > 0 || rewardSet.blueprints.Count > 0);
 		m_unitsTitle.SetActive(rewardSet.units.Count > 0);
 		m_rewardsScroll.StopMovement();
@@ -158,7 +164,8 @@ public class EndLevelPopup : AUIPopup
 			List<GameDatas.PlayerSave.Component> damagedComponents = PickRandomComponents(unit, damageCount);
 			m_pendingDamagedComponents.AddRange(damagedComponents);
 
-			m_unitDisplay[i].Init(new UnitRepairInfo(unit, damagedComponents), healthRatio, equipment.IsDead, damageCount);
+			bool isRepairOffered = save.AreUnitsProtected && healthRatio < 1f;
+			m_unitDisplay[i].Init(new UnitRepairInfo(unit, damagedComponents, isRepairOffered), healthRatio, equipment.IsDead, damageCount);
 			m_unitDisplay[i].Show();
 		}
 	}
@@ -192,16 +199,16 @@ public class EndLevelPopup : AUIPopup
 		bool isWin = _gameResult == GameResult.Win;
 		_blueprintPicks = 0;
 
-		MissionData.RewardSet rewardSet = _missionData.GetRewardSet().Copy();
+		MissionData.RewardSet rewardSet = isWin ? _missionData.GetVictoryRewardSet() : _missionData.GetRewardSet().Copy();
 		_allocatedRewardPoint = isWin || save.IsTutorialPhase
 			? rewardSet.GetTotalPoints()
 			: _gameResult == GameResult.Draw ? MissionData.drawRewardPoints : MissionData.defeatRewardPoints;
 		if (isWin && !save.IsTutorialPhase)
-			AddDivisionRewards(rewardSet, _missionData, save, out _blueprintPicks);
+			AddBlueprintOffers(rewardSet, save, out _blueprintPicks);
 		return rewardSet;
 	}
 
-	private static void AddDivisionRewards ( MissionData.RewardSet _rewardSet, MissionData _missionData, GameDatas.PlayerSave _save, out int _blueprintPicks )
+	private static void AddBlueprintOffers ( MissionData.RewardSet _rewardSet, GameDatas.PlayerSave _save, out int _blueprintPicks )
 	{
 		DivisionLadder ladder = _save.Ladder;
 		GameConfig.GameSettings settings = GameConfig.current.game;
@@ -210,22 +217,23 @@ public class EndLevelPopup : AUIPopup
 			: ladder.Opponent != null && ladder.Opponent.IsBoss ? settings.challengerWinBlueprints : settings.rankingWinBlueprints;
 		_rewardSet.blueprints.AddRange(ProceduralMatchGenerator.RollBlueprintOffers(choice.offered, ladder.division));
 		_blueprintPicks = Mathf.Min(choice.picked, _rewardSet.blueprints.Count);
-
-		EntityEquipmentData.EntityFaction faction = _missionData.GetDominantFaction();
-		GameConfig.DivisionRules rules = DivisionLadder.GetRulesOrFirst(ladder.division);
-		if (rules != null && System.Array.IndexOf(GameDatas.PlayerSave.DayData.ShopFactions, faction) >= 0)
-		{
-			_rewardSet.corpoCurrency = EntityEquipmentData.GetFactionCurrency(faction);
-			_rewardSet.corpoCredits = (ulong)rules.corpoCreditsPerWin;
-		}
 	}
 
 	private void OnInterractWithRewardBtn ()
 	{
 		int totalUsedRewardPoint = 0;
+		ulong selectedCredits = 0;
 		foreach (CurrencyRewardDisplay display in m_rewardCurrencyDisplays)
-			if (display.IsSelected && display.IsVisible && display.CurrencyType == CurrencyType.SoftCurrency)
-				totalUsedRewardPoint += MissionData.creditPointValue;
+		{
+			if (!display.IsSelected || !display.IsVisible || display.CurrencyType != CurrencyType.SoftCurrency)
+				continue;
+
+			totalUsedRewardPoint += MissionData.creditPointValue;
+			selectedCredits += display.Value;
+		}
+
+		m_creditTotal.Show(m_rewardSet.creditAmounts.Count > 0, CurrencyType.SoftCurrency, selectedCredits);
+		m_corpoTotal.Show(m_rewardSet.corpoCredits > 0, m_rewardSet.corpoCurrency, m_rewardSet.corpoCredits);
 
 		foreach (ComponentRewardDisplay display in m_rewardComponentDisplays)
 			if (display.IsSelected && display.IsVisible)

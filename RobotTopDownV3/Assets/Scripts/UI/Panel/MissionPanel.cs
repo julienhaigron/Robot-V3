@@ -162,7 +162,7 @@ public class MissionPanel : AMatchSetupPanel
 				+ string.Format(LocalizationManager.Instance.Get(LocalizationKey.mission_next_day_event), nextDayEvent.GetLocalizedName()) + "</color>";
 		m_currentMissionDescriptionTMP.text = description;
 
-		MissionData.RewardSet rewardSet = missionData.GetRewardSet();
+		MissionData.RewardSet rewardSet = missionData.GetVictoryRewardSet();
 
 		for (int i = 0; i < m_componentRewardDisplays.Length; i++)
 		{
@@ -176,17 +176,9 @@ public class MissionPanel : AMatchSetupPanel
 				m_componentRewardDisplays[i].Hide();
 		}
 
-		for (int i = 0; i < m_currencyRewardDisplays.Length; i++)
-		{
-			if (rewardSet.creditAmounts.Count > i)
-			{
-				m_currencyRewardDisplays[i].Show();
-				m_currencyRewardDisplays[i].Init(CurrencyType.SoftCurrency, rewardSet.creditAmounts[i], true, null);
-				m_currencyRewardDisplays[i].SetInteractable(false);
-			}
-			else
-				m_currencyRewardDisplays[i].Hide();
-		}
+		CurrencyRewardDisplay.InitAll(m_currencyRewardDisplays, rewardSet, null, false);
+		foreach (CurrencyRewardDisplay display in m_currencyRewardDisplays)
+			display.SetInteractable(false);
 
 		UnitRewardDisplay.RefreshPreview(m_unitRewardDisplays, rewardSet);
 	}

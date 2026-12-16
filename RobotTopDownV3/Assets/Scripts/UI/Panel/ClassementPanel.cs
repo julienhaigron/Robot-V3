@@ -166,8 +166,7 @@ public class ClassementPanel : AMatchSetupPanel
 			m_squadIcon.gameObject.SetActive(false);
 			ComponentRewardDisplay.InitAll(m_componentRewardDisplays, new List<EntityEquipmentData>(), null, false);
 			ComponentRewardDisplay.InitAll(m_signatureDisplays, new List<EntityEquipmentData>(), null, false);
-			foreach (CurrencyRewardDisplay display in m_currencyRewardDisplays)
-				display.Hide();
+			CurrencyRewardDisplay.InitAll(m_currencyRewardDisplays, new MissionData.RewardSet(), null, false);
 			m_blueprintChoiceTMP.text = "";
 			return;
 		}
@@ -184,18 +183,8 @@ public class ClassementPanel : AMatchSetupPanel
 		m_recordTMP.text = stable.losses > 0 ? string.Format(localization.Get(LocalizationKey.ladder_record), stable.losses) : localization.Get(LocalizationKey.ladder_record_never);
 		m_enemyEnergyTMP.text = string.Format(localization.Get(LocalizationKey.briefing_enemy_energy), mission.EnemyEnergyCap);
 
-		MissionData.RewardSet rewardSet = mission.GetRewardSet();
-		for (int i = 0; i < m_currencyRewardDisplays.Length; i++)
-		{
-			if (i < rewardSet.creditAmounts.Count)
-			{
-				m_currencyRewardDisplays[i].Show();
-				m_currencyRewardDisplays[i].Init(CurrencyType.SoftCurrency, rewardSet.creditAmounts[i], true, null);
-			}
-			else
-				m_currencyRewardDisplays[i].Hide();
-		}
-
+		MissionData.RewardSet rewardSet = mission.GetVictoryRewardSet();
+		CurrencyRewardDisplay.InitAll(m_currencyRewardDisplays, rewardSet, null, false);
 		ComponentRewardDisplay.InitAll(m_componentRewardDisplays, rewardSet.components, null, false);
 		List<EntityEquipmentData> signatures = stable.IsChallenger && stable.Challenger != null
 			? stable.Challenger.signatureComponents.Where(component => component != null).ToList()

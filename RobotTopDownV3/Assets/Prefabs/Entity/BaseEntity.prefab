@@ -259,6 +259,7 @@ MonoBehaviour:
   m_radarRoot: {fileID: 5228344262395342129}
   m_thermicRoot: {fileID: 5966343636891035040}
   m_thermicMaterial: {fileID: 2100000, guid: 9fb8ee400cbe5e2cc00d44fd49c85965, type: 2}
+  m_radarMaterial: {fileID: 2100000, guid: f191260fdf308bd4cb0d629eaacc4e39, type: 2}
   m_center: {fileID: 0}
   m_animator: {fileID: 0}
   m_humanoidEntityIK: {fileID: 0}

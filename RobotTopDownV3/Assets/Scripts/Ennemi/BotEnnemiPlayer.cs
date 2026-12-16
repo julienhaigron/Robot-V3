@@ -548,7 +548,12 @@ public class BotEnnemiPlayer : MonoBehaviour
 			movementAction.Init(movementActionData, movementAction.linkedEquipmentId, _entity.ID
 				, movementAction.supposedPositionAtActionStartID, i);
 
-			TurnManager.Instance.AddAction(_entity.ID, movementAction, _moveState);
+			if (!TurnManager.Instance.AddAction(_entity.ID, movementAction, _moveState))
+			{
+				AddWaitActionsFrom(_entity, i, _idleState);
+				return;
+			}
+
 			_entity.AI.PatrolNode = targetNode;
 
 			i += movementAction.TotalDuration;
@@ -641,8 +646,6 @@ public class BotEnnemiPlayer : MonoBehaviour
 			if (thisActionPath.Count == 0)
 				return spentTokens;
 
-			_didReachEnd = thisActionPath[^1] == _path[^1].coordinates.ID;
-
 			movementAction.targetTileIDs = thisActionPath.ToArray();
 			movementAction.mode = MoveToTargetAction.MoveActionMode.Coordinate;
 			movementAction.targetTileID = _path[^1].coordinates.ID;
@@ -650,8 +653,10 @@ public class BotEnnemiPlayer : MonoBehaviour
 			movementAction.Init(movementActionData, movementAction.linkedEquipmentId, _entity.ID
 				, movementAction.supposedPositionAtActionStartID, spentTokens);
 
-			TurnManager.Instance.AddAction(_entity.ID, movementAction, _state);
+			if (!TurnManager.Instance.AddAction(_entity.ID, movementAction, _state))
+				return spentTokens;
 
+			_didReachEnd = thisActionPath[^1] == _path[^1].coordinates.ID;
 			spentTokens += movementAction.TotalDuration;
 			walkedTiles += thisActionPath.Count;
 		}

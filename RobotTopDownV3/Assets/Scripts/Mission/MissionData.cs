@@ -53,6 +53,7 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
     [System.NonSerialized] private MatchStrategy m_teamStrategy;
     [System.NonSerialized] private DayEventData m_nextDayEvent;
     [System.NonSerialized] private int m_enemyEnergyCap;
+    [System.NonSerialized] private EntityEquipmentData.EntityFaction m_sponsor;
     public DayEventData NextDayEvent => m_nextDayEvent;
     public int EnemyEnergyCap => m_enemyEnergyCap > 0 ? m_enemyEnergyCap
         : enemies == null ? 0 : enemies.Where(preset => preset != null).Sum(preset => preset.GetEnergyCost());
@@ -60,6 +61,11 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
     public void SetNextDayEvent ( DayEventData _dayEvent )
     {
         m_nextDayEvent = _dayEvent;
+    }
+
+    public void SetSponsor ( EntityEquipmentData.EntityFaction _corpo )
+    {
+        m_sponsor = _corpo;
     }
 
     public void SetEnemyEnergyCap ( int _energy )
@@ -250,6 +256,21 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
         return m_rewardSet;
     }
 
+    public RewardSet GetVictoryRewardSet ()
+    {
+        RewardSet rewardSet = GetRewardSet().Copy();
+        GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
+        GameConfig.DivisionRules rules = save.IsTutorialPhase ? null : DivisionLadder.GetRulesOrFirst(save.Ladder.division);
+        EntityEquipmentData.EntityFaction sponsor = m_sponsor != EntityEquipmentData.EntityFaction.Noone ? m_sponsor : GetDominantFaction();
+        if (rules != null && sponsor != EntityEquipmentData.EntityFaction.Noone)
+        {
+            rewardSet.corpoCurrency = EntityEquipmentData.GetFactionCurrency(sponsor);
+            rewardSet.corpoCredits = (ulong)rules.corpoCreditsPerWin;
+        }
+
+        return rewardSet;
+    }
+
     private static void AddCurrencyTo ( RewardSet _rewardSet, CurrencyReward _reward )
     {
         if (_reward.type == CurrencyType.SoftCurrency)
@@ -284,7 +305,7 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
     public EntityEquipmentData.EntityFaction GetDominantFaction ()
     {
         return enemies == null ? EntityEquipmentData.EntityFaction.Noone : enemies
-            .Where(preset => preset != null && preset.frame != null)
+            .Where(preset => preset != null && preset.frame != null && System.Array.IndexOf(GameDatas.PlayerSave.DayData.ShopFactions, preset.frame.faction) >= 0)
             .GroupBy(preset => preset.frame.faction)
             .OrderByDescending(group => group.Count())
             .Select(group => group.Key)

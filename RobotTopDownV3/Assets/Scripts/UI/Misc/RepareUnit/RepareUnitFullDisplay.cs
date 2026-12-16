@@ -43,6 +43,7 @@ public class RepareUnitFullDisplay : MonoBehaviour
 	[SerializeField] private TextMeshProUGUI m_necessaryDescriptionTMP;
 	[SerializeField] private TextMeshProUGUI m_fullPriceTMP;
 	[SerializeField] private TextMeshProUGUI m_fullDescriptionTMP;
+	[SerializeField] private TextMeshProUGUI m_repairOfferedTMP;
 
 	[SerializeField] private Color m_damagedIconColor = new(.91f, .27f, .24f);
 	[SerializeField] private Color m_mainKindColor = new(.91f, .27f, .24f);
@@ -114,6 +115,9 @@ public class RepareUnitFullDisplay : MonoBehaviour
 
 		RefreshDamageRows();
 		RefreshLosses();
+
+		m_repairOfferedTMP.gameObject.SetActive(m_info.isRepairOffered);
+		m_repairOfferedTMP.text = string.Format(localization.Get(LocalizationKey.endlevel_repair_offered), FTUEManager.FIRST_DAMAGE_DAY);
 
 		m_necessaryPriceTMP.text = m_info.necessaryPriceText;
 		m_necessaryDescriptionTMP.text = m_info.IsOutOfService
