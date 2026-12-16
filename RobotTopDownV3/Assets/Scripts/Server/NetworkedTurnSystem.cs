@@ -6,32 +6,19 @@ using System.Linq;
 
 public class NetworkedTurnSystem : NetworkBehaviour
 {
-    //[ClientRpc(RequireOwnership = false)]
-    [Rpc(SendTo.ClientsAndHost)]
-    public void StartPlayPhaseClientRPC ( TurnManager.RecordedEntityActionsContainer[] _entitiesRecordedActions )
+    [Rpc(SendTo.NotServer)]
+    public void PlayTickClientRPC ( TurnManager.TickResolution _resolution )
 	{
-		for (int i = 0; i < _entitiesRecordedActions.Length; i++)
-		{
-			Queue<TurnManager.RecordedAction> actionQueue = new Queue<TurnManager.RecordedAction>();
-			foreach (TurnManager.RecordedAction action in _entitiesRecordedActions[i].actions)
-			{
-				actionQueue.Enqueue(action);
-                LogConsole.AddLog("Action received: " + action.action.ToString(), LogConsole.LogEventType.InputPhase);
-            }
-
-            if (TurnManager.Instance.ActionsToPlay.ContainsKey(_entitiesRecordedActions[i].entityId))
-                TurnManager.Instance.ActionsToPlay[_entitiesRecordedActions[i].entityId] = actionQueue;
-            else
-                TurnManager.Instance.ActionsToPlay.Add(_entitiesRecordedActions[i].entityId, actionQueue);
-		}
-
-        TurnManager.Instance.PlayThisRoundActions();
+        TurnManager.Instance.PlayResolution(_resolution);
 	}
 
     //[ClientRpc(RequireOwnership = false)]
     [Rpc(SendTo.ClientsAndHost)]
-    public void EndRoundClientRPC (bool _isFinished, bool _playerOneWin, bool _playerTwoWin )
+    public void EndRoundClientRPC (bool _isFinished, bool _playerOneWin, bool _playerTwoWin, Entity.Snapshot[] _entities )
 	{
+		if (!IsServer)
+			TurnManager.Instance.ReconcileWith(_entities);
+
 		if (_isFinished)
 		{
             TurnManager.Instance.EndLevel(TurnManager.Instance.GetLocalGameResult(_playerOneWin, _playerTwoWin));

@@ -44,6 +44,13 @@ public partial class GameDatas : ScriptableObject
 	public Game game = new Game();
 	[TitleGroup("Saved Datas")]
 	public List<PlayerSave> playerSaves = new List<PlayerSave>();
+	private static int s_onlineEquipmentCounter;
+
+	public int GetNextEquipmentIndex ()
+	{
+		return GameManager.Instance != null && GameManager.Instance.IsOnline ? s_onlineEquipmentCounter++ : currentPlayerSave.equipmentCounter++;
+	}
+
 	public PlayerSave currentPlayerSave
 	{
 		get
@@ -646,8 +653,8 @@ public partial class GameDatas : ScriptableObject
 
 			public void NetworkSerialize<T> ( BufferSerializer<T> serializer ) where T : IReaderWriter
 			{
-				serializer.SerializeValue(ref ID);
-				serializer.SerializeValue(ref dataID);
+				serializer.SerializeNullable(ref ID);
+				serializer.SerializeNullable(ref dataID);
 				serializer.SerializeValue(ref isDamaged);
 				serializer.SerializeValue(ref acquisitionDateTicks);
 				//serializer.SerializeValue(ref areSlotsDamaged);

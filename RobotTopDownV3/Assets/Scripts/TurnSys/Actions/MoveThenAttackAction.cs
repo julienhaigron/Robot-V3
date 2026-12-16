@@ -62,7 +62,16 @@ public class MoveThenAttackAction : AttackAction
 			PerformingEntity.Displacement.Coordinates.GetTile().SetEntity(null, _isThisTurn: true);
 	}
 
-	protected override Tile GetAttackOriginTile ()
+	public override void ReplayPreparation ()
+	{
+		if (!HasDash)
+			return;
+
+		PerformingEntity.Displacement.Coordinates.GetTile().SetEntity(null, _isThisTurn: true);
+		GridManager.Instance.Tiles[positionAfterMovementID].SetEntity(PerformingEntity, _isThisTurn: false);
+	}
+
+	public override Tile GetAttackOriginTile ()
 	{
 		return HasDash ? GridManager.Instance.Tiles[positionAfterMovementID] : base.GetAttackOriginTile();
 	}

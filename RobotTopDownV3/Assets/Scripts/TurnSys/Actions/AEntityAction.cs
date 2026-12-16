@@ -41,7 +41,8 @@ public abstract class AEntityAction : INetworkSerializable
 	public float tickTimeReserve;
 	public float TickTimeLeft => TurnManager.GetTickTimeLeft(tickTimeReserve);
 	public bool wasReplacedByAI;
-	public bool hasClaimedStatusCharges;
+	public int statusClaimTick = -1;
+	public bool HasClaimedStatusCharges => statusClaimTick >= 0;
 	public short[] boostingStatusIDs = Array.Empty<short>();
 	public short[] plannedStatusIDs;
 
@@ -77,14 +78,14 @@ public abstract class AEntityAction : INetworkSerializable
 	{
 		serializer.SerializeValue(ref enumID);
 		serializer.SerializeValue(ref performingEntityID);
-		serializer.SerializeValue(ref linkedEquipmentId);
-		serializer.SerializeValue(ref targetedEntityIDs);
-		serializer.SerializeValue(ref targetTileIDs);
-		serializer.SerializeValue(ref designatedEntityIDs);
-		serializer.SerializeValue(ref designatedItemIDs);
+		serializer.SerializeNullable(ref linkedEquipmentId);
+		serializer.SerializeNullable(ref targetedEntityIDs);
+		serializer.SerializeNullable(ref targetTileIDs);
+		serializer.SerializeNullable(ref designatedEntityIDs);
+		serializer.SerializeNullable(ref designatedItemIDs);
 		serializer.SerializeValue(ref supposedPositionAtActionStartID);
 		serializer.SerializeValue(ref positionAtActionEndID);
-		serializer.SerializeValue(ref effects);
+		serializer.SerializeNullableObjects(ref effects);
 		serializer.SerializeValue(ref preparationDuration);
 		serializer.SerializeValue(ref actualDuration);
 		serializer.SerializeValue(ref cooldownDuration);
@@ -92,9 +93,9 @@ public abstract class AEntityAction : INetworkSerializable
 		serializer.SerializeValue(ref doesFreeActionOwnFacing);
 		serializer.SerializeValue(ref orientationAtPerform);
 		serializer.SerializeValue(ref wasReplacedByAI);
-		serializer.SerializeValue(ref hasClaimedStatusCharges);
-		serializer.SerializeValue(ref boostingStatusIDs);
-		serializer.SerializeValue(ref plannedStatusIDs);
+		serializer.SerializeValue(ref statusClaimTick);
+		serializer.SerializeNullable(ref boostingStatusIDs);
+		serializer.SerializeNullable(ref plannedStatusIDs);
 		serializer.SerializeValue(ref timeAtStart);
 		serializer.SerializeValue(ref m_isPerforming);
 	}
@@ -296,6 +297,16 @@ public abstract class AEntityAction : INetworkSerializable
 	/// </summary>
 	/// <param name="_state"></param>
 	public virtual void Prepare ( Entity.EntityState _state )
+	{
+
+	}
+
+	public virtual void OnPlanReceived ()
+	{
+
+	}
+
+	public virtual void ReplayPreparation ()
 	{
 
 	}

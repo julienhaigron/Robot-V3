@@ -24,6 +24,11 @@ public class NetworkTaskOrchestrator : NetworkBehaviour
             Destroy(gameObject);
     }
 
+    public override void OnNetworkDespawn ()
+    {
+        activeTasks.Clear();
+    }
+
     /// <summary>
     /// Lance une tâche réseau vers tous les clients, identifiée par un ID unique.
     /// </summary>

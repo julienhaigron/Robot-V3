@@ -1,147 +1,207 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
-using System.Linq;
-using System.Net;
-using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
-using Unity.Netcode.Community.Discovery;
-using System;
-using System.Net.NetworkInformation;
-using System.Net.Sockets;
 
 public class LobbySelectionPanel : AUIPanel
 {
-    [SerializeField] private BaseButton m_createLobbyBtn;
-    [SerializeField] private BaseButton m_openLobbySettingsBtn;
-    [SerializeField] private Transform m_lobbyListContainer;
-    [SerializeField] private GameObject m_noLobbiesFoundMessage;
+	[SerializeField] private BaseButton m_steamBtn;
+	[SerializeField] private BaseButton m_lanBtn;
+	[SerializeField] private BaseButton m_searchBtn;
+	[SerializeField] private BaseButton m_createLobbyBtn;
+	[SerializeField] private BaseButton m_returnBtn;
 
-    private readonly List<LobbyDisplay> m_lobbies = new();
-    Dictionary<IPEndPoint, DiscoveryResponseData> discoveredServers = new();
-    private Coroutine m_updateCR;
+	[Header("List")]
+	[SerializeField] private GameObject m_listRoot;
+	[SerializeField] private Transform m_lobbyListContainer;
+	[SerializeField] private TextMeshProUGUI m_listMessageTMP;
 
-    private void Awake ()
-    {
-        m_createLobbyBtn.onClick += OnClickCreateLobby;
-        m_openLobbySettingsBtn.onClick += OnClickOpenLobbySettings;
-    }
+	[Header("Room")]
+	[SerializeField] private GameObject m_roomRoot;
+	[SerializeField] private TextMeshProUGUI m_roomStatusTMP;
+	[SerializeField] private BaseButton m_inviteBtn;
+	[SerializeField] private BaseButton m_cancelBtn;
 
-    protected override void OnShowFinished ()
-    {
-        base.OnShowFinished();
+	private readonly List<LobbyDisplay> m_displays = new();
+	private ALobbyService m_lobby;
+	private Coroutine m_refreshCR;
+	private ALobbyService.Lobby m_pendingInvite;
 
-        // Écoute des réponses
-        NetworkedGameManager.Instance.LobbyService.onLobbyDiscovered += OnServerDiscovered;
-        NetworkedGameManager.Instance.LobbyService.StartClient();
+	private void Awake ()
+	{
+		m_steamBtn.onClick += OnClickSteam;
+		m_lanBtn.onClick += OnClickLan;
+		m_searchBtn.onClick += OnClickSearch;
+		m_createLobbyBtn.onClick += OnClickCreateLobby;
+		m_returnBtn.onClick += OnClickReturn;
+		m_inviteBtn.onClick += OnClickInvite;
+		m_cancelBtn.onClick += OnClickCancel;
+	}
 
-        if (m_updateCR != null)
-            StopCoroutine(m_updateCR);
-        m_updateCR = StartCoroutine(UpdateCR());
-    }
+	private void OnDestroy ()
+	{
+		m_steamBtn.onClick -= OnClickSteam;
+		m_lanBtn.onClick -= OnClickLan;
+		m_searchBtn.onClick -= OnClickSearch;
+		m_createLobbyBtn.onClick -= OnClickCreateLobby;
+		m_returnBtn.onClick -= OnClickReturn;
+		m_inviteBtn.onClick -= OnClickInvite;
+		m_cancelBtn.onClick -= OnClickCancel;
+		SelectLobby(null);
+	}
 
-    protected override void OnHideStarted ()
-    {
-        base.OnHideStarted();
+	protected override void OnShowStarted ()
+	{
+		base.OnShowStarted();
+		GameManager.Instance.CurrentGameMode = GameManager.GameMode.Online;
+		LocalizationManager.onLanguageChanged += RefreshState;
+		SelectLobby(NetworkedGameManager.Instance.GetPreferredLobby());
+		m_refreshCR = StartCoroutine(RefreshCR());
 
-        if (m_updateCR != null)
-            StopCoroutine(m_updateCR);
+		if (m_pendingInvite != null)
+			JoinFromInvite(m_pendingInvite);
+	}
 
-        NetworkedGameManager.Instance.LobbyService.onLobbyDiscovered -= OnServerDiscovered;
-        NetworkedGameManager.Instance.LobbyService.StopDiscovery();
-        ClearLobbies();
-    }
+	protected override void OnHideStarted ()
+	{
+		base.OnHideStarted();
+		LocalizationManager.onLanguageChanged -= RefreshState;
+		if (m_refreshCR != null)
+			StopCoroutine(m_refreshCR);
 
-    private IEnumerator UpdateCR ()
-    {
-        while (true)
-        {
-            discoveredServers.Clear();
-            NetworkedGameManager.Instance.LobbyService.ClientBroadcast(new DiscoveryBroadcastData());
-            yield return new WaitForSeconds(5f);
-        }
-    }
+		m_refreshCR = null;
+		SelectLobby(null);
+	}
 
-    private void OnClickCreateLobby ()
-    {
-        ushort port = 0;
-        try
-        {
-            IPGlobalProperties properties = IPGlobalProperties.GetIPGlobalProperties();
-            IPEndPoint[] UDPendpoints = properties.GetActiveUdpListeners();
-            for (int i = 0; i < 10; i++)
-            {
-                port = (ushort)(7770 + i);
-                if (Array.Find<IPEndPoint>(UDPendpoints, ep =>
-                {
-                    return ep.Port == port;
-                }) == null) break;
-            }
-        }
-        catch (NotImplementedException)
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                try
-                {
-                    port = (ushort)(7770 + i);
-                    UdpClient m_Client = new UdpClient(port);
-                    m_Client.Dispose();
-                }
-                catch (Exception e)
-                {
-                    Debug.Log("Error, probably client crash: " + e);
-                    // do nothing - assuming this is a port clash
-                    continue;
-                }
-                // if we get here - it worked
-                break;
-            }
-        }
-        UnityTransport transport = (UnityTransport)NetworkManager.Singleton.NetworkConfig.NetworkTransport;
-        transport.SetConnectionData("0.0.0.0", port);
-        NetworkManager.Singleton.StartHost();
-        NetworkedGameManager.Instance.LobbyService.StartServer();
+	public void JoinFromInvite ( ALobbyService.Lobby _lobby )
+	{
+		m_pendingInvite = m_isVisible ? null : _lobby;
+		if (!m_isVisible)
+			return;
 
-        if (m_updateCR != null)
-            StopCoroutine(m_updateCR);
-        UIManager.Instance.OpenPanel<InGamePanel>().Init();
-    }
+		m_lobby.Leave();
+		SelectLobby(NetworkedGameManager.Instance.SteamLobby);
+		m_lobby.Join(_lobby);
+	}
 
-    private void OnClickOpenLobbySettings ()
-    {
-        UIManager.Instance.OpenPopup<LobbySettingsPopup>();
-    }
+	private void SelectLobby ( ALobbyService _lobby )
+	{
+		if (m_lobby == _lobby)
+			return;
 
-    private void OnServerDiscovered ( IPEndPoint sender, DiscoveryResponseData response )
-    {
-        discoveredServers[sender] = response;
+		if (m_lobby != null)
+		{
+			m_lobby.onLobbiesChanged -= RefreshList;
+			m_lobby.onStateChanged -= RefreshState;
+			m_lobby.StopBrowsing();
+		}
 
-        LobbyDisplay newDisplay = Instantiate(GameAssets.current.ui.baseLobbyDisplay, m_lobbyListContainer);
-        newDisplay.Setup(response.ServerName, () =>
-        {
-            Debug.Log($"[Lobby] Connexion à {response.ServerName}...");
-            UnityTransport transport = (UnityTransport)NetworkManager.Singleton.NetworkConfig.NetworkTransport;
-            transport.SetConnectionData(sender.Address.ToString(), response.Port);
-            NetworkManager.Singleton.StartClient();
-            Close();
-            UIManager.Instance.OpenPanel<InGamePanel>().Init();
-        }, sender);
-        m_lobbies.Add(newDisplay);
+		m_lobby = _lobby;
+		if (_lobby == null)
+			return;
 
-        if (m_noLobbiesFoundMessage != null)
-            m_noLobbiesFoundMessage.SetActive(false);
-    }
+		NetworkedGameManager.Instance.CurrentLobby = _lobby;
+		_lobby.onLobbiesChanged += RefreshList;
+		_lobby.onStateChanged += RefreshState;
+		_lobby.RefreshLobbies();
+		RefreshState();
+	}
 
-    private void ClearLobbies ()
-    {
-        foreach (LobbyDisplay display in m_lobbies)
-        {
-            Destroy(display.gameObject);
-        }
-        m_lobbies.Clear();
+	private IEnumerator RefreshCR ()
+	{
+		WaitForSecondsRealtime interval = new(GameConfig.current.online.lobbyRefreshInterval);
+		while (true)
+		{
+			yield return interval;
+			if (m_lobby.State is ALobbyService.LobbyState.Browsing or ALobbyService.LobbyState.Searching)
+				m_lobby.RefreshLobbies();
+		}
+	}
 
-        if (m_noLobbiesFoundMessage != null)
-            m_noLobbiesFoundMessage.SetActive(true);
-    }
+	private void RefreshState ()
+	{
+		bool isBrowsing = m_lobby.State == ALobbyService.LobbyState.Browsing;
+		bool isSteam = m_lobby == NetworkedGameManager.Instance.SteamLobby;
+
+		m_steamBtn.SetInteractability(isBrowsing && !isSteam);
+		m_lanBtn.SetInteractability(isBrowsing && isSteam);
+		m_searchBtn.SetInteractability(isBrowsing && m_lobby.CanSearch);
+		m_createLobbyBtn.SetInteractability(isBrowsing && m_lobby.IsAvailable);
+
+		m_listRoot.SetActive(isBrowsing);
+		m_roomRoot.SetActive(!isBrowsing);
+		m_inviteBtn.gameObject.SetActive(m_lobby.CanInvite);
+
+		if (isBrowsing)
+			RefreshList();
+		else
+			m_roomStatusTMP.text = LocalizationManager.Instance.Get(m_lobby.State switch
+			{
+				ALobbyService.LobbyState.Searching => LocalizationKey.multiplayer_searching,
+				ALobbyService.LobbyState.Waiting => LocalizationKey.multiplayer_waiting_opponent,
+				_ => LocalizationKey.multiplayer_connecting,
+			});
+	}
+
+	private void RefreshList ()
+	{
+		IReadOnlyList<ALobbyService.Lobby> lobbies = m_lobby.Lobbies;
+		for (int i = 0; i < lobbies.Count; i++)
+		{
+			if (m_displays.Count <= i)
+				m_displays.Add(Instantiate(GameAssets.current.ui.baseLobbyDisplay, m_lobbyListContainer));
+
+			ALobbyService.Lobby lobby = lobbies[i];
+			m_displays[i].gameObject.SetActive(true);
+			m_displays[i].Setup(lobby.name, () => m_lobby.Join(lobby));
+		}
+
+		for (int i = lobbies.Count; i < m_displays.Count; i++)
+			m_displays[i].gameObject.SetActive(false);
+
+		bool hasMessage = lobbies.Count == 0 || m_lobby.HasFailed;
+		m_listMessageTMP.gameObject.SetActive(hasMessage);
+		m_lobbyListContainer.gameObject.SetActive(!hasMessage);
+		if (hasMessage)
+			m_listMessageTMP.text = LocalizationManager.Instance.Get(!m_lobby.IsAvailable ? LocalizationKey.multiplayer_steam_offline
+				: m_lobby.HasFailed ? LocalizationKey.multiplayer_failed : LocalizationKey.lobby_none_found);
+	}
+
+	private void OnClickSteam ()
+	{
+		NetworkedGameManager.Instance.GetPreferredLobby();
+		SelectLobby(NetworkedGameManager.Instance.SteamLobby);
+	}
+
+	private void OnClickLan ()
+	{
+		SelectLobby(NetworkedGameManager.Instance.LanLobby);
+	}
+
+	private void OnClickSearch ()
+	{
+		m_lobby.Search();
+	}
+
+	private void OnClickCreateLobby ()
+	{
+		m_lobby.Host(string.Format(LocalizationManager.Instance.Get(LocalizationKey.multiplayer_lobby_name), NetworkedGameManager.GetPlayerName()));
+	}
+
+	private void OnClickInvite ()
+	{
+		m_lobby.Invite();
+	}
+
+	private void OnClickCancel ()
+	{
+		m_lobby.Leave();
+		m_lobby.RefreshLobbies();
+	}
+
+	private void OnClickReturn ()
+	{
+		NetworkedGameManager.Instance.LeaveSession();
+		UIManager.Instance.OpenPanel<StartMenuPanel>();
+	}
 }

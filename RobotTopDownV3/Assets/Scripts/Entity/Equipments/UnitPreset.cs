@@ -70,24 +70,24 @@ public class UnitPreset : AParsableScriptableObject
         newUnit.name = this.GetLocalizedName();
         newUnit.isRepairing = false;
         newUnit.aiRole = aiRole;
-        newUnit.frame = new() { ID = frame.name + GameDatas.current.currentPlayerSave.equipmentCounter++, dataID = frame.name, isDamaged = false };
-        newUnit.reactor = new() { ID = reactor.name + GameDatas.current.currentPlayerSave.equipmentCounter++, dataID = reactor.name, isDamaged = false };
-        newUnit.neuronalMembrane = new() { ID = neuronalMembrane.name + GameDatas.current.currentPlayerSave.equipmentCounter++, dataID = neuronalMembrane.name, isDamaged = false };
-        newUnit.brain = new() { ID = brain.name + GameDatas.current.currentPlayerSave.equipmentCounter++, dataID = brain.name, isDamaged = false };
+        newUnit.frame = new() { ID = frame.name + GameDatas.current.GetNextEquipmentIndex(), dataID = frame.name, isDamaged = false };
+        newUnit.reactor = new() { ID = reactor.name + GameDatas.current.GetNextEquipmentIndex(), dataID = reactor.name, isDamaged = false };
+        newUnit.neuronalMembrane = new() { ID = neuronalMembrane.name + GameDatas.current.GetNextEquipmentIndex(), dataID = neuronalMembrane.name, isDamaged = false };
+        newUnit.brain = new() { ID = brain.name + GameDatas.current.GetNextEquipmentIndex(), dataID = brain.name, isDamaged = false };
 
         List<GameDatas.PlayerSave.Component> armsContainer = new();
         foreach (EntityEquipmentData arm in arms)
-            armsContainer.Add(new() { ID = arm.name + GameDatas.current.currentPlayerSave.equipmentCounter++, dataID = arm.name, isDamaged = false });
+            armsContainer.Add(new() { ID = arm.name + GameDatas.current.GetNextEquipmentIndex(), dataID = arm.name, isDamaged = false });
         newUnit.arms = armsContainer.ToArray();
 
         List<GameDatas.PlayerSave.Component> auxiliaryContainer = new();
         foreach (EntityEquipmentData arm in auxiliary)
-            auxiliaryContainer.Add(new() { ID = arm.name + GameDatas.current.currentPlayerSave.equipmentCounter++, dataID = arm.name, isDamaged = false });
+            auxiliaryContainer.Add(new() { ID = arm.name + GameDatas.current.GetNextEquipmentIndex(), dataID = arm.name, isDamaged = false });
         newUnit.auxiliar = auxiliaryContainer.ToArray();
 
         List<GameDatas.PlayerSave.Component> chipstetsContainer = new();
         foreach (ChipsetEquipmentData arm in chipsets)
-            chipstetsContainer.Add(new() { ID = arm.name + GameDatas.current.currentPlayerSave.equipmentCounter++, dataID = arm.name, isDamaged = false });
+            chipstetsContainer.Add(new() { ID = arm.name + GameDatas.current.GetNextEquipmentIndex(), dataID = arm.name, isDamaged = false });
         newUnit.chipsets = chipstetsContainer.ToArray();
 
         newUnit.currentHp = newUnit.GetMaxHealth();

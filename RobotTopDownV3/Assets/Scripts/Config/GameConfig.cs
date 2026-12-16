@@ -24,6 +24,11 @@ public partial class GameConfig : ScriptableObject
 	{
 		public float disconnectionWaitDuration = 60f;
 		public float reconnectionAttemptInterval = 2f;
+		[Tooltip("480 is Valve's public test application.")]
+		public uint steamAppID = 480;
+		[Min(1f)] public float lobbyRefreshInterval = 4f;
+		[Tooltip("Units each player fields until online squads can be composed.")]
+		public UnitPreset[] defaultSquad;
 	}
 
 	[System.Serializable]

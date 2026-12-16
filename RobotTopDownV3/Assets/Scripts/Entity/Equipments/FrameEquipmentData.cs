@@ -76,17 +76,17 @@ public class EntitySavedData : INetworkSerializable
 
 	public void NetworkSerialize<T> ( BufferSerializer<T> serializer ) where T : IReaderWriter
 	{
-		serializer.SerializeValue(ref name);
+		serializer.SerializeNullable(ref name);
 		serializer.SerializeValue(ref index);
 		serializer.SerializeValue(ref isRepairing);
 		serializer.SerializeValue(ref aiRole);
-		serializer.SerializeValue(ref frame);
-		serializer.SerializeValue(ref reactor);
-		serializer.SerializeValue(ref neuronalMembrane);
-		serializer.SerializeValue(ref brain);
-		serializer.SerializeValue(ref arms);
-		serializer.SerializeValue(ref auxiliar);
-		serializer.SerializeValue(ref chipsets);
+		serializer.SerializeNullableObject(ref frame);
+		serializer.SerializeNullableObject(ref reactor);
+		serializer.SerializeNullableObject(ref neuronalMembrane);
+		serializer.SerializeNullableObject(ref brain);
+		serializer.SerializeNullableObjects(ref arms);
+		serializer.SerializeNullableObjects(ref auxiliar);
+		serializer.SerializeNullableObjects(ref chipsets);
 		serializer.SerializeValue(ref currentHp);
 	}
 

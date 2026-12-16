@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Unity.Netcode;
 
@@ -8,9 +9,14 @@ public class LobbyManager : NetworkBehaviour
 	public Dictionary<int, OnlinePlayerInstance> Players = new();
     public OnlinePlayerInstance OwnedPlayerInstance;
 
+	private const string c_loadTask = "LoadMatch";
+
 	[SerializeField] private int nbOfPlayer = 2;
 
     private HashSet<ulong> connectedClients = new();
+
+    public bool IsMatchStarted { get; private set; }
+    public bool IsMatchPlaying { get; private set; }
 
     private int m_disconnectedPlayerIndex = -1;
     private ulong m_disconnectedClientId;
@@ -39,6 +45,22 @@ public class LobbyManager : NetworkBehaviour
 
         NetworkManager.Singleton.OnClientConnectedCallback -= OnClientConnected;
         NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnected;
+        connectedClients.Clear();
+        StopWaitingForReconnection();
+    }
+
+    public void ApproveConnection ( NetworkManager.ConnectionApprovalRequest _request, NetworkManager.ConnectionApprovalResponse _response )
+    {
+        bool isRoomOpen = !IsMatchStarted || IsWaitingForReconnection;
+        _response.Approved = _request.ClientNetworkId == NetworkManager.ServerClientId
+            || (isRoomOpen && NetworkManager.ConnectedClientsIds.Count < nbOfPlayer);
+        _response.CreatePlayerObject = true;
+    }
+
+    public void EndMatch ()
+    {
+        IsMatchStarted = false;
+        IsMatchPlaying = false;
     }
 
     private void OnClientConnected ( ulong clientId )
@@ -61,8 +83,13 @@ public class LobbyManager : NetworkBehaviour
     {
         connectedClients.Remove(clientId);
 
-        if (!GameManager.Instance.IsOnline || TurnManager.Instance == null
-            || TurnManager.Instance.currentPhase == TurnManager.TurnPhase.Off || IsWaitingForReconnection)
+        if (IsMatchStarted && !IsMatchPlaying)
+        {
+            NetworkedGameManager.Instance.EndUnplayedMatch(EndLevelPopup.GameResult.Win);
+            return;
+        }
+
+        if (!IsMatchPlaying || IsWaitingForReconnection)
             return;
 
         int disconnectedPlayerIndex = GetPlayerIndexOf(clientId);
@@ -108,21 +135,21 @@ public class LobbyManager : NetworkBehaviour
 
         ResumeAfterDisconnectionRPC(_isReconnection: false);
         NetworkedGameManager.Instance.NetworkedTurnSystem.EndRoundClientRPC(true
-            , _playerOneWin: forfeitingPlayerIndex == 1, _playerTwoWin: forfeitingPlayerIndex == 0);
+            , _playerOneWin: forfeitingPlayerIndex == 1, _playerTwoWin: forfeitingPlayerIndex == 0, System.Array.Empty<Entity.Snapshot>());
     }
 
     [Rpc(SendTo.ClientsAndHost)]
     private void PauseForDisconnectionRPC ( int _disconnectedPlayerIndex, float _waitDuration )
     {
         Time.timeScale = 0f;
-        UIManager.Instance.OpenPopup<DisconnectionPopup>().Init(_disconnectedPlayerIndex, _waitDuration);
+        UIManager.Instance.OpenPopup<OnlineMatchPopup>().ShowDisconnection(_disconnectedPlayerIndex, _waitDuration);
     }
 
     [Rpc(SendTo.ClientsAndHost)]
     private void ResumeAfterDisconnectionRPC ( bool _isReconnection )
     {
         Time.timeScale = 1f;
-        UIManager.Instance.ClosePopup<DisconnectionPopup>();
+        UIManager.Instance.ClosePopup<OnlineMatchPopup>();
 
         //The returning client resumes mid tick and answers the barrier on its own, but if its tick had
         //already finished before the socket dropped, that answer was lost and has to go out again.
@@ -139,30 +166,44 @@ public class LobbyManager : NetworkBehaviour
 
     private void TryStartGame ()
     {
-        if (connectedClients.Count >= nbOfPlayer)
-        {
-            LogConsole.AddLog("[Server] Tous les clients sont connectes. Lancement de la partie dans 1 seconde...", LogConsole.LogEventType.DebugSys);
-            StartCoroutine(DelayedStart());
-        }
+        if (IsMatchStarted || connectedClients.Count < nbOfPlayer)
+            return;
+
+        IsMatchStarted = true;
+        NetworkedGameManager.Instance.CurrentLobby?.LockRoom();
+        LogConsole.AddLog("[Server] Tous les clients sont connectes. Lancement de la partie dans 1 seconde...", LogConsole.LogEventType.DebugSys);
+        StartCoroutine(DelayedStart());
     }
 
     private IEnumerator DelayedStart ()
     {
-        yield return new WaitForSeconds(1f); // TODO : loading screen later
+        yield return new WaitForSeconds(1f);
 
-        StartClientsGameServerRPC();
+        if (!IsMatchStarted || connectedClients.Count < nbOfPlayer)
+            yield break;
+
+        NetworkTaskOrchestrator.Instance.LaunchClientTask(c_loadTask, StartFirstRoundRPC);
+        string mapName = ProceduralMatchGenerator.GetMaps(MissionData.MissionType.Extermination).RandomElement().name;
+        LoadMatchRPC(mapName, Random.Range(int.MinValue, int.MaxValue), GetDefaultSquad(), GetDefaultSquad());
     }
 
-    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    private void StartClientsGameServerRPC ()
+    private static EntitySavedData[] GetDefaultSquad ()
     {
-        StartClientsGameClientRPC();
+        return GameConfig.current.online.defaultSquad.Select(preset => preset.GetSavedData()).ToArray();
     }
 
-    [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
-    private void StartClientsGameClientRPC ()
-	{
-		GameManager.Instance.StartGame();
-	}
+    [Rpc(SendTo.ClientsAndHost)]
+    private void LoadMatchRPC ( string _mapName, int _seed, EntitySavedData[] _playerOneSquad, EntitySavedData[] _playerTwoSquad )
+    {
+        IsMatchStarted = true;
+        GameManager.Instance.SetupOnlineLevel(_mapName, _seed, _playerOneSquad, _playerTwoSquad
+            , () => NetworkTaskOrchestrator.Instance.NotifyTaskEndToServerRPC(c_loadTask));
+    }
 
+    [Rpc(SendTo.ClientsAndHost)]
+    private void StartFirstRoundRPC ()
+    {
+        IsMatchPlaying = true;
+        TurnManager.Instance.StartInputPhase();
+    }
 }

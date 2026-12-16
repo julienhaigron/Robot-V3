@@ -49,8 +49,10 @@ public class GameManager : SingletonPersistant<GameManager>
 	}
 
 	private bool m_returnFromMatch = false;
+	private int m_onlineSeed;
 
 	private List<Item> m_items = new();
+	private int m_issuedItemCount;
 	public List<Item> Items => m_items;
 	private Dictionary<int, int> m_playersPoints = new();
 	public static Action onPlayersPointsChanged;
@@ -123,7 +125,24 @@ public class GameManager : SingletonPersistant<GameManager>
 		if (briefing != null)
 			briefing.Prepare(_mission);
 
-		LoadingManager.Instance.LoadScene(_mission.map.name
+		LoadLevel(TurnManager.Instance.StartInputPhase, briefing);
+	}
+
+	public void SetupOnlineLevel ( string _mapName, int _seed, EntitySavedData[] _playerOneSquad, EntitySavedData[] _playerTwoSquad, Action _onLoaded )
+	{
+		m_currentMission = ScriptableObject.CreateInstance<MissionData>();
+		m_currentMission.type = MissionData.MissionType.Extermination;
+		m_currentMission.map = ProceduralMatchGenerator.FindMap(_mapName);
+		m_playerOneEntityDatas = new(_playerOneSquad);
+		m_playerTwoEntityDatas = new(_playerTwoSquad);
+		m_onlineSeed = _seed;
+
+		LoadLevel(_onLoaded);
+	}
+
+	private void LoadLevel ( Action _onLoaded, ILoadingScreen _screen = null )
+	{
+		LoadingManager.Instance.LoadScene(m_currentMission.map.name
 		, () =>
 		{
 			if (UIManager.Instance.currentPanel != null)
@@ -131,13 +150,9 @@ public class GameManager : SingletonPersistant<GameManager>
 				if (UIManager.Instance.GetTopCanvas<HubTopCanvas>().Visible)
 					UIManager.Instance.HideTopCanvas<HubTopCanvas>();
 
-				if (UIManager.Instance.currentPanel is StartMenuPanel)
-					UIManager.Instance.ClosePanel<StartMenuPanel>(true);
-				else if (UIManager.Instance.currentPanel is AMatchSetupPanel setupPanel)
-					UIManager.Instance.ClosePanel(setupPanel, true);
+				if (UIManager.Instance.currentPanel is StartMenuPanel or LobbySelectionPanel or AMatchSetupPanel)
+					UIManager.Instance.ClosePanel(UIManager.Instance.currentPanel, true);
 			}
-
-			//StartGame();
 		}
 		, () =>
 		{
@@ -147,10 +162,10 @@ public class GameManager : SingletonPersistant<GameManager>
 		, () =>
 		{
 			UIManager.Instance.OpenPanel<InGamePanel>().Init();
-			PylonWalls.Rise(_mission.shakeOnWallRise);
-			TurnManager.Instance.StartInputPhase();
+			PylonWalls.Rise(m_currentMission.shakeOnWallRise);
+			_onLoaded.Invoke();
 		}
-		, briefing);
+		, _screen);
 	}
 
 	public void GoBackToHub ()
@@ -176,6 +191,7 @@ public class GameManager : SingletonPersistant<GameManager>
 		{
 			UIManager.Instance.HideTopCanvas<HubTopCanvas>();
 			UIManager.Instance.ClosePanel<SoloHubPanel>(true);
+			ClearMatchEntities();
 		}
 		, null
 		, () =>
@@ -193,6 +209,7 @@ public class GameManager : SingletonPersistant<GameManager>
 			m_levelReflectionProbe.CaptureArea(levelArea, GridManager.Instance.gameObject.scene);
 		m_playersPoints.Clear();
 		m_items.Clear();
+		m_issuedItemCount = 0;
 		m_respawningUnits.Clear();
 
 		if (m_currentMission != null && m_currentMission.type == MissionData.MissionType.Construction)
@@ -259,7 +276,7 @@ public class GameManager : SingletonPersistant<GameManager>
 		else if (m_currentGameMode == GameMode.Online)
 		{
 			LogConsole.AddLog("Start OnlineGame", LogConsole.LogEventType.DebugSys);
-			//TODO send player info if online
+			UnityEngine.Random.InitState(m_onlineSeed);
 			m_playersEntityAnchor[0].Init(m_playerOneEntityDatas, 0);
 			m_playersEntityAnchor[1].Init(m_playerTwoEntityDatas, 1);
 		}
@@ -339,13 +356,19 @@ public class GameManager : SingletonPersistant<GameManager>
 		return null;
 	}
 
-	public Item PreSpawnItem ( AItemData _itemData, Entity _caster, ToolEquipment _invocatorTool, TileCoordinates _coordinate )
+	//Both players number the items they plan: each owner has its own range, split again between the two machines.
+	private int ReserveItemID ( int _ownerID )
+	{
+		return (10000 * _ownerID) + (_ownerID == PlayerID ? 0 : 5000) + m_issuedItemCount++;
+	}
+
+	public Item PreSpawnItem ( AItemData _itemData, Entity _caster, ToolEquipment _invocatorTool, TileCoordinates _coordinate, int _itemID = -1 )
 	{
 		Tile spawnTile = _coordinate.GetTile();
 		Item newItem = Instantiate(_itemData.itemPrefab, spawnTile.transform.position, Quaternion.identity);
 		if (!_caster.Equipment.ItemsLinkedDataDictionary.ContainsKey(_invocatorTool.ID))
 			_caster.Equipment.ItemsLinkedDataDictionary.Add(_invocatorTool.ID, _itemData.GetNewLinkedData());
-		newItem.Init(m_items.Count, _itemData, _caster.Equipment.ItemsLinkedDataDictionary[_invocatorTool.ID], _caster, spawnTile);
+		newItem.Init(_itemID >= 0 ? _itemID : ReserveItemID(_caster.OwnerID), _itemData, _caster.Equipment.ItemsLinkedDataDictionary[_invocatorTool.ID], _caster, spawnTile);
 		m_items.Add(newItem);
 		//spawnTile.SetItem(newItem, true);
 
@@ -429,8 +452,14 @@ public class GameManager : SingletonPersistant<GameManager>
 			LogConsole.AddLog("Draw", LogConsole.LogEventType.DebugSys);
 
 		UIManager.Instance.ClosePanel<InGamePanel>(true);
-		UIManager.Instance.OpenPopup<EndLevelPopup>().Init(_gameResult, m_currentMission);
 		m_fogCanvas.gameObject.SetActive(false);
+		if (IsOnline)
+		{
+			m_lobby.EndMatch();
+			UIManager.Instance.OpenPopup<OnlineMatchPopup>().ShowResult(_gameResult);
+		}
+		else
+			UIManager.Instance.OpenPopup<EndLevelPopup>().Init(_gameResult, m_currentMission);
 	}
 
 	public void ApplyMatchProgression ( EndLevelPopup.GameResult _gameResult )

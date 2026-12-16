@@ -1460,6 +1460,17 @@ public enum LocalizationKey
     story_offer_zenith,
     story_offer_ida,
     story_offer_zenith_2,
+    multiplayer_steam_offline,
+    multiplayer_failed,
+    multiplayer_searching,
+    multiplayer_waiting_opponent,
+    multiplayer_connecting,
+    multiplayer_lobby_name,
+    multiplayer_anonymous,
+    multiplayer_opponent_left,
+    multiplayer_quick_match,
+    multiplayer_lan,
+    multiplayer_invite,
 }
 
 public static class LocalizationKeyExtensions
@@ -2927,6 +2938,17 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.story_offer_zenith: return "story/offer_zenith";
             case LocalizationKey.story_offer_ida: return "story/offer_ida";
             case LocalizationKey.story_offer_zenith_2: return "story/offer_zenith_2";
+            case LocalizationKey.multiplayer_steam_offline: return "multiplayer/steam_offline";
+            case LocalizationKey.multiplayer_failed: return "multiplayer/failed";
+            case LocalizationKey.multiplayer_searching: return "multiplayer/searching";
+            case LocalizationKey.multiplayer_waiting_opponent: return "multiplayer/waiting_opponent";
+            case LocalizationKey.multiplayer_connecting: return "multiplayer/connecting";
+            case LocalizationKey.multiplayer_lobby_name: return "multiplayer/lobby_name";
+            case LocalizationKey.multiplayer_anonymous: return "multiplayer/anonymous";
+            case LocalizationKey.multiplayer_opponent_left: return "multiplayer/opponent_left";
+            case LocalizationKey.multiplayer_quick_match: return "multiplayer/quick_match";
+            case LocalizationKey.multiplayer_lan: return "multiplayer/lan";
+            case LocalizationKey.multiplayer_invite: return "multiplayer/invite";
             default: return string.Empty;
         }
     }

@@ -371,3 +371,10 @@ MonoBehaviour:
   online:
     disconnectionWaitDuration: 60
     reconnectionAttemptInterval: 2
+    steamAppID: 480
+    lobbyRefreshInterval: 4
+    defaultSquad:
+    - {fileID: 11400000, guid: bc477a7ffd975ea46aa374f2c468b2e4, type: 2}
+    - {fileID: 11400000, guid: 5acf15fd2fbb4ad4fba5f4bfb20333d9, type: 2}
+    - {fileID: 11400000, guid: 93989db41f05ade4498eff25668ecbe0, type: 2}
+    - {fileID: 11400000, guid: af5aa2d0f24d59c4cbfc4a2aa2af6e81, type: 2}

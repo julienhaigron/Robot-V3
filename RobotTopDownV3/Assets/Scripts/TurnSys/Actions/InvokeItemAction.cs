@@ -25,9 +25,33 @@ public class InvokeItemAction : SpecialAction
 		targetTileIDs = new int[] { _tile.coordinates.ID };
 	}
 
-	private void PlanItemOn ( Tile _tile )
+	public override void OnPlanReceived ()
 	{
-		Item invokedItem = GameManager.Instance.PreSpawnItem(Data.invocatedItem, PerformingEntity, PerformingEntity.Equipment.Tools[linkedEquipmentId], _tile.coordinates);
+		RestorePlannedItems();
+	}
+
+	public override void ReplayPreparation ()
+	{
+		if (!isActionCanceled)
+			RestorePlannedItems();
+	}
+
+	private void RestorePlannedItems ()
+	{
+		int lastItemID = itemID;
+		foreach (int tileID in targetTileIDs ?? System.Array.Empty<int>())
+		{
+			Tile tile = GridManager.Instance.Tiles[tileID];
+			if (GetOwnPlannedItemOn(tile) == null)
+				PlanItemOn(tile, tileID == targetTileIDs[^1] ? lastItemID : -1);
+		}
+
+		itemID = lastItemID;
+	}
+
+	private void PlanItemOn ( Tile _tile, int _itemID = -1 )
+	{
+		Item invokedItem = GameManager.Instance.PreSpawnItem(Data.invocatedItem, PerformingEntity, PerformingEntity.Equipment.Tools[linkedEquipmentId], _tile.coordinates, _itemID);
 		_tile.SetPlannedItemAt(invokedItem, TimeAtStartPerform);
 		itemID = invokedItem.ID;
 	}

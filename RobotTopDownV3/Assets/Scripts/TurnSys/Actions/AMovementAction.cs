@@ -114,6 +114,15 @@ public abstract class AMovementAction : AEntityAction
 		}
 	}
 
+	public override void ReplayPreparation ()
+	{
+		if (!HasPath)
+			return;
+
+		PerformingEntity.Displacement.Coordinates.GetTile().SetEntity(null, _isThisTurn: true);
+		BookTargetTiles();
+	}
+
 	protected void BookTargetTiles ()
 	{
 		Entity performer = PerformingEntity;

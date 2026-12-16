@@ -1,49 +1,29 @@
 using System;
 using System.Net;
-using System.Collections.Generic;
-using UnityEngine;
-using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
 using Unity.Netcode.Community.Discovery;
-using UnityEngine.Events;
 
 public class LobbyDiscoveryService : NetworkDiscovery<DiscoveryBroadcastData, DiscoveryResponseData>
 {
-    public Action<IPEndPoint, DiscoveryResponseData> onLobbyDiscovered;
+	public Action<IPEndPoint, DiscoveryResponseData> onLobbyDiscovered;
 
-    [SerializeField]
-    [Tooltip("If true NetworkDiscovery will make the server visible and answer to client broadcasts as soon as netcode starts running as server.")]
-    bool m_StartWithServer = true;
+	private string m_lobbyName;
+	private ushort m_port;
 
-    public string ServerName = "EnterName";
+	public void StartServer ( string _lobbyName, ushort _port )
+	{
+		m_lobbyName = _lobbyName;
+		m_port = _port;
+		StartServer();
+	}
 
-    private bool m_HasStartedWithServer = false;
+	protected override bool ProcessBroadcast ( IPEndPoint _sender, DiscoveryBroadcastData _broadcast, out DiscoveryResponseData _response )
+	{
+		_response = new DiscoveryResponseData() { ServerName = m_lobbyName, Port = m_port };
+		return true;
+	}
 
-
-    public void Update ()
-    {
-        if (m_StartWithServer && m_HasStartedWithServer == false && IsRunning == false)
-        {
-            if (NetworkManager.Singleton.IsServer)
-            {
-                StartServer();
-                m_HasStartedWithServer = true;
-            }
-        }
-    }
-
-    protected override bool ProcessBroadcast ( IPEndPoint sender, DiscoveryBroadcastData broadCast, out DiscoveryResponseData response )
-    {
-        response = new DiscoveryResponseData()
-        {
-            ServerName = ServerName,
-            Port = ((UnityTransport)NetworkManager.Singleton.NetworkConfig.NetworkTransport).ConnectionData.Port,
-        };
-        return true;
-    }
-
-    protected override void ResponseReceived ( IPEndPoint sender, DiscoveryResponseData response )
-    {
-        onLobbyDiscovered.Invoke(sender, response);
-    }
+	protected override void ResponseReceived ( IPEndPoint _sender, DiscoveryResponseData _response )
+	{
+		onLobbyDiscovered?.Invoke(_sender, _response);
+	}
 }

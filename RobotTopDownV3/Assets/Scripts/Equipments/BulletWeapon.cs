@@ -122,7 +122,7 @@ public class BulletWeapon : Weapon
 
 	private IEnumerator ShootAtEntityAnim ( AttackAction _attackAction, int _attackIndex, AttackAction.SingleAttackInfo _attackInfo, int _lastSuccessfullAttackIndex, WeaponTarget _target )
 	{
-		int hitAmount = _attackAction.Data.GetHitAmount(_attackAction, m_user, _target.ResolvedEntity);
+		int hitAmount = _attackAction.Data.GetHitAmount(_attackAction, m_user, _target.targetEntity);
 		ProjectileData bulletData = new()
 		{
 			owner = m_user,
@@ -186,43 +186,39 @@ public class BulletWeapon : Weapon
 			return;
 		}
 
-		int damage = _attackInfo.damage;
+		bool isArea = _attackAction.Data.aoeType != EntityActionData.AOEType.Noone;
+		List<Tile> impactedTiles = isArea ? _attackInfo.areaTileIDs.Select(tileID => GridManager.Instance.Tiles[tileID]).ToList() : new() { _impactTile };
 
-		List<Tile> impactedTiles = _attackAction.Data.aoeType != EntityActionData.AOEType.Noone
-			? m_user.Equipment.GetTilesInAoERange(_attackAction, _impactTile, true)
-			: new List<Tile>() { _impactTile };
-
-		if (_attackAction.Data.aoeType != EntityActionData.AOEType.Noone)
+		if (isArea)
 			ShowAoEDodges(_attackAction, impactedTiles);
-
-		bool wasDesignatedTargetHit = false;
 
 		foreach (Tile tile in impactedTiles)
 		{
 			if (tile.Wall != null && tile.Wall.Health > 0)
-				tile.Wall.TakeDamage(damage);
+				tile.Wall.TakeDamage(_attackInfo.damage);
 
 			if (Item.TryGetTargetableOn(tile, out Item item))
-				item.TakeDamage(damage);
-
-			if (!tile.TryGetCurrentEntity(out Entity entity))
-				continue;
-
-			wasDesignatedTargetHit |= entity == _designatedTarget;
-			ApplyDamageAndEffects(_attackAction, entity, damage, _attackInfo, _impactTile);
+				item.TakeDamage(_attackInfo.damage);
 		}
 
-		if (!wasDesignatedTargetHit && _designatedTarget != null && !_designatedTarget.Equipment.IsDead
-			&& impactedTiles.Contains(_attackAction.GetExchangeTileOf(_designatedTarget)))
-			ApplyDamageAndEffects(_attackAction, _designatedTarget, damage, _attackInfo, _impactTile);
+		if (isArea)
+		{
+			foreach (AttackAction.AreaHit hit in _attackInfo.areaHits)
+				ApplyDamageAndEffects(_attackAction, hit.Victim, _attackInfo);
+		}
+		else
+			ApplyDamageAndEffects(_attackAction, _designatedTarget != null ? _designatedTarget : _attackAction.GetEntityCaughtOn(_impactTile), _attackInfo);
 
 		if (_isLastBullet)
 			EndAttack(m_lastPerformedAction);
 	}
 
-	private void ApplyDamageAndEffects ( AttackAction _attackAction, Entity _entity, int _damage, AttackAction.SingleAttackInfo _attackInfo, Tile _impactTile )
+	private void ApplyDamageAndEffects ( AttackAction _attackAction, Entity _entity, AttackAction.SingleAttackInfo _attackInfo )
 	{
-		DealDamage(_attackAction, _attackInfo, _entity, GetDamageOn(_attackAction, _attackInfo, _entity, _damage, _impactTile));
+		if (_entity == null || _entity.Equipment.IsDead)
+			return;
+
+		DealDamage(_attackAction, _attackInfo, _entity, GetDamageOn(_attackAction, _attackInfo, _entity));
 		ApplyStatuses(_entity, _attackInfo);
 
 		foreach (AEntityPassiveEffect.PassiveEffectContainer pe in m_lastPerformedAction.effects)

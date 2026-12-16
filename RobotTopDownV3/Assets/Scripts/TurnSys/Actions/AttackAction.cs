@@ -8,13 +8,50 @@ public class AttackAction : AEntityAction
 {
 	public SingleAttackInfo[] attacksInfos; //reset at each active tick
 	public bool isRiposte;
+	public int originTileID = -1;
+	public TurnManager.RecordedAction[] reactions;
 	private readonly HashSet<int> m_hitEntityIDs = new();
 	private int m_attacksPerTick = 1;
-	private readonly List<int> m_reboundTargetIDs = new();
+	private int[] m_reboundTargetIDs = System.Array.Empty<int>();
+	private LogCard m_pendingEntry;
 
 	//for client only
 	private HashSet<Tile> m_tilesInRange;
 	private List<int> m_orientations = new();
+
+	public struct AreaHit : INetworkSerializable
+	{
+		public int entityID;
+		public int tileID;
+		public int damage;
+		public float evadeChance;
+		public bool didEvade;
+
+		public Entity Victim => GameManager.Instance.GetEntityFromID(entityID);
+
+		public void NetworkSerialize<T> ( BufferSerializer<T> serializer ) where T : IReaderWriter
+		{
+			serializer.SerializeValue(ref entityID);
+			serializer.SerializeValue(ref tileID);
+			serializer.SerializeValue(ref damage);
+			serializer.SerializeValue(ref evadeChance);
+			serializer.SerializeValue(ref didEvade);
+		}
+	}
+
+	public struct EffectHit : INetworkSerializable
+	{
+		public int effectIndex;
+		public int entityID;
+
+		public Entity Victim => GameManager.Instance.GetEntityFromID(entityID);
+
+		public void NetworkSerialize<T> ( BufferSerializer<T> serializer ) where T : IReaderWriter
+		{
+			serializer.SerializeValue(ref effectIndex);
+			serializer.SerializeValue(ref entityID);
+		}
+	}
 
 	public class SingleAttackInfo : INetworkSerializable
 	{
@@ -27,7 +64,9 @@ public class AttackAction : AEntityAction
 		public int hittedTileID;
 		public int curveTileID = -1;
 		public int strikeTileID = -1;
-		public int areaRollSeed;
+		public int[] areaTileIDs = System.Array.Empty<int>();
+		public AreaHit[] areaHits = System.Array.Empty<AreaHit>();
+		public EffectHit[] effectHits = System.Array.Empty<EffectHit>();
 
 		public Tile CurveTile => TileAt(curveTileID);
 		public Tile StrikeTile => TileAt(strikeTileID);
@@ -39,21 +78,28 @@ public class AttackAction : AEntityAction
 		{
 			serializer.SerializeValue(ref isAttackSuccessfull);
 			serializer.SerializeValue(ref didTargetDodge);
-			serializer.SerializeValue(ref areStatusesSuccess);
-			serializer.SerializeValue(ref statusIds);
-			serializer.SerializeValue(ref statusDurations);
+			serializer.SerializeNullable(ref areStatusesSuccess);
+			serializer.SerializeNullable(ref statusIds);
+			serializer.SerializeNullable(ref statusDurations);
 			serializer.SerializeValue(ref damage);
 			serializer.SerializeValue(ref hittedTileID);
 			serializer.SerializeValue(ref curveTileID);
 			serializer.SerializeValue(ref strikeTileID);
-			serializer.SerializeValue(ref areaRollSeed);
+			serializer.SerializeValue(ref areaTileIDs);
+			serializer.SerializeValue(ref areaHits);
+			serializer.SerializeValue(ref effectHits);
 		}
 	}
 
 	public override void NetworkSerialize<T> ( BufferSerializer<T> serializer )
 	{
 		base.NetworkSerialize(serializer);
-		serializer.SerializeValue(ref attacksInfos);
+		serializer.SerializeValue(ref isRiposte);
+		serializer.SerializeValue(ref originTileID);
+		serializer.SerializeValue(ref m_attacksPerTick);
+		serializer.SerializeValue(ref m_reboundTargetIDs);
+		serializer.SerializeNullableObjects(ref attacksInfos);
+		serializer.SerializeNullableObjects(ref reactions);
 	}
 
 	private int GetTargetIndex ( int _attackIndex )
@@ -64,7 +110,7 @@ public class AttackAction : AEntityAction
 	private bool IsReboundAttack ( int _attackIndex, out Entity _target )
 	{
 		int reboundIndex = _attackIndex - m_attacksPerTick;
-		_target = reboundIndex >= 0 && reboundIndex < m_reboundTargetIDs.Count ? GameManager.Instance.GetEntityFromID(m_reboundTargetIDs[reboundIndex]) : null;
+		_target = reboundIndex >= 0 && reboundIndex < m_reboundTargetIDs.Length ? GameManager.Instance.GetEntityFromID(m_reboundTargetIDs[reboundIndex]) : null;
 		return reboundIndex >= 0;
 	}
 
@@ -143,14 +189,13 @@ public class AttackAction : AEntityAction
 			return false;
 
 		Tile from = GetAttackOriginTile();
-		int orientation = orientationAtPerform < 0 ? PerformingEntity.Displacement.CurrentOrientation : orientationAtPerform;
 
-		return from != null && !PerformingEntity.Equipment.IsTileInWeaponRange(this, true, from, orientation, exchangeTile, true);
+		return from != null && !PerformingEntity.Equipment.IsTileInWeaponRange(this, true, from, OrientationAtPerform, exchangeTile, true);
 	}
 
-	protected virtual Tile GetAttackOriginTile ()
+	public virtual Tile GetAttackOriginTile ()
 	{
-		return PerformingEntity.Displacement.Coordinates.GetTile();
+		return originTileID >= 0 ? GridManager.Instance.Tiles[originTileID] : PerformingEntity.Displacement.Coordinates.GetTile();
 	}
 
 	public virtual int GetOwnMovementLength ()
@@ -161,6 +206,13 @@ public class AttackAction : AEntityAction
 	public bool RegisterHitOn ( Entity _entity )
 	{
 		return m_hitEntityIDs.Add(_entity.ID);
+	}
+
+	public bool TryGetReactionOf ( Entity _entity, out AttackAction _reaction )
+	{
+		TurnManager.RecordedAction recorded = reactions == null ? null : System.Array.Find(reactions, reaction => reaction.performingEntityID == _entity.ID);
+		_reaction = recorded?.action as AttackAction;
+		return _reaction != null;
 	}
 
 	public virtual Tile GetPlannedStrikeTile ( Tile _from, Tile _target )
@@ -174,7 +226,7 @@ public class AttackAction : AEntityAction
 
 		int maxTarget = targetTileIDs == null || actualDuration <= 0 ? 0 : targetTileIDs.Length / actualDuration;
 		m_attacksPerTick = Mathf.Max(1, maxTarget);
-		m_reboundTargetIDs.Clear();
+		m_reboundTargetIDs = System.Array.Empty<int>();
 		attacksInfos = new SingleAttackInfo[maxTarget];
 		for (int i = 0; i < attacksInfos.Length; i++)
 			attacksInfos[i] = new();
@@ -194,6 +246,14 @@ public class AttackAction : AEntityAction
 			: null;
 	}
 
+	public void LogPendingEntry ()
+	{
+		if (m_pendingEntry != null)
+			LogEntry(m_pendingEntry);
+
+		m_pendingEntry = null;
+	}
+
 	private void LogEntry ( LogCard _entry )
 	{
 		string line = _entry.Finish(LogConsole.Unit(PerformingEntity), LogConsole.ActionName(Data.GetLocalizedName()));
@@ -205,8 +265,8 @@ public class AttackAction : AEntityAction
 		if (Data.aoeType != EntityActionData.AOEType.Noone)
 		{
 			List<string> caughtNames = new();
-			foreach (Entity caughtEntity in GetEntitiesCaughtInAoEAt(_attackIndex))
-				caughtNames.Add(LogConsole.Unit(caughtEntity));
+			foreach (AreaHit hit in attacksInfos[_attackIndex].areaHits)
+				caughtNames.Add(LogConsole.Unit(hit.Victim));
 			if (caughtNames.Count == 0)
 				return;
 
@@ -216,20 +276,14 @@ public class AttackAction : AEntityAction
 		_entry.steps.Add(_damage);
 	}
 
-	private List<Entity> GetEntitiesCaughtInAoEAt ( int _attackIndex )
+	private List<Entity> GetEntitiesCaughtIn ( List<Tile> _zone )
 	{
 		List<Entity> caught = new();
-		Tile aoeCenter = GetTargetTileAt(_attackIndex);
-		if (aoeCenter == null)
-			return caught;
-
-		HashSet<Tile> zone = PerformingEntity.Equipment.GetTilesInAoERange(this, aoeCenter, _entityOnTile: GetEntityCaughtOn).ToHashSet();
-
 		foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
 		{
 			foreach (Entity entity in anchor.Entities)
 			{
-				if (!entity.Equipment.IsDead && zone.Contains(GetExchangeTileOf(entity)))
+				if (!entity.Equipment.IsDead && _zone.Contains(GetExchangeTileOf(entity)))
 					caught.Add(entity);
 			}
 		}
@@ -250,8 +304,101 @@ public class AttackAction : AEntityAction
 			if (IsBoostedBy(EntityStatusEnumID.Rebound) && Data.type == EntityActionData.ActionType.DistanceAttack && Data.aoeType == EntityActionData.AOEType.Noone)
 				AddRebounds(entry);
 
-			LogEntry(entry);
+			if (isRiposte)
+				m_pendingEntry = entry;
+			else
+				LogEntry(entry);
 		}
+
+		PrepareReactions();
+	}
+
+	private void PrepareReactions ()
+	{
+		List<TurnManager.RecordedAction> prepared = new();
+		foreach (Entity struck in GetStruckEntities())
+		{
+			foreach (EntityStatusEnumID statusID in struck.Status)
+			{
+				if (struck.GetRemainingStatusDuration(statusID) > 0
+					&& GameAssets.current.game.entityStatus[statusID].PrepareReaction(this, struck) is AttackAction reaction)
+					prepared.Add(new(reaction, struck.State));
+			}
+		}
+
+		reactions = prepared.ToArray();
+	}
+
+	private HashSet<Entity> GetStruckEntities ()
+	{
+		HashSet<Entity> struck = new();
+		for (int i = 0; attacksInfos != null && i < attacksInfos.Length; i++)
+		{
+			if (!attacksInfos[i].isAttackSuccessfull)
+				continue;
+
+			foreach (AreaHit hit in attacksInfos[i].areaHits)
+				struck.Add(hit.Victim);
+			if (Data.aoeType == EntityActionData.AOEType.Noone && GetTargetEntityAt(i) is Entity target)
+				struck.Add(target);
+		}
+
+		return struck;
+	}
+
+	private int OrientationAtPerform => orientationAtPerform < 0 ? PerformingEntity.Displacement.CurrentOrientation : orientationAtPerform;
+
+	private void PrepareArea ( SingleAttackInfo _info, Tile _center )
+	{
+		Entity performer = PerformingEntity;
+		List<Tile> zone = performer.Equipment.GetTilesInAoERangeFrom(this, GetAttackOriginTile(), _center, OrientationAtPerform, _entityOnTile: GetEntityCaughtOn);
+		Tile blastOrigin = Data.aoECenterType == EntityActionData.AOECenterType.Self ? _info.StrikeTile : _center;
+
+		List<AreaHit> hits = new();
+		foreach (Entity victim in GetEntitiesCaughtIn(zone))
+		{
+			Tile tile = GetExchangeTileOf(victim);
+			float evadeChance = victim.Equipment.GetAreaEvadeChance(this, blastOrigin, tile);
+			bool didEvade = Random.value < evadeChance;
+			int damage = performer.Equipment.Weapons[linkedEquipmentId].GetDamage(performer, victim, this, tile, out _, _info.ShotOrigin);
+			hits.Add(new()
+			{
+				entityID = victim.ID,
+				tileID = tile.coordinates.ID,
+				damage = didEvade ? Mathf.RoundToInt(damage * GameConfig.current.game.aoeEvadedDamageRatio) : damage,
+				evadeChance = evadeChance,
+				didEvade = didEvade
+			});
+		}
+
+		_info.areaTileIDs = zone.Select(tile => tile.coordinates.ID).ToArray();
+		_info.areaHits = hits.ToArray();
+	}
+
+	private void PrepareEffectHits ( int _attackIndex )
+	{
+		List<EffectHit> hits = new();
+		for (int i = 0; effects != null && i < effects.Length; i++)
+			foreach (Entity victim in GetPassiveEffectTargets(effects[i], _attackIndex))
+				hits.Add(new() { effectIndex = i, entityID = victim.ID });
+
+		attacksInfos[_attackIndex].effectHits = hits.ToArray();
+	}
+
+	private List<Entity> GetPassiveEffectTargets ( AEntityPassiveEffect.PassiveEffectContainer _effect, int _attackIndex )
+	{
+		if (_effect.aoeType == EntityActionData.AOEType.Noone)
+			return GetTargetEntityAt(_attackIndex) is Entity target ? new() { target } : new();
+
+		Tile center = GetTargetTileAt(_attackIndex);
+		if (center == null)
+			return new();
+
+		Tile from = _effect.centerType == EntityActionData.AOECenterType.Self ? GetAttackOriginTile() : center;
+		int minDistance = _effect.effectRange.x != -1 ? _effect.effectRange.x : Data.aoeMinEffectRange;
+		int maxDistance = _effect.effectRange.y != -1 ? _effect.effectRange.y : Data.aoeMaxEffectRange;
+		return GetEntitiesCaughtIn(GridManager.Instance.GetTilesInAoERange(_effect.aoeType, PerformingEntity, from, center, minDistance, maxDistance
+			, Data.maxChainedTarget, true, OrientationAtPerform, GetEntityCaughtOn));
 	}
 
 	private void PrepareSingleAttack ( int attackCount, LogCard entry, Tile _forcedBend )
@@ -265,7 +412,6 @@ public class AttackAction : AEntityAction
 		if (Data.aoeType != EntityActionData.AOEType.Noone)
 		{
 			attackInfo.isAttackSuccessfull = true;
-			attackInfo.areaRollSeed = Random.Range(int.MinValue, int.MaxValue);
 
 			Tile strikeTile = attackInfo.StrikeTile;
 			Tile aoeCenter = GridManager.Instance.Tiles[targetTileIDs[GetTargetIndex(attackCount)]];
@@ -278,6 +424,8 @@ public class AttackAction : AEntityAction
 			}
 			else if (isBlockedByWall)
 				targetTileIDs[GetTargetIndex(attackCount)] = coverHitted.coordinates.ID;
+
+			PrepareArea(attackInfo, GetTargetTileAt(attackCount));
 		}
 		else if (targetEntity == null)
 		{
@@ -286,7 +434,7 @@ public class AttackAction : AEntityAction
 				? PerformingEntity.Equipment.StructureAttackRoll(this, attackInfo, targetTile, entry, out coverHitted)
 				: true;
 		}
-		else if (!GridManager.Instance.IsDetectedBy(PerformingEntity.OwnerID, targetEntity))
+		else if (!isRiposte && !GridManager.Instance.IsDetectedBy(PerformingEntity.OwnerID, targetEntity))
 		{
 			attackInfo.isAttackSuccessfull = false;
 			entry.steps.Add(LogCard.Note(LocalizationKey.log_card_not_detected, LogConsole.Unit(targetEntity)));
@@ -331,7 +479,10 @@ public class AttackAction : AEntityAction
 			damageCard.target = GetStructureName(GetTargetTileAt(attackCount)) ?? damageCard.target;
 
 		if (attackInfo.isAttackSuccessfull)
+		{
 			AddDamageStep(entry, damageCard, attackCount);
+			PrepareEffectHits(attackCount);
+		}
 
 		if (coverHitted != null)
 			RegisterCoverDamage(coverHitted, attackInfo.damage);
@@ -362,7 +513,7 @@ public class AttackAction : AEntityAction
 			if (reboundTarget == null)
 				continue;
 
-			m_reboundTargetIDs.Add(reboundTarget.ID);
+			m_reboundTargetIDs = m_reboundTargetIDs.Append(reboundTarget.ID).ToArray();
 			SingleAttackInfo[] infos = new SingleAttackInfo[attacksInfos.Length + 1];
 			attacksInfos.CopyTo(infos, 0);
 			infos[^1] = new();

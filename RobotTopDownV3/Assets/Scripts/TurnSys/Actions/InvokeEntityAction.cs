@@ -38,6 +38,12 @@ public class InvokeEntityAction : SpecialAction
 		TurnManager.Instance.RefreshActionDisplay(performingEntityID, true);
 	}
 
+	public override void OnPlanReceived ()
+	{
+		if (newEntityID >= 0 && targetTileIDs != null && targetTileIDs.Length > 0 && GameManager.Instance.GetEntityFromID(newEntityID) == null)
+			InvokerAnchor.SpawnInvocation(Data.invocatedEntity.GetSavedData(), newEntityID, PerformingEntity, linkedEquipmentId, targetTileIDs[0], TimeAtStartPerform);
+	}
+
 	public override void CancelAction ()
 	{
 		ReleasePlannedInvocation();
@@ -60,7 +66,7 @@ public class InvokeEntityAction : SpecialAction
 		base.Prepare(_state);
 
 		if (!isActionCanceled && newEntityID < 0 && targetTileIDs != null && targetTileIDs.Length > 0)
-			newEntityID = InvokerAnchor.ReserveEntityIDs(PerformingEntity.OwnerID);
+			newEntityID = InvokerAnchor.ReserveResolutionID(PerformingEntity.OwnerID);
 	}
 
 	protected override void Perform ( Entity.EntityState _state )

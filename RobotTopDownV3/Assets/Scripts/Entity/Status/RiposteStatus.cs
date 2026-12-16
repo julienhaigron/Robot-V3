@@ -3,12 +3,12 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Riposte", menuName = "ScriptableObject/Status/Riposte")]
 public class RiposteStatus : AEntityStatus
 {
-	public override void OnHitReceived ( AttackAction _action, Entity _holder, Entity _attacker )
+	public override AttackAction PrepareReaction ( AttackAction _attack, Entity _holder )
 	{
-		if (_action.isRiposte || _action.Data.type != EntityActionData.ActionType.MeleeAttack || _attacker == null || _attacker == _holder
-			|| _attacker.IsAlliedTo(_holder.OwnerID))
-			return;
+		Entity attacker = _attack.PerformingEntity;
+		if (_attack.isRiposte || _attack.Data.type != EntityActionData.ActionType.MeleeAttack || attacker == _holder || attacker.IsAlliedTo(_holder.OwnerID))
+			return null;
 
-		_holder.Equipment.Riposte(_attacker);
+		return _holder.Equipment.PrepareRiposte(attacker, _attack.GetExchangeTileOf(_holder), _attack.GetAttackOriginTile());
 	}
 }

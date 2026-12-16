@@ -12,6 +12,7 @@ public class EntityAnchor : MonoBehaviour
 	private readonly List<Entity> m_pendingInvocations = new();
 	private readonly Stack<int> m_releasedEntityIDs = new();
 	private int m_issuedEntityIDCount;
+	private int m_issuedResolutionIDCount;
 	private Entity m_king;
     public Entity King => m_king;
 	public bool IsKingDead => m_king != null && m_king.Equipment.IsDead;
@@ -135,6 +136,12 @@ public class EntityAnchor : MonoBehaviour
 		return firstID;
 	}
 
+	//Ids given while a tick resolves count down from 99, so they never meet the ones each player reserves while planning.
+	public int ReserveResolutionID ( int _playerID )
+	{
+		return (100 * _playerID) + 99 - m_issuedResolutionIDCount++;
+	}
+
 	public Entity SpawnEntity ( EntitySavedData _entityData, int _playerID, Spawn _spawn )
 	{
 		int entityID = ReserveEntityIDs(_playerID);
@@ -174,6 +181,8 @@ public class EntityAnchor : MonoBehaviour
 		m_entitiesByID.Clear();
 		m_pendingInvocations.Clear();
 		m_releasedEntityIDs.Clear();
+		m_issuedEntityIDCount = 0;
+		m_issuedResolutionIDCount = 0;
 	}
 
 	public void DesignateRandomKing ()

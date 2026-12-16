@@ -11,17 +11,56 @@ public class SpecialAction : AEntityAction
 	public const float WeaponAimDuration = .3f;
 	public const float WeaponAimHold = .4f;
 	public bool isActionCanceled;
+	public int[] areaTileIDs = Array.Empty<int>();
+	public int[] areaVictimIDs = Array.Empty<int>();
+	public int[] areaOriginIDs = Array.Empty<int>();
 
 	public override void NetworkSerialize<T> ( BufferSerializer<T> serializer )
 	{
 		base.NetworkSerialize(serializer);
 		serializer.SerializeValue(ref isActionCanceled);
+		serializer.SerializeValue(ref areaTileIDs);
+		serializer.SerializeValue(ref areaVictimIDs);
+		serializer.SerializeValue(ref areaOriginIDs);
 	}
 
 	public override void Prepare ( Entity.EntityState _state )
 	{
 		if (TurnManager.currentTick == TimeAtStartPerform)
 			LogUseSpecialAction();
+		if (Data.aoeType != EntityActionData.AOEType.Noone && PerformingEntity != null)
+			PrepareArea();
+	}
+
+	private void PrepareArea ()
+	{
+		List<int> tileIDs = new();
+		List<int> victimIDs = new();
+		List<int> originIDs = new();
+		foreach (Tile center in GetAoECenterTiles())
+		{
+			List<int> newTileIDs = new();
+			foreach (Tile tile in PerformingEntity.Equipment.GetTilesInAoERange(this, center))
+				if (!tileIDs.Contains(tile.coordinates.ID))
+					newTileIDs.Add(tile.coordinates.ID);
+
+			tileIDs.AddRange(newTileIDs);
+			foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
+			{
+				foreach (Entity entity in anchor.Entities)
+				{
+					if (entity.Equipment.IsDead || !newTileIDs.Contains(TurnManager.Instance.GetEntityPositionAtEndOfTick(entity)))
+						continue;
+
+					victimIDs.Add(entity.ID);
+					originIDs.Add(center.coordinates.ID);
+				}
+			}
+		}
+
+		areaTileIDs = tileIDs.ToArray();
+		areaVictimIDs = victimIDs.ToArray();
+		areaOriginIDs = originIDs.ToArray();
 	}
 
 	protected void LogUseSpecialAction ()
@@ -104,37 +143,22 @@ public class SpecialAction : AEntityAction
 
 	private void ApplyOnAoEZone ( Entity _user )
 	{
-		HashSet<Tile> affectedTiles = new();
-		List<Entity> affectedEntities = new();
-		List<Tile> effectOrigins = new();
-
-		foreach (Tile center in GetAoECenterTiles())
+		Tile[] tiles = GridManager.Instance.Tiles;
+		foreach (int tileID in Data.doesAffectTile ? areaTileIDs : Array.Empty<int>())
 		{
-			foreach (Tile tile in _user.Equipment.GetTilesInAoERange(this, center))
+			foreach (AEntityPassiveEffect.PassiveEffectContainer effect in Data.passiveEffects)
 			{
-				if (!affectedTiles.Add(tile))
-					continue;
-
-				if (Data.doesAffectTile)
-				{
-					foreach (AEntityPassiveEffect.PassiveEffectContainer effect in Data.passiveEffects)
-					{
-						if (effect.targetType != EntityActionData.TargetType.Self)
-							GameAssets.current.game.entityEffects[effect.enumID].ApplyEffect(tile);
-					}
-				}
-
-				Entity hitEntity = tile.GetCurrentEntity();
-				if (hitEntity == null || affectedEntities.Contains(hitEntity))
-					continue;
-
-				affectedEntities.Add(hitEntity);
-				effectOrigins.Add(center);
+				if (effect.targetType != EntityActionData.TargetType.Self)
+					GameAssets.current.game.entityEffects[effect.enumID].ApplyEffect(tiles[tileID]);
 			}
 		}
 
-		for (int i = 0; i < affectedEntities.Count; i++)
-			ApplyEffectsOnTarget(_user, affectedEntities[i], effectOrigins[i]);
+		for (int i = 0; i < areaVictimIDs.Length; i++)
+		{
+			Entity victim = GameManager.Instance.GetEntityFromID(areaVictimIDs[i]);
+			if (victim != null && !victim.Equipment.IsDead)
+				ApplyEffectsOnTarget(_user, victim, tiles[areaOriginIDs[i]]);
+		}
 	}
 
 	private void ApplyOnRecordedTargets ( Entity _user )
@@ -175,7 +199,7 @@ public class SpecialAction : AEntityAction
 		}
 
 		if (centers.Count == 0)
-			centers.Add(GridManager.Instance.Tiles[TurnManager.Instance.GetLastRegisteredPositionOfEntity(performingEntityID)]);
+			centers.Add(PerformingEntity.Displacement.Coordinates.GetTile());
 
 		return centers;
 	}

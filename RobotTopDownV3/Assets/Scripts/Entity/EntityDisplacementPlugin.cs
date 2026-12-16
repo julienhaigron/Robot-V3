@@ -205,6 +205,21 @@ public class EntityDisplacementPlugin : EntityPlugin
 		onAnyEntityMovement?.Invoke(m_linkedEntity);
 	}
 
+	public void SyncTo ( int _tileID, int _orientation )
+	{
+		Rotate(_orientation);
+		if (m_coordinate.ID == _tileID)
+			return;
+
+		Tile tile = GridManager.Instance.Tiles[_tileID];
+		ClearFrom(m_coordinate.GetTile());
+		KillMovementTweenAndReleasePendingAction();
+		transform.position = tile.transform.position - m_bottomPosition.localPosition;
+		m_coordinate.SetCoordinate(tile.coordinates.X, tile.coordinates.Z, tile.coordinates.ID);
+		RegisterOnCurrentTile();
+		onAnyEntityMovement?.Invoke(m_linkedEntity);
+	}
+
 	private bool IsEntryRefused ( Tile _tile, System.Action _onMovementDoneAction )
 	{
 		Entity occupant = _tile.GetBlockingEntityFor(m_linkedEntity);

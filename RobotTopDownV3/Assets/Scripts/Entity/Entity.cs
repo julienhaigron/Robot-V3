@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Netcode;
 using Sirenix.OdinInspector;
 using System;
 using System.Linq;
@@ -260,10 +261,58 @@ public class Entity : MonoBehaviour
 		}
 	}
 
-	public void OnHitReceived ( AttackAction _action, Entity _attacker )
+	public struct Snapshot : INetworkSerializable
 	{
-		foreach (EntityStatusEnumID statusID in m_status.ToArray())
-			GameAssets.current.game.entityStatus[statusID].OnHitReceived(_action, this, _attacker);
+		public int entityID;
+		public int tileID;
+		public int orientation;
+		public int health;
+		public int ablativeArmor;
+		public bool isDead;
+
+		public void NetworkSerialize<T> ( BufferSerializer<T> serializer ) where T : IReaderWriter
+		{
+			serializer.SerializeValue(ref entityID);
+			serializer.SerializeValue(ref tileID);
+			serializer.SerializeValue(ref orientation);
+			serializer.SerializeValue(ref health);
+			serializer.SerializeValue(ref ablativeArmor);
+			serializer.SerializeValue(ref isDead);
+		}
+
+		public override string ToString ()
+		{
+			return isDead ? "dead" : "tile " + tileID + ", orientation " + orientation + ", health " + health + ", ablative armor " + ablativeArmor;
+		}
+	}
+
+	public Snapshot GetSnapshot ()
+	{
+		return new()
+		{
+			entityID = ID,
+			tileID = m_displacement.Coordinates.ID,
+			orientation = m_displacement.CurrentOrientation,
+			health = m_equipment.CurrentHealth,
+			ablativeArmor = m_equipment.AblativeArmor,
+			isDead = m_equipment.IsDead
+		};
+	}
+
+	public void ReconcileWith ( Snapshot _host )
+	{
+		Snapshot local = GetSnapshot();
+		if ((local.isDead && _host.isDead) || local.Equals(_host))
+			return;
+
+		Debug.LogWarning("Desync of " + m_data.name + " (" + ID + ") before tick " + TurnManager.currentTick + ": the host has " + _host + "; this player had " + local + ".");
+		if (_host.isDead)
+			m_equipment.InstantDeath();
+		else if (!local.isDead)
+		{
+			m_displacement.SyncTo(_host.tileID, _host.orientation);
+			m_equipment.SyncHealth(_host.health, _host.ablativeArmor);
+		}
 	}
 
 	private void OnRoundStart ()
@@ -319,10 +368,7 @@ public class Entity : MonoBehaviour
 		TurnManager.Instance.TrackEntireGameAction(ID, _action.enumID);
 
 		if (!_action.Data.isModAction)
-		{
 			m_lastActionPerformed = _action.Data;
-			m_lastPerformedAction = _action;
-		}
 
 		m_state = _state;
 		onStartPerformAction?.Invoke(_action);
@@ -336,6 +382,9 @@ public class Entity : MonoBehaviour
 
 	public void StartActionTick ( AEntityAction _action )
 	{
+		if (!_action.Data.isModAction)
+			m_lastPerformedAction = _action;
+
 		onStartActionTick?.Invoke(_action);
 	}
 
@@ -345,7 +394,7 @@ public class Entity : MonoBehaviour
 
 		if (m_pendingIllusionTicks > 0)
 		{
-			SummonIllusion(m_pendingIllusionTicks, m_pendingIllusionTileID);
+			SummonIllusion(m_pendingIllusionTicks, m_pendingIllusionTileID, m_pendingIllusionID);
 			m_pendingIllusionTicks = 0;
 		}
 	}
@@ -380,6 +429,8 @@ public class Entity : MonoBehaviour
 		m_defaultState = _invoker.IsBotControlled ? EntityState.Patroling : EntityState.NoAIChange;
 		if (_isPending)
 			SetPendingLook(true);
+		if (_isPending && !IsAlliedTo(GameManager.Instance.PlayerID))
+			m_skin.Hide();
 		_invoker.RegisterInvocation(this);
 	}
 
@@ -553,10 +604,10 @@ public class Entity : MonoBehaviour
 
 	public void ClaimStatusCharges ( AEntityAction _action )
 	{
-		if (_action.hasClaimedStatusCharges)
+		if (_action.HasClaimedStatusCharges)
 			return;
 
-		_action.hasClaimedStatusCharges = true;
+		_action.statusClaimTick = TurnManager.currentTick;
 		List<short> boostingStatusIDs = new();
 		foreach (EntityStatusEnumID statusID in m_status.ToArray())
 		{
@@ -570,6 +621,21 @@ public class Entity : MonoBehaviour
 		}
 
 		_action.boostingStatusIDs = boostingStatusIDs.ToArray();
+	}
+
+	public void ReplayActionStart ( TurnManager.RecordedAction _recordedAction )
+	{
+		AEntityAction action = _recordedAction.action;
+		if (action.timeAtStart == TurnManager.currentTick && action.lifetime == 0
+			&& _recordedAction.freeAction is SpecialAbilityAction { chargesSpent: > 0 } ability)
+			ActivateSpecialAbility(ability);
+
+		if (action.statusClaimTick != TurnManager.currentTick)
+			return;
+
+		foreach (short statusID in action.boostingStatusIDs)
+			if (GameAssets.current.game.entityStatus[(EntityStatusEnumID)statusID].durationType == AEntityStatus.DurationType.Charges)
+				ConsumeStatusCharge((EntityStatusEnumID)statusID);
 	}
 
 	private void ConsumeStatusCharge ( EntityStatusEnumID _statusID )
@@ -592,7 +658,7 @@ public class Entity : MonoBehaviour
 	{
 		if (_action == null)
 			return false;
-		if (_action.hasClaimedStatusCharges)
+		if (_action.HasClaimedStatusCharges)
 			return _action.IsBoostedBy(_statusID);
 
 		AEntityStatus status = GameAssets.current.game.entityStatus[_statusID];
@@ -625,7 +691,7 @@ public class Entity : MonoBehaviour
 
 		EntityStatusEnumID statusID = m_specialAbility.data.abilityStatus;
 		AEntityStatus status = GameAssets.current.game.entityStatus[statusID];
-		if (!status.isBoundAtPlanning || _action.hasClaimedStatusCharges)
+		if (!status.isBoundAtPlanning || _action.HasClaimedStatusCharges)
 			return;
 
 		List<short> plannedStatusIDs = new(_action.plannedStatusIDs ?? Array.Empty<short>());
@@ -775,6 +841,7 @@ public class Entity : MonoBehaviour
 	private SpecialAbilityState m_specialAbility;
 	public SpecialAbilityState SpecialAbility => m_specialAbility;
 	private int m_pendingIllusionTicks;
+	private int m_pendingIllusionID = -1;
 	private int m_pendingIllusionTileID = -1;
 
 	private void RecordPosition ()
@@ -828,10 +895,12 @@ public class Entity : MonoBehaviour
 		bool canActivate = charges > 0 && _recordedAction.action.Data.CanCarrySpecialAbility(m_specialAbility.data)
 			&& !m_specialAbility.IsActiveAt(TurnManager.Instance.AbsoluteTick(TurnManager.currentTick));
 		ability.chargesSpent = canActivate ? charges : 0;
+		if (canActivate && ability.Data.abilityEffect == EntityActionData.SpecialAbilityEffect.Illusion)
+			ability.illusionID = GameManager.Instance.PlayersEntityAnchor[m_ownerID].ReserveResolutionID(m_ownerID);
 
 		if (canActivate)
 		{
-			ActivateSpecialAbility(charges);
+			ActivateSpecialAbility(ability);
 			RefreshPlannedAbilityStatus(_recordedAction.action);
 		}
 		else if (IsAlliedTo(GameManager.Instance.PlayerID))
@@ -839,11 +908,12 @@ public class Entity : MonoBehaviour
 				, LogConsole.LogEventType.ActionResolution, null, this);
 	}
 
-	private void ActivateSpecialAbility ( int _charges )
+	private void ActivateSpecialAbility ( SpecialAbilityAction _ability )
 	{
+		int charges = _ability.chargesSpent;
 		EntityActionData data = m_specialAbility.data;
-		m_specialAbility.Activate(_charges, TurnManager.Instance.AbsoluteTick(TurnManager.currentTick));
-		string duration = string.Format(LocalizationManager.Instance.Get(_charges > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick), _charges);
+		m_specialAbility.Activate(charges, TurnManager.Instance.AbsoluteTick(TurnManager.currentTick));
+		string duration = string.Format(LocalizationManager.Instance.Get(charges > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick), charges);
 		if (data.abilityEffect == EntityActionData.SpecialAbilityEffect.Retreat)
 			duration += " " + LocalizationManager.Instance.Get(LocalizationKey.log_ability_back);
 		if (IsShownToLocalPlayer)
@@ -856,13 +926,14 @@ public class Entity : MonoBehaviour
 		switch (data.abilityEffect)
 		{
 			case EntityActionData.SpecialAbilityEffect.Status:
-				AddStatus(data.abilityStatus, _charges, null, false);
+				AddStatus(data.abilityStatus, charges, null, false);
 				break;
 			case EntityActionData.SpecialAbilityEffect.Retreat:
-				Retreat(_charges);
+				Retreat(charges);
 				break;
 			case EntityActionData.SpecialAbilityEffect.Illusion:
-				m_pendingIllusionTicks = _charges;
+				m_pendingIllusionTicks = charges;
+				m_pendingIllusionID = _ability.illusionID;
 				m_pendingIllusionTileID = m_displacement.Coordinates.ID;
 				break;
 		}
@@ -883,7 +954,7 @@ public class Entity : MonoBehaviour
 		m_displacement.RegisterOnCurrentTile();
 	}
 
-	public void SummonIllusion ( int _ticks, int _originTileID )
+	public void SummonIllusion ( int _ticks, int _originTileID, int _illusionID )
 	{
 		Entity current = Illusion;
 		if (current != null && !current.Equipment.IsDead)
@@ -896,12 +967,11 @@ public class Entity : MonoBehaviour
 		EntitySavedData copy = m_data.ShallowCopy();
 		copy.currentHp = 1;
 		EntityAnchor anchor = GameManager.Instance.PlayersEntityAnchor[m_ownerID];
-		int illusionID = anchor.ReserveEntityIDs(m_ownerID, 1);
-		anchor.SpawnEntityDuringPlay(copy, illusionID, m_ownerID, tile.coordinates.ID);
+		anchor.SpawnEntityDuringPlay(copy, _illusionID, m_ownerID, tile.coordinates.ID);
 
-		Entity illusion = GameManager.Instance.GetEntityFromID(illusionID);
+		Entity illusion = GameManager.Instance.GetEntityFromID(_illusionID);
 		illusion.BecomeIllusionOf(this, _ticks);
-		m_illusionID = illusionID;
+		m_illusionID = _illusionID;
 		illusion.Equipment.onDeath += OnIllusionDeath;
 		m_equipment.onDeath += OnIllusionSourceDeath;
 		LearnAction(EntityActionEnumID.SwapWithIllusion, m_data.reactor != null ? m_data.reactor.ID : string.Empty);
@@ -964,7 +1034,7 @@ public class Entity : MonoBehaviour
 	[FoldoutGroup("Special abilities (debug)"), ShowIf("@UnityEngine.Application.isPlaying"), Button]
 	private void DebugSummonIllusion ( int _ticks = 5 )
 	{
-		SummonIllusion(_ticks, m_displacement.Coordinates.ID);
+		SummonIllusion(_ticks, m_displacement.Coordinates.ID, GameManager.Instance.PlayersEntityAnchor[m_ownerID].ReserveResolutionID(m_ownerID));
 	}
 
 	[FoldoutGroup("Special abilities (debug)"), ShowIf("@UnityEngine.Application.isPlaying"), Button]

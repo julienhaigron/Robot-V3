@@ -61,9 +61,9 @@ public abstract class AEntityStatus : ScriptableEnum<EntityStatusEnumID>
 
     }
 
-    public virtual void OnHitReceived ( AttackAction _action, Entity _holder, Entity _attacker )
+    public virtual AttackAction PrepareReaction ( AttackAction _attack, Entity _holder )
     {
-
+        return null;
     }
 
     public virtual bool TryRedirectDamage ( Entity _holder, ref EntityEquipmentPlugin.TakeDamageCallback _damageInfo )

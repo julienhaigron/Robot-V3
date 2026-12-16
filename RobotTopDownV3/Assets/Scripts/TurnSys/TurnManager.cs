@@ -94,6 +94,7 @@ public class TurnManager : Singleton<TurnManager>
 
 	//prevision
 	private Dictionary<int, TrackedEntityEvents> m_trackedEventsPerEntity = new();
+	private RecordedEntityActionsContainer[] m_receivedPlan = Array.Empty<RecordedEntityActionsContainer>();
 	public Dictionary<int, TrackedEntityEvents> TrackedEventsPerEntity => m_trackedEventsPerEntity;
 	[Serializable]
 	public class TrackedEntityEvents
@@ -178,7 +179,7 @@ public class TurnManager : Singleton<TurnManager>
 		{
 			serializer.SerializeValue(ref timeAtStart);
 			serializer.SerializeValue(ref performingEntityID);
-			serializer.SerializeValue(ref linkedEquipmentID);
+			serializer.SerializeNullable(ref linkedEquipmentID);
 			serializer.SerializeValue(ref entityState);
 			serializer.SerializeValue(ref type);
 
@@ -188,7 +189,7 @@ public class TurnManager : Singleton<TurnManager>
 			}
 			else
 			{
-				action = Instance.GetAction(GameAssets.current.game.entityActionsData[type], performingEntityID, linkedEquipmentID, timeAtStart);
+				action = CreateAction(GameAssets.current.game.entityActionsData[type]);
 
 				if (action == null)
 				{
@@ -212,8 +213,7 @@ public class TurnManager : Singleton<TurnManager>
 
 			if (serializer.IsReader)
 			{
-				freeAction = Instance.GetAction(GameAssets.current.game.entityActionsData[freeActionType]
-					, performingEntityID, linkedEquipmentID, timeAtStart);
+				freeAction = CreateAction(GameAssets.current.game.entityActionsData[freeActionType]);
 
 				if (freeAction == null)
 				{
@@ -230,6 +230,22 @@ public class TurnManager : Singleton<TurnManager>
 			_actionMod.OnModActionAdded(action);
 			freeActionType = _actionMod.enumID;
 			freeAction = _actionMod;
+		}
+	}
+
+	public struct TickResolution : INetworkSerializable
+	{
+		public int tick;
+		public RecordedEntityActionsContainer[] entityActions;
+		public RecordedAction[] sentryShots;
+		public Entity.Snapshot[] entities;
+
+		public void NetworkSerialize<T> ( BufferSerializer<T> serializer ) where T : IReaderWriter
+		{
+			serializer.SerializeValue(ref tick);
+			serializer.SerializeValue(ref entityActions);
+			serializer.SerializeValue(ref sentryShots);
+			serializer.SerializeValue(ref entities);
 		}
 	}
 
@@ -389,7 +405,7 @@ public class TurnManager : Singleton<TurnManager>
 			{
 				if (recordedAction.action == _action)
 					return count;
-				if (!recordedAction.action.hasClaimedStatusCharges && _predicate(recordedAction.action))
+				if (!recordedAction.action.HasClaimedStatusCharges && _predicate(recordedAction.action))
 					count++;
 			}
 		}
@@ -1349,6 +1365,13 @@ public class TurnManager : Singleton<TurnManager>
 
 	public AEntityAction GetAction ( EntityActionData _actionData, int _performingEntityID, string _linkedEquipmentID, int _timeAtStart )
 	{
+		AEntityAction action = CreateAction(_actionData);
+		action?.Init(GameAssets.current.game.entityActionsData[_actionData.enumID], _linkedEquipmentID, _performingEntityID, GetLastRegisteredPositionOfEntity(_performingEntityID), _timeAtStart);
+		return action;
+	}
+
+	private static AEntityAction CreateAction ( EntityActionData _actionData )
+	{
 		AEntityAction action = null;
 		if (_actionData == null)
 			return null;
@@ -1406,10 +1429,9 @@ public class TurnManager : Singleton<TurnManager>
 				action = new EscortAction();
 				break;
 			default:
-				Debug.LogError("Missing entree in TurnManager.GetAction for type \"" + _actionData.codeType + "\"");
-				return action;
+				Debug.LogError("Missing entree in TurnManager.CreateAction for type \"" + _actionData.codeType + "\"");
+				break;
 		}
-		action.Init(GameAssets.current.game.entityActionsData[_actionData.enumID], _linkedEquipmentID, _performingEntityID, GetLastRegisteredPositionOfEntity(_performingEntityID), _timeAtStart);
 
 		return action;
 	}
@@ -1797,8 +1819,32 @@ public class TurnManager : Singleton<TurnManager>
 	public void EndInputPhase ()
 	{
 		ClosePlayerInput();
+		ApplyReceivedPlans();
 		currentPhase = TurnPhase.Calculating;
 		StartTurn();
+	}
+
+	public void ReceivePlan ( RecordedEntityActionsContainer[] _plan )
+	{
+		m_receivedPlan = _plan;
+	}
+
+	private static bool IsPlannedByOpponent ( int _entityID )
+	{
+		return GameManager.Instance.GetEntityFromID(out Entity entity, _entityID) && !entity.IsAlliedTo(GameManager.Instance.PlayerID);
+	}
+
+	private void ApplyReceivedPlans ()
+	{
+		foreach (RecordedAction recordedAction in m_receivedPlan.SelectMany(container => container.actions))
+			if (IsPlannedByOpponent(recordedAction.performingEntityID))
+				recordedAction.action.OnPlanReceived();
+
+		foreach (RecordedEntityActionsContainer container in m_receivedPlan)
+			if (IsPlannedByOpponent(container.entityId))
+				m_recordedActionInput[container.entityId] = new(container.actions.Where(recordedAction => recordedAction.performingEntityID == container.entityId));
+
+		m_receivedPlan = Array.Empty<RecordedEntityActionsContainer>();
 	}
 
 	#endregion
@@ -1846,11 +1892,7 @@ public class TurnManager : Singleton<TurnManager>
 		currentPhase = TurnPhase.Calculating;
 		GridManager.Instance.StartNewPhase(currentTick);
 
-		foreach (Item item in GameManager.Instance.Items)
-		{
-			if (item != null && item.IsPlaced)
-				item.Data.OnActionTickStart(currentTick, item.LinkedData, item);
-		}
+		StartTickOfPlacedItems();
 
 		foreach (int entityID in new List<int>(m_actionsToPlay.Keys))
 		{
@@ -1936,25 +1978,92 @@ public class TurnManager : Singleton<TurnManager>
 			}
 		}
 
-		if (!GameManager.Instance.IsOnline)
-			PlayThisRoundActions();
-		else
+		List<RecordedAction> sentryShots = PrepareSentryShots();
+		if (GameManager.Instance.IsOnline)
 		{
 			NetworkTaskOrchestrator.Instance.LaunchClientTask("PlayPhase", EndRoundTick);
-			List<RecordedEntityActionsContainer> actionsToSend = new();
-
-			foreach (var kvp in m_actionsToPlay)
-			{
-				actionsToSend.Add(new RecordedEntityActionsContainer
-				{
-					entityId = kvp.Key,
-					actions = kvp.Value.ToArray()
-				});
-				foreach (RecordedAction recordedAction in kvp.Value)
-					LogConsole.AddLog("Action sent: " + recordedAction.action.ToString(), LogConsole.LogEventType.InputPhase);
-			}
-			m_networkedTurnSystem.StartPlayPhaseClientRPC(actionsToSend.ToArray());
+			m_networkedTurnSystem.PlayTickClientRPC(GetTickResolution(sentryShots));
 		}
+
+		PlayThisRoundActions();
+	}
+
+	private static void StartTickOfPlacedItems ()
+	{
+		foreach (Item item in GameManager.Instance.Items.ToArray())
+		{
+			if (item != null && item.IsPlaced)
+				item.Data.OnActionTickStart(currentTick, item.LinkedData, item);
+		}
+	}
+
+	private static List<RecordedAction> PrepareSentryShots ()
+	{
+		List<RecordedAction> shots = new();
+		foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
+			foreach (Entity entity in anchor.Entities)
+				foreach (Weapon weapon in entity.Equipment.Weapons.Values)
+					if (weapon is DroneWeapon drone && drone.PrepareSentryShot() is AttackAction shot)
+						shots.Add(new(shot, entity.State));
+
+		return shots;
+	}
+
+	private TickResolution GetTickResolution ( List<RecordedAction> _sentryShots )
+	{
+		List<RecordedEntityActionsContainer> entityActions = new();
+		foreach (KeyValuePair<int, Queue<RecordedAction>> pair in m_actionsToPlay)
+			if (GameManager.Instance.GetEntityFromID(out Entity entity, pair.Key) && !entity.IsPendingInvocation)
+				entityActions.Add(new() { entityId = pair.Key, actions = pair.Value.ToArray() });
+
+		return new() { tick = currentTick, entityActions = entityActions.ToArray(), sentryShots = _sentryShots.ToArray(), entities = GetSnapshots() };
+	}
+
+	private static Entity.Snapshot[] GetSnapshots ()
+	{
+		return GameManager.Instance.PlayersEntityAnchor.SelectMany(anchor => anchor.Entities).Where(entity => entity != null).Select(entity => entity.GetSnapshot()).ToArray();
+	}
+
+	public void ReconcileWith ( Entity.Snapshot[] _hostEntities )
+	{
+		foreach (Entity.Snapshot hostEntity in _hostEntities)
+			if (GameManager.Instance.GetEntityFromID(out Entity entity, hostEntity.entityID))
+				entity.ReconcileWith(hostEntity);
+	}
+
+	public void PlayResolution ( TickResolution _resolution )
+	{
+		currentTick = _resolution.tick;
+		currentPhase = TurnPhase.Calculating;
+		m_actionsToPlay.Clear();
+		m_actionsBeingDone.Clear();
+		GridManager.Instance.RefreshDetections();
+		GridManager.Instance.StartNewPhase(currentTick);
+		StartTickOfPlacedItems();
+
+		foreach (RecordedEntityActionsContainer container in _resolution.entityActions)
+		{
+			if (GameManager.Instance.GetEntityFromID(container.entityId) != null)
+				m_actionsToPlay[container.entityId] = new(container.actions);
+			else
+				Debug.LogError("Desync: the host plays actions for unit " + container.entityId + ", unknown to this player.");
+		}
+
+		List<RecordedAction> tickActions = m_actionsToPlay.Values.SelectMany(actions => actions).ToList();
+		foreach (RecordedAction recordedAction in tickActions)
+			recordedAction.action.PerformingEntity.ReplayActionStart(recordedAction);
+
+		ReconcileWith(_resolution.entities);
+		GridManager.Instance.RegisterEntitiesOnTheirTiles();
+
+		foreach (RecordedAction recordedAction in tickActions)
+			if (recordedAction.action.IsPerformingAtTick(currentTick))
+				recordedAction.action.ReplayPreparation();
+
+		foreach (RecordedAction shot in _resolution.sentryShots)
+			(shot.action.PerformingEntity.Equipment.Weapons[shot.action.linkedEquipmentId] as DroneWeapon).SetPreparedShot(shot.action as AttackAction);
+
+		PlayThisRoundActions();
 	}
 
 	private void StartActionsOfTick ()
@@ -2380,7 +2489,7 @@ public class TurnManager : Singleton<TurnManager>
 				else
 					StartInputPhase();
 			}
-			m_networkedTurnSystem.EndRoundClientRPC(_isGameFinished, _playerOneWin, _playerTwoWin);
+			m_networkedTurnSystem.EndRoundClientRPC(_isGameFinished, _playerOneWin, _playerTwoWin, GetSnapshots());
 		}
 
 	}

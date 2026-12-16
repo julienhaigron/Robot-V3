@@ -25,6 +25,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 	private int m_healedThisMatch;
 	public float LastingHealthRatio => Mathf.Max(0, m_currentHealth - m_healedThisMatch) / (float)Mathf.Max(1, m_maxHealth);
 	private int m_ablativeArmor;
+	public int AblativeArmor => m_ablativeArmor;
 
 	private int m_maxHealth;
 	public int MaxHealth => m_maxHealth;
@@ -386,33 +387,41 @@ public class EntityEquipmentPlugin : EntityPlugin
 		return isAttackSuccessful;
 	}
 
-	public void Riposte ( Entity _target )
+	public AttackAction PrepareRiposte ( Entity _target, Tile _origin, Tile _targetTile )
 	{
-		if (m_isDead || _target == null || _target.Equipment.IsDead || !TryGetRiposteAction(out EntityActionData data, out string weaponID))
-			return;
+		if (m_isDead || !TryGetRiposteAction(out EntityActionData data, out string weaponID))
+			return null;
 
-		Tile origin = m_linkedEntity.Displacement.Coordinates.GetTile();
-		Tile targetTile = _target.Displacement.Coordinates.GetTile();
 		int range = data.GetMaxRange(null, m_linkedEntity, _target);
-		if (GridManager.Instance.GetDistanceBetween(origin, targetTile, range, true) > range)
-			return;
+		if (GridManager.Instance.GetDistanceBetween(_origin, _targetTile, range, true) > range)
+			return null;
 
 		if (TurnManager.Instance.GetAction(data, m_linkedEntity.ID, weaponID, TurnManager.currentTick) is not AttackAction riposte)
-			return;
+			return null;
 
 		riposte.isRiposte = true;
-		riposte.hasClaimedStatusCharges = true;
-		riposte.targetTileIDs = new[] { targetTile.coordinates.ID };
+		riposte.statusClaimTick = TurnManager.currentTick;
+		riposte.originTileID = _origin.coordinates.ID;
+		riposte.targetTileIDs = new[] { _targetTile.coordinates.ID };
 		riposte.targetedEntityIDs = new[] { _target.ID };
-		riposte.orientationAtPerform = GridManager.Instance.GetClosestOrientation(origin, targetTile);
-
-		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_riposte), LogConsole.Unit(m_linkedEntity), LogConsole.Unit(_target)), LogConsole.LogEventType.ActionResolution, null, m_linkedEntity);
+		riposte.orientationAtPerform = GridManager.Instance.GetClosestOrientation(_origin, _targetTile);
 		riposte.ConflictCheckPrewarm();
 		riposte.Prepare(m_linkedEntity.State);
+		return riposte;
+	}
+
+	public void PlayRiposte ( AttackAction _riposte )
+	{
+		Entity target = _riposte.GetTargetEntityAt(0);
+		if (m_isDead || target == null || target.Equipment.IsDead)
+			return;
+
+		LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_riposte), LogConsole.Unit(m_linkedEntity), LogConsole.Unit(target)), LogConsole.LogEventType.ActionResolution, null, m_linkedEntity);
+		_riposte.LogPendingEntry();
 
 		TurnManager.RecordedEvent riposteEvent = new("Riposte " + m_linkedEntity.Data.name);
 		TurnManager.Instance.AddGameEvent(riposteEvent);
-		m_weapons[weaponID].QueueAttack(riposte, riposteEvent.EndEvent);
+		m_weapons[_riposte.linkedEquipmentId].QueueAttack(_riposte, riposteEvent.EndEvent);
 	}
 
 	private bool TryGetRiposteAction ( out EntityActionData _data, out string _weaponID )
@@ -485,28 +494,13 @@ public class EntityEquipmentPlugin : EntityPlugin
 			: m_linkedEntity.Data.BrainData.meleeEvasion + m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.MeleeEvasion);
 	}
 
-	public float GetAreaDamageFactor ( AttackAction _attackAction, Tile _origin, Tile _hitTile, int _rollSeed, out float _evadeChance )
+	public float GetAreaEvadeChance ( AttackAction _attackAction, Tile _origin, Tile _hitTile )
 	{
 		float cover = 0f;
 		if (_origin != null && _hitTile != null && _origin != _hitTile && !_attackAction.Data.FiresOverWalls)
 			GridManager.Instance.IsThereCoverBeween(_origin, _hitTile, out _, out cover);
 
-		_evadeChance = Mathf.Clamp01(GameConfig.current.game.aoeDefenseFactor * (GetEvasionAgainst(_attackAction) + cover));
-		return GetAreaEvadeRoll(_rollSeed) < _evadeChance ? GameConfig.current.game.aoeEvadedDamageRatio : 1f;
-	}
-
-	private float GetAreaEvadeRoll ( int _rollSeed )
-	{
-		uint hash = MixHash(MixHash(2166136261u, _rollSeed), m_linkedEntity.ID);
-		hash ^= hash >> 15;
-		hash *= 0x2c1b3c6du;
-		hash ^= hash >> 12;
-		return (hash & 0xFFFFFFu) / 16777216f;
-	}
-
-	private static uint MixHash ( uint _hash, int _value )
-	{
-		return (_hash ^ (uint)_value) * 16777619u;
+		return Mathf.Clamp01(GameConfig.current.game.aoeDefenseFactor * (GetEvasionAgainst(_attackAction) + cover));
 	}
 
 	private float GetAimScore ( AttackAction _attackAction )
@@ -725,6 +719,16 @@ public class EntityEquipmentPlugin : EntityPlugin
 	private static Tile GetHitOrigin ( TakeDamageCallback _damageInfo )
 	{
 		return _damageInfo.shotOrigin != null ? _damageInfo.shotOrigin : _damageInfo.entityAttacker.Displacement.Coordinates.GetTile();
+	}
+
+	public void SyncHealth ( int _health, int _ablativeArmor )
+	{
+		m_ablativeArmor = _ablativeArmor;
+		if (m_currentHealth == _health)
+			return;
+
+		m_currentHealth = _health;
+		m_linkedEntity.UI.RefreshHealth();
 	}
 
 	public enum DeathCause { Default, Doom, Vanish }

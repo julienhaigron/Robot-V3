@@ -26,6 +26,7 @@ public class OnlinePlayerInstance : NetworkBehaviour
 
 	public override void OnNetworkSpawn ()
 	{
+		DontDestroyOnLoad(gameObject);
 		connectionIndex = (IsOwner == IsHost) ? 0 : 1;
 
 		//OnNetworkSpawn runs for every player object on every peer, so only the owned one says who we are.
@@ -51,18 +52,7 @@ public class OnlinePlayerInstance : NetworkBehaviour
         ulong senderClientId = _rpcParams.Receive.SenderClientId;
 
         if (Self.OwnerClientId != senderClientId)
-        {
-            for (int i = 0; i < _entitiesRecordedActions.Length; i++)
-            {
-                Queue<TurnManager.RecordedAction> actionQueue = new Queue<TurnManager.RecordedAction>();
-                foreach (TurnManager.RecordedAction action in _entitiesRecordedActions[i].actions)
-                    actionQueue.Enqueue(action);
-
-                //Assign rather than Add: a second send from the same client would throw on the duplicate key
-                //and abort the RPC before the task is ever notified, hanging the phase.
-                TurnManager.Instance.RecordedActions[_entitiesRecordedActions[i].entityId] = actionQueue;
-            }
-        }
+            TurnManager.Instance.ReceivePlan(_entitiesRecordedActions);
 
         NetworkTaskOrchestrator.Instance.NotifyClientEndedTaskFromServer("InputPhase", senderClientId);
     }

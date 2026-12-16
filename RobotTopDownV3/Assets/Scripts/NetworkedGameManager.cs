@@ -1,6 +1,6 @@
 using UnityEngine;
 using System.Collections;
-using System.Linq;
+using Steamworks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 
@@ -13,23 +13,109 @@ public class NetworkedGameManager : SingletonPersistant<NetworkedGameManager>
     public LobbyManager LobbyManager => m_lobbyManager;
 
     [SerializeField] private LobbyDiscoveryService m_lobbyService;
-    public LobbyDiscoveryService LobbyService => m_lobbyService;
 
-    [SerializeField] private UnityTransport m_transport;
-    public UnityTransport Transport => m_transport;
+    [SerializeField] private SteamService m_steamService;
+
+    public ALobbyService LanLobby { get; private set; }
+    public ALobbyService SteamLobby { get; private set; }
+    public ALobbyService CurrentLobby { get; set; }
 
     private Coroutine m_reconnectionCR;
 
+    public override void Awake ()
+    {
+        base.Awake();
+        if (Instance == this)
+            return;
+
+        foreach (NetworkManager network in FindObjectsByType<NetworkManager>(FindObjectsSortMode.None))
+            if (network != NetworkManager.Singleton)
+                Destroy(network.gameObject);
+    }
+
     private void Start ()
     {
-        if (NetworkManager.Singleton != null)
-            NetworkManager.Singleton.OnClientDisconnectCallback += OnClientDisconnected;
+        NetworkManager network = NetworkManager.Singleton;
+        network.NetworkConfig.ProtocolVersion = (ushort)Animator.StringToHash(Application.version);
+        network.ConnectionApprovalCallback = m_lobbyManager.ApproveConnection;
+        network.OnClientDisconnectCallback += OnClientDisconnected;
+        network.OnClientStopped += OnClientStopped;
+
+        SteamLobbyService steamLobby = new(network.GetComponent<SteamTransport>());
+        steamLobby.onInviteAccepted += OnInviteAccepted;
+        SteamLobby = steamLobby;
+        LanLobby = new LanLobbyService(network.GetComponent<UnityTransport>(), m_lobbyService);
     }
 
     private void OnDestroy ()
     {
-        if (NetworkManager.Singleton != null)
-            NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnected;
+        LanLobby?.Dispose();
+        SteamLobby?.Dispose();
+
+        if (Instance != this || NetworkManager.Singleton == null)
+            return;
+
+        NetworkManager.Singleton.OnClientDisconnectCallback -= OnClientDisconnected;
+        NetworkManager.Singleton.OnClientStopped -= OnClientStopped;
+    }
+
+    public ALobbyService GetPreferredLobby ()
+    {
+        m_steamService.TryConnect();
+        return SteamLobby.IsAvailable ? SteamLobby : LanLobby;
+    }
+
+    public static string GetPlayerName ()
+    {
+        if (SteamService.IsReady)
+            return SteamFriends.GetPersonaName();
+
+        return GameDatas.current.hasAnySave ? GameDatas.current.currentPlayerSave.saveName : LocalizationManager.Instance.Get(LocalizationKey.multiplayer_anonymous);
+    }
+
+    public void LeaveSession ()
+    {
+        Time.timeScale = 1f;
+        m_lobbyManager.EndMatch();
+        CurrentLobby?.Leave();
+        CurrentLobby = null;
+        GameManager.Instance.CurrentGameMode = GameManager.GameMode.Offline;
+    }
+
+    private void OnInviteAccepted ( ALobbyService.Lobby _lobby )
+    {
+        AUIPanel panel = UIManager.Instance.currentPanel;
+        if (m_lobbyManager.IsMatchStarted || panel is not (StartMenuPanel or LobbySelectionPanel))
+        {
+            Debug.LogWarning("Steam invite ignored: it can only be accepted from the start menu.");
+            return;
+        }
+
+        UIManager.Instance.OpenPanel<LobbySelectionPanel>().JoinFromInvite(_lobby);
+    }
+
+    private void OnClientStopped ( bool _wasHost )
+    {
+        if (_wasHost)
+            return;
+
+        if (!m_lobbyManager.IsMatchStarted)
+            CurrentLobby?.OnConnectionLost();
+        else if (!m_lobbyManager.IsMatchPlaying)
+            EndUnplayedMatch(EndLevelPopup.GameResult.Loose);
+    }
+
+    public void EndUnplayedMatch ( EndLevelPopup.GameResult _result )
+    {
+        StartCoroutine(EndUnplayedMatchCR(_result));
+    }
+
+    private static IEnumerator EndUnplayedMatchCR ( EndLevelPopup.GameResult _result )
+    {
+        while (LoadingManager.Instance.IsLoading)
+            yield return null;
+
+        GameManager.Instance.EndGame(_result);
     }
 
     /// <summary>
@@ -43,13 +129,12 @@ public class NetworkedGameManager : SingletonPersistant<NetworkedGameManager>
         if (NetworkManager.Singleton == null || NetworkManager.Singleton.IsServer || m_reconnectionCR != null)
             return;
 
-        if (GameManager.Instance == null || !GameManager.Instance.IsOnline || TurnManager.Instance == null
-            || TurnManager.Instance.currentPhase == TurnManager.TurnPhase.Off)
+        if (!m_lobbyManager.IsMatchPlaying)
             return;
 
         Time.timeScale = 0f;
-        UIManager.Instance.OpenPopup<DisconnectionPopup>()
-            .InitForLocalDisconnection(GameConfig.current.online.disconnectionWaitDuration);
+        UIManager.Instance.OpenPopup<OnlineMatchPopup>()
+            .ShowLocalDisconnection(GameConfig.current.online.disconnectionWaitDuration);
 
         m_reconnectionCR = StartCoroutine(TryReconnectCR());
     }
@@ -81,18 +166,17 @@ public class NetworkedGameManager : SingletonPersistant<NetworkedGameManager>
         }
 
         m_reconnectionCR = null;
-        GiveUpAndReturnToMenu();
+        GiveUp();
     }
 
-    private void GiveUpAndReturnToMenu ()
+    private void GiveUp ()
     {
         Time.timeScale = 1f;
-        UIManager.Instance.ClosePopup<DisconnectionPopup>(_instant: true);
+        UIManager.Instance.ClosePopup<OnlineMatchPopup>(_instant: true);
 
         if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
             NetworkManager.Singleton.Shutdown();
 
-        UIManager.Instance.ClosePanel<InGamePanel>(true);
-        GameManager.Instance.GoToStartScreen();
+        TurnManager.Instance.EndLevel(EndLevelPopup.GameResult.Loose);
     }
 }

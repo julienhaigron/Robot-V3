@@ -3,6 +3,7 @@ using Unity.Netcode;
 public class SpecialAbilityAction : AEntityAction
 {
 	public int chargesSpent;
+	public int illusionID = -1;
 
 	public bool IsRetreat => Data.abilityEffect == EntityActionData.SpecialAbilityEffect.Retreat;
 
@@ -10,6 +11,7 @@ public class SpecialAbilityAction : AEntityAction
 	{
 		base.NetworkSerialize(serializer);
 		serializer.SerializeValue(ref chargesSpent);
+		serializer.SerializeValue(ref illusionID);
 	}
 
 	public override bool TileInteractPredicate ( Tile _tile )

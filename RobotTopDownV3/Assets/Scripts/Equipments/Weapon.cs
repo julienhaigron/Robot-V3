@@ -75,8 +75,6 @@ public class Weapon : MonoBehaviour
 	{
 		public Entity targetEntity;
 		public Tile targetTile;
-
-		public Entity ResolvedEntity => targetEntity != null ? targetEntity : targetTile != null ? targetTile.GetCurrentEntity() : null;
 	}
 
 	private sealed class AttackFlight
@@ -341,8 +339,7 @@ public class Weapon : MonoBehaviour
 
 		PlayPerformFeedback(_attackAction, strikePoint);
 
-		Tile aoeCenter = _attackAction.GetTargetTileAt(_attackIndex);
-		Action<WeaponTarget> hit = ( target ) => HitTarget(_attackAction, _attackInfo, target, hitTargets, aoeCenter);
+		Action<WeaponTarget> hit = ( target ) => HitTarget(_attackAction, _attackInfo, target, hitTargets);
 		yield return PlayAttackProjectilesCR(_attackAction, targets, strikePoint, hit);
 		NotifyHits(hit, targets.ToArray());
 
@@ -351,24 +348,21 @@ public class Weapon : MonoBehaviour
 		if (_attackAction.Data.type == EntityActionData.ActionType.MeleeAttack)
 			DamageWallsInWeaponRange(_attackAction, _attackInfo.damage);
 
-		foreach (AEntityPassiveEffect.PassiveEffectContainer pe in m_lastPerformedAction.effects)
-		{
-			List<Entity> effectsTargets = GetPassiveEffectTargets(_attackAction, pe, _attackIndex);
-			foreach (Entity entity in effectsTargets)
-				ApplyEffects(entity, pe);
-		}
+		foreach (AttackAction.EffectHit effectHit in _attackInfo.effectHits)
+			if (effectHit.Victim is Entity victim)
+				ApplyEffects(victim, _attackAction.effects[effectHit.effectIndex]);
 
 		yield return new WaitForSeconds(Paced(m_data.singleAttackAnimationDuration));
 	}
 
-	private void HitTarget ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, WeaponTarget _target, HashSet<WeaponTarget> _hitTargets, Tile _aoeCenter )
+	private void HitTarget ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, WeaponTarget _target, HashSet<WeaponTarget> _hitTargets )
 	{
 		if (_target == null || !_hitTargets.Add(_target))
 			return;
 
 		PlayHitVFX(_attackAction, _target);
 
-		Entity targetEntity = _target.ResolvedEntity;
+		Entity targetEntity = _target.targetEntity;
 		if (targetEntity == null)
 		{
 			if (Item.TryGetTargetableOn(_target.targetTile, out Item item))
@@ -378,7 +372,7 @@ public class Weapon : MonoBehaviour
 		}
 
 		int hitAmount = _attackAction.Data.GetHitAmount(_attackAction, m_user, targetEntity);
-		int damage = GetDamageOn(_attackAction, _attackInfo, targetEntity, _attackInfo.damage, _aoeCenter);
+		int damage = GetDamageOn(_attackAction, _attackInfo, targetEntity);
 		for (int i = 0; i < hitAmount; i++)
 		{
 			DealDamage(_attackAction, _attackInfo, targetEntity, damage);
@@ -404,25 +398,21 @@ public class Weapon : MonoBehaviour
 		foreach (short statusID in _attackAction.boostingStatusIDs)
 			GameAssets.current.game.entityStatus[(EntityStatusEnumID)statusID].OnBoostedHit(_attackAction, m_user, _entity, _damage, isFirstHitOnTarget);
 
-		if (isFirstHitOnTarget)
-			_entity.OnHitReceived(_attackAction, m_user);
+		if (isFirstHitOnTarget && _attackAction.TryGetReactionOf(_entity, out AttackAction reaction))
+			_entity.Equipment.PlayRiposte(reaction);
 	}
 
-	protected int GetDamageOn ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity, int _damage, Tile _aoeCenter )
+	protected int GetDamageOn ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity )
 	{
 		if (_attackAction.Data.aoeType == EntityActionData.AOEType.Noone)
-			return _damage;
+			return _attackInfo.damage;
 
-		Tile hitTile = _attackAction.GetExchangeTileOf(_entity);
-		Tile origin = _attackAction.Data.aoECenterType == EntityActionData.AOECenterType.Self ? _attackInfo.StrikeTile : _aoeCenter;
-		float factor = _entity.Equipment.GetAreaDamageFactor(_attackAction, origin, hitTile, _attackInfo.areaRollSeed, out float evadeChance);
-		int damage = Mathf.RoundToInt(GetDamage(m_user, _entity, _attackAction, hitTile, out _, _attackInfo.ShotOrigin) * factor);
-
-		if (factor < 1f && _attackAction.Data.baseDamage > 0)
-			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_aoe_mitigation), LogConsole.Unit(_entity), evadeChance.ToPercentText())
+		AttackAction.AreaHit hit = Array.Find(_attackInfo.areaHits, areaHit => areaHit.entityID == _entity.ID);
+		if (hit.didEvade && _attackAction.Data.baseDamage > 0)
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_aoe_mitigation), LogConsole.Unit(_entity), hit.evadeChance.ToPercentText())
 				, LogConsole.LogEventType.Damage, null, _entity);
 
-		return damage;
+		return hit.damage;
 	}
 
 	private void PlayHitVFX ( AttackAction _attackAction, WeaponTarget _target )
@@ -431,7 +421,7 @@ public class Weapon : MonoBehaviour
 			return;
 
 		bool isZone = _attackAction.Data.aoeType != EntityActionData.AOEType.Noone;
-		Entity entity = _target.ResolvedEntity;
+		Entity entity = _target.targetEntity;
 		Vector3 position = !isZone && entity != null && entity.Skin != null && entity.Skin.Center != null
 			? entity.Skin.Center.position
 			: _target.targetTile != null ? _target.targetTile.transform.position : m_user.transform.position;
@@ -511,7 +501,7 @@ public class Weapon : MonoBehaviour
 
 	protected Vector3 GetAimPoint ( WeaponTarget _target )
 	{
-		Entity entity = _target.ResolvedEntity;
+		Entity entity = _target.targetEntity;
 		if (entity != null && entity.Skin != null && entity.Skin.Center != null)
 			return entity.Skin.Center.position;
 
@@ -665,7 +655,7 @@ public class Weapon : MonoBehaviour
 		List<WeaponTarget> remaining = new();
 		foreach (WeaponTarget target in _targets)
 		{
-			if (target.ResolvedEntity != null)
+			if (target.targetEntity != null)
 				remaining.Add(target);
 		}
 
@@ -810,15 +800,18 @@ public class Weapon : MonoBehaviour
 
 		if (_attackAction.Data.aoeType != EntityActionData.AOEType.Noone)
 		{
-			Tile aoeCenter = _attackAction.GetTargetTileAt(_attackIndex);
-			if (aoeCenter == null)
-				return targets;
+			AttackAction.SingleAttackInfo info = _attackAction.attacksInfos[_attackIndex];
+			foreach (AttackAction.AreaHit areaHit in info.areaHits)
+				if (areaHit.Victim is Entity victim && !victim.Equipment.IsDead)
+					targets.Add(new() { targetTile = GridManager.Instance.Tiles[areaHit.tileID], targetEntity = victim });
 
-			foreach (Tile tile in m_user.Equipment.GetTilesInAoERange(_attackAction, aoeCenter, _entityOnTile: _attackAction.GetEntityCaughtOn))
+			foreach (int tileID in info.areaTileIDs)
 			{
+				Tile tile = GridManager.Instance.Tiles[tileID];
 				m_targetedTiles.Add(tile);
 				tile.UI.SetOutlineColor(Color.red);
-				targets.Add(new() { targetTile = tile, targetEntity = _attackAction.GetEntityCaughtOn(tile) });
+				if (!targets.Exists(target => target.targetTile == tile))
+					targets.Add(new() { targetTile = tile });
 			}
 		}
 		else
@@ -834,37 +827,7 @@ public class Weapon : MonoBehaviour
 			targetTile.UI.SetOutlineColor(Color.red);
 			m_targetedTiles.Add(targetTile);
 
-			targets.Add(new() { targetTile = targetTile, targetEntity = recordedTarget ?? targetTile.GetCurrentEntity() });
-		}
-
-		return targets;
-	}
-
-	protected virtual List<Entity> GetPassiveEffectTargets ( AttackAction _attackAction, AEntityPassiveEffect.PassiveEffectContainer _passiveEffect, int _attackIndex )
-	{
-		List<Entity> targets = new();
-
-		if (_passiveEffect.aoeType == EntityActionData.AOEType.Noone)
-		{
-			Entity singleTarget = _attackAction.GetTargetEntityAt(_attackIndex);
-			if (singleTarget != null)
-				targets.Add(singleTarget);
-		}
-		else
-		{
-			Tile target = _attackAction.GetTargetTileAt(_attackIndex);
-			if (target == null)
-				return targets;
-
-			Tile from = _passiveEffect.centerType == EntityActionData.AOECenterType.Self
-				? m_user.Displacement.Coordinates.GetTile() : target;
-			int minDistance = _passiveEffect.effectRange.x != -1 ? _passiveEffect.effectRange.x : _attackAction.Data.aoeMinEffectRange;
-			int maxDistance = _passiveEffect.effectRange.y != -1 ? _passiveEffect.effectRange.y : _attackAction.Data.aoeMaxEffectRange;
-			foreach (Tile tile in GridManager.Instance.GetTilesInAoERange(_passiveEffect.aoeType, m_user, from, target, minDistance, maxDistance, _attackAction.Data.maxChainedTarget, true))
-			{
-				if (tile.TryGetCurrentEntity(out Entity entity))
-					targets.Add(entity);
-			}
+			targets.Add(new() { targetTile = targetTile, targetEntity = recordedTarget != null ? recordedTarget : _attackAction.GetEntityCaughtOn(targetTile) });
 		}
 
 		return targets;

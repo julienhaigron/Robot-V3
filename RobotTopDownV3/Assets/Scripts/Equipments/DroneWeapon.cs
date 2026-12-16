@@ -20,6 +20,7 @@ public class DroneWeapon : BulletWeapon
 	private Tile m_deployedTile;
 	private int m_remainingDeployTicks;
 	private int m_sentryRadius;
+	private AttackAction m_preparedShot;
 	private Vector3 m_aimPoint;
 	private float m_aimTime = float.NegativeInfinity;
 	private Vector3 m_flightFrom;
@@ -124,28 +125,39 @@ public class DroneWeapon : BulletWeapon
 		}
 
 		m_remainingDeployTicks--;
-		FireSentryShot();
-	}
-
-	private void FireSentryShot ()
-	{
-		if (!TryGetShotAction(out EntityActionData shotData) || !TryGetSentryTarget(out Entity target))
+		if (m_preparedShot == null)
 			return;
 
+		TurnManager.RecordedEvent sentryEvent = new("Drone sentry " + m_user.Data.name);
+		TurnManager.Instance.AddGameEvent(sentryEvent);
+		QueueAttack(m_preparedShot, sentryEvent.EndEvent);
+		m_preparedShot = null;
+	}
+
+	public void SetPreparedShot ( AttackAction _shot )
+	{
+		m_preparedShot = _shot;
+	}
+
+	public AttackAction PrepareSentryShot ()
+	{
+		m_preparedShot = null;
+		if (!IsDeployed || m_remainingDeployTicks <= 0 || m_user == null || m_user.Equipment.IsDead
+			|| !TryGetShotAction(out EntityActionData shotData) || !TryGetSentryTarget(out Entity target))
+			return null;
+
 		Tile targetTile = target.Displacement.Coordinates.GetTile();
-		DroneSentryShotAction shot = new();
+		AttackAction shot = new();
 		shot.Init(shotData, m_id, m_user.ID, m_user.Displacement.Coordinates.ID, TurnManager.currentTick);
 		shot.originTileID = m_deployedTile.coordinates.ID;
-		shot.hasClaimedStatusCharges = true;
+		shot.statusClaimTick = TurnManager.currentTick;
 		shot.targetTileIDs = new[] { targetTile.coordinates.ID };
 		shot.targetedEntityIDs = new[] { target.ID };
 		shot.orientationAtPerform = GridManager.Instance.GetClosestOrientation(m_deployedTile, targetTile);
 		shot.ConflictCheckPrewarm();
 		shot.Prepare(m_user.State);
-
-		TurnManager.RecordedEvent sentryEvent = new("Drone sentry " + m_user.Data.name);
-		TurnManager.Instance.AddGameEvent(sentryEvent);
-		QueueAttack(shot, sentryEvent.EndEvent);
+		m_preparedShot = shot;
+		return shot;
 	}
 
 	private bool TryGetShotAction ( out EntityActionData _data )

@@ -1404,6 +1404,20 @@ public class GridManager : Singleton<GridManager>
 
 	#region Turn sys
 
+	public void RegisterEntitiesOnTheirTiles ()
+	{
+		foreach (Tile tile in m_tiles)
+		{
+			tile.SetEntity(null, true);
+			tile.SetEntity(null, false);
+		}
+
+		foreach (EntityAnchor anchor in GameManager.Instance.PlayersEntityAnchor)
+			foreach (Entity entity in anchor.Entities)
+				if (!entity.Equipment.IsDead)
+					entity.Displacement.Coordinates.GetTile().SetEntity(entity, true);
+	}
+
 	public void StartNewPhase ( int _currentTick )
 	{
 		for (int i = 0; i < m_tiles.Length; i++)

@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7461875232060007897}
   - component: {fileID: 769708561274911886}
   - component: {fileID: 371148212652020269}
+  - component: {fileID: 4121365353814315827}
   m_Layer: 0
   m_Name: NetworkedGameManager
   m_TagString: Untagged
@@ -52,7 +53,7 @@ MonoBehaviour:
   m_networkedTurnSystem: {fileID: 1843896325426269541}
   m_lobbyManager: {fileID: 7461875232060007897}
   m_lobbyService: {fileID: 371148212652020269}
-  m_transport: {fileID: 0}
+  m_steamService: {fileID: 4121365353814315827}
 --- !u!114 &5624364594630662444
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91,7 +92,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
-  m_turnManager: {fileID: 0}
 --- !u!114 &7461875232060007897
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -135,3 +135,15 @@ MonoBehaviour:
   portRangeStart: 47770
   portRange: 10
   m_UniqueApplicationId: 7643847410589724121
+--- !u!114 &4121365353814315827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1058341428668547771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41d17dd728d10524fadf138aa411c3bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::SteamService
