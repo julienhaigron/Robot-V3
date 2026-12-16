@@ -19,7 +19,9 @@ MonoBehaviour:
   type: 0
   range: 1
   givenStatus: {fileID: 11400000, guid: 76af4e2f09571714081bb9cb6f83c0a3, type: 2}
-  givenStatusDuration: 1
+  givenStatusDuration: 5
+  isSingleUse: 1
+  triggerVFXPool: {fileID: 11400000, guid: 074c847926304cab68e3555903f547ae, type: 2}
   givenStatBonus:
     statBonus:
       type: 22

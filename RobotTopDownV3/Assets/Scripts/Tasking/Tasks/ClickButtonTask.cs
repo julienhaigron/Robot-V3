@@ -13,18 +13,11 @@ public class ClickButtonTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        button.onClick += OnClicked;
-        base.OnStart(_context);
+        button.onClick += Complete;
     }
 
-    private void OnClicked ()
+    protected override void OnStop ()
     {
-        Complete();
-    }
-
-    protected override void OnComplete ()
-    {
-        button.onClick -= OnClicked;
-        base.OnComplete();
+        button.onClick -= Complete;
     }
 }

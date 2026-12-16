@@ -47,6 +47,8 @@ public class UIEntityActionList : MonoBehaviour
 		Entity selectedEntity = PlayerController.Instance.SelectedEntity;
 		EntityActionEnumID[] keys = selectedEntity.KnownedActions.ToArray();
 		EntityActionEnumID[] keys2 = selectedEntity.KnownedModActions.ToArray();
+		if (keys.Length > m_actionButtons.Length)
+			Debug.LogError(selectedEntity.Data.name + " knows " + keys.Length + " actions but the action bar has " + m_actionButtons.Length + " buttons");
 
 		Vector2 newSize = m_actionButtonsParent.sizeDelta;
 		newSize.x = m_actionListBaseWidth + ((keys.Length - 1) * m_actionListElementWidth);

@@ -23,6 +23,7 @@ public class EntityActionDisplay :
 	[SerializeField] private GameObject m_actionIconSelectionOutlineGO;
 	[SerializeField] private GameObject m_missingTargetIconGO;
 	[SerializeField] private GameObject m_missingTargetModIconGO;
+	[SerializeField] private GameObject m_modActionGO;
 	[SerializeField] private Image m_modActionIconImg;
 	[SerializeField] private GameObject m_modActionIconSelectionOutlineGO;
 	[SerializeField] private Image m_mainHachureLeft;
@@ -100,7 +101,9 @@ public class EntityActionDisplay :
 
 		m_actionIconImg.sprite = _recordedAction.action.Data.icon;
 		AEntityAction displayedFreeAction = GetDisplayedFreeAction();
-		m_modActionIconImg.sprite = displayedFreeAction != null ? displayedFreeAction.Data.icon : null;
+		m_modActionGO.SetActive(displayedFreeAction != null);
+		if (displayedFreeAction != null)
+			m_modActionIconImg.sprite = displayedFreeAction.Data.icon;
 		RefreshVisual(m_recordedAction.action.timeAtStart, m_recordedAction.action.TotalDuration, m_recordedAction.action.preparationDuration, m_recordedAction.action.cooldownDuration, _isLeftAngleRectangle);
 
 		Show(false);

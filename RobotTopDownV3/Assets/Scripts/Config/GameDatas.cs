@@ -215,6 +215,7 @@ public partial class GameDatas : ScriptableObject
 		public bool IsRankingDay => !IsTutorialCycle && dayCount >= GameConfig.current.game.rankingFirstDay;
 		public bool CanChallenge => IsRankingDay && Ladder.Opponent != null;
 		public int MaxStructureLevel => IsTutorialCycle ? 1 : Ladder.division;
+		public bool AreUnitsProtected => IsTutorialCycle && dayCount < FTUEManager.FIRST_DAMAGE_DAY;
 
 		public bool IsTutorialCycle
 		{
@@ -265,6 +266,21 @@ public partial class GameDatas : ScriptableObject
 		}
 
 		public bool IsSquadEnergyValid => GetSquadEnergyUsed() <= GameAssets.current.game.HangarStructureUpgrade.GetCurrentMaxSquadEnergyAmount();
+
+		public string GetSquadRefusal ()
+		{
+			LocalizationManager localization = LocalizationManager.Instance;
+			if (squadUnitsIndex.Count == 0)
+				return localization.Get(LocalizationKey.squad_refusal_empty);
+
+			EntitySavedData unfitUnit = GetSquadEntitiesData().FirstOrDefault(unit => !unit.IsUnitValid());
+			if (unfitUnit != null)
+				return string.Format(localization.Get(LocalizationKey.squad_refusal_out_of_service), unfitUnit.name);
+
+			return IsSquadEnergyValid ? null : string.Format(localization.Get(LocalizationKey.squad_refusal_energy)
+				, GetSquadEnergyUsed(), GameAssets.current.game.HangarStructureUpgrade.GetCurrentMaxSquadEnergyAmount());
+		}
+
 		public int FreeHangarSlots => Mathf.Max(0, GameAssets.current.game.HangarStructureUpgrade.GetCurrentMaxHangarUnit() - allBuiltUnits.Count);
 		public bool IsHangarFull => FreeHangarSlots == 0;
 		public int InventoryCapacity => GameAssets.current.game.HangarStructureUpgrade.GetCurrentMaxComponentCapacity();

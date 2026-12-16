@@ -53,8 +53,6 @@ public class WalkOnTileTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        base.OnStart(_context);
-
         if (WasTargetGroundAlreadyReached())
 		{
             Complete();
@@ -64,9 +62,8 @@ public class WalkOnTileTask : Task
         EntityDisplacementPlugin.onAnyEntityMovement += OnAnyEntityWalkOnTile;
     }
 
-    protected override void OnComplete ()
+    protected override void OnStop ()
     {
         EntityDisplacementPlugin.onAnyEntityMovement -= OnAnyEntityWalkOnTile;
-        base.OnComplete();
     }
 }

@@ -11,6 +11,7 @@ public class EndLevelPopup : AUIPopup
 	[SerializeField] private TextMeshProUGUI m_rewardPointsTMP;
 	[SerializeField] private TextMeshProUGUI m_inventoryTMP;
 	[SerializeField] private TextMeshProUGUI m_blueprintPicksTMP;
+	[SerializeField] private GameObject m_ladderResultRoot;
 	[SerializeField] private TextMeshProUGUI m_ladderResultTMP;
 	[SerializeField] private GameObject m_componentsTitle;
 	[SerializeField] private GameObject m_unitsTitle;
@@ -64,11 +65,8 @@ public class EndLevelPopup : AUIPopup
 		m_texte.text = LocalizationManager.Instance.Get(m_gameResult == GameResult.Win ? LocalizationKey.endlevel_victory
 			: m_gameResult == GameResult.Draw ? LocalizationKey.endlevel_draw : LocalizationKey.endlevel_defeat);
 
-		if (m_ladderResultTMP == null)
-			return;
-
 		string ladderResult = GameDatas.current.currentPlayerSave.ladder.GetResultText(m_gameResult == GameResult.Win);
-		m_ladderResultTMP.gameObject.SetActive(!string.IsNullOrEmpty(ladderResult));
+		m_ladderResultRoot.SetActive(!string.IsNullOrEmpty(ladderResult));
 		m_ladderResultTMP.text = ladderResult;
 	}
 
@@ -155,7 +153,7 @@ public class EndLevelPopup : AUIPopup
 			EntitySavedData unit = save.allBuiltUnits[save.squadUnitsIndex[i]];
 			EntityEquipmentPlugin equipment = entities[i].Equipment;
 			float healthRatio = equipment.LastingHealthRatio;
-			int damageCount = healthRatio > .75f ? 0 : healthRatio > .5f ? 1 : healthRatio > .25f ? 2 : 3;
+			int damageCount = save.AreUnitsProtected || healthRatio > .75f ? 0 : healthRatio > .5f ? 1 : healthRatio > .25f ? 2 : 3;
 			List<GameDatas.PlayerSave.Component> damagedComponents = PickRandomComponents(unit, damageCount);
 			m_pendingDamagedComponents.AddRange(damagedComponents);
 

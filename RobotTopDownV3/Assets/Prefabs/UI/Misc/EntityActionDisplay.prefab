@@ -97,6 +97,7 @@ MonoBehaviour:
   m_actionIconPivot: {fileID: 7041969439563091438}
   m_actionIconImg: {fileID: 5473289538713760152}
   m_actionIconSelectionOutlineGO: {fileID: 3446067467324882017}
+  m_modActionGO: {fileID: 4106072326156926805}
   m_modActionIconImg: {fileID: 7645630468761879677}
   m_modActionIconSelectionOutlineGO: {fileID: 2358995862154999131}
   m_mainHachureLeft: {fileID: 8778642475523729653}
@@ -1519,7 +1520,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 0

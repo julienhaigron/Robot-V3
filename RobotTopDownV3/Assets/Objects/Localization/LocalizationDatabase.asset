@@ -2340,10 +2340,6 @@ MonoBehaviour:
     values:
     - 'Deploy: {0}'
     - 'Pose : {0}'
-  - key: keyword/deploy_desc
-    values:
-    - 'Places an object on a tile: {0}.'
-    - 'Pose un objet sur une case : {0}.'
   - key: keyword/deploy_limit
     values:
     - ' At most {0} in play (counter on the button).'
@@ -3534,7 +3530,7 @@ MonoBehaviour:
   - key: log/ability_not_activated
     values:
     - '{0}: {1} is not activated'
-    - "{0}\_: {1} n'est pas activ\xE9e"
+    - "{0}\_: {1} ne s'active pas"
   - key: action_desc/special_ability
     values:
     - 'Special ability: {0}'
@@ -5341,3 +5337,83 @@ MonoBehaviour:
     values:
     - Flee
     - Fuite
+  - key: hub/skip_title
+    values:
+    - Skip days
+    - Passer des jours
+  - key: hub/skip_tutorials_text
+    values:
+    - "Skip all the tutorials? You get every reward of the skipped matches.\nDays skipped: {0}"
+    - "Passer tous les tutoriels ? Vous recevez toutes les r\xE9compenses des matchs saut\xE9s.\nJours saut\xE9s : {0}"
+  - key: hub/skip_to_ranking_text
+    values:
+    - "Skip straight to the ranking days?\nDays skipped: {0}"
+    - "Passer directement aux jours de classement ?\nJours saut\xE9s : {0}"
+  - key: hub/skip_to_cycle_text
+    values:
+    - "Skip the ranking days and start the next cycle?\nDays skipped: {0}"
+    - "Passer les jours de classement et commencer le cycle suivant ?\nJours saut\xE9s : {0}"
+  - key: popup/cancel
+    values:
+    - Cancel
+    - Annuler
+  - key: popup/confirm
+    values:
+    - Confirm
+    - Confirmer
+  - key: hub/buildings
+    values:
+    - BUILDINGS
+    - "B\xC2TIMENTS"
+  - key: hub/units_group
+    values:
+    - UNITS
+    - "UNIT\xC9S"
+  - key: hub/shops_group
+    values:
+    - SHOPS
+    - BOUTIQUES
+  - key: item/explosivemine_desc
+    values:
+    - "Explodes when a unit enters its tile: {1} damage to every unit within {0} tile, allies included."
+    - "Explose quand une unit\xE9 entre sur sa case : {1} d\xE9g\xE2ts \xE0 toutes les unit\xE9s \xE0 {0} case ou moins, alli\xE9s compris."
+  - key: item/rockfalltrap_desc
+    values:
+    - "Collapses when a unit enters its tile: {1} damage and {2} for {3} to every unit within {0} tile, allies included."
+    - "S'effondre quand une unit\xE9 entre sur sa case : {1} d\xE9g\xE2ts et {2} pendant {3} pour toutes les unit\xE9s \xE0 {0} case ou moins, alli\xE9s compris."
+  - key: item/choctrap_desc
+    values:
+    - "Goes off as soon as an enemy is within {0} tile: every enemy in range is {1} for {2}, then the trap is gone."
+    - "Se d\xE9clenche d\xE8s qu'un ennemi est \xE0 {0} case ou moins : {1} pendant {2} pour tous les ennemis \xE0 port\xE9e, puis le pi\xE8ge dispara\xEEt."
+  - key: item/markingtrap_desc
+    values:
+    - Enemies within {0} tile stay {1} as long as they remain there.
+    - "Les ennemis \xE0 {0} case ou moins restent {1} tant qu'ils y sont."
+  - key: item/amplificateurdefensif_desc
+    values:
+    - Allies within {0} tiles take {1} less damage. Enemies can destroy it ({2} HP).
+    - "Les alli\xE9s \xE0 {0} cases ou moins subissent {1} de d\xE9g\xE2ts en moins. Les ennemis peuvent le d\xE9truire ({2} PV)."
+  - key: item/barricade_desc
+    values:
+    - Shots that cross it lose {0} hit chance. Enemies can destroy it ({1} HP).
+    - "Les tirs qui la traversent perdent {0} de chances de toucher. Les ennemis peuvent la d\xE9truire ({1} PV)."
+  - key: item/cable_desc
+    values:
+    - Links your communication points together.
+    - Relie vos points de communication entre eux.
+  - key: item/portal_desc
+    values:
+    - "Two portals are linked: a unit that enters one comes out of the other."
+    - "Deux portails sont reli\xE9s : une unit\xE9 qui entre dans l'un ressort par l'autre."
+  - key: squad_refusal/empty
+    values:
+    - No unit in the squad
+    - "Aucune unit\xE9 dans l'escouade"
+  - key: squad_refusal/out_of_service
+    values:
+    - "{0} is out of service"
+    - "{0} est hors service"
+  - key: squad_refusal/energy
+    values:
+    - "Squad energy exceeded: {0}/{1}"
+    - "\xC9nergie d'escouade d\xE9pass\xE9e : {0}/{1}"

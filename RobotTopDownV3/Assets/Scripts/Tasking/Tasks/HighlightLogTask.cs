@@ -15,8 +15,6 @@ public class HighlightLogTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        base.OnStart(_context);
-
         if (_context.UI.currentPanel is InGamePanel inGamePanel)
             inGamePanel.LogConsole.SetEventTypeHighlighted(eventType, isHighlighted);
         else

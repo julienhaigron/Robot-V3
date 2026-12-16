@@ -149,8 +149,7 @@ public struct ActionKeyword
 				case ActionKeywordType.Leap: return localization.Get(LocalizationKey.keyword_leap_desc);
 				case ActionKeywordType.Shield: return localization.Get(LocalizationKey.keyword_shield_desc);
 				case ActionKeywordType.Deploy:
-					return string.Format(localization.Get(LocalizationKey.keyword_deploy_desc), item.GetLocalizedName())
-						+ (value > 0 ? string.Format(localization.Get(LocalizationKey.keyword_deploy_limit), value) : "");
+					return item.GetLocalizedDescription() + (value > 0 ? string.Format(localization.Get(LocalizationKey.keyword_deploy_limit), value) : "");
 				case ActionKeywordType.Relocate: return string.Format(localization.Get(LocalizationKey.keyword_relocate_desc), item.GetLocalizedName());
 				case ActionKeywordType.Free: return localization.Get(LocalizationKey.keyword_free_desc);
 				case ActionKeywordType.Pulse: return string.Format(localization.Get(LocalizationKey.keyword_pulse_desc), minValue, value);
@@ -194,17 +193,7 @@ public struct ActionKeyword
 
 	private EntityActionData.AOEType ConeType => isWide ? EntityActionData.AOEType.LargeCone : EntityActionData.AOEType.ThinCone;
 
-	private string DurationText
-	{
-		get
-		{
-			bool isRound = status != null && status.durationType == AEntityStatus.DurationType.Round;
-			LocalizationKey key = isRound
-				? duration > 1 ? LocalizationKey.tooltip_duration_rounds : LocalizationKey.tooltip_duration_round
-				: duration > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick;
-			return string.Format(LocalizationManager.Instance.Get(key), duration);
-		}
-	}
+	private string DurationText => status.GetDurationText(duration);
 
 	private string BonusText
 	{

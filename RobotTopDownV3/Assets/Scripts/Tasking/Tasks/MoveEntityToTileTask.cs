@@ -14,7 +14,6 @@ public class MoveEntityToTileTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        base.OnStart(_context);
         EntityDisplacementPlugin.onAnyEntityMovement += HandleEntityMoved;
     }
 
@@ -24,9 +23,8 @@ public class MoveEntityToTileTask : Task
             Complete();
     }
 
-    protected override void OnComplete ()
+    protected override void OnStop ()
     {
         EntityDisplacementPlugin.onAnyEntityMovement -= HandleEntityMoved;
-        base.OnComplete();
     }
 }

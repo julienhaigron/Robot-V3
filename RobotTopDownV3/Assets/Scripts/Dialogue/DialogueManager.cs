@@ -121,6 +121,15 @@ public class DialogueManager : Singleton<DialogueManager>
 		DisplayCurrentLine();
 	}
 
+	public void StopDialogue ( DialogueData _dialogueData )
+	{
+		if (_dialogueData == null || m_currentDialogueData != _dialogueData)
+			return;
+
+		m_onDialogueEnded = null;
+		EndDialogue();
+	}
+
 	private void EndDialogue ()
 	{
 		m_currentTextTween?.Kill();

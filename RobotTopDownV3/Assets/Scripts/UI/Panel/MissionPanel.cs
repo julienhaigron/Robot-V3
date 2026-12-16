@@ -12,6 +12,7 @@ public class MissionPanel : AMatchSetupPanel
 	[SerializeField] private MissionButton[] m_missionBtns;
 	[SerializeField] private MissionButton m_tutoBtn;
 	[SerializeField] private BaseButton m_startMissionBtn;
+	[SerializeField] private TextMeshProUGUI m_startLabelTMP;
 	[SerializeField] private BaseButton m_challengeReminder;
 	[SerializeField] private TextMeshProUGUI m_challengeReminderTMP;
 
@@ -108,7 +109,7 @@ public class MissionPanel : AMatchSetupPanel
 		}
 
 		UnitMissionDisplay.RefreshPlayerUnits(m_unitDisplays);
-		RefreshSquadState();
+		RefreshStartButton();
 
 		OnAnyMissionHovered(DefaultMission);
 
@@ -118,15 +119,19 @@ public class MissionPanel : AMatchSetupPanel
 		OnAnyUnitHovered(firstUnit);
 	}
 
-	private void RefreshSquadState ()
+	private void RefreshStartButton ()
 	{
-		UnitMissionDisplay.RefreshSquadState(m_unitDisplays, m_startMissionBtn);
+		m_startLabelTMP.text = LocalizationManager.Instance.Get(LocalizationKey.mission_start);
+		RefreshStartButton(m_startMissionBtn, m_startLabelTMP);
 	}
 
 	private void OnAnySquadToggled ( UnitMissionDisplay _display )
 	{
-		if (m_unitDisplays.Contains(_display))
-			RefreshHoveredUnit(UnitMissionDisplay.RefreshAfterSquadToggle(m_unitDisplays, _display, m_startMissionBtn));
+		if (!m_unitDisplays.Contains(_display))
+			return;
+
+		RefreshHoveredUnit(UnitMissionDisplay.RefreshAfterSquadToggle(m_unitDisplays, _display));
+		RefreshStartButton();
 	}
 
 	private void OnAnyMissionHovered ( MissionButton _missionBtn )

@@ -39,6 +39,15 @@ public static class LocalizedDataExtensions
 		return _data == null ? "" : LocalizationManager.Instance.Get(KeyOf(_data, "status") + "_desc", _data.description);
 	}
 
+	public static string GetDurationText ( this AEntityStatus _data, int _duration )
+	{
+		bool isRound = _data != null && _data.durationType == AEntityStatus.DurationType.Round;
+		LocalizationKey key = isRound
+			? _duration > 1 ? LocalizationKey.tooltip_duration_rounds : LocalizationKey.tooltip_duration_round
+			: _duration > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick;
+		return string.Format(LocalizationManager.Instance.Get(key), _duration);
+	}
+
 	public static string GetLocalizedName ( this AEntityPassiveEffect _data )
 	{
 		return _data == null ? "" : LocalizationManager.Instance.Get(KeyOf(_data, "effect"), _data.displayName);
@@ -47,6 +56,11 @@ public static class LocalizedDataExtensions
 	public static string GetLocalizedName ( this AItemData _data )
 	{
 		return _data == null ? "" : LocalizationManager.Instance.Get(KeyOf(_data, "item"), _data.name);
+	}
+
+	public static string GetLocalizedDescription ( this AItemData _data )
+	{
+		return _data == null ? "" : string.Format(LocalizationManager.Instance.Get(KeyOf(_data, "item") + "_desc", ""), _data.GetDescriptionValues());
 	}
 
 	public static string GetLocalizedName ( this DayEventData _data )

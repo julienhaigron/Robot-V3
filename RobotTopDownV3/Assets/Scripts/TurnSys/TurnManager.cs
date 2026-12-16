@@ -1959,8 +1959,11 @@ public class TurnManager : Singleton<TurnManager>
 
 	private void StartActionsOfTick ()
 	{
-		foreach (Queue<RecordedAction> queue in m_actionsToPlay.Values)
+		foreach (int entityID in new List<int>(m_actionsToPlay.Keys))
 		{
+			if (!m_actionsToPlay.TryGetValue(entityID, out Queue<RecordedAction> queue))
+				continue;
+
 			foreach (RecordedAction recordedAction in queue)
 			{
 				AEntityAction action = recordedAction.action;

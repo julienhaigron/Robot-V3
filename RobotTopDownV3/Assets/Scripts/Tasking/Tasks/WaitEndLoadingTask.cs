@@ -12,18 +12,11 @@ public class WaitEndLoadingTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        base.OnStart(_context);
-        LoadingManager.onStartFadeOut += OnStartEndLoading;
+        LoadingManager.onStartFadeOut += Complete;
     }
 
-    private void OnStartEndLoading ()
-	{
-        Complete();
-	}
-
-    protected override void OnComplete ()
+    protected override void OnStop ()
     {
-        LoadingManager.onStartFadeOut -= OnStartEndLoading;
-        base.OnComplete();
+        LoadingManager.onStartFadeOut -= Complete;
     }
 }

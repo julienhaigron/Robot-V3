@@ -23,7 +23,6 @@ public class ManualTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        base.OnStart(_context);
         Apply();
         Complete();
     }

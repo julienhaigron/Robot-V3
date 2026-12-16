@@ -105,7 +105,6 @@ public class InvokeItemAction : SpecialAction
 			}
 
 			targetTile.SetItem(item, true);
-			item.transform.position = targetTile.transform.position;
 			item.SetPlaced();
 
 			if (PerformingEntity.IsAlliedTo(GameManager.Instance.PlayerID) || PerformingEntity.IsVisible)

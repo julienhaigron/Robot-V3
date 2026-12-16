@@ -197,6 +197,7 @@ public class GameManager : SingletonPersistant<GameManager>
 
 	public void GoToStartScreen ()
 	{
+		TaskManager.Instance.StopAllSequences();
 		ApplicationManager.Instance.SaveApplication();
 
 		LoadingManager.Instance.LoadScene(GameConfig.current.game.startScreenSceneName
@@ -370,7 +371,7 @@ public class GameManager : SingletonPersistant<GameManager>
 	public Item PreSpawnItem ( AItemData _itemData, Entity _caster, ToolEquipment _invocatorTool, TileCoordinates _coordinate )
 	{
 		Tile spawnTile = _coordinate.GetTile();
-		Item newItem = Instantiate(_itemData.itemPrefab, spawnTile.transform.position + (Vector3.down * 5f), Quaternion.identity);
+		Item newItem = Instantiate(_itemData.itemPrefab, spawnTile.transform.position, Quaternion.identity);
 		if (!_caster.Equipment.ItemsLinkedDataDictionary.ContainsKey(_invocatorTool.ID))
 			_caster.Equipment.ItemsLinkedDataDictionary.Add(_invocatorTool.ID, _itemData.GetNewLinkedData());
 		newItem.Init(m_items.Count, _itemData, _caster.Equipment.ItemsLinkedDataDictionary[_invocatorTool.ID], _caster, spawnTile);
@@ -502,18 +503,4 @@ public class GameManager : SingletonPersistant<GameManager>
 	}*/
 
 	//hub
-	public bool SquadValidityPredicate ()
-	{
-		if (!GameDatas.current.currentPlayerSave.IsSquadEnergyValid)
-			return false;
-
-		foreach (EntitySavedData entityData in GameDatas.current.currentPlayerSave.GetSquadEntitiesData())
-		{
-			if (!entityData.IsUnitValid())
-				return false;
-		}
-
-		return true;
-	}
-
 }

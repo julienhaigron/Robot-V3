@@ -229,8 +229,9 @@ public class ClassementPanel : AMatchSetupPanel
 		else
 			m_startLabelTMP.text = localization.Get(LocalizationKey.ladder_complete);
 
-		UnitMissionDisplay.RefreshSquadState(m_unitDisplays, m_startBtn);
-		if (!save.CanChallenge)
+		if (save.CanChallenge)
+			RefreshStartButton(m_startBtn, m_startLabelTMP);
+		else
 			m_startBtn.SetInteractability(false);
 	}
 
@@ -251,7 +252,7 @@ public class ClassementPanel : AMatchSetupPanel
 		if (!m_unitDisplays.Contains(_display))
 			return;
 
-		OnAnyUnitHovered(UnitMissionDisplay.RefreshAfterSquadToggle(m_unitDisplays, _display, m_startBtn));
+		OnAnyUnitHovered(UnitMissionDisplay.RefreshAfterSquadToggle(m_unitDisplays, _display));
 		RefreshStartButton();
 		RefreshRows(Save.Ladder);
 	}

@@ -11,11 +11,20 @@ public class ApplyEffectItemData : AItemData
 	[SerializeField] public int range = 1;
 	[SerializeField, ShowIf("@type == EffectType.Status")] public AEntityStatus givenStatus;
 	[SerializeField, ShowIf("@type == EffectType.Status")] public int givenStatusDuration = 1;
+	[SerializeField, ShowIf("@type == EffectType.Status")] public bool isSingleUse;
+	[SerializeField, ShowIf(nameof(isSingleUse))] public PoolData triggerVFXPool;
 	[SerializeField, ShowIf("@type == EffectType.StatBuff")] public EntityEquipmentData.StatBonusBuff givenStatBonus;
 
 	public override AItemLinkedData GetNewLinkedData ()
 	{
 		return new GiveStatusItemLinkedData();
+	}
+
+	public override object[] GetDescriptionValues ()
+	{
+		return type == EffectType.Status
+			? new object[] { range, givenStatus.GetLocalizedName(), givenStatus.GetDurationText(givenStatusDuration) }
+			: new object[] { range, givenStatBonus.statBonus.value.ToPercentText(), maxHealth };
 	}
 
 	/*public override void OnInvokeItem ( Tool _invokingTool, Item _item )
@@ -60,15 +69,26 @@ public class ApplyEffectItemData : AItemData
 	{
 		base.OnActionTickStart(_actionTick, _linkedData, _usedItem);
 
-		List<Entity> entities = GridManager.Instance.GetEntitiesInRange(_usedItem.CurrentPosition, range);
-
-		foreach (Entity entity in entities)
+		bool isHostile = type == EffectType.Status;
+		bool didAffect = false;
+		foreach (Entity entity in GridManager.Instance.GetEntitiesInRange(_usedItem.CurrentPosition, range))
 		{
-			if (type == EffectType.Status)
+			bool isAlly = _usedItem.Invocator != null && entity.IsAlliedTo(_usedItem.Invocator.OwnerID);
+			if (isAlly == isHostile)
+				continue;
+
+			if (isHostile)
 				entity.AddStatus(givenStatus.enumID, givenStatusDuration, _usedItem.Invocator);
-			else if (_usedItem.Invocator != null && entity.IsAlliedTo(_usedItem.Invocator.OwnerID))
+			else
 				entity.AddAdditionaryStatBonus(givenStatBonus);
+			didAffect = true;
 		}
+
+		if (!isSingleUse || !didAffect)
+			return;
+
+		PlayVFX(triggerVFXPool, _usedItem);
+		_usedItem.Kill();
 	}
 
 }

@@ -47,17 +47,10 @@ public class SoloHubPanel : AUIPanel
 
 	public void RefreshVisual ()
 	{
-		bool isSquadValid = GameManager.Instance.SquadValidityPredicate();
-
 		RefreshButtonLabels();
 
-		m_missionBtn.SetInteractability(isSquadValid);
-
 		if (m_classicMatchBtn != null)
-		{
 			m_classicMatchBtn.gameObject.SetActive(GameDatas.current.currentPlayerSave.CanChallenge);
-			m_classicMatchBtn.SetInteractability(isSquadValid);
-		}
 	}
 
 	private void RefreshButtonLabels ()

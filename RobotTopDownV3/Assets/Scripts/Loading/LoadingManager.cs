@@ -142,6 +142,8 @@ public class LoadingManager : SingletonPersistant<LoadingManager>
 		}
 
 		m_isLoading = false;
+		Action onLoadFinished = m_onLoadFinished;
+		m_onLoadFinished = null;
 		if (!m_didFinishInitialLoad)
 		{
 			m_didFinishInitialLoad = true;
@@ -154,20 +156,10 @@ public class LoadingManager : SingletonPersistant<LoadingManager>
 			m_screen = null;
 			m_loadOperation = null;
 			screen.SetProgress(1f);
-			screen.Hide(InvokeLoadFinished);
+			screen.Hide(onLoadFinished);
 			return;
 		}
 
-		UIManager.Instance.LoadingScreenCanvasGroup.DOFade(0f, .3f).OnComplete(InvokeLoadFinished);
-	}
-
-	private void InvokeLoadFinished ()
-	{
-		if (m_onLoadFinished == null)
-			return;
-
-		Action previousAction = new(m_onLoadFinished);
-		m_onLoadFinished -= previousAction;
-		previousAction?.Invoke();
+		UIManager.Instance.LoadingScreenCanvasGroup.DOFade(0f, .3f).OnComplete(() => onLoadFinished?.Invoke());
 	}
 }

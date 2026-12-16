@@ -13,8 +13,6 @@ public class DialogueTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        base.OnStart(_context);
-
         if (_context.UI.currentPanel is InGamePanel inGamePanel)
         {
             inGamePanel.TutoConsole.PlayDialogue(dialogue);
@@ -23,5 +21,10 @@ public class DialogueTask : Task
         }
 
         _context.Dialogue.PlayDialogue(dialogue, Complete);
+    }
+
+    protected override void OnStop ()
+    {
+        DialogueManager.Instance.StopDialogue(dialogue);
     }
 }

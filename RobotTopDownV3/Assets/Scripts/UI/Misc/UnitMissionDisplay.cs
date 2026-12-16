@@ -39,25 +39,16 @@ public class UnitMissionDisplay : MonoBehaviour, IPointerEnterHandler, IPointerE
 		m_toggleSquadBtn.onClick += OnClickToggleSquad;
 	}
 
-	//display every unit of the player inventory, instantiate missing displays if the player owns more units than there are displays
-	public static void RefreshSquadState ( List<UnitMissionDisplay> _displays, BaseButton _startButton )
-	{
-		foreach (UnitMissionDisplay display in _displays)
-			display.RefreshToggleInteractability();
-
-		_startButton.SetInteractability(GameDatas.current.currentPlayerSave.squadUnitsIndex.Count > 0);
-	}
-
-	public static UnitMissionDisplay RefreshAfterSquadToggle ( List<UnitMissionDisplay> _displays, UnitMissionDisplay _toggledDisplay, BaseButton _startButton )
+	public static UnitMissionDisplay RefreshAfterSquadToggle ( List<UnitMissionDisplay> _displays, UnitMissionDisplay _toggledDisplay )
 	{
 		EntitySavedData toggledUnit = _toggledDisplay.Data;
 		RefreshPlayerUnits(_displays);
-		RefreshSquadState(_displays, _startButton);
 
 		UnitMissionDisplay toggledDisplay = _displays.Find(display => display.Data == toggledUnit);
 		return toggledDisplay != null ? toggledDisplay : _toggledDisplay;
 	}
 
+	//display every unit of the player inventory, instantiate missing displays if the player owns more units than there are displays
 	public static void RefreshPlayerUnits ( List<UnitMissionDisplay> _displays )
 	{
 		if (_displays == null || _displays.Count == 0)
@@ -101,7 +92,7 @@ public class UnitMissionDisplay : MonoBehaviour, IPointerEnterHandler, IPointerE
 		RefreshToggleVisual(true);
 	}
 
-	public void RefreshToggleInteractability ()
+	private void RefreshToggleInteractability ()
 	{
 		if (m_data == null)
 			return;

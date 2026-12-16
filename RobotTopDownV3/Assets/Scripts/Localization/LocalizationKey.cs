@@ -577,7 +577,6 @@ public enum LocalizationKey
     keyword_shield,
     keyword_shield_desc,
     keyword_deploy,
-    keyword_deploy_desc,
     keyword_deploy_limit,
     keyword_relocate,
     keyword_relocate_desc,
@@ -1275,6 +1274,26 @@ public enum LocalizationKey
     entity_state_patroling,
     entity_state_no_ai_change,
     entity_state_fleeing,
+    hub_skip_title,
+    hub_skip_tutorials_text,
+    hub_skip_to_ranking_text,
+    hub_skip_to_cycle_text,
+    popup_cancel,
+    popup_confirm,
+    hub_buildings,
+    hub_units_group,
+    hub_shops_group,
+    item_explosivemine_desc,
+    item_rockfalltrap_desc,
+    item_choctrap_desc,
+    item_markingtrap_desc,
+    item_amplificateurdefensif_desc,
+    item_barricade_desc,
+    item_cable_desc,
+    item_portal_desc,
+    squad_refusal_empty,
+    squad_refusal_out_of_service,
+    squad_refusal_energy,
 }
 
 public static class LocalizationKeyExtensions
@@ -1859,7 +1878,6 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.keyword_shield: return "keyword/shield";
             case LocalizationKey.keyword_shield_desc: return "keyword/shield_desc";
             case LocalizationKey.keyword_deploy: return "keyword/deploy";
-            case LocalizationKey.keyword_deploy_desc: return "keyword/deploy_desc";
             case LocalizationKey.keyword_deploy_limit: return "keyword/deploy_limit";
             case LocalizationKey.keyword_relocate: return "keyword/relocate";
             case LocalizationKey.keyword_relocate_desc: return "keyword/relocate_desc";
@@ -2557,6 +2575,26 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.entity_state_patroling: return "entity_state/patroling";
             case LocalizationKey.entity_state_no_ai_change: return "entity_state/no_ai_change";
             case LocalizationKey.entity_state_fleeing: return "entity_state/fleeing";
+            case LocalizationKey.hub_skip_title: return "hub/skip_title";
+            case LocalizationKey.hub_skip_tutorials_text: return "hub/skip_tutorials_text";
+            case LocalizationKey.hub_skip_to_ranking_text: return "hub/skip_to_ranking_text";
+            case LocalizationKey.hub_skip_to_cycle_text: return "hub/skip_to_cycle_text";
+            case LocalizationKey.popup_cancel: return "popup/cancel";
+            case LocalizationKey.popup_confirm: return "popup/confirm";
+            case LocalizationKey.hub_buildings: return "hub/buildings";
+            case LocalizationKey.hub_units_group: return "hub/units_group";
+            case LocalizationKey.hub_shops_group: return "hub/shops_group";
+            case LocalizationKey.item_explosivemine_desc: return "item/explosivemine_desc";
+            case LocalizationKey.item_rockfalltrap_desc: return "item/rockfalltrap_desc";
+            case LocalizationKey.item_choctrap_desc: return "item/choctrap_desc";
+            case LocalizationKey.item_markingtrap_desc: return "item/markingtrap_desc";
+            case LocalizationKey.item_amplificateurdefensif_desc: return "item/amplificateurdefensif_desc";
+            case LocalizationKey.item_barricade_desc: return "item/barricade_desc";
+            case LocalizationKey.item_cable_desc: return "item/cable_desc";
+            case LocalizationKey.item_portal_desc: return "item/portal_desc";
+            case LocalizationKey.squad_refusal_empty: return "squad_refusal/empty";
+            case LocalizationKey.squad_refusal_out_of_service: return "squad_refusal/out_of_service";
+            case LocalizationKey.squad_refusal_energy: return "squad_refusal/energy";
             default: return string.Empty;
         }
     }

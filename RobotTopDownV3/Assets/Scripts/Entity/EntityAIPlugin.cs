@@ -179,6 +179,12 @@ public class EntityAIPlugin : EntityPlugin
 			return resultInfo;
 
 		bool isExecutingOrders = _recordedAction.entityState == Entity.EntityState.NoAIChange || isFleeing;
+		if (isExecutingOrders && m_linkedEntity.Status.Contains(EntityStatusEnumID.Rooted) && IsMovementOrder(_recordedAction))
+		{
+			resultInfo.ReplaceAction(GetWaitActionFor(_recordedAction), "Unit is rooted", _keepsFacingOrder: true);
+			return resultInfo;
+		}
+
 		bool needsTarget = _recordedAction.action.Data.DoesResolveItsOwnTarget();
 		string failureReason = null;
 		if (needsTarget)
@@ -331,13 +337,19 @@ public class EntityAIPlugin : EntityPlugin
 				}
 			}
 		}
-		else if (!canMove && _recordedAction.type != EntityActionEnumID.Wait && (_recordedAction.action.Data.type == EntityActionData.ActionType.Movement || EntityActionData.IsRotationAction(_recordedAction.action.enumID)
-			 || _recordedAction.action.Data.codeType == EntityActionData.ActionCodeType.MoveThenAttack))
+		else if (!canMove && IsMovementOrder(_recordedAction))
 		{
 			resultInfo.ReplaceAction(GetWaitActionFor(_recordedAction), "Unit cannot move", _keepsFacingOrder: true);
 		}
 
 		return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
+	}
+
+	private static bool IsMovementOrder ( TurnManager.RecordedAction _recordedAction )
+	{
+		EntityActionData data = _recordedAction.action.Data;
+		return _recordedAction.type != EntityActionEnumID.Wait && (data.type == EntityActionData.ActionType.Movement || data.IsRotation
+			|| data.codeType == EntityActionData.ActionCodeType.MoveThenAttack);
 	}
 
 	private CheckActionResultInfo WaitIfStillUntargeted ( TurnManager.RecordedAction _recordedAction, CheckActionResultInfo _resultInfo, string _failureReason )

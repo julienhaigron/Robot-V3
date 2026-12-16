@@ -1,93 +1,84 @@
-using UnityEngine;
-using System.Collections;
+using System;
 using System.Collections.Generic;
 
 public class TaskSequence
 {
-	public System.Action<TaskSequence> onCompleted;
+	public Action<TaskSequence> onCompleted;
 
-	private string m_id;
+	private readonly string m_id;
 	public string ID => m_id;
 
-	private List<Task> m_tasks = new();
+	private readonly List<Task> m_tasks = new();
 	public List<Task> Tasks => m_tasks;
 
-	public Task CurrentTask => m_tasks[CurrentTaskIndex];
+	private Func<TaskManager.TaskContext, bool> m_skipPredicate;
 
-	private int CurrentTaskIndex => GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey(m_id) 
-		? GameDatas.current.currentPlayerSave.sequencesProgressions[m_id] : 0;
+	private SerializableDictionary<string, int> Progressions => GameDatas.current.currentPlayerSave.sequencesProgressions;
+	private int CurrentTaskIndex => Progressions.TryGetValue(m_id, out int index) ? index : 0;
+	private Task CurrentTask => m_tasks[CurrentTaskIndex];
 
-	public bool IsPerforming => CurrentTask.IsPerforming;
-	public bool IsCompleted => /*m_tasks[^1].IsCompleted || */CurrentTaskIndex == -1;
-
-	private System.Func<TaskManager.TaskContext, bool> m_skipPredicate;
-	public System.Func<TaskManager.TaskContext, bool> SkipPredicate => m_skipPredicate;
+	public bool IsCompleted => CurrentTaskIndex == -1;
 
 	public TaskSequence ( string _id )
 	{
 		m_id = _id;
 	}
 
-	public Task Append ( Task _newTask )
+	public void Append ( Task _newTask )
 	{
+		_newTask.onCompleted += OnTaskCompleted;
 		m_tasks.Add(_newTask);
-		return _newTask;
 	}
 
-	public void Init ()
+	public void SetSkipPredicate ( Func<TaskManager.TaskContext, bool> _skipPredicate )
 	{
-		if (!GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey(m_id))
-		{
-			GameDatas.current.currentPlayerSave.sequencesProgressions.Add(m_id, 0);
-		}
-
-		for (int i = Mathf.Max(0, CurrentTaskIndex); i < m_tasks.Count; i++)
-		{
-			m_tasks[i].SequenceID = ID;
-			m_tasks[i].IsLastTaskInSequence = i + 1 == m_tasks.Count;
-
-			if (i + 1 == m_tasks.Count)
-			{
-				m_tasks[i].onCompleted -= OnComplete;
-				m_tasks[i].onCompleted += OnComplete;
-			}
-		}
-		//TaskManager.Instance.StartSequence(this);
+		m_skipPredicate = _skipPredicate;
 	}
 
-	public bool TrySkipCurrentTask ( TaskManager.TaskContext _context )
+	public void Update ( TaskManager.TaskContext _context )
 	{
-		return CurrentTask.TrySkip(_context);
+		if (ShouldSkip(_context))
+			Complete();
+		else if (CurrentTask.IsPerforming)
+			CurrentTask.TrySkip(_context);
+		else
+			CurrentTask.TryStart(_context);
 	}
 
-	public bool TryStart (TaskManager.TaskContext _context)
+	public bool ShouldSkip ( TaskManager.TaskContext _context )
 	{
-		return CurrentTask.TryStart(_context)
-;	}
-
-	public void Complete ()
-	{
-		ApplyPendingManualEffects();
-		GameDatas.current.currentPlayerSave.sequencesProgressions[m_id] = -1;
-		onCompleted?.Invoke(this);
+		return m_skipPredicate != null && m_skipPredicate(_context);
 	}
 
-	public void ApplyPendingManualEffects ()
+	public void Stop ()
 	{
+		foreach (Task task in m_tasks)
+			task.Stop();
+	}
+
+	public void MarkCompleted ()
+	{
+		Stop();
 		foreach (Task task in m_tasks)
 		{
 			if (task is ManualTask manualTask)
 				manualTask.Apply();
 		}
+
+		Progressions[m_id] = -1;
 	}
 
-	private void OnComplete (Task _task)
+	private void Complete ()
 	{
-		Complete();
+		MarkCompleted();
+		onCompleted?.Invoke(this);
 	}
 
-	public void SetSkipPredicate(System.Func<TaskManager.TaskContext, bool> _skipPredicate )
+	private void OnTaskCompleted ( Task _task )
 	{
-		m_skipPredicate = _skipPredicate;
+		if (_task == m_tasks[^1])
+			Complete();
+		else
+			Progressions[m_id] = CurrentTaskIndex + 1;
 	}
 }

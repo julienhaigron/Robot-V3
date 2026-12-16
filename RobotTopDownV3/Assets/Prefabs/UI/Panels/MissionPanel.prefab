@@ -438,6 +438,7 @@ MonoBehaviour:
   - {fileID: 373685991743270967}
   m_tutoBtn: {fileID: 9079849565893651269}
   m_startMissionBtn: {fileID: 3803883966386334356}
+  m_startLabelTMP: {fileID: 6594980318269516633}
   m_challengeReminder: {fileID: 9053844261848674581}
   m_challengeReminderTMP: {fileID: 7679896299933612677}
   m_unitDisplays:
@@ -2871,7 +2872,6 @@ GameObject:
   - component: {fileID: 5324658525784137897}
   - component: {fileID: 6614127008977338614}
   - component: {fileID: 6594980318269516633}
-  - component: {fileID: 9123456789012345602}
   m_Layer: 5
   m_Name: NameTMP
   m_TagString: Untagged
@@ -2896,7 +2896,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: -23.06, y: 0}
-  m_SizeDelta: {x: 227.00003, y: 50}
+  m_SizeDelta: {x: 700, y: 50}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!222 &6614127008977338614
 CanvasRenderer:
@@ -2998,19 +2998,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &9123456789012345602
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3775305143226097640}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a8e84717eb35a2141b62ffd967b6c41f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  key: mission/start
 --- !u!1 &3860942960776593372
 GameObject:
   m_ObjectHideFlags: 0

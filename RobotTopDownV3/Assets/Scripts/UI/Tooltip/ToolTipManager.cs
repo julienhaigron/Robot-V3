@@ -45,6 +45,7 @@ public class ToolTipManager : Singleton<ToolTipManager>
 		InputManager.onTMPLinkHovered += OnTMPHover;
 		InputManager.onTMPLinkUnhovered += OnTMPUnhover;
 		LogConsole.onCleared += UnpinAllLogs;
+		TurnManager.onEndLevel += UnpinAllLogs;
 	}
 
 	private void OnDestroy ()
@@ -52,6 +53,7 @@ public class ToolTipManager : Singleton<ToolTipManager>
 		InputManager.onTMPLinkHovered -= OnTMPHover;
 		InputManager.onTMPLinkUnhovered -= OnTMPUnhover;
 		LogConsole.onCleared -= UnpinAllLogs;
+		TurnManager.onEndLevel -= UnpinAllLogs;
 	}
 
 	private void Update ()

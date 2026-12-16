@@ -13,8 +13,6 @@ public class HighlightMainComponentsTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        base.OnStart(_context);
-
         EntityConfigPanel entityConfigPanel = _context.UI.GetPanel<EntityConfigPanel>();
 
         if (entityConfigPanel != null && entityConfigPanel.InventoryGrid != null)

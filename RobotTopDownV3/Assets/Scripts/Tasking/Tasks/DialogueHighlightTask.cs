@@ -36,8 +36,6 @@ public class DialogueHighlightTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        base.OnStart(_context);
-
         bool isInGame = _context.UI.currentPanel is InGamePanel;
         List<TutorialHighlightZone> zonesToShow = new();
         string[] resolvedZoneIDs = highlightZoneIDsResolver == null ? highlightZoneIDs : highlightZoneIDsResolver(_context) ?? new string[0];
@@ -101,7 +99,7 @@ public class DialogueHighlightTask : Task
             Complete();
     }
 
-    protected override void OnComplete ()
+    protected override void OnStop ()
     {
         foreach (BaseButton zoneButton in buttons)
             if (zoneButton != null)
@@ -113,10 +111,11 @@ public class DialogueHighlightTask : Task
         if (tutoConsole != null)
             tutoConsole.ReleaseHighlightZones(dialogueContainer);
         else
+        {
+            DialogueManager.Instance.StopDialogue(dialogue);
             foreach (TutorialHighlightZone zone in shownZones)
                 if (zone != null)
                     zone.Hide();
-
-        base.OnComplete();
+        }
     }
 }

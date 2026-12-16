@@ -17,13 +17,14 @@ public class MineItemData : AItemData
 		return new MineItemLinkedData();
 	}
 
+	public override object[] GetDescriptionValues ()
+	{
+		return new object[] { range, damage, givenStatus.GetLocalizedName(), givenStatus.GetDurationText(givenStatusDuration) };
+	}
+
 	public override void OnWalkThrough ( Entity _walkingEntity, AItemLinkedData _linkedData, Item _usedItem, bool _isFromTeleportation )
 	{
-		Tile mineTile = _usedItem.CurrentPosition;
-		bool isSeen = mineTile == null || mineTile.IsVisible
-			|| (_usedItem.Invocator != null && _usedItem.Invocator.IsAlliedTo(GameManager.Instance.PlayerID));
-		if (isSeen)
-			PlayExplosion(mineTile != null ? mineTile.transform.position : _usedItem.transform.position);
+		PlayVFX(explosionVFXPool, _usedItem);
 
 		List<Entity> entities = GridManager.Instance.GetEntitiesInRange(_usedItem.CurrentPosition, range);
 
@@ -45,21 +46,6 @@ public class MineItemData : AItemData
 
 
 		_usedItem.Kill();
-	}
-
-	private void PlayExplosion ( Vector3 _position )
-	{
-		if (explosionVFXPool == null)
-			return;
-
-		try
-		{
-			explosionVFXPool.Get(_position, Quaternion.identity);
-		}
-		catch (Exception ex)
-		{
-			Debug.LogError("Mine explosion VFX " + explosionVFXPool.name + " failed: " + ex.Message);
-		}
 	}
 
 	public override bool InteractPredicate ( Entity _interactingEntity, AItemLinkedData _linkedData, Item _usedItem )

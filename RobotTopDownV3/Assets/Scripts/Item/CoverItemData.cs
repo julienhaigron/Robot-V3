@@ -10,6 +10,11 @@ public class CoverItemData : AItemData
 		return new CoverItemLinkedData();
 	}
 
+	public override object[] GetDescriptionValues ()
+	{
+		return new object[] { coverBonus.ToPercentText(), maxHealth };
+	}
+
 	public override void OnWalkThrough ( Entity _walkingEntity, AItemLinkedData _linkedData, Item _usedItem, bool _isFromTeleportation )
 	{
 	}

@@ -30,11 +30,13 @@ public class FTUEManager : Singleton<FTUEManager>
 	[SerializeField] private DialogueData[] m_day5TutoDialogues;
 
 	private Dictionary<string, TutorialHighlightZone> m_registerdTutorialHighlightZones = new();
-
+	private List<TaskSequence> m_sequences = new();
 
 	public const string FTUEID = "FTUESequence";
+	public const int FIRST_DAMAGE_DAY = 2;
 	private const string INTRO_TUTO_ID = "MicroTuto0";
-	private bool m_isInit = false;
+
+	private static SerializableDictionary<string, int> Progressions => GameDatas.current.currentPlayerSave.sequencesProgressions;
 
 	public bool IsFTUERunning
 	{
@@ -44,8 +46,7 @@ public class FTUEManager : Singleton<FTUEManager>
 			if (GameConfig.current.debug.skipFTUE)
 				return false;
 #endif
-			return !GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey(FTUEID)
-				|| GameDatas.current.currentPlayerSave.sequencesProgressions[FTUEID] != -1;
+			return !Progressions.TryGetValue(FTUEID, out int index) || index != -1;
 		}
 	}
 
@@ -101,62 +102,44 @@ public class FTUEManager : Singleton<FTUEManager>
 
 	public void InitFTUE ()
 	{
-		if (GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey(FTUEID) && GameDatas.current.currentPlayerSave.sequencesProgressions[FTUEID] == -1
-			|| m_isInit)
+		TaskManager.Instance.StopAllSequences();
+		if (!IsFTUERunning)
 			return;
 
-#if UNITY_EDITOR
-		if (GameConfig.current.debug.skipFTUE)
-			return;
-#endif
-		m_isInit = true;
-		FTUESequence ftueSequence = new(FTUEID);
+		m_sequences = BuildSequences();
+		foreach (TaskSequence sequence in m_sequences)
+			sequence.onCompleted += OnSequenceCompleted;
 
-		ftueSequence.Append(MicroTuto0());
-		ftueSequence.Append(Day1Tuto());
-		ftueSequence.Append(Day2Tuto());
-		ftueSequence.Append(Day3Tuto());
-		ftueSequence.Append(Day4Tuto());
-		ftueSequence.Append(Day5Tuto());
-		ftueSequence.Append(Cycle1Tuto());
+		Progressions.TryAdd(FTUEID, 0);
+		TaskManager.Instance.StartSequence(m_sequences[Progressions[FTUEID]]);
+	}
 
-		ftueSequence.Start();
+	private List<TaskSequence> BuildSequences ()
+	{
+		return new() { MicroTuto0(), Day1Tuto(), Day2Tuto(), Day3Tuto(), Day4Tuto(), Day5Tuto(), Cycle1Tuto() };
+	}
+
+	private void OnSequenceCompleted ( TaskSequence _sequence )
+	{
+		int next = m_sequences.IndexOf(_sequence) + 1;
+		Progressions[FTUEID] = next < m_sequences.Count ? next : -1;
+		if (next < m_sequences.Count)
+			TaskManager.Instance.StartSequence(m_sequences[next]);
 	}
 
 	public void RestartIntroTutorial ()
 	{
-		SerializableDictionary<string, int> progressions = GameDatas.current.currentPlayerSave.sequencesProgressions;
-		if (progressions.ContainsKey(INTRO_TUTO_ID))
-			progressions[INTRO_TUTO_ID] = 0;
+		if (Progressions.ContainsKey(INTRO_TUTO_ID))
+			Progressions[INTRO_TUTO_ID] = 0;
 	}
 
 	public void ForceFinishFTUE ()
 	{
-		if (GameDatas.current.currentPlayerSave.sequencesProgressions[FTUEID] != -1)
-			TaskManager.Instance.StopAndMarkAsCompletedSequence(FTUEID);
+		TaskManager.Instance.StopAllSequences();
+		foreach (TaskSequence sequence in BuildSequences())
+			sequence.MarkCompleted();
 
-		if (!GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey(INTRO_TUTO_ID) || GameDatas.current.currentPlayerSave.sequencesProgressions[INTRO_TUTO_ID] != -1)
-			TaskManager.Instance.StopAndMarkAsCompletedSequence(INTRO_TUTO_ID);
-		if (!GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey("Day1Tuto") || GameDatas.current.currentPlayerSave.sequencesProgressions["Day1Tuto"] != -1)
-			TaskManager.Instance.StopAndMarkAsCompletedSequence("Day1Tuto");
-		if (!GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey("Day2Tuto") || GameDatas.current.currentPlayerSave.sequencesProgressions["Day2Tuto"] != -1)
-			TaskManager.Instance.StopAndMarkAsCompletedSequence("Day2Tuto");
-		if (!GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey("Day3Tuto") || GameDatas.current.currentPlayerSave.sequencesProgressions["Day3Tuto"] != -1)
-			TaskManager.Instance.StopAndMarkAsCompletedSequence("Day3Tuto");
-		if (!GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey("Day4Tuto") || GameDatas.current.currentPlayerSave.sequencesProgressions["Day4Tuto"] != -1)
-			TaskManager.Instance.StopAndMarkAsCompletedSequence("Day4Tuto");
-		if (!GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey("Day5Tuto") || GameDatas.current.currentPlayerSave.sequencesProgressions["Day5Tuto"] != -1)
-			TaskManager.Instance.StopAndMarkAsCompletedSequence("Day5Tuto");
-		if (!GameDatas.current.currentPlayerSave.sequencesProgressions.ContainsKey("Cycle1Tuto") || GameDatas.current.currentPlayerSave.sequencesProgressions["Cycle1Tuto"] != -1)
-			TaskManager.Instance.StopAndMarkAsCompletedSequence("Cycle1Tuto");
-
-		if (GameDatas.current.currentPlayerSave.sequencesProgressions[FTUEID] != -1)
-			TaskManager.Instance.StopAndMarkAsCompletedSequence(FTUEID);
-
-		GameDatas.current.currentPlayerSave.didUnlockRecycler = true;
-		GameDatas.current.currentPlayerSave.didUnlockRepareStation = true;
-		GameDatas.current.currentPlayerSave.didUnlockShops = true;
-		GameDatas.current.currentPlayerSave.didUnlockReturnToHubPopup = true;
+		Progressions[FTUEID] = -1;
 		GameDatas.current.currentPlayerSave.didStartTuto = true;
 	}
 

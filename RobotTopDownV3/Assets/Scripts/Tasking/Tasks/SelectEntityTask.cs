@@ -21,13 +21,11 @@ public class SelectEntityTask : Task
 
     protected override void OnStart ( TaskManager.TaskContext _context )
     {
-        base.OnStart(_context);
         PlayerController.onEntitySelected += OnEntitySelected;
     }
 
-    protected override void OnComplete ()
+    protected override void OnStop ()
     {
         PlayerController.onEntitySelected -= OnEntitySelected;
-        base.OnComplete();
     }
 }

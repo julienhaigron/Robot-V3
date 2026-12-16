@@ -14,6 +14,10 @@ public class SkipConfirmationPopup : AUIPopup
 
 	public static bool SkipsTutorials => GameDatas.current.currentPlayerSave.cycleCount < 1;
 
+	private static bool SkipsToRankingDays => !SkipsTutorials && GameDatas.current.currentPlayerSave.dayCount < GameConfig.current.game.rankingFirstDay;
+
+	private static int SkippedDayCount => (SkipsToRankingDays ? GameConfig.current.game.rankingFirstDay : GameConfig.current.game.nbOfDayInCycle) - GameDatas.current.currentPlayerSave.dayCount;
+
 	private void Awake ()
 	{
 		m_cancelBtn.onClick += OnClickClose;
@@ -28,54 +32,22 @@ public class SkipConfirmationPopup : AUIPopup
 
 	public void Init ()
 	{
-		int daysAmountSkip = 0; //base 1
-		string description = "";
-		if (SkipsTutorials)
-		{
-			//skip FTUE and give all FTUE missions rewards
-			daysAmountSkip = 7 - (GameDatas.current.currentPlayerSave.dayCount);
-			description = "Do you want to skip all main tutos?\n This will make you skip " + daysAmountSkip + " days. You will get all rewards given by skipped matches";
-		}
-		else if (GameDatas.current.currentPlayerSave.dayCount < 4)
-		{
-			//skip days to the ranking days (day 4)
-			daysAmountSkip = 4 - (GameDatas.current.currentPlayerSave.dayCount);
-			description = "Do you want to skip all days until tournament?\nThis will make you skip " + daysAmountSkip + " days.";
-		}
-		else
-		{
-			//skip the ranking days
-			daysAmountSkip = 7 - (GameDatas.current.currentPlayerSave.dayCount);
-			description = "Do you want to skip this cycle's tournament and directly start next cycle?\nThis will make you skip " + daysAmountSkip + " days.";
-		}
-		m_descriptionTMP.text = description;
+		LocalizationKey description = SkipsTutorials ? LocalizationKey.hub_skip_tutorials_text
+			: SkipsToRankingDays ? LocalizationKey.hub_skip_to_ranking_text : LocalizationKey.hub_skip_to_cycle_text;
+		m_descriptionTMP.text = string.Format(LocalizationManager.Instance.Get(description), SkippedDayCount);
 	}
 
 	private void OnClickConfirm ()
 	{
-		int daysAmountSkip = 0; //base 1
-		bool doGiveReward = false;
 		int currentDay = GameDatas.current.currentPlayerSave.dayCount;
-		if (SkipsTutorials)
-		{
-			//skip FTUE and give all FTUE missions rewards
-			daysAmountSkip = 7 - (GameDatas.current.currentPlayerSave.dayCount);
-			doGiveReward = true;
+		int skippedDays = SkippedDayCount;
+		bool doGiveReward = SkipsTutorials;
+		if (doGiveReward)
 			FTUEManager.Instance.ForceFinishFTUE();
-		}
-		else if(GameDatas.current.currentPlayerSave.dayCount < 4)
-		{
-			//skip days to the ranking days (day 4)
-			daysAmountSkip = 4 - (GameDatas.current.currentPlayerSave.dayCount);
-		}
-		else
-		{
-			//skip the ranking days
-			daysAmountSkip = 7 - (GameDatas.current.currentPlayerSave.dayCount);
-		}
+
 		string dayReport = "";
 		List<GameDatas.PlayerSave.DayData.RecyclingComponentData> recycledComponent = new();
-		for (int i = 0; i < daysAmountSkip; i++)
+		for (int i = 0; i < skippedDays; i++)
 		{
 			if (doGiveReward)
 			{

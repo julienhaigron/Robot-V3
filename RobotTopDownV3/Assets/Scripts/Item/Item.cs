@@ -42,6 +42,8 @@ public class Item : MonoBehaviour
 
         if (m_ui != null)
             m_ui.Init(this);
+
+        gameObject.SetActive(false);
     }
 
     public void SetPlaced ()
@@ -50,6 +52,7 @@ public class Item : MonoBehaviour
             m_linkedData.OnPlannedItemPlaced();
 
         m_isPlaced = true;
+        gameObject.SetActive(true);
         onAnyItemPlaced?.Invoke(this);
     }
 

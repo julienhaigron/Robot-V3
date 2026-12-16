@@ -14,6 +14,11 @@ public abstract class AItemData : ScriptableObject
 
     public abstract AItemLinkedData GetNewLinkedData ();
 
+    public virtual object[] GetDescriptionValues ()
+	{
+        return Array.Empty<object>();
+	}
+
     public virtual bool InvokeItemPredicate ( ToolEquipment _invocatingTool, EntityActionData _actionData )
 	{
         return !_invocatingTool.LinkedEntity.Equipment.ItemsLinkedDataDictionary.TryGetValue(_invocatingTool.ID, out AItemLinkedData linkedData)
@@ -59,6 +64,21 @@ public abstract class AItemData : ScriptableObject
     public virtual void OnActionTickStart(int _actionTick, AItemLinkedData _linkedData, Item _usedItem )
 	{
 
+	}
+
+    protected void PlayVFX ( PoolData _pool, Item _item )
+	{
+        if (_pool == null || !_item.IsShownToLocalPlayer)
+            return;
+
+        try
+        {
+            _pool.Get(_item.transform.position, Quaternion.identity);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError(name + " VFX " + _pool.name + " failed: " + ex.Message);
+        }
 	}
 }
 
