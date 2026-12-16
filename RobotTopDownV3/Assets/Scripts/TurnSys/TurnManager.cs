@@ -2294,6 +2294,8 @@ public class TurnManager : Singleton<TurnManager>
 			ScoreObjectivesAtRoundEnd();
 
 		bool isGameFinished = IsGameFinished(out bool _playerOneWin, out bool _playerTwoWin);
+		if (!isGameFinished && isRoundOver && HasReachedRoundLimit)
+			isGameFinished = _playerTwoWin = true;
 
 		if (isGameFinished)
 			EndTurn(true, _playerOneWin, _playerTwoWin);
@@ -2382,6 +2384,8 @@ public class TurnManager : Singleton<TurnManager>
 		}
 
 	}
+
+	private bool HasReachedRoundLimit => GameManager.Instance.CurrentMission is { roundLimit: > 0 } mission && m_roundCount >= mission.roundLimit;
 
 	private bool IsGameFinished ( out bool _playerOneWin, out bool _playerTwoWin )
 	{

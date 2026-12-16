@@ -361,13 +361,6 @@ MonoBehaviour:
   m_raycaster: {fileID: 6534208298994374191}
   m_blockClickGO: {fileID: 1862865783987743521}
   m_canvasGroupVisibilityArray: []
-  m_highlighZones:
-  - {fileID: 1295188285959381450}
-  - {fileID: 3032828750674756257}
-  - {fileID: 5363227438348805919}
-  - {fileID: 412875644537921905}
-  - {fileID: 4494563022918726542}
-  - {fileID: 6336181535019045416}
   m_useDefaultWindowSfx: 1
   m_openSfxOverride: 0
   m_closeSfxOverride: 0
@@ -7660,10 +7653,6 @@ PrefabInstance:
       propertyPath: m_id
       value: squadUnit2Select
       objectReference: {fileID: 0}
-    - target: {fileID: 93705002080302661, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_linkedButton
-      value: 
-      objectReference: {fileID: 3232051757756668589}
     - target: {fileID: 2723818394614235755, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_Name
       value: squadUnits highlight (1)
@@ -7746,10 +7735,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4089774982011291642, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8701097646464515666, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -7867,10 +7852,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4089774982011291642, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8701097646464515666, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -9413,10 +9394,6 @@ PrefabInstance:
       propertyPath: m_id
       value: createUnitBtn
       objectReference: {fileID: 0}
-    - target: {fileID: 93705002080302661, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_linkedButton
-      value: 
-      objectReference: {fileID: 8991814118412323221}
     - target: {fileID: 2723818394614235755, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_Name
       value: squadUnits highlight (1)
@@ -9499,10 +9476,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4089774982011291642, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8701097646464515666, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -10316,10 +10289,6 @@ PrefabInstance:
       propertyPath: m_id
       value: squadUnit0
       objectReference: {fileID: 0}
-    - target: {fileID: 93705002080302661, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_linkedButton
-      value: 
-      objectReference: {fileID: 7122895763351705992}
     - target: {fileID: 2723818394614235755, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_Name
       value: squadUnits highlight (1)
@@ -10402,10 +10371,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4089774982011291642, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8701097646464515666, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -10811,10 +10776,6 @@ PrefabInstance:
       propertyPath: m_id
       value: squadUnit0Select
       objectReference: {fileID: 0}
-    - target: {fileID: 93705002080302661, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_linkedButton
-      value: 
-      objectReference: {fileID: 1913553451805524499}
     - target: {fileID: 2723818394614235755, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_Name
       value: squadUnits highlight (1)
@@ -10899,10 +10860,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8701097646464515666, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10936,10 +10893,6 @@ PrefabInstance:
       propertyPath: m_id
       value: squadUnit2
       objectReference: {fileID: 0}
-    - target: {fileID: 93705002080302661, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_linkedButton
-      value: 
-      objectReference: {fileID: 7122895763351705992}
     - target: {fileID: 2723818394614235755, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_Name
       value: squadUnits highlight (1)
@@ -11022,10 +10975,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4089774982011291642, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8701097646464515666, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

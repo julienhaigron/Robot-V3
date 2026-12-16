@@ -14,22 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: RTD::DialogueData
   lines:
   - characterName: VOX
-    characterSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 5500bec36afbead5854d366073789c98, type: 3}
     isSpriteOnLeft: 1
     sentence: story/d2_confession_1
   - characterName: VOX
-    characterSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 5500bec36afbead5854d366073789c98, type: 3}
     isSpriteOnLeft: 1
     sentence: story/d2_confession_2
   - characterName: VOX
-    characterSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 5500bec36afbead5854d366073789c98, type: 3}
     isSpriteOnLeft: 1
     sentence: story/d2_confession_3
   - characterName: VOX
-    characterSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 5500bec36afbead5854d366073789c98, type: 3}
     isSpriteOnLeft: 1
     sentence: story/d2_confession_4
   - characterName: Ida
-    characterSprite: {fileID: 21300000, guid: 3ab256982cae8674388ec2dcdc0a1743, type: 3}
+    characterSprite: {fileID: 21300000, guid: 434d7babf322f76ff04229ac83b277c9, type: 3}
     isSpriteOnLeft: 1
     sentence: story/d2_morning_ida

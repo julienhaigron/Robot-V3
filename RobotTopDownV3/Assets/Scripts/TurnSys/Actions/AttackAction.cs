@@ -92,7 +92,7 @@ public class AttackAction : AEntityAction
 			: null;
 	}
 
-	private bool Intercepts ( Entity _entity )
+	public bool Intercepts ( Entity _entity )
 	{
 		AEntityAction otherAction = _entity == null || TurnManager.Instance == null ? null : TurnManager.Instance.GetActionPerformedAtTick(_entity.ID);
 

@@ -75,9 +75,6 @@ public class GridManager : Singleton<GridManager>
 	private int m_curvedShotReachCacheVersion = -1;
 	private int m_lineOfSightVersion;
 
-	private HashSet<TileGroundType> m_groundTypesWalkedOnByPlayer = new();
-	public bool WasGroundTypeWalkedOnByPlayer ( TileGroundType _groundType ) => m_groundTypesWalkedOnByPlayer.Contains(_groundType);
-
 	private List<HashSet<Tile>> m_controlPoints = new();
 	public List<HashSet<Tile>> ControlPoints => m_controlPoints;
 	private List<HashSet<Tile>>[] m_commPoints = { new(), new() };
@@ -105,7 +102,6 @@ public class GridManager : Singleton<GridManager>
 		m_entitiesVisions.Clear();
 		m_entitiesVisions.Add(0, new());
 		m_entitiesVisions.Add(1, new());
-		m_groundTypesWalkedOnByPlayer.Clear();
 		HashSet<Tile> controlPointTiles = new();
 		HashSet<Tile>[] commPointTiles = { new(), new() };
 		MissionData mission = null;
@@ -1471,8 +1467,6 @@ public class GridManager : Singleton<GridManager>
 
 	public void OnEntityMovement ( Entity _entity )
 	{
-		RegisterGroundTypeWalkedOnByPlayer(_entity);
-
 		if (!m_entitiesVisions.TryGetValue(_entity.OwnerID, out PlayerVisionRangeInfo visionInfo) || !visionInfo.entitiesVisionRange.ContainsKey(_entity))
 			return;
 
@@ -1514,16 +1508,6 @@ public class GridManager : Singleton<GridManager>
 			if (!_previous.Contains(tile))
 				tile.SetActiveFOW(_type);
 		}
-	}
-
-	private void RegisterGroundTypeWalkedOnByPlayer ( Entity _entity )
-	{
-		if (_entity == null || _entity.OwnerID != GameManager.Instance.PlayerID)
-			return;
-
-		Tile currentTile = _entity.Displacement.Coordinates.GetTile();
-		if (currentTile != null)
-			m_groundTypesWalkedOnByPlayer.Add(currentTile.GroundType);
 	}
 
 	public void OnWallDestruction ()

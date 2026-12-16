@@ -105,6 +105,9 @@ public class LogCard
 	public float chance;
 	public float? roll;
 	public string equation;
+	public Tile.TileDirectionType? attackSide;
+	public bool hasCover;
+	public bool isInterception;
 	public readonly List<Column> columns = new();
 
 	public DamageLine damage;

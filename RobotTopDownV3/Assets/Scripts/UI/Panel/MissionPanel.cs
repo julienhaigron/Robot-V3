@@ -79,9 +79,8 @@ public class MissionPanel : AMatchSetupPanel
 		m_currentMissionHovered = null;
 		m_currentMissionSelected = null;
 
-		bool doTutoMission = FTUEManager.Instance.IsFTUERunning
-			&& GameDatas.current.currentPlayerSave.dayCount >= 0
-			&& GameDatas.current.currentPlayerSave.cycleData.selectedMissionsIds.Count > GameDatas.current.currentPlayerSave.dayCount;
+		MissionData tutorialMission = FTUEManager.Instance.GetTodayMission();
+		bool doTutoMission = tutorialMission != null;
 		List<GameDatas.ProceduralMatchData> dayMatches = doTutoMission ? new() : GameDatas.current.currentPlayerSave.GetDayMatches();
 		bool showChallengeReminder = !doTutoMission && GameDatas.current.currentPlayerSave.CanChallenge;
 		m_challengeReminder.gameObject.SetActive(showChallengeReminder);
@@ -94,7 +93,7 @@ public class MissionPanel : AMatchSetupPanel
 				if (i == 0)
 				{
 					m_missionBtns[i].SetVisible(true, true);
-					m_missionBtns[i].Init(GameDatas.current.currentPlayerSave.cycleData.selectedMissionsIds[GameDatas.current.currentPlayerSave.dayCount]);
+					m_missionBtns[i].Init(tutorialMission.enumID);
 				}
 				else
 					m_missionBtns[i].SetVisible(false, true);
@@ -154,6 +153,8 @@ public class MissionPanel : AMatchSetupPanel
 		string facts = string.Format(LocalizationManager.Instance.Get(LocalizationKey.briefing_enemy_energy), missionData.EnemyEnergyCap);
 		if (!string.IsNullOrEmpty(_missionBtn.MapName))
 			facts = string.Format(LocalizationManager.Instance.Get(LocalizationKey.mission_map), _missionBtn.MapName) + "\n" + facts;
+		if (missionData.roundLimit > 0)
+			facts += "\n" + string.Format(LocalizationManager.Instance.Get(LocalizationKey.mission_round_limit), missionData.roundLimit);
 		string description = missionData.type.GetLocalizedGoal() + "\n\n" + facts;
 		DayEventData nextDayEvent = missionData.NextDayEvent;
 		if (nextDayEvent != null)

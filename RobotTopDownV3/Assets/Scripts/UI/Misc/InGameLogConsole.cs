@@ -32,7 +32,6 @@ public class InGameLogConsole : MonoBehaviour
 	private LogFilter m_filter = LogFilter.All;
 
 	private readonly Queue<LogPoolElement> m_visibleLogs = new();
-	private readonly HashSet<LogConsole.LogEventType> m_highlightedEventTypes = new();
 
 	private bool m_isConsoleExpanded = true;
 	private Tween m_currentToggleConsoleBtnTween;
@@ -70,7 +69,6 @@ public class InGameLogConsole : MonoBehaviour
 	public void Init ()
 	{
 		ClearVisibleLogs();
-		m_highlightedEventTypes.Clear();
 		LogConsole.Clear();
 	}
 
@@ -133,7 +131,7 @@ public class InGameLogConsole : MonoBehaviour
 		LogPoolElement elem = ObjectsPooling.GetElement(m_logTmpPoolData) as LogPoolElement;
 		elem.transform.SetParent(m_content, false);
 		elem.transform.SetAsLastSibling();
-		elem.Init(_newLog, m_highlightedEventTypes.Contains(_newLog.eventType));
+		elem.Init(_newLog);
 		m_visibleLogs.Enqueue(elem);
 
 		if (m_visibleLogs.Count > m_maxVisibleLogs)
@@ -141,21 +139,6 @@ public class InGameLogConsole : MonoBehaviour
 			LogPoolElement oldest = m_visibleLogs.Dequeue();
 			oldest.Discard();
 		}
-	}
-
-	public void SetEventTypeHighlighted ( LogConsole.LogEventType _eventType, bool _isHighlighted )
-	{
-		bool didChange = _isHighlighted ? m_highlightedEventTypes.Add(_eventType) : m_highlightedEventTypes.Remove(_eventType);
-		if (!didChange)
-			return;
-
-		foreach (LogPoolElement elem in m_visibleLogs)
-		{
-			if (elem.EventType == _eventType)
-				elem.SetHighlighted(_isHighlighted);
-		}
-
-		LayoutRebuilder.MarkLayoutForRebuild(m_content as RectTransform);
 	}
 
 	private void OnEndLevel ()

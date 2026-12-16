@@ -262,6 +262,7 @@ MonoBehaviour:
     challengerWinBlueprints:
       offered: 5
       picked: 3
+    offerScene: {fileID: 11400000, guid: 7e888b17cab44aa44a372fb7f7c7a9ca, type: 2}
     endingScene: {fileID: 11400000, guid: 6fae4b5c524b9574da994a88d12f8981, type: 2}
     endCards: {fileID: 11400000, guid: 1f976515de1a3ec4f9587789bb090be2, type: 2}
     repairPriceRatio: 0.25
@@ -313,6 +314,10 @@ MonoBehaviour:
     opticVisionColor: {r: 0.9333333, g: 0.945098, b: 0.9686275, a: 1}
     thermalVisionColor: {r: 1, g: 0.4156863, b: 0.2392157, a: 1}
     radarVisionColor: {r: 0.4862745, g: 1, b: 0.4196078, a: 1}
+    damageBonusColor: {r: 1, g: 0.55, b: 0.26, a: 1}
+    resistanceBonusColor: {r: 0.36, g: 0.78, b: 1, a: 1}
+    statusBonusColor: {r: 0.96, g: 0.84, b: 0.43, a: 1}
+    neutralBonusColor: {r: 0.6, g: 0.64, b: 0.72, a: 1}
     motion:
       revealDuration: 0.5
       revealStagger: 0.1

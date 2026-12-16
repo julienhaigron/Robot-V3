@@ -1294,6 +1294,172 @@ public enum LocalizationKey
     squad_refusal_empty,
     squad_refusal_out_of_service,
     squad_refusal_energy,
+    speaker_ida,
+    speaker_vox,
+    speaker_zenith,
+    tuto_next,
+    tuto_understood,
+    tuto_skip_lesson,
+    tuto_see_rule,
+    newgame_name,
+    newgame_name_hint,
+    newgame_tutorials,
+    newgame_tutorials_hint,
+    newgame_no_tutorials,
+    newgame_start,
+    option_tips,
+    option_game,
+    prologue_card_1,
+    prologue_card_2,
+    prologue_card_3,
+    prologue_card_4,
+    prologue_card_5,
+    prologue_card_6,
+    prologue_card_7,
+    prologue_card_8,
+    prologue_motto,
+    prologue_skip,
+    prologue_continue,
+    unit_new,
+    unit_tuto_shot,
+    unit_tuto_melee,
+    unit_tuto_status,
+    unit_tuto_hidden_shot,
+    unit_tuto_hidden_shot_2,
+    unit_zenith_reaper,
+    unit_zenith_warden,
+    tuto_orders_welcome,
+    tuto_orders_opening,
+    tuto_orders_camera,
+    tuto_orders_camera_goal,
+    tuto_orders_select,
+    tuto_orders_select_goal,
+    tuto_orders_walk,
+    tuto_orders_walk_goal,
+    tuto_orders_queue,
+    tuto_orders_queue_goal,
+    tuto_orders_everyone,
+    tuto_orders_everyone_goal,
+    tuto_orders_launch,
+    tuto_orders_launch_goal,
+    tuto_fight_attack,
+    tuto_fight_attack_goal,
+    tuto_fight_flank,
+    tuto_fight_flank_goal,
+    tuto_fight_log,
+    tuto_fight_log_goal,
+    tuto_fight_finish,
+    tuto_fight_finish_goal,
+    tuto_report_close,
+    tuto_report_close_goal,
+    tuto_hangar_welcome,
+    tuto_hangar_open,
+    tuto_hangar_open_goal,
+    tuto_hangar_squad,
+    tuto_hangar_squad_goal,
+    tuto_hangar_match,
+    tuto_hangar_match_goal,
+    tuto_arena_opening,
+    tuto_arena_shelter,
+    tuto_arena_shelter_goal,
+    tuto_arena_facing,
+    tuto_arena_facing_goal,
+    tuto_arena_push,
+    tuto_arena_push_goal,
+    tuto_arena_win,
+    tuto_arena_win_goal,
+    tuto_membranes_open,
+    tuto_membranes_open_goal,
+    tuto_membranes_thermal,
+    tuto_membranes_thermal_goal,
+    tuto_membranes_radar,
+    tuto_membranes_radar_goal,
+    tuto_membranes_match,
+    tuto_membranes_match_goal,
+    tuto_dark_opening,
+    tuto_dark_layers,
+    tuto_dark_layers_goal,
+    tuto_dark_aggression,
+    tuto_dark_aggression_goal,
+    tuto_dark_detect,
+    tuto_dark_detect_goal,
+    tuto_dark_win,
+    tuto_dark_win_goal,
+    tuto_recycling_open,
+    tuto_recycling_open_goal,
+    tuto_recycling_broken,
+    tuto_recycling_broken_goal,
+    tuto_recycling_armour,
+    tuto_recycling_armour_goal,
+    tuto_recycling_match,
+    tuto_recycling_match_goal,
+    tuto_visitor_opening,
+    tuto_visitor_threat,
+    tuto_visitor_flee,
+    tuto_visitor_flee_goal,
+    tuto_visitor_hold,
+    tuto_visitor_hold_goal,
+    tuto_repair_open,
+    tuto_repair_open_goal,
+    tuto_repair_units,
+    tuto_repair_units_goal,
+    tuto_repair_build,
+    tuto_repair_build_goal,
+    tuto_repair_squad,
+    tuto_repair_squad_goal,
+    tuto_repair_match,
+    tuto_repair_match_goal,
+    tuto_zone_opening,
+    tuto_zone_enter,
+    tuto_zone_enter_goal,
+    tuto_zone_ability,
+    tuto_zone_ability_goal,
+    tuto_zone_win,
+    tuto_zone_win_goal,
+    tuto_league_ladder,
+    tuto_league_ladder_goal,
+    tuto_league_challenge,
+    tuto_league_challenge_goal,
+    tuto_league_shop,
+    tuto_league_shop_goal,
+    tuto_league_free,
+    tuto_league_free_goal,
+    tip_destroyed_title,
+    tip_destroyed,
+    tip_status_title,
+    tip_status,
+    tip_friendly_fire_title,
+    tip_friendly_fire,
+    tip_reactor_title,
+    tip_reactor,
+    tip_undetected_title,
+    tip_undetected,
+    tip_radar_title,
+    tip_radar,
+    tip_interception_title,
+    tip_interception,
+    tip_cover_title,
+    tip_cover,
+    tip_flank_title,
+    tip_flank,
+    tip_unfit_title,
+    tip_unfit,
+    tip_energy_title,
+    tip_energy,
+    tip_event_title,
+    tip_event,
+    tip_challenger_title,
+    tip_challenger,
+    tip_blueprint_title,
+    tip_blueprint,
+    tip_inventory_title,
+    tip_inventory,
+    map_cour_essai,
+    ingame_round_limit,
+    mission_round_limit,
+    story_offer_zenith,
+    story_offer_ida,
+    story_offer_zenith_2,
 }
 
 public static class LocalizationKeyExtensions
@@ -2595,6 +2761,172 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.squad_refusal_empty: return "squad_refusal/empty";
             case LocalizationKey.squad_refusal_out_of_service: return "squad_refusal/out_of_service";
             case LocalizationKey.squad_refusal_energy: return "squad_refusal/energy";
+            case LocalizationKey.speaker_ida: return "speaker/ida";
+            case LocalizationKey.speaker_vox: return "speaker/vox";
+            case LocalizationKey.speaker_zenith: return "speaker/zenith";
+            case LocalizationKey.tuto_next: return "tuto/next";
+            case LocalizationKey.tuto_understood: return "tuto/understood";
+            case LocalizationKey.tuto_skip_lesson: return "tuto/skip_lesson";
+            case LocalizationKey.tuto_see_rule: return "tuto/see_rule";
+            case LocalizationKey.newgame_name: return "newgame/name";
+            case LocalizationKey.newgame_name_hint: return "newgame/name_hint";
+            case LocalizationKey.newgame_tutorials: return "newgame/tutorials";
+            case LocalizationKey.newgame_tutorials_hint: return "newgame/tutorials_hint";
+            case LocalizationKey.newgame_no_tutorials: return "newgame/no_tutorials";
+            case LocalizationKey.newgame_start: return "newgame/start";
+            case LocalizationKey.option_tips: return "option/tips";
+            case LocalizationKey.option_game: return "option/game";
+            case LocalizationKey.prologue_card_1: return "prologue/card_1";
+            case LocalizationKey.prologue_card_2: return "prologue/card_2";
+            case LocalizationKey.prologue_card_3: return "prologue/card_3";
+            case LocalizationKey.prologue_card_4: return "prologue/card_4";
+            case LocalizationKey.prologue_card_5: return "prologue/card_5";
+            case LocalizationKey.prologue_card_6: return "prologue/card_6";
+            case LocalizationKey.prologue_card_7: return "prologue/card_7";
+            case LocalizationKey.prologue_card_8: return "prologue/card_8";
+            case LocalizationKey.prologue_motto: return "prologue/motto";
+            case LocalizationKey.prologue_skip: return "prologue/skip";
+            case LocalizationKey.prologue_continue: return "prologue/continue";
+            case LocalizationKey.unit_new: return "unit/new";
+            case LocalizationKey.unit_tuto_shot: return "unit/tuto_shot";
+            case LocalizationKey.unit_tuto_melee: return "unit/tuto_melee";
+            case LocalizationKey.unit_tuto_status: return "unit/tuto_status";
+            case LocalizationKey.unit_tuto_hidden_shot: return "unit/tuto_hidden_shot";
+            case LocalizationKey.unit_tuto_hidden_shot_2: return "unit/tuto_hidden_shot_2";
+            case LocalizationKey.unit_zenith_reaper: return "unit/zenith_reaper";
+            case LocalizationKey.unit_zenith_warden: return "unit/zenith_warden";
+            case LocalizationKey.tuto_orders_welcome: return "tuto/orders_welcome";
+            case LocalizationKey.tuto_orders_opening: return "tuto/orders_opening";
+            case LocalizationKey.tuto_orders_camera: return "tuto/orders_camera";
+            case LocalizationKey.tuto_orders_camera_goal: return "tuto/orders_camera_goal";
+            case LocalizationKey.tuto_orders_select: return "tuto/orders_select";
+            case LocalizationKey.tuto_orders_select_goal: return "tuto/orders_select_goal";
+            case LocalizationKey.tuto_orders_walk: return "tuto/orders_walk";
+            case LocalizationKey.tuto_orders_walk_goal: return "tuto/orders_walk_goal";
+            case LocalizationKey.tuto_orders_queue: return "tuto/orders_queue";
+            case LocalizationKey.tuto_orders_queue_goal: return "tuto/orders_queue_goal";
+            case LocalizationKey.tuto_orders_everyone: return "tuto/orders_everyone";
+            case LocalizationKey.tuto_orders_everyone_goal: return "tuto/orders_everyone_goal";
+            case LocalizationKey.tuto_orders_launch: return "tuto/orders_launch";
+            case LocalizationKey.tuto_orders_launch_goal: return "tuto/orders_launch_goal";
+            case LocalizationKey.tuto_fight_attack: return "tuto/fight_attack";
+            case LocalizationKey.tuto_fight_attack_goal: return "tuto/fight_attack_goal";
+            case LocalizationKey.tuto_fight_flank: return "tuto/fight_flank";
+            case LocalizationKey.tuto_fight_flank_goal: return "tuto/fight_flank_goal";
+            case LocalizationKey.tuto_fight_log: return "tuto/fight_log";
+            case LocalizationKey.tuto_fight_log_goal: return "tuto/fight_log_goal";
+            case LocalizationKey.tuto_fight_finish: return "tuto/fight_finish";
+            case LocalizationKey.tuto_fight_finish_goal: return "tuto/fight_finish_goal";
+            case LocalizationKey.tuto_report_close: return "tuto/report_close";
+            case LocalizationKey.tuto_report_close_goal: return "tuto/report_close_goal";
+            case LocalizationKey.tuto_hangar_welcome: return "tuto/hangar_welcome";
+            case LocalizationKey.tuto_hangar_open: return "tuto/hangar_open";
+            case LocalizationKey.tuto_hangar_open_goal: return "tuto/hangar_open_goal";
+            case LocalizationKey.tuto_hangar_squad: return "tuto/hangar_squad";
+            case LocalizationKey.tuto_hangar_squad_goal: return "tuto/hangar_squad_goal";
+            case LocalizationKey.tuto_hangar_match: return "tuto/hangar_match";
+            case LocalizationKey.tuto_hangar_match_goal: return "tuto/hangar_match_goal";
+            case LocalizationKey.tuto_arena_opening: return "tuto/arena_opening";
+            case LocalizationKey.tuto_arena_shelter: return "tuto/arena_shelter";
+            case LocalizationKey.tuto_arena_shelter_goal: return "tuto/arena_shelter_goal";
+            case LocalizationKey.tuto_arena_facing: return "tuto/arena_facing";
+            case LocalizationKey.tuto_arena_facing_goal: return "tuto/arena_facing_goal";
+            case LocalizationKey.tuto_arena_push: return "tuto/arena_push";
+            case LocalizationKey.tuto_arena_push_goal: return "tuto/arena_push_goal";
+            case LocalizationKey.tuto_arena_win: return "tuto/arena_win";
+            case LocalizationKey.tuto_arena_win_goal: return "tuto/arena_win_goal";
+            case LocalizationKey.tuto_membranes_open: return "tuto/membranes_open";
+            case LocalizationKey.tuto_membranes_open_goal: return "tuto/membranes_open_goal";
+            case LocalizationKey.tuto_membranes_thermal: return "tuto/membranes_thermal";
+            case LocalizationKey.tuto_membranes_thermal_goal: return "tuto/membranes_thermal_goal";
+            case LocalizationKey.tuto_membranes_radar: return "tuto/membranes_radar";
+            case LocalizationKey.tuto_membranes_radar_goal: return "tuto/membranes_radar_goal";
+            case LocalizationKey.tuto_membranes_match: return "tuto/membranes_match";
+            case LocalizationKey.tuto_membranes_match_goal: return "tuto/membranes_match_goal";
+            case LocalizationKey.tuto_dark_opening: return "tuto/dark_opening";
+            case LocalizationKey.tuto_dark_layers: return "tuto/dark_layers";
+            case LocalizationKey.tuto_dark_layers_goal: return "tuto/dark_layers_goal";
+            case LocalizationKey.tuto_dark_aggression: return "tuto/dark_aggression";
+            case LocalizationKey.tuto_dark_aggression_goal: return "tuto/dark_aggression_goal";
+            case LocalizationKey.tuto_dark_detect: return "tuto/dark_detect";
+            case LocalizationKey.tuto_dark_detect_goal: return "tuto/dark_detect_goal";
+            case LocalizationKey.tuto_dark_win: return "tuto/dark_win";
+            case LocalizationKey.tuto_dark_win_goal: return "tuto/dark_win_goal";
+            case LocalizationKey.tuto_recycling_open: return "tuto/recycling_open";
+            case LocalizationKey.tuto_recycling_open_goal: return "tuto/recycling_open_goal";
+            case LocalizationKey.tuto_recycling_broken: return "tuto/recycling_broken";
+            case LocalizationKey.tuto_recycling_broken_goal: return "tuto/recycling_broken_goal";
+            case LocalizationKey.tuto_recycling_armour: return "tuto/recycling_armour";
+            case LocalizationKey.tuto_recycling_armour_goal: return "tuto/recycling_armour_goal";
+            case LocalizationKey.tuto_recycling_match: return "tuto/recycling_match";
+            case LocalizationKey.tuto_recycling_match_goal: return "tuto/recycling_match_goal";
+            case LocalizationKey.tuto_visitor_opening: return "tuto/visitor_opening";
+            case LocalizationKey.tuto_visitor_threat: return "tuto/visitor_threat";
+            case LocalizationKey.tuto_visitor_flee: return "tuto/visitor_flee";
+            case LocalizationKey.tuto_visitor_flee_goal: return "tuto/visitor_flee_goal";
+            case LocalizationKey.tuto_visitor_hold: return "tuto/visitor_hold";
+            case LocalizationKey.tuto_visitor_hold_goal: return "tuto/visitor_hold_goal";
+            case LocalizationKey.tuto_repair_open: return "tuto/repair_open";
+            case LocalizationKey.tuto_repair_open_goal: return "tuto/repair_open_goal";
+            case LocalizationKey.tuto_repair_units: return "tuto/repair_units";
+            case LocalizationKey.tuto_repair_units_goal: return "tuto/repair_units_goal";
+            case LocalizationKey.tuto_repair_build: return "tuto/repair_build";
+            case LocalizationKey.tuto_repair_build_goal: return "tuto/repair_build_goal";
+            case LocalizationKey.tuto_repair_squad: return "tuto/repair_squad";
+            case LocalizationKey.tuto_repair_squad_goal: return "tuto/repair_squad_goal";
+            case LocalizationKey.tuto_repair_match: return "tuto/repair_match";
+            case LocalizationKey.tuto_repair_match_goal: return "tuto/repair_match_goal";
+            case LocalizationKey.tuto_zone_opening: return "tuto/zone_opening";
+            case LocalizationKey.tuto_zone_enter: return "tuto/zone_enter";
+            case LocalizationKey.tuto_zone_enter_goal: return "tuto/zone_enter_goal";
+            case LocalizationKey.tuto_zone_ability: return "tuto/zone_ability";
+            case LocalizationKey.tuto_zone_ability_goal: return "tuto/zone_ability_goal";
+            case LocalizationKey.tuto_zone_win: return "tuto/zone_win";
+            case LocalizationKey.tuto_zone_win_goal: return "tuto/zone_win_goal";
+            case LocalizationKey.tuto_league_ladder: return "tuto/league_ladder";
+            case LocalizationKey.tuto_league_ladder_goal: return "tuto/league_ladder_goal";
+            case LocalizationKey.tuto_league_challenge: return "tuto/league_challenge";
+            case LocalizationKey.tuto_league_challenge_goal: return "tuto/league_challenge_goal";
+            case LocalizationKey.tuto_league_shop: return "tuto/league_shop";
+            case LocalizationKey.tuto_league_shop_goal: return "tuto/league_shop_goal";
+            case LocalizationKey.tuto_league_free: return "tuto/league_free";
+            case LocalizationKey.tuto_league_free_goal: return "tuto/league_free_goal";
+            case LocalizationKey.tip_destroyed_title: return "tip/destroyed_title";
+            case LocalizationKey.tip_destroyed: return "tip/destroyed";
+            case LocalizationKey.tip_status_title: return "tip/status_title";
+            case LocalizationKey.tip_status: return "tip/status";
+            case LocalizationKey.tip_friendly_fire_title: return "tip/friendly_fire_title";
+            case LocalizationKey.tip_friendly_fire: return "tip/friendly_fire";
+            case LocalizationKey.tip_reactor_title: return "tip/reactor_title";
+            case LocalizationKey.tip_reactor: return "tip/reactor";
+            case LocalizationKey.tip_undetected_title: return "tip/undetected_title";
+            case LocalizationKey.tip_undetected: return "tip/undetected";
+            case LocalizationKey.tip_radar_title: return "tip/radar_title";
+            case LocalizationKey.tip_radar: return "tip/radar";
+            case LocalizationKey.tip_interception_title: return "tip/interception_title";
+            case LocalizationKey.tip_interception: return "tip/interception";
+            case LocalizationKey.tip_cover_title: return "tip/cover_title";
+            case LocalizationKey.tip_cover: return "tip/cover";
+            case LocalizationKey.tip_flank_title: return "tip/flank_title";
+            case LocalizationKey.tip_flank: return "tip/flank";
+            case LocalizationKey.tip_unfit_title: return "tip/unfit_title";
+            case LocalizationKey.tip_unfit: return "tip/unfit";
+            case LocalizationKey.tip_energy_title: return "tip/energy_title";
+            case LocalizationKey.tip_energy: return "tip/energy";
+            case LocalizationKey.tip_event_title: return "tip/event_title";
+            case LocalizationKey.tip_event: return "tip/event";
+            case LocalizationKey.tip_challenger_title: return "tip/challenger_title";
+            case LocalizationKey.tip_challenger: return "tip/challenger";
+            case LocalizationKey.tip_blueprint_title: return "tip/blueprint_title";
+            case LocalizationKey.tip_blueprint: return "tip/blueprint";
+            case LocalizationKey.tip_inventory_title: return "tip/inventory_title";
+            case LocalizationKey.tip_inventory: return "tip/inventory";
+            case LocalizationKey.map_cour_essai: return "map/cour_essai";
+            case LocalizationKey.ingame_round_limit: return "ingame/round_limit";
+            case LocalizationKey.mission_round_limit: return "mission/round_limit";
+            case LocalizationKey.story_offer_zenith: return "story/offer_zenith";
+            case LocalizationKey.story_offer_ida: return "story/offer_ida";
+            case LocalizationKey.story_offer_zenith_2: return "story/offer_zenith_2";
             default: return string.Empty;
         }
     }

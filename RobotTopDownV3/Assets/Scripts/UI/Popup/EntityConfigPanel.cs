@@ -54,6 +54,7 @@ public class EntityConfigPanel : AUIPanel
 	private AMatchSetupPanel m_originPanel;
 	public AMatchSetupPanel OriginPanel => m_originPanel;
 	public bool IsNewUnit => m_isNewUnit;
+	public EntitySavedData CurrentUnit => m_entityData;
 	public bool IsCurrentUnitValid => m_entityData != null && m_entityData.IsUnitValid();
 	private bool m_isNewUnit = false;
 
@@ -273,7 +274,7 @@ public class EntityConfigPanel : AUIPanel
 	public void InitNewUnit ()
 	{
 		EntitySavedData newUnit = new();
-		newUnit.name = "New Unit";
+		newUnit.name = LocalizationManager.Instance.Get(LocalizationKey.unit_new);
 		Init(newUnit);
 		m_isNewUnit = true;
 		RefreshUnitCreation();

@@ -62,6 +62,18 @@ public class CompendiumPopup : AUIPopup
 		base.OnShowStarted();
 	}
 
+	public static void OpenRule ( LocalizationKey _title )
+	{
+		UIManager.Instance.OpenPopup<CompendiumPopup>().Select(Compendium.Category.Rules, LocalizationManager.Instance.Get(_title));
+	}
+
+	private void Select ( Compendium.Category _category, string _title )
+	{
+		m_category = _category;
+		m_selection[_category] = Compendium.GetEntries(_category).Find(entry => entry.Title == _title);
+		Refresh(true);
+	}
+
 	private void OnClickClose ()
 	{
 		UIManager.Instance.ClosePopup<CompendiumPopup>();

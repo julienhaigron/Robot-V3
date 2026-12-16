@@ -58,10 +58,10 @@ public class StructureShortcutsFolder : MonoBehaviour
 
 	public void RefreshVisual ()
 	{
-		m_repairBtn.SetInteractability(GameDatas.current.currentPlayerSave.didUnlockRepareStation);
-		m_recycleShopBtn.SetInteractability(GameDatas.current.currentPlayerSave.didUnlockRecycler);
+		m_repairBtn.SetInteractability(GameDatas.current.currentPlayerSave.IsRepairStationOpen);
+		m_recycleShopBtn.SetInteractability(GameDatas.current.currentPlayerSave.IsRecyclerOpen);
 		foreach (KeyValuePair<EntityEquipmentData.EntityFaction, BuildingBtn> shopBtn in m_openShopBtns)
-			shopBtn.Value.SetInteractability(GameDatas.current.currentPlayerSave.didUnlockShops);
+			shopBtn.Value.SetInteractability(GameDatas.current.currentPlayerSave.AreShopsOpen);
 	}
 
 	private void OnClickShortenFolderToggle ()

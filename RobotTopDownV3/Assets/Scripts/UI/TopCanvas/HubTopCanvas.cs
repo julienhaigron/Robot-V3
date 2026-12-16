@@ -49,6 +49,7 @@ public class HubTopCanvas : AUITopCanvas
 		GameDatas.onCurrencyChanged += OnCurrencyChange;
 		GameDatas.onNewDay += OnNewDay;
 		GameDatas.onNewCycle += OnNewCycle;
+		LocalizationManager.onLanguageChanged += OnLanguageChanged;
 		m_upgradeStructureBtn.onClick += OnClickUpgradeStructure;
 		m_returnBtn.onClick += OnClickReturn;
 		EntityConfigPanel.onConfigChanged += RefreshReturnBtnLabel;
@@ -172,6 +173,12 @@ public class HubTopCanvas : AUITopCanvas
 	private void OnNewCycle ()
 	{
 		RefreshDayDisplay();
+	}
+
+	private void OnLanguageChanged ()
+	{
+		if (m_visible)
+			RefreshDayDisplay();
 	}
 
 	private void OnClickUpgradeStructure ()
@@ -302,7 +309,7 @@ public class HubTopCanvas : AUITopCanvas
 		for (int i = 0; i < m_dayDisplays.Length; i++)
 		{
 			m_dayDisplays[i].SetActive(save.dayCount >= i);
-			Color dayColor = !save.IsTutorialCycle && i >= GameConfig.current.game.rankingFirstDay ? m_rankingDayColor : Color.white;
+			Color dayColor = i >= GameConfig.current.game.rankingFirstDay ? m_rankingDayColor : Color.white;
 			foreach (Image pip in m_dayDisplays[i].GetComponentsInChildren<Image>(true))
 				pip.color = dayColor;
 			m_dayFrames[i].color = dayColor;

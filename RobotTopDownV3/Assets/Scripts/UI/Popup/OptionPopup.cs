@@ -33,6 +33,9 @@ public class OptionPopup : AUIPopup
 	[Header("Language")]
 	[SerializeField] private TMP_Dropdown m_languageDropdown;
 
+	[Header("Tips")]
+	[SerializeField] private Toggle m_tipsToggle;
+
 	[Header("Graphics")]
 	[SerializeField] private TMP_Dropdown m_displayModeDropdown;
 	[SerializeField] private TMP_Dropdown m_windowSizeDropdown;
@@ -62,6 +65,7 @@ public class OptionPopup : AUIPopup
 			entry.slider.onValueChanged.AddListener(_value => OnChannelVolumeChanged(entry.channel, _value));
 
 		m_languageDropdown.onValueChanged.AddListener(OnLanguageChanged);
+		m_tipsToggle.onValueChanged.AddListener(OnTipsToggled);
 		LocalizationManager.onLanguageChanged += RefreshLanguages;
 		m_displayModeDropdown.onValueChanged.AddListener(OnDisplayModeChanged);
 		m_windowSizeDropdown.onValueChanged.AddListener(OnWindowSizeChanged);
@@ -84,6 +88,7 @@ public class OptionPopup : AUIPopup
 			entry.slider.onValueChanged.RemoveAllListeners();
 
 		m_languageDropdown.onValueChanged.RemoveListener(OnLanguageChanged);
+		m_tipsToggle.onValueChanged.RemoveListener(OnTipsToggled);
 		LocalizationManager.onLanguageChanged -= RefreshLanguages;
 		LocalizationManager.onLanguageChanged -= RefreshGraphics;
 		m_displayModeDropdown.onValueChanged.RemoveListener(OnDisplayModeChanged);
@@ -102,6 +107,7 @@ public class OptionPopup : AUIPopup
 
 		RefreshVolume();
 		RefreshLanguages();
+		m_tipsToggle.SetIsOnWithoutNotify(GameDatas.current.app.showTips);
 		RefreshGraphics();
 		RefreshBindings();
 	}
@@ -192,6 +198,13 @@ public class OptionPopup : AUIPopup
 	}
 
 	#endregion
+
+	private void OnTipsToggled ( bool _isOn )
+	{
+		GameDatas.current.app.showTips = _isOn;
+		ApplicationManager.Instance.SaveApplication();
+		SoundManager.PlayUISafe(SfxId.None, _config => _isOn ? _config.toggleOn : _config.toggleOff);
+	}
 
 	#region Graphics
 

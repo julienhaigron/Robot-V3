@@ -35,7 +35,7 @@ public class MissionButton : BaseButton, IPointerExitHandler
 	public string Title => m_proceduralMatch == null ? m_missionData.GetLocalizedName()
 		: string.IsNullOrEmpty(m_proceduralMatch.titleKey) ? m_missionData.type.GetLocalizedTitle() : LocalizationManager.Instance.Get(m_proceduralMatch.titleKey);
 	public bool IsExhibition => m_proceduralMatch != null && m_proceduralMatch.isExhibition;
-	public string MapName => m_proceduralMatch != null ? ProceduralMatchGenerator.GetMapDisplayName(m_proceduralMatch.mapName) : "";
+	public string MapName => m_missionData.map != null ? ProceduralMatchGenerator.GetMapDisplayName(m_missionData.map.name) : "";
 
 	private bool m_isSelected = false;
 	public bool IsSelected => m_isSelected;
@@ -59,7 +59,6 @@ public class MissionButton : BaseButton, IPointerExitHandler
 		m_missionData = _missionData;
 		m_name.text = Title;
 		m_description.text = MapName;
-		m_description.gameObject.SetActive(m_proceduralMatch != null);
 
 		SetHasUnselected();
 	}

@@ -19,6 +19,8 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
     public GridData map;
     public bool shakeOnWallRise;
     public UnitPreset[] enemies;
+    [Tooltip("The match is lost when this round ends. 0: no limit.")]
+    [Min(0)] public int roundLimit;
     public MissionType type;
     public enum MissionType
 	{
@@ -234,7 +236,7 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
 
             if (currencyRewards != null)
                 foreach (CurrencyReward reward in currencyRewards)
-                    m_rewardSet.creditAmounts.Add(reward.amount);
+                    AddCurrencyTo(m_rewardSet, reward);
 
             if (equipmentRewards != null)
                 m_rewardSet.components.AddRange(equipmentRewards);
@@ -246,6 +248,18 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
             m_rewardSet = GenerateRewardSet(RollRewardTemplate(), creditBaseAmount);
 
         return m_rewardSet;
+    }
+
+    private static void AddCurrencyTo ( RewardSet _rewardSet, CurrencyReward _reward )
+    {
+        if (_reward.type == CurrencyType.SoftCurrency)
+        {
+            _rewardSet.creditAmounts.Add(_reward.amount);
+            return;
+        }
+
+        _rewardSet.corpoCurrency = _reward.type;
+        _rewardSet.corpoCredits = _reward.amount;
     }
 
     public void ClearRewardSet ()
@@ -264,7 +278,7 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
             GameDatas.current.currentPlayerSave.AddComponentToInventory(reward);
 
         foreach (UnitPreset reward in unitReward)
-            reward.AddToUnits(false);
+            reward.AddToUnits(true);
     }
 
     public EntityEquipmentData.EntityFaction GetDominantFaction ()

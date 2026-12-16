@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: RTD::DialogueData
   lines:
   - characterName: VOX
-    characterSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 5500bec36afbead5854d366073789c98, type: 3}
     isSpriteOnLeft: 1
     sentence: story/d1_gala_vox
   - characterName: "Z\xE9nith"
-    characterSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 06b6cff60699b97ef51860507163fe0b, type: 3}
     isSpriteOnLeft: 0
     sentence: story/d1_gala_zenith

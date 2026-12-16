@@ -35,12 +35,15 @@ public class StartMenuPanel : AUIPanel
 
 	[Title("New save")]
 	[SerializeField] private Transform m_newSaveModeParent;
+	[SerializeField] private NewGameForm m_newGameForm;
 	[SerializeField] private BaseButton m_returnFromNewSave;
+	[SerializeField] private GameObject m_menuBackground;
+	[SerializeField] private PrologueView m_prologue;
 
 	[Title("Multiplayer")]
 	[SerializeField] private BaseButton m_multiplayerModeBtn;
 
-	public enum StartMenuDisplayMode { Start, LoadSave, NewSave }
+	public enum StartMenuDisplayMode { Start, LoadSave, NewSave, Prologue }
 	[SerializeField] private StartMenuDisplayMode m_currentDisplayMode = StartMenuDisplayMode.Start;
 
 	private void Awake ()
@@ -53,6 +56,7 @@ public class StartMenuPanel : AUIPanel
 		m_multiplayerModeBtn.onClick += OnClickMultiModeBtn;
 		m_returnFromLoadButton.onClick += OnClickReturn;
 		m_returnFromNewSave.onClick += OnClickReturn;
+		m_newGameForm.onConfirmed += OnNewGameConfirmed;
 		SaveButton.onSaveListChanged += OnSaveListChanged;
 	}
 
@@ -66,6 +70,7 @@ public class StartMenuPanel : AUIPanel
 		m_multiplayerModeBtn.onClick -= OnClickMultiModeBtn;
 		m_returnFromLoadButton.onClick -= OnClickReturn;
 		m_returnFromNewSave.onClick -= OnClickReturn;
+		m_newGameForm.onConfirmed -= OnNewGameConfirmed;
 		SaveButton.onSaveListChanged -= OnSaveListChanged;
 	}
 
@@ -80,6 +85,8 @@ public class StartMenuPanel : AUIPanel
 		m_startModeParent.gameObject.SetActive(false);
 		m_newSaveModeParent.gameObject.SetActive(false);
 		m_continueBtn.gameObject.SetActive(false);
+		m_menuBackground.SetActive(_displayMode != StartMenuDisplayMode.Prologue);
+		m_prologue.gameObject.SetActive(_displayMode == StartMenuDisplayMode.Prologue);
 
 		m_currentDisplayMode = _displayMode;
 
@@ -144,12 +151,20 @@ public class StartMenuPanel : AUIPanel
 
 	private void OnClickNewSaveBtn ()
 	{
-		//OLD :ChangeDisplayMode(StartMenuDisplayMode.NewSave, false);
+		ChangeDisplayMode(StartMenuDisplayMode.NewSave, false);
+	}
 
-		GameDatas.current.game.lastPlayerSaveSelectedID = GameDatas.current.playerSaves.Count;
-		GameDatas.current.CreateSave("New save");
+	private void OnNewGameConfirmed ( string _playerName, bool _hasTutorials )
+	{
+		GameDatas datas = GameDatas.current;
+		int saveID = datas.playerSaves.Count;
+		datas.game.lastPlayerSaveSelectedID = saveID;
+		datas.app.showTips = _hasTutorials;
+		datas.CreateSave(_playerName, _hasTutorials);
 		ApplicationManager.Instance.SaveApplication();
-		GameManager.Instance.LoadSaveAndGoToHub(GameDatas.current.game.lastPlayerSaveSelectedID);
+
+		ChangeDisplayMode(StartMenuDisplayMode.Prologue, false);
+		m_prologue.Play(() => GameManager.Instance.LoadSaveAndGoToHub(saveID));
 	}
 
 	private void OnClickOptionBtn ()

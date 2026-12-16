@@ -74,40 +74,12 @@ public class GameManager : SingletonPersistant<GameManager>
 		GameDatas.current.game.lastPlayerSaveSelectedID = _saveID;
 		m_currentGameMode = GameMode.Offline;
 
-		bool doesTuto = !GameDatas.current.currentPlayerSave.DidFirstIntroLevel;
-#if UNITY_EDITOR
-		if (GameConfig.current.debug.skipFTUE)
-			doesTuto = false;
-#endif
+		FTUEManager.Instance.StartSave();
 
-		if (doesTuto)
-			FTUEManager.Instance.RestartIntroTutorial();
-
-		FTUEManager.Instance.InitFTUE();
-
-		if (!doesTuto)
-		{
+		if (GameDatas.current.currentPlayerSave.IsIntroPending)
+			SetupLevel(FTUEManager.Instance.GetTodayMission());
+		else
 			LoadHubScene();
-			return;
-		}
-
-		//Only the very first time: the squad and the mission list must not be handed out again.
-		if (!GameDatas.current.currentPlayerSave.didStartTuto)
-		{
-			//TODO : play introduction video/animation before throwing player into gameplay
-
-			foreach (UnitPreset unitPreset in FTUEManager.Instance.playerStartingSquadUnits)
-				unitPreset.AddToUnits(true);
-
-			GameDatas.current.currentPlayerSave.dayCount = -1;
-			GameDatas.current.currentPlayerSave.didStartTuto = true;
-			for (int i = 0; i < FTUEManager.Instance.Cycle1MatchMissions.Length; i++)
-				GameDatas.current.currentPlayerSave.cycleData.selectedMissionsIds.Add(FTUEManager.Instance.Cycle1MatchMissions[i].enumID);
-		}
-
-		//Reached whether the intro level is being started or resumed. It used to sit inside the branch above, so
-		//a save that had started the tuto without finishing it matched no branch at all and loading did nothing.
-		SetupLevel(FTUEManager.Instance.Day0MissionData);
 	}
 
 	private void LoadHubScene ( Action _onCovered = null, ILoadingScreen _screen = null )
@@ -125,12 +97,12 @@ public class GameManager : SingletonPersistant<GameManager>
 
 				string dayReport = GameDatas.current.currentPlayerSave.ProcessRecycledComponents(out List<GameDatas.PlayerSave.DayData.RecyclingComponentData> _recycledComponent);
 
-				bool opensDayReport = m_returnFromMatch && GameDatas.current.currentPlayerSave.didUnlockReturnToHubPopup;
-				if (opensDayReport)
+				if (m_returnFromMatch)
 					UIManager.Instance.OpenPopup<ReturnToHubPopup>().Init(dayReport, _recycledComponent);
 				UIManager.Instance.OpenPanel<SoloHubPanel>();
-				if (!opensDayReport)
+				if (!m_returnFromMatch)
 					StoryScenes.PlayPending();
+				m_returnFromMatch = false;
 
 				ApplicationManager.Instance.SaveApplication();
 			}
@@ -197,7 +169,6 @@ public class GameManager : SingletonPersistant<GameManager>
 
 	public void GoToStartScreen ()
 	{
-		TaskManager.Instance.StopAllSequences();
 		ApplicationManager.Instance.SaveApplication();
 
 		LoadingManager.Instance.LoadScene(GameConfig.current.game.startScreenSceneName

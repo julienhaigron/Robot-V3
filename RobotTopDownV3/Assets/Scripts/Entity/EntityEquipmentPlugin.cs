@@ -6,6 +6,7 @@ using Sirenix.OdinInspector;
 public class EntityEquipmentPlugin : EntityPlugin
 {
 	public static System.Action<Entity> onAnyEntityDeath;
+	public static System.Action<TakeDamageCallback> onAnyEntityDamaged;
 	public System.Action<int> onDeath;
 	public System.Action<TakeDamageCallback> onHealthChangeDamage;
 	public System.Action<int> onHeal;
@@ -377,6 +378,9 @@ public class EntityEquipmentPlugin : EntityPlugin
 		defense.Add(LocalizationKey.log_card_evasion, -evationRatio);
 		defense.Add(string.IsNullOrEmpty(coverName) ? localization.Get(LocalizationKey.log_card_cover) : string.Format(localization.Get(LocalizationKey.log_card_cover_named), coverName), -coverRatio);
 		card.AddFact(LocalizationKey.log_card_detection, detectedWith.GetLocalizedTitle());
+		card.attackSide = side;
+		card.hasCover = isThereCoverBetween;
+		card.isInterception = _attackAction.Intercepts(_targetEntity);
 
 		_entry.steps.Add(card);
 		return isAttackSuccessful;
@@ -629,6 +633,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 			Death(_damageInfo);
 
 		onHealthChangeDamage?.Invoke(_damageInfo);
+		onAnyEntityDamaged?.Invoke(_damageInfo);
 
 		float reflection = Mathf.Min(m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.DamageReflection)
 			, GameConfig.current.game.maxDamageReflection);

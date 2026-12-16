@@ -3,7 +3,7 @@ public static class StoryScenes
 	public static void PlayPending ()
 	{
 		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
-		if (save == null || DialogueManager.Instance.IsPlaying || FTUEManager.Instance.IsFTUERunning)
+		if (save == null || DialogueManager.Instance.IsPlaying || save.IsTutorialPhase)
 			return;
 
 		if (save.pendingStoryScenes.Count > 0)

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0bd4350348c78f4e89080417667cc11, type: 3}
+  m_Name: Zenith_Reaper
+  m_EditorClassIdentifier: RTD::UnitPreset
+  spreadsheetId: 
+  displayName: Faucheur
+  frame: {fileID: 11400000, guid: 7682b7a54cde6fd44b4e4927f8febe2c, type: 2}
+  reactor: {fileID: 11400000, guid: 2ef39f3d62a4e5e41bdc79c471283476, type: 2}
+  brain: {fileID: 11400000, guid: 294ddf28d9a89244faa1b8fe7a5210dc, type: 2}
+  neuronalMembrane: {fileID: 11400000, guid: 212da0593b96b3b4888c95dbf723dd12, type: 2}
+  arms:
+  - {fileID: 11400000, guid: 56e301b38eb119d4abeae6a9dbe76b93, type: 2}
+  auxiliary:
+  - {fileID: 11400000, guid: 67ac34424bf991b49b53d71803c6b56a, type: 2}
+  - {fileID: 11400000, guid: 67ac34424bf991b49b53d71803c6b56a, type: 2}
+  - {fileID: 11400000, guid: c6489c9722d10e64aa7b307e13b0c7f1, type: 2}
+  chipsets: []
+  icon: {fileID: 0}
+  isInvocation: 0
+  isTangible: 1
+  aiRole: 2
+  archetype: 0
+  m_totalEnergyCostRemaining: 0

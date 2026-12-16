@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Sirenix.OdinInspector;
-using DG.Tweening;
 
 
 public class ComponentDisplay : GestureDisplay
@@ -32,14 +31,7 @@ public class ComponentDisplay : GestureDisplay
 	private GameDatas.PlayerSave.DayData.ShopComponentData m_shopSavedData;
 	public GameDatas.PlayerSave.DayData.ShopComponentData ShopSavedData => m_shopSavedData;
 
-	private static readonly Color s_tutorialHighlightColor = Color.white;
-	private const float TUTORIAL_HIGHLIGHT_DURATION = 0.55f;
-	private const float TUTORIAL_HIGHLIGHT_SCALE = 1.08f;
-
-	private Color m_baseOutlineColor = Color.white;
 	private bool m_hasOutline;
-	private Sequence m_tutorialHighlightSequence;
-	private bool m_isTutorialHighlighted;
 
 	private Color? m_basePriceColor;
 
@@ -49,7 +41,6 @@ public class ComponentDisplay : GestureDisplay
 
 	public override object Content => m_savedData;
 	public override bool IsPlaceholder => m_currentDisplayMode == DisplayMode.Empty || m_componentData == null;
-	protected override bool CanLift => !m_isTutorialHighlighted;
 
 	private static EntityEquipmentData.EntityFaction CurrentShopFaction => UIManager.Instance.GetPanel<ShopPanel>().CurrentFaction;
 
@@ -201,10 +192,7 @@ public class ComponentDisplay : GestureDisplay
 
 	public void SetOutlineColor(Color _color )
 	{
-		m_baseOutlineColor = _color;
-
-		if (!m_isTutorialHighlighted)
-			m_outlineImg.color = _color;
+		m_outlineImg.color = _color;
 	}
 
 	public void SetDimmed ( bool _isDimmed )
@@ -217,41 +205,6 @@ public class ComponentDisplay : GestureDisplay
 		SetDimmed(!_isAffordable);
 		m_basePriceColor ??= m_priceTMP.color;
 		m_priceTMP.color = _isAffordable ? m_basePriceColor.Value : GestureFeedback.RefusalColor;
-	}
-
-	public void SetTutorialHighlighted ( bool _isHighlighted )
-	{
-		if (m_isTutorialHighlighted == _isHighlighted)
-			return;
-
-		m_isTutorialHighlighted = _isHighlighted;
-
-		m_tutorialHighlightSequence?.Kill();
-		m_tutorialHighlightSequence = null;
-		ResetLift();
-
-		if (!_isHighlighted)
-		{
-			if (m_outlineImg != null)
-				m_outlineImg.color = m_baseOutlineColor;
-			return;
-		}
-
-		m_tutorialHighlightSequence = DOTween.Sequence().SetUpdate(true).SetLoops(-1, LoopType.Yoyo);
-
-		if (m_outlineImg != null)
-		{
-			m_outlineImg.color = m_baseOutlineColor;
-			m_tutorialHighlightSequence.Join(m_outlineImg.DOColor(s_tutorialHighlightColor, TUTORIAL_HIGHLIGHT_DURATION).SetEase(Ease.InOutSine));
-		}
-
-		m_tutorialHighlightSequence.Join(transform.DOScale(TUTORIAL_HIGHLIGHT_SCALE, TUTORIAL_HIGHLIGHT_DURATION).SetEase(Ease.InOutSine));
-	}
-
-	protected override void OnDestroy ()
-	{
-		base.OnDestroy();
-		m_tutorialHighlightSequence?.Kill();
 	}
 
 	public override System.Tuple<CurrencyType, ulong> GetGesturePrice ( Gesture.Kind _kind )

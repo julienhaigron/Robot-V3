@@ -119,6 +119,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Maps/TroisPiliers_Ilots.unity
     guid: 55c1d00de0000004ea6773396b259c2a
+  - enabled: 1
+    path: Assets/Scenes/Maps/Cour_Essai.unity
+    guid: 645c935bdea614d49853e7ba89c5ae07
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2da90cdffd3702b458769b7a7a8aaf67, type: 3}

@@ -414,9 +414,6 @@ MonoBehaviour:
   m_raycaster: {fileID: 6534208298994374191}
   m_blockClickGO: {fileID: 1862865783987743521}
   m_canvasGroupVisibilityArray: []
-  m_highlighZones:
-  - {fileID: 5753074456869123024}
-  - {fileID: 8836442727768938574}
   m_useDefaultWindowSfx: 1
   m_openSfxOverride: 0
   m_closeSfxOverride: 0
@@ -3620,7 +3617,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: 10.8
+  m_Spacing: -14
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 0
@@ -10246,10 +10243,6 @@ PrefabInstance:
       propertyPath: m_id
       value: missionSelectionBtn
       objectReference: {fileID: 0}
-    - target: {fileID: 93705002080302661, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_linkedButton
-      value: 
-      objectReference: {fileID: 3803883966386334356}
     - target: {fileID: 2723818394614235755, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_Name
       value: TutorialHighlightZone
@@ -10339,17 +10332,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
---- !u!114 &5753074456869123024 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 93705002080302661, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-  m_PrefabInstance: {fileID: 5664383255280010645}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a5d70cf56b41154297fd1bdab52fe59, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: RTD::TutorialHighlightZone
 --- !u!224 &8528166375090471535 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4089774982011291642, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
@@ -14675,10 +14657,6 @@ PrefabInstance:
       propertyPath: m_id
       value: startMissionBtn
       objectReference: {fileID: 0}
-    - target: {fileID: 93705002080302661, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-      propertyPath: m_linkedButton
-      value: 
-      objectReference: {fileID: 3803883966386334356}
     - target: {fileID: 2723818394614235755, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
       propertyPath: m_Name
       value: TutorialHighlightZone
@@ -14773,14 +14751,3 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4089774982011291642, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
   m_PrefabInstance: {fileID: 8929989229365964299}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8836442727768938574 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 93705002080302661, guid: d4b64a824f89b934f85c452aaf5023bf, type: 3}
-  m_PrefabInstance: {fileID: 8929989229365964299}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a5d70cf56b41154297fd1bdab52fe59, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: RTD::TutorialHighlightZone

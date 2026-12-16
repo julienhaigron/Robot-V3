@@ -83,6 +83,7 @@ public class EndLevelPopup : AUIPopup
 		MissionData.RewardSet rewardSet = GetRewardSet(_gameResult, _missionData, out m_allocatedRewardPoint, out m_blueprintPicks);
 		m_rewardSet = rewardSet;
 		bool isWin = _gameResult == GameResult.Win;
+		bool keepsEverything = isWin || GameDatas.current.currentPlayerSave.IsTutorialPhase;
 
 		for (int i = 0; i < m_rewardCurrencyDisplays.Length; i++)
 		{
@@ -90,7 +91,7 @@ public class EndLevelPopup : AUIPopup
 			{
 				m_rewardCurrencyDisplays[i].Show();
 				m_rewardCurrencyDisplays[i].Init(CurrencyType.SoftCurrency, rewardSet.creditAmounts[i], true, OnInterractWithRewardBtn);
-				m_rewardCurrencyDisplays[i].SetIsSelected(isWin);
+				m_rewardCurrencyDisplays[i].SetIsSelected(keepsEverything);
 			}
 			else if (rewardSet.creditAmounts.Count == i && rewardSet.corpoCredits > 0)
 			{
@@ -101,7 +102,7 @@ public class EndLevelPopup : AUIPopup
 				m_rewardCurrencyDisplays[i].Hide();
 		}
 
-		ComponentRewardDisplay.InitAll(m_rewardComponentDisplays, rewardSet.components, OnInterractWithRewardBtn, isWin);
+		ComponentRewardDisplay.InitAll(m_rewardComponentDisplays, rewardSet.components, OnInterractWithRewardBtn, keepsEverything);
 		ComponentRewardDisplay.InitAll(m_rewardBlueprintDisplays, rewardSet.blueprints, OnInterractWithRewardBtn, isWin && m_blueprintPicks == 0);
 		for (int i = 0; i < m_blueprintPicks && i < m_rewardBlueprintDisplays.Length; i++)
 			m_rewardBlueprintDisplays[i].SetIsSelected(true);
@@ -125,7 +126,7 @@ public class EndLevelPopup : AUIPopup
 			{
 				m_rewardUnitsDisplays[i].Show();
 				m_rewardUnitsDisplays[i].Init(rewardSet.units[i], OnInterractWithRewardBtn);
-				m_rewardUnitsDisplays[i].SetIsSelected(isWin);
+				m_rewardUnitsDisplays[i].SetIsSelected(keepsEverything);
 			}
 			else
 				m_rewardUnitsDisplays[i].Hide();
@@ -192,10 +193,10 @@ public class EndLevelPopup : AUIPopup
 		_blueprintPicks = 0;
 
 		MissionData.RewardSet rewardSet = _missionData.GetRewardSet().Copy();
-		_allocatedRewardPoint = isWin
+		_allocatedRewardPoint = isWin || save.IsTutorialPhase
 			? rewardSet.GetTotalPoints()
 			: _gameResult == GameResult.Draw ? MissionData.drawRewardPoints : MissionData.defeatRewardPoints;
-		if (isWin && !save.IsTutorialCycle)
+		if (isWin && !save.IsTutorialPhase)
 			AddDivisionRewards(rewardSet, _missionData, save, out _blueprintPicks);
 		return rewardSet;
 	}

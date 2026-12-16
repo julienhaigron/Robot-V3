@@ -1532,24 +1532,24 @@ MonoBehaviour:
     - Soft Currency
   - key: mission/day0tuto
     values:
-    - Day0Tuto
-    - Day0Tuto
+    - The trial
+    - L'essai
   - key: mission/day1tuto
     values:
-    - Day1Tuto
-    - Day1Tuto
+    - Welcome to the Pit
+    - Bienvenue au Puits
   - key: mission/day2tuto
     values:
-    - Day2Tuto
-    - Day2Tuto
+    - In the dark
+    - Dans le noir
   - key: mission/day3tuto
     values:
-    - Day3Tuto
-    - Day3Tuto
+    - The visitor
+    - Le visiteur
   - key: mission/day4tuto
     values:
-    - Day4Tuto
-    - Day4Tuto
+    - We repair
+    - "On r\xE9pare"
   - key: mission/day5tuto
     values:
     - Day5Tuto
@@ -1641,11 +1641,11 @@ MonoBehaviour:
   - key: unit/dummy_1
     values:
     - Dummy 1
-    - Dummy 1
+    - Mannequin 1
   - key: unit/dummy_2
     values:
     - Dummy 2
-    - Dummy 2
+    - Mannequin 2
   - key: unit/immortal_dummy
     values:
     - Immortal Dummy
@@ -1680,16 +1680,16 @@ MonoBehaviour:
     - Psy Tank
   - key: unit/start_melee
     values:
-    - Start_Melee
-    - Start_Melee
+    - Anvil
+    - Enclume
   - key: unit/start_shot
     values:
-    - Start_Shot
-    - Start_Shot
+    - Flint
+    - Briquet
   - key: unit/start_status
     values:
-    - Start_Status
-    - Start_Status
+    - Comet
+    - "Com\xE8te"
   - key: unit/wummy_1
     values:
     - Wummy 1
@@ -5343,8 +5343,8 @@ MonoBehaviour:
     - Passer des jours
   - key: hub/skip_tutorials_text
     values:
-    - "Skip all the tutorials? You get every reward of the skipped matches.\nDays skipped: {0}"
-    - "Passer tous les tutoriels ? Vous recevez toutes les r\xE9compenses des matchs saut\xE9s.\nJours saut\xE9s : {0}"
+    - "Skip the remaining tutorials? You get all their rewards. The rules stay in the Compendium.\nDays skipped: {0}"
+    - "Passer les tutoriels restants ? Vous recevez toutes leurs r\xE9compenses. Les r\xE8gles restent dans le Compendium.\nJours saut\xE9s : {0}"
   - key: hub/skip_to_ranking_text
     values:
     - "Skip straight to the ranking days?\nDays skipped: {0}"
@@ -5417,3 +5417,667 @@ MonoBehaviour:
     values:
     - "Squad energy exceeded: {0}/{1}"
     - "\xC9nergie d'escouade d\xE9pass\xE9e : {0}/{1}"
+  - key: speaker/ida
+    values:
+    - Ida
+    - Ida
+  - key: speaker/vox
+    values:
+    - VOX
+    - VOX
+  - key: speaker/zenith
+    values:
+    - Zenith
+    - "Z\xE9nith"
+  - key: tuto/next
+    values:
+    - Next
+    - Suite
+  - key: tuto/understood
+    values:
+    - Got it
+    - Compris
+  - key: tuto/skip_lesson
+    values:
+    - Skip lesson
+    - "Passer la le\xE7on"
+  - key: tuto/see_rule
+    values:
+    - See the rule
+    - "Voir la r\xE8gle"
+  - key: newgame/name
+    values:
+    - Your name
+    - Votre nom
+  - key: newgame/name_hint
+    values:
+    - Enter a name
+    - Entrez un nom
+  - key: newgame/tutorials
+    values:
+    - Tutorials
+    - Tutoriels
+  - key: newgame/tutorials_hint
+    values:
+    - Five guided matches, then tips as you play.
+    - "Cinq matchs guid\xE9s, puis des conseils en jeu."
+  - key: newgame/no_tutorials
+    values:
+    - "You are skipping the tutorials: the game starts on day 5, with their rewards. The rules stay in the Compendium if you need them."
+    - "Vous passez les tutoriels : la partie commence au jour 5, avec leurs r\xE9compenses. Les r\xE8gles restent dans le Compendium si besoin."
+  - key: newgame/start
+    values:
+    - Start
+    - Commencer
+  - key: option/tips
+    values:
+    - In-game tips
+    - Conseils en jeu
+  - key: option/game
+    values:
+    - Game
+    - Jeu
+  - key: prologue/card_1
+    values:
+    - Nadir. Three centuries of digging, from one pole to the other.
+    - "Nadir. Trois si\xE8cles qu'on la creuse, d'un p\xF4le \xE0 l'autre."
+  - key: prologue/card_2
+    values:
+    - What are they after? Nacre. Without it, no robot can think.
+    - Ce qu'on y cherche ? La nacre. Sans elle, pas un robot ne pense.
+  - key: prologue/card_3
+    values:
+    - For ten years now, they have refined it. The robots got good. A little too good, some say.
+    - Depuis dix ans, on la raffine. Les robots sont devenus bons. Un peu trop bons, disent certains.
+  - key: prologue/card_4
+    values:
+    - "Down below, they dig. Up here, they fight: welcome to the league, the only show on Nadir!"
+    - "En bas, on creuse. En haut, on se bat : bienvenue dans la ligue, le seul spectacle de Nadir !"
+  - key: prologue/card_5
+    values:
+    - "Zenith: ten seasons, ten titles, and the crusher where the losers end up."
+    - "Z\xE9nith : dix saisons, dix titres, et le broyeur o\xF9 finissent les perdants."
+  - key: prologue/card_6
+    values:
+    - "The Colony: the oldest stable in the Pit, and the deepest in debt."
+    - "La Colonie : la plus vieille \xE9curie du Puits, et la plus endett\xE9e."
+  - key: prologue/card_7
+    values:
+    - So they sent for someone. You.
+    - Alors on a fait venir quelqu'un. Vous.
+  - key: prologue/card_8
+    values:
+    - Welcome to the Pit, {0}.
+    - Bienvenue au Puits, {0}.
+  - key: prologue/motto
+    values:
+    - What goes down comes back up.
+    - Ce qui descend remonte.
+  - key: prologue/skip
+    values:
+    - Skip
+    - Passer
+  - key: prologue/continue
+    values:
+    - Click to continue
+    - Cliquez pour continuer
+  - key: unit/new
+    values:
+    - New unit
+    - "Nouvelle unit\xE9"
+  - key: unit/tuto_shot
+    values:
+    - Rivet
+    - Rivet
+  - key: unit/tuto_melee
+    values:
+    - Piston
+    - Piston
+  - key: unit/tuto_status
+    values:
+    - Valve
+    - Soupape
+  - key: unit/tuto_hidden_shot
+    values:
+    - Mist
+    - Brume
+  - key: unit/tuto_hidden_shot_2
+    values:
+    - Soot
+    - Suie
+  - key: unit/zenith_reaper
+    values:
+    - Reaper
+    - Faucheur
+  - key: unit/zenith_warden
+    values:
+    - Bulwark
+    - Rempart
+  - key: tuto/orders_welcome
+    values:
+    - "So you're the one they sent? Good. I'm Ida; the Colony, that's me. We start with a match: I want to see what you're worth."
+    - "C'est vous qu'on m'envoie ? Bien. Je suis Ida ; la Colonie, c'est moi. On commence par un match : je veux voir ce que vous valez."
+  - key: tuto/orders_opening
+    values:
+    - "Good evening Nadir! A training match to open the night: the Colony is trying out its new recruit!"
+    - "Bonsoir Nadir ! Un match d'entra\xEEnement pour ouvrir la soir\xE9e : la Colonie teste sa nouvelle recrue !"
+  - key: tuto/orders_camera
+    values:
+    - Look around the arena. {0} to move, {1} to turn, the wheel to zoom.
+    - "Faites le tour de l'ar\xE8ne. {0} pour avancer, {1} pour tourner, la molette pour zoomer."
+  - key: tuto/orders_camera_goal
+    values:
+    - Look around
+    - Regarder autour de vous
+  - key: tuto/orders_select
+    values:
+    - Pick a robot, on the map or by its portrait.
+    - Choisissez un robot, sur la carte ou par son portrait.
+  - key: tuto/orders_select_goal
+    values:
+    - Pick a robot
+    - Choisir un robot
+  - key: tuto/orders_walk
+    values:
+    - Walk, then a green tile. Get closer to the dummies.
+    - Marche, puis une case verte. Approchez-vous des mannequins.
+  - key: tuto/orders_walk_goal
+    values:
+    - Move it forward
+    - Le faire avancer
+  - key: tuto/orders_queue
+    values:
+    - Each tile costs one tick, and a round has {0}. The robot spends the empty ticks waiting.
+    - "Chaque case co\xFBte un tick, et un tour en compte {0}. Les ticks vides, le robot les passe \xE0 attendre."
+  - key: tuto/orders_queue_goal
+    values:
+    - Read the action queue
+    - Lire la file d'actions
+  - key: tuto/orders_everyone
+    values:
+    - Now the other one. They'll move at the same time.
+    - "L'autre aussi. Ils bougeront en m\xEAme temps."
+  - key: tuto/orders_everyone_goal
+    values:
+    - Give the other robot an order
+    - "Donner un ordre \xE0 l'autre robot"
+  - key: tuto/orders_launch
+    values:
+    - "End the turn. Everyone acts together: us, and them."
+    - "Finissez le tour. L\xE0, tout le monde agit ensemble : nous, et ceux d'en face."
+  - key: tuto/orders_launch_goal
+    values:
+    - End the turn
+    - Finir le tour
+  - key: tuto/fight_attack
+    values:
+    - "The pistol aims on its own: one click is enough. The hammer hits the tile you point at."
+    - "Le pistolet vise tout seul : un clic suffit. Le marteau frappe la case que vous montrez."
+  - key: tuto/fight_attack_goal
+    values:
+    - Plan an attack
+    - "Pr\xE9parer une attaque"
+  - key: tuto/fight_flank
+    values:
+    - "From the side, you hit more often and harder: +{0} to +{1}. From behind, +{2}. Go around it."
+    - "De c\xF4t\xE9, on touche mieux et on fait plus mal : +{0} \xE0 +{1}. De dos, +{2}. Contournez-le."
+  - key: tuto/fight_flank_goal
+    values:
+    - Hit from the side or from behind
+    - "Toucher de c\xF4t\xE9 ou de dos"
+  - key: tuto/fight_log
+    values:
+    - "Hover a line of the log: the whole calculation is in there."
+    - "Survolez une ligne du journal : tout le calcul du coup est dedans."
+  - key: tuto/fight_log_goal
+    values:
+    - Read a hit in the log
+    - Lire un coup dans le journal
+  - key: tuto/fight_finish
+    values:
+    - You know the essentials. Finish the job.
+    - Vous savez l'essentiel. Finissez le travail.
+  - key: tuto/fight_finish_goal
+    values:
+    - Destroy both dummies
+    - "D\xE9truire les deux mannequins"
+  - key: tuto/report_close
+    values:
+    - "The morning report: the day, what changed overnight, what lies ahead. Read it, then close it."
+    - "Le rapport du matin : le jour, ce qui a chang\xE9 dans la nuit, ce qui vous attend. Lisez, puis fermez."
+  - key: tuto/report_close_goal
+    values:
+    - Read the day report
+    - Lire le rapport du jour
+  - key: tuto/hangar_welcome
+    values:
+    - "Not bad. Not enough, but not bad. Welcome to the Pit: the hangar is ours, the rest belongs to the corporations, the league or Zenith."
+    - "Pas mal. Pas assez, mais pas mal. Bienvenue au Puits : le hangar est \xE0 nous, le reste appartient aux corpos, \xE0 la ligue ou \xE0 Z\xE9nith."
+  - key: tuto/hangar_open
+    values:
+    - You won a robot, Comet. Go and see it in the hangar.
+    - "Vous avez gagn\xE9 un robot, Com\xE8te. Allez le voir au hangar."
+  - key: tuto/hangar_open_goal
+    values:
+    - Open the hangar
+    - Ouvrir le hangar
+  - key: tuto/hangar_squad
+    values:
+    - The switch puts a robot in the squad. Red, it stays in the hangar. Green, it plays.
+    - L'interrupteur met un robot dans l'escouade. Rouge, il reste au hangar. Vert, il joue.
+  - key: tuto/hangar_squad_goal
+    values:
+    - Add Comet to the squad
+    - "Ajouter Com\xE8te \xE0 l'escouade"
+  - key: tuto/hangar_match
+    values:
+    - Three robots beat two. Off to the match.
+    - Trois robots, c'est mieux que deux. Allez au match.
+  - key: tuto/hangar_match_goal
+    values:
+    - Start today's match
+    - Lancer le match du jour
+  - key: tuto/arena_opening
+    values:
+    - The Colony is back! Two wins in a row would be a first this season.
+    - "La Colonie remet \xE7a ! Deux victoires d'affil\xE9e, ce serait une premi\xE8re cette saison."
+  - key: tuto/arena_shelter
+    values:
+    - "These ones shoot back. Stop next to a block: on the line of fire, it costs them {0} to hit."
+    - "Ceux-l\xE0 ripostent. Arr\xEAtez-vous contre un bloc : sur la ligne de tir, il leur retire {0} de chances de toucher."
+  - key: tuto/arena_shelter_goal
+    values:
+    - Stop next to a block
+    - "S'arr\xEAter contre un bloc"
+  - key: tuto/arena_facing
+    values:
+    - Click the arrival tile to choose where to look. A turned back is a gift.
+    - "Cliquez sur la case d'arriv\xE9e pour choisir o\xF9 regarder. Un dos tourn\xE9, c'est un cadeau."
+  - key: tuto/arena_facing_goal
+    values:
+    - Choose a facing
+    - Choisir une orientation
+  - key: tuto/arena_push
+    values:
+    - Comet stuns and pushes. A robot pushed into the pit doesn't come back up.
+    - "Com\xE8te \xE9tourdit et repousse. Un robot pouss\xE9 dans la fosse n'en remonte pas."
+  - key: tuto/arena_push_goal
+    values:
+    - Plan a Repulsive Plasma
+    - "Pr\xE9parer un Plasma r\xE9pulsif"
+  - key: tuto/arena_win
+    values:
+    - Finish them.
+    - Finissez-les.
+  - key: tuto/arena_win_goal
+    values:
+    - Destroy both robots
+    - "D\xE9truire les deux robots"
+  - key: tuto/membranes_open
+    values:
+    - Tonight's robots are hidden, and we only aim at what we detect. Open a robot's workshop.
+    - "Ce soir, ceux d'en face sont camoufl\xE9s, et on ne vise que ce qu'on d\xE9tecte. Ouvrez l'atelier d'un robot."
+  - key: tuto/membranes_open_goal
+    values:
+    - Open a robot's workshop
+    - Ouvrir l'atelier d'un robot
+  - key: tuto/membranes_thermal
+    values:
+    - "A membrane is nacre: the corporations sell it back to us at ten times the price. Double-click the thermal one in the inventory, or drag it into place. It sees through walls, up close."
+    - "La membrane, c'est de la nacre : les corpos nous la revendent dix fois le prix. Double-cliquez sur la thermique dans l'inventaire, ou faites-la glisser. Elle voit \xE0 travers les murs, de pr\xE8s."
+  - key: tuto/membranes_thermal_goal
+    values:
+    - Fit the thermal membrane
+    - Poser la membrane thermique
+  - key: tuto/membranes_radar
+    values:
+    - The radar one on another robot. From far away, it picks up anything that moves.
+    - "La radar sur un autre robot. De loin, elle rep\xE8re tout ce qui bouge."
+  - key: tuto/membranes_radar_goal
+    values:
+    - Fit the radar membrane
+    - Poser la membrane radar
+  - key: tuto/membranes_match
+    values:
+    - That's done. Off to the match.
+    - "C'est pos\xE9. Au match."
+  - key: tuto/membranes_match_goal
+    values:
+    - Start today's match
+    - Lancer le match du jour
+  - key: tuto/dark_opening
+    values:
+    - Two robots on the floor, and nobody can see them. Bets are still open!
+    - Deux robots sur la piste, et personne ne les voit. Les paris restent ouverts !
+  - key: tuto/dark_layers
+    values:
+    - This button shows what each membrane covers. Outside those tiles, we're blind.
+    - Ce bouton montre ce que chaque membrane couvre. Hors de ces cases, on est aveugles.
+  - key: tuto/dark_layers_goal
+    values:
+    - Show the vision layers
+    - Afficher les couches de vision
+  - key: tuto/dark_aggression
+    values:
+    - In Aggression, a robot attacks whatever it detects instead of finishing its order. Handy when you don't know where it will come from.
+    - "En Agression, un robot attaque ce qu'il d\xE9tecte au lieu de finir son ordre. Pratique quand on ne sait pas d'o\xF9 \xE7a viendra."
+  - key: tuto/dark_aggression_goal
+    values:
+    - Set a robot to Aggression
+    - Mettre un robot en Agression
+  - key: tuto/dark_detect
+    values:
+    - Move together until you find one.
+    - "Avancez ensemble, jusqu'\xE0 en trouver un."
+  - key: tuto/dark_detect_goal
+    values:
+    - Detect a hidden robot
+    - "D\xE9tecter un robot cach\xE9"
+  - key: tuto/dark_win
+    values:
+    - There. It's your turn to play.
+    - "Voil\xE0. \xC0 vous de jouer."
+  - key: tuto/dark_win_goal
+    values:
+    - Destroy both robots
+    - "D\xE9truire les deux robots"
+  - key: tuto/recycling_open
+    values:
+    - We picked up a broken occultor. The recycling station will get something out of it.
+    - "On a ramass\xE9 un occulteur cass\xE9. La station de recyclage en tirera quelque chose."
+  - key: tuto/recycling_open_goal
+    values:
+    - Open the recycling station
+    - Ouvrir la station de recyclage
+  - key: tuto/recycling_broken
+    values:
+    - "Drag it into a slot, then recycle it. It goes to Zenith's crusher, like everything the league breaks: it pays badly, but it pays."
+    - "Glissez-le dans un emplacement, puis recyclez-le. Il part au broyeur de Z\xE9nith, comme tout ce que la ligue casse : \xE7a paie mal, mais \xE7a paie."
+  - key: tuto/recycling_broken_goal
+    values:
+    - Recycle the broken occultor
+    - "Recycler l'occulteur cass\xE9"
+  - key: tuto/recycling_armour
+    values:
+    - We'll use the rest. Armour and occultors go on the frame.
+    - "Le reste nous servira. Blindages et occulteurs se posent sur le ch\xE2ssis."
+  - key: tuto/recycling_armour_goal
+    values:
+    - Fit the armour on a robot
+    - Poser le blindage sur un robot
+  - key: tuto/recycling_match
+    values:
+    - Off to the match. They say we have a visitor.
+    - Au match. On annonce un visiteur.
+  - key: tuto/recycling_match_goal
+    values:
+    - Start today's match
+    - Lancer le match du jour
+  - key: tuto/visitor_opening
+    values:
+    - Well! A surprise guest. Is Zenith shopping in the Upper Galleries tonight?
+    - "Tiens ! Un invit\xE9 surprise. Z\xE9nith fait ses courses en Galeries hautes, ce soir ?"
+  - key: tuto/visitor_threat
+    values:
+    - Nothing personal. I'm here to see what I'm going to buy.
+    - Rien de personnel. Je viens voir ce que je vais acheter.
+  - key: tuto/visitor_flee
+    values:
+    - "Ten seasons, ten titles: we won't win this one. In Flight, a robot backs away from any enemy it sees."
+    - "Dix saisons, dix titres : celui-l\xE0, on ne le gagnera pas. En Fuite, un robot s'\xE9loigne de tout ennemi qu'il voit."
+  - key: tuto/visitor_flee_goal
+    values:
+    - Set a robot to Flight
+    - Mettre un robot en Fuite
+  - key: tuto/visitor_hold
+    values:
+    - Hold for {0} rounds. That's all I ask.
+    - Tenez {0} tours. C'est tout ce que je demande.
+  - key: tuto/visitor_hold_goal
+    values:
+    - Hold until the end
+    - Tenir jusqu'au bout
+  - key: tuto/repair_open
+    values:
+    - "Still standing. More or less. The repair station is open: take them there."
+    - "On est encore debout. \xC0 peu pr\xE8s. La station de r\xE9paration est ouverte : emmenez-les."
+  - key: tuto/repair_open_goal
+    values:
+    - Open the repair station
+    - "Ouvrir la station de r\xE9paration"
+  - key: tuto/repair_units
+    values:
+    - "Repairing is expensive. Replacing, we can't afford. Drag them into the slots: \u201CNecessary\u201D is enough to get a robot running again."
+    - "R\xE9parer co\xFBte cher. Remplacer, on n'en a pas les moyens. Glissez-les dans les emplacements : \xAB N\xE9cessaire \xBB suffit \xE0 remettre un robot en service."
+  - key: tuto/repair_units_goal
+    values:
+    - Get your robots running again
+    - Remettre vos robots en service
+  - key: tuto/repair_build
+    values:
+    - "Zenith left parts behind. A frame, a brain, a membrane, a reactor: that makes a robot. Give it a weapon."
+    - "Z\xE9nith a laiss\xE9 des pi\xE8ces derri\xE8re lui. Un ch\xE2ssis, un cerveau, une membrane, un r\xE9acteur : \xE7a fait un robot. Donnez-lui une arme."
+  - key: tuto/repair_build_goal
+    values:
+    - Build a fourth robot
+    - "Cr\xE9er un quatri\xE8me robot"
+  - key: tuto/repair_squad
+    values:
+    - It won't play from the hangar.
+    - Il ne jouera pas depuis le hangar.
+  - key: tuto/repair_squad_goal
+    values:
+    - Add it to the squad
+    - "L'ajouter \xE0 l'escouade"
+  - key: tuto/repair_match
+    values:
+    - Four robots. It's been a long time.
+    - "Quatre robots. \xC7a faisait longtemps."
+  - key: tuto/repair_match_goal
+    values:
+    - Start today's match
+    - Lancer le match du jour
+  - key: tuto/zone_opening
+    values:
+    - Zone defence tonight! Whoever holds the centre holds the match.
+    - "D\xE9fense de zone, ce soir ! Qui tient le centre tient le match."
+  - key: tuto/zone_enter
+    values:
+    - One point per round if we are alone in the zone. We need {0}.
+    - Un point par tour si nous sommes seuls dans la zone. Il en faut {0}.
+  - key: tuto/zone_enter_goal
+    values:
+    - Enter the zone
+    - Entrer dans la zone
+  - key: tuto/zone_ability
+    values:
+    - "The new one's reactor charges as it walks. Click its gauge: Anchoring goes off with the next walk, and nothing pushes it out of the zone."
+    - "Le r\xE9acteur du nouveau se charge quand il marche. Cliquez sur sa jauge : l'Ancrage part avec la prochaine marche, et plus rien ne le pousse hors de la zone."
+  - key: tuto/zone_ability_goal
+    values:
+    - Use a reactor ability
+    - "Poser une capacit\xE9 de r\xE9acteur"
+  - key: tuto/zone_win
+    values:
+    - Hold the zone, or empty it. Either works for me.
+    - Tenez la zone, ou videz-la. Les deux me vont.
+  - key: tuto/zone_win_goal
+    values:
+    - Win the match
+    - Gagner le match
+  - key: tuto/league_ladder
+    values:
+    - Training is over. Eight stables, and we're eighth.
+    - "Fini l'entra\xEEnement. Huit \xE9curies, et nous sommes huiti\xE8mes."
+  - key: tuto/league_ladder_goal
+    values:
+    - Open the ladder
+    - Ouvrir le classement
+  - key: tuto/league_challenge
+    values:
+    - One challenge per ranking day, against the stable just above. Win, and we take its place. Lose, and we stay where we are.
+    - "Un d\xE9fi par jour de classement, contre l'\xE9curie juste au-dessus. Gagner, c'est prendre sa place. Perdre ne nous fait pas redescendre."
+  - key: tuto/league_challenge_goal
+    values:
+    - Read the ladder rules
+    - "Lire les r\xE8gles du classement"
+  - key: tuto/league_shop
+    values:
+    - The shops are open to you. Each corporation sells its parts for its own credits.
+    - "Les boutiques vous sont ouvertes. Chaque corpo vend ses pi\xE8ces contre ses propres cr\xE9dits."
+  - key: tuto/league_shop_goal
+    values:
+    - Visit a shop
+    - Visiter une boutique
+  - key: tuto/league_free
+    values:
+    - It's all yours now. If a rule escapes you, the Compendium has them all.
+    - "Je vous laisse la main. Si une r\xE8gle vous \xE9chappe, le Compendium les a toutes."
+  - key: tuto/league_free_goal
+    values:
+    - Take charge
+    - Prendre les commandes
+  - key: tip/destroyed_title
+    values:
+    - Robot destroyed
+    - "Robot d\xE9truit"
+  - key: tip/destroyed
+    values:
+    - "It isn't lost: its parts are damaged, and the repair station will get it running again."
+    - "Il n'est pas perdu : ses pi\xE8ces sont ab\xEEm\xE9es, et la station de r\xE9paration le remettra en service."
+  - key: tip/status_title
+    values:
+    - A status on your robot
+    - Un statut sur votre robot
+  - key: tip/status
+    values:
+    - "Hover its icon: what it does, and how many ticks it still lasts."
+    - "Survolez son ic\xF4ne : ce qu'il fait, et combien de ticks il dure encore."
+  - key: tip/friendly_fire_title
+    values:
+    - Friendly fire
+    - "Tir alli\xE9"
+  - key: tip/friendly_fire
+    values:
+    - An area attack hits everyone in it, your own robots included.
+    - "Une attaque de zone touche tout ce qui s'y trouve, m\xEAme vos robots."
+  - key: tip/reactor_title
+    values:
+    - Ability charged
+    - "Capacit\xE9 charg\xE9e"
+  - key: tip/reactor
+    values:
+    - "A reactor is charged. Put its ability on an action of its type: each charge gives one tick of effect."
+    - "Un r\xE9acteur est charg\xE9. Posez sa capacit\xE9 sur une action de son type : chaque charge donne un tick d'effet."
+  - key: tip/undetected_title
+    values:
+    - No target detected
+    - "Aucune cible d\xE9tect\xE9e"
+  - key: tip/undetected
+    values:
+    - A targeted attack only fires at a detected enemy. Get closer, or aim at an area.
+    - "Une attaque cibl\xE9e ne part que sur un ennemi d\xE9tect\xE9. Approchez-vous, ou visez une zone."
+  - key: tip/radar_title
+    values:
+    - Seen on radar only
+    - Vu au radar seulement
+  - key: tip/radar
+    values:
+    - The radar says where it is, nothing more. Your shots at it lose {0} to hit.
+    - "Le radar dit o\xF9 il est, rien de plus. Vos tirs y perdent {0} de chances de toucher."
+  - key: tip/interception_title
+    values:
+    - Interception
+    - Interception
+  - key: tip/interception
+    values:
+    - This attack hits its target on the tile it leaves. Moving was not enough to dodge it.
+    - "Cette attaque touche sa cible sur la case qu'elle quitte. Bouger ne suffisait pas \xE0 l'esquiver."
+  - key: tip/cover_title
+    values:
+    - Shot hindered
+    - "Tir g\xEAn\xE9"
+  - key: tip/cover
+    values:
+    - A block on the line of fire costs up to {0} to hit. Change your angle, or destroy it.
+    - "Un bloc sur la ligne de tir retire jusqu'\xE0 {0} de chances de toucher. Changez d'angle, ou d\xE9truisez-le."
+  - key: tip/flank_title
+    values:
+    - Head-on attack
+    - Attaque de face
+  - key: tip/flank
+    values:
+    - Head-on, there is no bonus. From the side or from behind, you hit more often and harder.
+    - "De face, aucun bonus. De c\xF4t\xE9 ou de dos, on touche mieux et on fait plus mal."
+  - key: tip/unfit_title
+    values:
+    - Robot out of service
+    - Robot hors service
+  - key: tip/unfit
+    values:
+    - A robot in the squad can't play. Repair it, or take it out of the squad.
+    - "Un robot de l'escouade ne peut pas jouer. R\xE9parez-le, ou retirez-le de l'escouade."
+  - key: tip/energy_title
+    values:
+    - Squad energy exceeded
+    - "\xC9nergie d'escouade d\xE9pass\xE9e"
+  - key: tip/energy
+    values:
+    - The squad uses more than the hangar can give. Lighten a robot, or upgrade the hangar.
+    - "L'escouade consomme plus que le hangar ne peut donner. All\xE9gez un robot, ou am\xE9liorez le hangar."
+  - key: tip/event_title
+    values:
+    - Event of the day
+    - "\xC9v\xE9nement du jour"
+  - key: tip/event
+    values:
+    - It lasts until tomorrow. Hover its badge at the top of the screen to read its effects again.
+    - "Il dure jusqu'\xE0 demain. Survolez sa pastille en haut de l'\xE9cran pour relire ses effets."
+  - key: tip/challenger_title
+    values:
+    - A challenger
+    - Un challenger
+  - key: tip/challenger
+    values:
+    - It guards the way up, with the same squad at each attempt. Losing never sends you back down.
+    - "Il garde la mont\xE9e, avec la m\xEAme escouade \xE0 chaque essai. Perdre ne vous fait jamais redescendre."
+  - key: tip/blueprint_title
+    values:
+    - Your first blueprint
+    - Premier blueprint
+  - key: tip/blueprint
+    values:
+    - Process it in the shop of its corporation. Its part can then turn up in shops and rewards.
+    - "Traitez-le dans la boutique de sa corpo. Sa pi\xE8ce pourra ensuite appara\xEEtre en boutique et en r\xE9compense."
+  - key: tip/inventory_title
+    values:
+    - Inventory full
+    - Inventaire plein
+  - key: tip/inventory
+    values:
+    - Recycle parts, or upgrade the hangar.
+    - "Recyclez des pi\xE8ces, ou am\xE9liorez le hangar."
+  - key: map/cour_essai
+    values:
+    - Training yard
+    - Cour d'essai
+  - key: ingame/round_limit
+    values:
+    - Round {0} / {1}
+    - Tour {0} / {1}
+  - key: mission/round_limit
+    values:
+    - "Length: {0} rounds"
+    - "Dur\xE9e : {0} tours"
+  - key: story/offer_zenith
+    values:
+    - "Fine stable. Poor results. I'll take it at scrap price: that's already generous."
+    - "Belle \xE9curie. Mauvais bilan. Je la prends au prix de la ferraille : c'est d\xE9j\xE0 g\xE9n\xE9reux."
+  - key: story/offer_ida
+    values:
+    - The Colony is not for sale.
+    - "La Colonie n'est pas \xE0 vendre."
+  - key: story/offer_zenith_2
+    values:
+    - Everything ends up for sale, Ida. I'll be back.
+    - "Tout finit par \xEAtre \xE0 vendre, Ida. Je repasserai."

@@ -17,14 +17,19 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 03da9b037a0d27b4db02f45130a6cb28, type: 3}
   preMissionDialogue: {fileID: 0}
   afterMissionDialogue: {fileID: 0}
-  map: {fileID: 11400000, guid: a862dccff6c9e9f40b7a3e98747fad2d, type: 2}
+  map: {fileID: 11400000, guid: 31e2cc2e353214cf5b2dbd45f897f010, type: 2}
+  shakeOnWallRise: 0
   enemies:
-  - {fileID: 11400000, guid: f76e49f9866afef4d800cec1662550e1, type: 2}
-  type: 0
+  - {fileID: 11400000, guid: 267f660e62f8f8446565ba14be844ae2, type: 2}
+  - {fileID: 11400000, guid: 49acfc273de4dd9183a65e141cbed98a, type: 2}
+  - {fileID: 11400000, guid: 016e3dbe9fbdc654f93f35de3a592597, type: 2}
+  roundLimit: 0
+  type: 1
   allies: []
-  kingUnit: {fileID: 0}
-  currencyRewards: []
-  equipmentRewards:
-  - {fileID: 11400000, guid: 85370181177209245b40d1d9ed444865, type: 2}
-  - {fileID: 11400000, guid: e421ab8c104f64a40849677562aa7d27, type: 2}
+  currencyRewards:
+  - type: 1
+    amount: 50
+  - type: 2
+    amount: 75
+  equipmentRewards: []
   unitReward: []

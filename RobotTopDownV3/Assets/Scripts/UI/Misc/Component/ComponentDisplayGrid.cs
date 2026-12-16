@@ -11,7 +11,6 @@ public class ComponentDisplayGrid : ComponentContainer
     private List<ComponentDisplay> m_items = new();
     public List<ComponentDisplay> Items => m_items;
 
-    private bool m_areMainComponentsHighlighted;
     private int m_capacity;
 
     protected override Graphic HighlightGraphic => m_highlight;
@@ -38,7 +37,6 @@ public class ComponentDisplayGrid : ComponentContainer
         newDisplay.transform.localPosition = Vector3.zero;
 
         SortByAcquisitionDate();
-        RefreshMainComponentHighlight(newDisplay);
 
         return newDisplay;
     }
@@ -48,20 +46,6 @@ public class ComponentDisplayGrid : ComponentContainer
         m_capacity = _capacity;
         while (m_items.Count < m_capacity)
             CreateNewDisplay(null, null, ComponentDisplay.DisplayMode.Empty);
-    }
-
-    public void SetMainComponentsHighlighted ( bool _isHighlighted )
-    {
-        m_areMainComponentsHighlighted = _isHighlighted;
-
-        foreach (ComponentDisplay display in m_items)
-            RefreshMainComponentHighlight(display);
-    }
-
-    private void RefreshMainComponentHighlight ( ComponentDisplay _display )
-    {
-        if (_display != null)
-            _display.SetTutorialHighlighted(m_areMainComponentsHighlighted && _display.ComponentData != null && _display.ComponentData.IsMainComponent());
     }
 
     public void SortByAcquisitionDate ()
@@ -157,7 +141,6 @@ public class ComponentDisplayGrid : ComponentContainer
 
         _component.transform.SetParent(m_displayParent);
         _component.transform.localPosition = Vector3.zero;
-        RefreshMainComponentHighlight(_component);
         base.RegisterInteraction(_component);
 
         if (!m_items.Contains(_component))
@@ -184,7 +167,6 @@ public class ComponentDisplayGrid : ComponentContainer
 	{
         if (m_items.Remove(_display))
         {
-            _display.SetTutorialHighlighted(false);
             base.RemoveDisplay(_display);
 
             if (m_items.Count < m_capacity)

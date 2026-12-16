@@ -67,7 +67,7 @@ public class DayEventState
 
 	private static bool CanRollRandomEvent ( GameDatas.PlayerSave _save )
 	{
-		return !_save.IsTutorialCycle;
+		return !_save.IsTutorialPhase;
 	}
 
 	public static DayEventData PickRandom ( string _excludedEventName )

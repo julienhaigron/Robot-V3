@@ -87,21 +87,11 @@ public class UIEntityActionList : MonoBehaviour
 		OnEntitySelected(null);
 	}
 
-	public string[] GetHighlightZoneIDsOfType ( EntityActionData.ActionType _type )
+	public string[] GetHighlightZoneIDsOfType ( params EntityActionData.ActionType[] _types )
 	{
-		List<string> zoneIDs = new();
-
-		foreach (ActionButton actionButton in m_actionButtons)
-		{
-			if (actionButton == null || !actionButton.gameObject.activeInHierarchy
-				|| string.IsNullOrEmpty(actionButton.HighlightZoneID)
-				|| !GameAssets.current.game.entityActionsData.ContainsKey(actionButton.ActionEnumID)
-				|| GameAssets.current.game.entityActionsData[actionButton.ActionEnumID].type != _type)
-				continue;
-
-			zoneIDs.Add(actionButton.HighlightZoneID);
-		}
-
-		return zoneIDs.ToArray();
+		return m_actionButtons.Where(button => button.gameObject.activeInHierarchy
+			&& GameAssets.current.game.entityActionsData.TryGetValue(button.ActionEnumID, out EntityActionData data)
+			&& data.codeType != EntityActionData.ActionCodeType.Wait && System.Array.IndexOf(_types, data.type) >= 0)
+			.Select(button => button.HighlightZoneID).ToArray();
 	}
 }

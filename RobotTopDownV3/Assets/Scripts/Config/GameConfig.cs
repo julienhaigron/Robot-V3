@@ -117,6 +117,8 @@ public partial class GameConfig : ScriptableObject
 		public BlueprintChoice challengerWinBlueprints = new() { offered = 5, picked = 3 };
 
 		[Title("Story")]
+		[Tooltip("Played once the first cycle is over.")]
+		public DialogueData offerScene;
 		public DialogueData endingScene;
 		public DialogueData endCards;
 
@@ -127,6 +129,7 @@ public partial class GameConfig : ScriptableObject
 
 		private IEnumerable<DialogueData> GetStoryScenes ()
 		{
+			yield return offerScene;
 			yield return endingScene;
 			yield return endCards;
 			foreach (DivisionRules division in divisions ?? new DivisionRules[0])

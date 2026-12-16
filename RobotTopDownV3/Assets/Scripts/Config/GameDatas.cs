@@ -79,6 +79,7 @@ public partial class GameDatas : ScriptableObject
 		public int qualityLevel = -1;
 		public string inputBindingOverridesJson = "";
 		public bool fogVisionLayers = false;
+		public bool showTips = true;
 	}
 
 	[System.Serializable]
@@ -87,10 +88,11 @@ public partial class GameDatas : ScriptableObject
 		public int lastPlayerSaveSelectedID = -1;
 	}
 
-	public void CreateSave ( string _saveName )
+	public void CreateSave ( string _saveName, bool _hasTutorials = true )
 	{
 		PlayerSave newSave = new PlayerSave();
 		newSave.saveName = _saveName;
+		newSave.hasTutorials = _hasTutorials;
 		playerSaves.Add(newSave);
 		newSave.Initialize();
 	}
@@ -196,7 +198,6 @@ public partial class GameDatas : ScriptableObject
 		public bool pendingEnding;
 
 		public DayData dayData = new();
-		public CycleData cycleData = new();
 		public int cycleCount = 0;
 		public int dayCount = 0;
 		public DayEventState dayEvent = new();
@@ -206,18 +207,22 @@ public partial class GameDatas : ScriptableObject
 		{
 			get
 			{
-				if (!ladder.IsStarted && !IsTutorialCycle)
+				if (!ladder.IsStarted && !IsTutorialPhase)
 					ladder.Start(1, this);
 				return ladder;
 			}
 		}
 
-		public bool IsRankingDay => !IsTutorialCycle && dayCount >= GameConfig.current.game.rankingFirstDay;
+		public bool IsRankingDay => dayCount >= GameConfig.current.game.rankingFirstDay;
 		public bool CanChallenge => IsRankingDay && Ladder.Opponent != null;
-		public int MaxStructureLevel => IsTutorialCycle ? 1 : Ladder.division;
-		public bool AreUnitsProtected => IsTutorialCycle && dayCount < FTUEManager.FIRST_DAMAGE_DAY;
+		public int MaxStructureLevel => IsTutorialPhase ? 1 : Ladder.division;
+		public bool AreUnitsProtected => IsTutorialPhase && dayCount < FTUEManager.FIRST_DAMAGE_DAY;
+		public bool IsRecyclerOpen => !IsTutorialPhase || dayCount >= FTUEManager.RECYCLER_DAY;
+		public bool IsRepairStationOpen => !IsTutorialPhase || dayCount >= FTUEManager.REPAIR_DAY;
+		public bool AreShopsOpen => !IsTutorialPhase;
+		public bool IsIntroPending => IsTutorialPhase && dayCount < 0;
 
-		public bool IsTutorialCycle
+		public bool IsTutorialPhase
 		{
 			get
 			{
@@ -225,7 +230,7 @@ public partial class GameDatas : ScriptableObject
 				if (GameConfig.current.debug.skipFTUE)
 					return false;
 #endif
-				return cycleCount == 0;
+				return hasTutorials && cycleCount == 0 && dayCount < GameConfig.current.game.rankingFirstDay;
 			}
 		}
 
@@ -320,13 +325,9 @@ public partial class GameDatas : ScriptableObject
 		}
 
 		//tutos
+		public bool hasTutorials = true;
 		public bool didStartTuto = false;
-		public bool didUnlockReturnToHubPopup = false;
-		public bool didUnlockRepareStation = false;
-		public bool didUnlockRecycler = false;
-		public bool didUnlockShops = false;
-		public bool DidFirstIntroLevel => sequencesProgressions.ContainsKey(FTUEManager.FTUEID) && (sequencesProgressions[FTUEManager.FTUEID] > 0 || sequencesProgressions[FTUEManager.FTUEID] == -1);
-		public SerializableDictionary<string, int> sequencesProgressions = new SerializableDictionary<string, int>();
+		public List<string> seenGuides = new();
 
 		[Serializable]
 		public class DayData
@@ -403,6 +404,21 @@ public partial class GameDatas : ScriptableObject
 
 			StartDay();
 			onNewDay?.Invoke();
+		}
+
+		public string PassDays ( int _dayAmount, List<DayData.RecyclingComponentData> _recycledComponents )
+		{
+			string report = "";
+			for (int i = 0; i < _dayAmount; i++)
+			{
+				NewDay();
+				string finishedToday = ProcessRecycledComponents(out List<DayData.RecyclingComponentData> recycledToday);
+				_recycledComponents.AddRange(recycledToday);
+				if (!string.IsNullOrEmpty(finishedToday))
+					report += string.Format(LocalizationManager.Instance.Get(LocalizationKey.return_hub_day_header), dayCount + 1) + "\n" + finishedToday;
+			}
+
+			return report;
 		}
 
 		public void StartDay ()
@@ -492,13 +508,6 @@ public partial class GameDatas : ScriptableObject
 					equipment.isDamaged = false;
 		}
 
-		public void ForceFinishRecycling ()
-		{
-			foreach (DayData.RecyclingComponentData data in dayData.currentlyRecyclingComponents)
-				if (data != null)
-					data.remainingTime = 0;
-		}
-
 		public string ProcessRecycledComponents (out List<DayData.RecyclingComponentData> _recycledComponent )
 		{
 			string report = "";
@@ -522,19 +531,13 @@ public partial class GameDatas : ScriptableObject
 			return report;
 		}
 
-		[Serializable]
-		public class CycleData
-		{
-			public List<MissionDataEnumID> selectedMissionsIds = new();
-		}
-
 		[Button]
 		public void NewCycle ()
 		{
-			cycleData.selectedMissionsIds.Clear();
-
 			cycleCount++;
 			dayCount = 0;
+			if (cycleCount == 1)
+				QueueStoryScene(GameConfig.current.game.offerScene);
 			onNewCycle?.Invoke();
 		}
 
@@ -706,9 +709,6 @@ public partial class GameDatas : ScriptableObject
 					upgradeLevels.Add(upgrade.saveKey, 0);
 				}
 			}
-
-			NewCycle();
-			cycleCount = 0;
 
 			NewDay();
 			dayCount = 0;

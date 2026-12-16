@@ -94,7 +94,7 @@ public class ReturnToHubPopup : AUIPopup
 		m_effectTMP.text = string.Join("\n", save.dayEvent.GetEffectLines());
 		m_cycleTMP.text = string.Format(localization.Get(LocalizationKey.hub_cycle), save.cycleCount + 1);
 		m_dayTMP.text = string.Format(localization.Get(LocalizationKey.hub_day), save.dayCount + 1);
-		string challengeLine = save.IsTutorialCycle ? "" : save.ladder.GetNextChallengeText(save);
+		string challengeLine = save.IsTutorialPhase ? "" : save.ladder.GetNextChallengeText(save);
 		m_ladderTMP.text = string.Join("\n", new[] { save.ladder.GetLastResultText(), challengeLine }.Where(p => !string.IsNullOrEmpty(p)));
 		m_ladderTMP.gameObject.SetActive(m_ladderTMP.text.Length > 0);
 

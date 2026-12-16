@@ -96,7 +96,6 @@ MonoBehaviour:
   m_raycaster: {fileID: 6534208298994374191}
   m_blockClickGO: {fileID: 1862865783987743521}
   m_canvasGroupVisibilityArray: []
-  m_highlighZones: []
   m_useDefaultWindowSfx: 1
   m_openSfxOverride: 0
   m_closeSfxOverride: 0
@@ -1920,19 +1919,41 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7709168879267836390, guid: b0f69ab20d8a07147a7bf0f7088ceede, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7202288490184993383}
   m_SourcePrefab: {fileID: 100100000, guid: b0f69ab20d8a07147a7bf0f7088ceede, type: 3}
 --- !u!114 &1533023953250079441 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1396131797210032946, guid: b0f69ab20d8a07147a7bf0f7088ceede, type: 3}
   m_PrefabInstance: {fileID: 443159610018642403}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 7843602665018181637}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7daaa4c236abe4f4584360b26221aa38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: RTD::RepareUnitDisplayGrid
+--- !u!1 &7843602665018181637 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7709168879267836390, guid: b0f69ab20d8a07147a7bf0f7088ceede, type: 3}
+  m_PrefabInstance: {fileID: 443159610018642403}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7202288490184993383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7843602665018181637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5d70cf56b41154297fd1bdab52fe59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::TutorialHighlightZone
+  m_id: stationList
+  m_fitsChildren: 0
 --- !u!224 &8146353448429824968 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8587170548239700523, guid: b0f69ab20d8a07147a7bf0f7088ceede, type: 3}
@@ -2133,13 +2154,35 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 864956830718926311, guid: 0d27d90efef196a4aa322e480e7a00b4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1288232104490328744}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7709168879267836390, guid: 0d27d90efef196a4aa322e480e7a00b4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4023734183408012423}
   m_SourcePrefab: {fileID: 100100000, guid: 0d27d90efef196a4aa322e480e7a00b4, type: 3}
 --- !u!224 &510876950998365718 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 864956830718926311, guid: 0d27d90efef196a4aa322e480e7a00b4, type: 3}
   m_PrefabInstance: {fileID: 798841681829800945}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7055581537718032919 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7709168879267836390, guid: 0d27d90efef196a4aa322e480e7a00b4, type: 3}
+  m_PrefabInstance: {fileID: 798841681829800945}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4023734183408012423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7055581537718032919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5d70cf56b41154297fd1bdab52fe59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::TutorialHighlightZone
+  m_id: stationSlots
+  m_fitsChildren: 0
 --- !u!224 &8952536325978569178 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8587170548239700523, guid: 0d27d90efef196a4aa322e480e7a00b4, type: 3}

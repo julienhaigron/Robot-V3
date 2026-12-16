@@ -36,10 +36,6 @@ public sealed class InGamePanel : AUIPanel
 	[SerializeField] private InGameLogConsole m_logConsole;
 	public InGameLogConsole LogConsole => m_logConsole;
 
-	//[SerializeField] private BaseButton m_validateTargetsBtn;
-	[SerializeField] private TutoConsole m_tutoConsole;
-	public TutoConsole TutoConsole => m_tutoConsole;
-
 	[Title("Sounds")]
 	[SerializeField] private SfxId m_onActionAddedSfxID = SfxId.None;
 
@@ -144,7 +140,8 @@ public sealed class InGamePanel : AUIPanel
 					, gameManager.GetSabotagePointCount(playerID, true), gameManager.GetSabotagePointCount(playerID, false)
 					, gameManager.GetSabotagePointCount(enemyID, true), gameManager.GetSabotagePointCount(enemyID, false));
 			default:
-				return null;
+				return mission.roundLimit > 0 ? string.Format(localization.Get(LocalizationKey.ingame_round_limit)
+					, Mathf.Clamp(TurnManager.Instance.RoundCount, 1, mission.roundLimit), mission.roundLimit) : null;
 		}
 	}
 
@@ -180,7 +177,6 @@ public sealed class InGamePanel : AUIPanel
 		RefreshVisionLayersButton();
 		RefreshVisionLayersTooltip();
 		m_logConsole.Init();
-		m_tutoConsole.Init();
 		m_entityActionList.Init();
 		m_actionQueue.Init();
 	}
@@ -246,10 +242,9 @@ public sealed class InGamePanel : AUIPanel
 	{
 		m_isInInputPhase = true;
 		RefreshPhaseLabel();
+		RefreshObjectiveDisplay();
 
 		m_squadUnitDisplayList.Show(m_animationDuration);
-		if(m_tutoConsole.AllDialogs.Count > 0)
-			m_tutoConsole.Show(false);
 		m_endPhaseButton.SetVisible(true, false);
 	}
 
@@ -259,7 +254,6 @@ public sealed class InGamePanel : AUIPanel
 		RefreshPhaseLabel();
 
 		m_squadUnitDisplayList.Hide(m_animationDuration);
-		m_tutoConsole.Hide(false);
 		m_endPhaseButton.SetVisible(false, false);
 	}
 

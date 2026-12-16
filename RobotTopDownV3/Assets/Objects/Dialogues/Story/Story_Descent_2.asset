@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: RTD::DialogueData
   lines:
   - characterName: VOX
-    characterSprite: {fileID: 0}
+    characterSprite: {fileID: 21300000, guid: 5500bec36afbead5854d366073789c98, type: 3}
     isSpriteOnLeft: 1
     sentence: story/descent_2_vox

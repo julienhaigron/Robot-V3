@@ -67,7 +67,7 @@ public class UnitPreset : AParsableScriptableObject
     public EntitySavedData GetSavedData ()
 	{
         EntitySavedData newUnit = new();
-        newUnit.name = displayName;
+        newUnit.name = this.GetLocalizedName();
         newUnit.isRepairing = false;
         newUnit.aiRole = aiRole;
         newUnit.frame = new() { ID = frame.name + GameDatas.current.currentPlayerSave.equipmentCounter++, dataID = frame.name, isDamaged = false };
