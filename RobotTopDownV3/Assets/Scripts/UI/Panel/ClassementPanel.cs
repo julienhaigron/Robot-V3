@@ -180,7 +180,9 @@ public class ClassementPanel : AMatchSetupPanel
 		m_squadIcon.color = GameAssets.current.ui.corporationsColors[stable.faction];
 		m_modeTMP.text = "<b>" + mission.type.GetLocalizedTitle() + "</b>\n<size=80%>" + mission.type.GetLocalizedGoal() + "</size>";
 		m_mapTMP.text = ProceduralMatchGenerator.GetMapDisplayName(stable.match.mapName);
-		m_recordTMP.text = stable.losses > 0 ? string.Format(localization.Get(LocalizationKey.ladder_record), stable.losses) : localization.Get(LocalizationKey.ladder_record_never);
+		m_recordTMP.text = stable.losses == 0 ? localization.Get(LocalizationKey.ladder_record_never)
+			: stable.losses == 1 ? localization.Get(LocalizationKey.ladder_record_one)
+			: string.Format(localization.Get(LocalizationKey.ladder_record), stable.losses);
 		m_enemyEnergyTMP.text = string.Format(localization.Get(LocalizationKey.briefing_enemy_energy), mission.EnemyEnergyCap);
 
 		MissionData.RewardSet rewardSet = mission.GetVictoryRewardSet();
@@ -195,7 +197,7 @@ public class ClassementPanel : AMatchSetupPanel
 			((RectTransform)m_signatureDisplays[i].transform).anchoredPosition = ((RectTransform)m_componentRewardDisplays[usedSlots + i].transform).anchoredPosition;
 
 		GameConfig.BlueprintChoice choice = stable.IsBoss ? GameConfig.current.game.challengerWinBlueprints : GameConfig.current.game.rankingWinBlueprints;
-		m_blueprintChoiceTMP.text = string.Format(localization.Get(LocalizationKey.ladder_blueprint_choice), choice.picked, choice.offered);
+		m_blueprintChoiceTMP.text = string.Format(localization.Get(choice.picked == 1 ? LocalizationKey.ladder_blueprint_choice_one : LocalizationKey.ladder_blueprint_choice), choice.picked, choice.offered);
 		m_hintTMP.text = stable != _ladder.Opponent ? localization.Get(LocalizationKey.ladder_same_squad)
 			: _ladder.IsDescent ? localization.Get(LocalizationKey.descent_loss_hint)
 			: string.Format(localization.Get(LocalizationKey.ladder_stay_hint), DivisionLadder.FormatRank(_ladder.playerRank));

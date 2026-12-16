@@ -19,7 +19,6 @@ public class HubTopCanvas : AUITopCanvas
 	[SerializeField] private TextMeshProUGUI m_divisionTMP;
 	[SerializeField] private BaseButton m_divisionBtn;
 	[SerializeField] private BaseButton m_challengeChip;
-	[SerializeField] private float m_challengeChipBelowEventOffset = 40f;
 	[SerializeField] private Color m_rankingDayColor = new(.91f, .761f, .11f, 1f);
 	[SerializeField] private DayEventChip m_dayEventChip;
 	[SerializeField] private Image m_returnBtnIMG;
@@ -36,7 +35,6 @@ public class HubTopCanvas : AUITopCanvas
 
 	private bool m_isStructureUpgradePopupOpened = false;
 	private AUIPanel m_folderPanel;
-	private float m_challengeChipBaseY;
 	private CurrencyType m_shopCurrency = CurrencyType.Unknown;
 	private readonly Dictionary<CurrencyType, ulong> m_shownCurrencies = new();
 	private readonly Dictionary<CurrencyType, Tween> m_currencyRolls = new();
@@ -58,7 +56,6 @@ public class HubTopCanvas : AUITopCanvas
 		ShopPanel.onShopInitialized += OnShopInitialized;
 		m_divisionBtn.onClick += OnClickDivision;
 		m_challengeChip.onClick += OnClickDivision;
-		m_challengeChipBaseY = ((RectTransform)m_challengeChip.transform).anchoredPosition.y;
 	}
 
 	#region Callbacks
@@ -328,10 +325,7 @@ public class HubTopCanvas : AUITopCanvas
 
 	private void RefreshChallengeChip ()
 	{
-		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
-		m_challengeChip.gameObject.SetActive(save.CanChallenge && UIManager.Instance.currentPanel is not AMatchSetupPanel);
-		RectTransform chipRect = (RectTransform)m_challengeChip.transform;
-		chipRect.anchoredPosition = new Vector2(chipRect.anchoredPosition.x, m_challengeChipBaseY - (save.dayEvent.IsActive ? m_challengeChipBelowEventOffset : 0f));
+		m_challengeChip.gameObject.SetActive(GameDatas.current.currentPlayerSave.CanChallenge && UIManager.Instance.currentPanel is not AMatchSetupPanel);
 	}
 
 }

@@ -1472,6 +1472,8 @@ public enum LocalizationKey
     multiplayer_invite,
     endlevel_repair_offered,
     entity_config_create_unit,
+    ladder_blueprint_choice_one,
+    ladder_record_one,
 }
 
 public static class LocalizationKeyExtensions
@@ -2951,6 +2953,8 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.multiplayer_invite: return "multiplayer/invite";
             case LocalizationKey.endlevel_repair_offered: return "endlevel/repair_offered";
             case LocalizationKey.entity_config_create_unit: return "entity_config/create_unit";
+            case LocalizationKey.ladder_blueprint_choice_one: return "ladder/blueprint_choice_one";
+            case LocalizationKey.ladder_record_one: return "ladder/record_one";
             default: return string.Empty;
         }
     }

@@ -4206,8 +4206,8 @@ MonoBehaviour:
     - "PROCHAIN D\xC9FI"
   - key: ladder/record
     values:
-    - Lost {0} time(s) to them
-    - "{0} d\xE9faite(s) contre eux"
+    - Lost {0} times to them
+    - "{0} d\xE9faites contre eux"
   - key: ladder/record_never
     values:
     - Never faced
@@ -6233,3 +6233,11 @@ MonoBehaviour:
     values:
     - Create this unit
     - "Cr\xE9er l'unit\xE9"
+  - key: ladder/blueprint_choice_one
+    values:
+    - 1 BLUEPRINT OUT OF {1}
+    - 1 BLUEPRINT AU CHOIX SUR {1}
+  - key: ladder/record_one
+    values:
+    - Lost once to them
+    - "1 d\xE9faite contre eux"
