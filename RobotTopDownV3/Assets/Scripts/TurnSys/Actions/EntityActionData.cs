@@ -56,7 +56,8 @@ public class EntityActionData : AParsableScriptableObject
 	public float recoveryHoldDelay = .6f;
 
 	public bool IsShot => type == ActionType.DistanceAttack;
-	public bool AimsDuringPreparation => IsShot && preparationAnimationMode == PreparationAnimationMode.WindUp;
+	public bool IsProjectileSpecial => type == ActionType.Special && visualEffectType == VisualEffectType.Projectile && projectilePool != null;
+	public bool AimsDuringPreparation => (IsShot || IsProjectileSpecial) && preparationAnimationMode == PreparationAnimationMode.WindUp;
 	public bool HoldsAimDuringCooldown => IsShot && recoveryAnimationMode == RecoveryAnimationMode.Hold;
 
 	public bool KeepsAimAfterVolley ( bool _isLastPerformTick, int _cooldownTicks )
@@ -71,8 +72,16 @@ public class EntityActionData : AParsableScriptableObject
 	[HideIf("@type == ActionType.MeleeAttack || type == ActionType.Movement"), Min(0f)] public float shotRecoilStrength = 1f;
 	public SfxId onPerformSingleAttackSFXID;
 	public SfxId onSingleAttackHitSFXID;
+	[Tooltip("Joué au début de la préparation : montée de l'arme, mise en route.")]
+	public SfxId onPreparationSFXID;
+	[Tooltip("Charge : calée pour finir au moment du tir ou de la frappe.")]
+	public SfxId onChargeSFXID;
+	[Tooltip("Joué au début du refroidissement.")]
+	public SfxId onCooldownSFXID;
 	public PoolData onSingleAttackHitVFXPool;
 	public PoolData onPerformVFXPool;
+	[Tooltip("Effet de charge accroché à la bouche de l'arme pendant la préparation. Il grossit jusqu'au tir, puis s'éteint.")]
+	public PoolData onPreparationVFXPool;
 	public PoolData movementTrailPool;
 	[Tooltip("Réglages de son propres à cette action : décalage, début et durée dans le fichier, volume, hauteur. Ils s'appliquent à ses sons et à ceux de ses effets. Réglables au labo d'animation, section Sons.")]
 	public List<ActionSoundTweak> soundTweaks = new();

@@ -56,7 +56,7 @@ public class GameplaySoundCues : MonoBehaviour
 	private void StopAmbience ()
 	{
 		if (m_ambienceLoop != 0 && SoundManager.Instance != null)
-			SoundManager.Instance.StopLoop(m_ambienceLoop);
+			SoundManager.Instance.Stop(m_ambienceLoop);
 		m_ambienceLoop = 0;
 	}
 

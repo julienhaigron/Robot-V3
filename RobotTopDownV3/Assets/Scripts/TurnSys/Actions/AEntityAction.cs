@@ -67,6 +67,7 @@ public abstract class AEntityAction : INetworkSerializable
 	protected bool m_isPerforming = false;
 	public bool IsPerforming => m_isPerforming;
 	private bool m_isWaitingForEndTick;
+	private readonly ActionPhaseFeedback m_phaseFeedback = new();
 	private VisualProjectile m_movementTrail;
 
 	public bool IsPerformingAtTick ( int _tick )
@@ -317,6 +318,7 @@ public abstract class AEntityAction : INetworkSerializable
 		m_isWaitingForEndTick = true;
 		if (lifetime == 0)
 			OnStartPerform(_state);
+		m_phaseFeedback.OnTick(this);
 		PerformingEntity.StartActionTick(this);
 
 		if (IsPerformingAtTick(TurnManager.currentTick) || Data.isModAction)
@@ -374,7 +376,7 @@ public abstract class AEntityAction : INetworkSerializable
 
 	public virtual void CancelAction ()
 	{
-
+		m_phaseFeedback.Stop();
 	}
 
 	//A move writes the tile slots only once it plays: a cancel while planning has nothing to restore, and would

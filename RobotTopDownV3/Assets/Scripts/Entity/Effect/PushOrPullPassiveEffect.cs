@@ -84,7 +84,7 @@ public class PushOrPullPassiveEffect : AEntityPassiveEffect
 			TurnManager.RecordedEvent movementEvent = new((movementStrength > 0 ? "Push " : "Pull ") + _targetEntity.Data.name
 				+ " (" + this.GetLocalizedName() + ")");
 			TurnManager.Instance.AddGameEvent(movementEvent);
-			_targetEntity.Displacement.MoveToTile(destination.coordinates.ID, movementEvent.EndEvent, false, 0f, true);
+			_targetEntity.Displacement.ShoveToTile(destination.coordinates.ID, movementEvent.EndEvent);
 		}
 
 		base.ApplyEffect(_entity, _targetEntity, _effectContainer);

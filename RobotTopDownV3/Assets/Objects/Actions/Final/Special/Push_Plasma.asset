@@ -26,17 +26,22 @@ MonoBehaviour:
   afterPerformAnimationKey: 
   performAnimationKey: 
   performAnimationHitDelay: 0
-  preparationAnimationMode: 0
+  preparationAnimationMode: 1
   preparationHoldDelay: 0.2
   preparationWindUpRatio: 0.8
   recoveryAnimationMode: 0
   recoveryHoldDelay: 0.6
-  shotRecoilStrength: 1.4
+  shotRecoilStrength: 0.45
   onPerformSingleAttackSFXID: 0
   onSingleAttackHitSFXID: 0
+  onPreparationSFXID: 64
+  onChargeSFXID: 80
+  onCooldownSFXID: 81
   onSingleAttackHitVFXPool: {fileID: 11400000, guid: 1195d6a86f49e3bc7adbe4861489df10, type: 2}
   onPerformVFXPool: {fileID: 11400000, guid: 02115ab95ffb50d70a76ea6ec3938edb, type: 2}
+  onPreparationVFXPool: {fileID: 11400000, guid: baf0b4c7a735411479c539c71311a786, type: 2}
   movementTrailPool: {fileID: 0}
+  soundTweaks: []
   visualEffectType: 0
   visualEffectDuration: 0.3
   projectilePool: {fileID: 11400000, guid: 67ddd90204e80fc8bf36cd80bcd20569, type: 2}
@@ -47,6 +52,7 @@ MonoBehaviour:
   attackProjectilePool: {fileID: 0}
   attackProjectileSpeed: 20
   doesAttackProjectileReturn: 0
+  doesThrowWeapon: 0
   attackProjectileSprayCount: 10
   attackProjectileSprayInterval: 0.04
   doesSprayRepeatPerformVFX: 1

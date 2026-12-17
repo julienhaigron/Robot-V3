@@ -11,7 +11,7 @@ public class AttackAnimationPlayer : AnimatorLayerDriver
 	public const string AimStatePrefix = "Aim ";
 	private const float c_cancelFade = .25f;
 	private const float c_aimFadeIn = .12f;
-	private const float c_aimFadeOut = .3f;
+	private const float c_aimFadeOut = .4f;
 	private const float c_maxWindUpBoost = 1.5f;
 	private const float c_minWindUp = .05f;
 
@@ -210,7 +210,7 @@ public class AttackAnimationPlayer : AnimatorLayerDriver
 		return !string.IsNullOrEmpty(_key) && HasState(AimStateName(_key, _isLeftHand));
 	}
 
-	public bool PlayAim ( EntityActionData _data, string _key, bool _isLeftHand )
+	public bool PlayAim ( EntityActionData _data, string _key, bool _isLeftHand, bool _isPrepared = false )
 	{
 		if (!IsPlayable || !HasAimState(_key, _isLeftHand))
 			return false;
@@ -218,7 +218,7 @@ public class AttackAnimationPlayer : AnimatorLayerDriver
 		int state = Animator.StringToHash(AimStateName(_key, _isLeftHand));
 		Stop();
 		ApplyTuning(_data, AimStatePrefix + _key);
-		CrossFadeTo(state, c_aimFadeIn);
+		CrossFadeTo(state, _isPrepared ? HumanoidEntityIK.PreparedAimRaise : c_aimFadeIn);
 		m_aimState = state;
 		return true;
 	}

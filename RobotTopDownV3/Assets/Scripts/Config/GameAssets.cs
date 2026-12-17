@@ -92,6 +92,14 @@ public class GameAssets : ScriptableObject
         public PoolData targetLaserPoolData;
         public PoolData deathVFXPoolData;
         public PoolData doomDeathVFXPoolData;
+        [Tooltip("Gerbe d'étincelles au moment de la destruction, avant la chute de l'épave.")]
+        public PoolData deathBurstVFXPoolData;
+        [Tooltip("Poussière aux pieds d'une unité poussée ou attirée, au départ de la glissade.")]
+        public PoolData shoveDustVFXPoolData;
+        [Tooltip("Poussière et choc quand l'unité poussée ou attirée s'arrête.")]
+        public PoolData shoveStopVFXPoolData;
+        [Tooltip("Choc de l'épave qui touche le sol après une destruction.")]
+        public SfxId wreckFallSFXID;
     }
 
     [System.Serializable]

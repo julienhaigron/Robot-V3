@@ -20,7 +20,10 @@ public class HumanoidEntityIK : MonoBehaviour
 	public const string LeftGripLayerName = "LeftHandGrip";
 	public const string RightGripLayerName = "RightHandGrip";
 	private const float c_gripSpeed = 8f;
-	private const float c_aimBlendSpeed = 6f;
+	public const float PreparedAimRaise = .35f;
+	private const float c_quickAimRaise = .2f;
+	private const float c_aimReleaseSpeed = 2.5f;
+	private const float c_aimTargetSharpness = 14f;
 	private const float c_recoilImpulse = 1.75f;
 	private const float c_recoilStep = 1f / 120f;
 	private const float c_holdBlendSpeed = 5f;
@@ -40,6 +43,11 @@ public class HumanoidEntityIK : MonoBehaviour
 	[SerializeField, Range(.05f, 1f)] private float m_recoilDamping = .45f;
 	[SerializeField, Min(0f)] private float m_maxRecoil = 3f;
 
+	[Title("Shove Sway")]
+	[SerializeField] private float m_swayMaxAngle = 18f;
+	[SerializeField, Min(.5f)] private float m_swayFrequency = 2.2f;
+	[SerializeField, Range(.05f, 1f)] private float m_swayDamping = .5f;
+
 	public float GripAmount { get; set; } = 1f;
 
 	private readonly List<Socket> m_sockets = new();
@@ -49,7 +57,9 @@ public class HumanoidEntityIK : MonoBehaviour
 	private Transform m_aimingHeld;
 	private AvatarIKGoal m_aimGoal = AvatarIKGoal.RightHand;
 	private Vector3 m_aimTarget;
+	private Vector3 m_aimDestination;
 	private float m_aimWeight;
+	private float m_aimRaiseSpeed = 1f / c_quickAimRaise;
 	private bool m_isAiming;
 
 	[SerializeField, HideInInspector] private EquipmentView m_held;
@@ -70,6 +80,10 @@ public class HumanoidEntityIK : MonoBehaviour
 	private Transform m_recoilChest;
 	private readonly RecoilPose m_chestPose = new();
 	private readonly RecoilPose m_armPose = new();
+	private readonly RecoilPose m_spinePose = new();
+	private Vector3 m_sway;
+	private Vector3 m_swaySpeed;
+	private Transform m_swaySpine;
 
 	private int m_leftGripLayer = -2;
 	private int m_rightGripLayer = -2;
@@ -111,6 +125,7 @@ public class HumanoidEntityIK : MonoBehaviour
 	{
 		UpdateGrip(Time.deltaTime);
 		UpdateAimWeight(Time.deltaTime);
+		UpdateAimTarget(Time.deltaTime);
 		UpdateHoldWeight(Time.deltaTime);
 	}
 
@@ -120,6 +135,7 @@ public class HumanoidEntityIK : MonoBehaviour
 		AimSocket();
 		MeasureHold();
 		UpdateRecoil(Time.deltaTime);
+		UpdateSway(Time.deltaTime);
 		CaptureRenderedSockets();
 	}
 
@@ -302,7 +318,7 @@ public class HumanoidEntityIK : MonoBehaviour
 
 	#region Aim
 
-	public void Aim ( Transform _socket, Vector3 _position, Transform _held = null )
+	public void Aim ( Transform _socket, Vector3 _position, Transform _held = null, bool _isPrepared = false )
 	{
 		if (!isActiveAndEnabled)
 			return;
@@ -314,7 +330,10 @@ public class HumanoidEntityIK : MonoBehaviour
 		m_aimingSocket = socket;
 		m_aimingHeld = _held;
 		m_aimGoal = GetIKGoalOf(socket);
-		m_aimTarget = _position;
+		if (m_aimWeight <= 0f)
+			m_aimTarget = _position;
+		m_aimDestination = _position;
+		m_aimRaiseSpeed = 1f / (_isPrepared ? PreparedAimRaise : c_quickAimRaise);
 		m_isAiming = true;
 	}
 
@@ -333,7 +352,7 @@ public class HumanoidEntityIK : MonoBehaviour
 		if (!m_isAiming && m_aimWeight <= 0f)
 			return;
 
-		m_aimWeight = Mathf.MoveTowards(m_aimWeight, m_isAiming ? 1f : 0f, c_aimBlendSpeed * _deltaTime);
+		m_aimWeight = Mathf.MoveTowards(m_aimWeight, m_isAiming ? 1f : 0f, (m_isAiming ? m_aimRaiseSpeed : c_aimReleaseSpeed) * _deltaTime);
 		if (!m_isAiming && m_aimWeight <= 0f)
 			FinishRelease();
 	}
@@ -345,7 +364,7 @@ public class HumanoidEntityIK : MonoBehaviour
 		else if (m_aimWeight > 0f && _goal == m_aimGoal)
 		{
 			position = m_aimTarget;
-			weight = m_aimWeight;
+			weight = AimBlend;
 		}
 
 		animator.SetIKPositionWeight(_goal, weight);
@@ -365,7 +384,15 @@ public class HumanoidEntityIK : MonoBehaviour
 		Quaternion look = Quaternion.LookRotation(direction);
 		Quaternion aimed = m_aimingHeld != null && m_aimingHeld.parent == m_aimingSocket ? look * Quaternion.Inverse(m_aimingHeld.localRotation) : look;
 		Quaternion rest = m_aimingSocket.parent != null ? RestRotationOf(m_aimingSocket) : aimed;
-		m_aimingSocket.rotation = Quaternion.Slerp(rest, aimed, m_aimWeight);
+		m_aimingSocket.rotation = Quaternion.Slerp(rest, aimed, AimBlend);
+	}
+
+	private float AimBlend => Mathf.SmoothStep(0f, 1f, m_aimWeight);
+
+	private void UpdateAimTarget ( float _deltaTime )
+	{
+		if (m_aimWeight > 0f)
+			m_aimTarget = Vector3.Lerp(m_aimTarget, m_aimDestination, 1f - Mathf.Exp(-c_aimTargetSharpness * _deltaTime));
 	}
 
 	private void FinishRelease ()
@@ -583,6 +610,40 @@ public class HumanoidEntityIK : MonoBehaviour
 		Vector3 side = transform.right;
 		ApplyRecoil(m_chestPose, m_recoilChest, Quaternion.AngleAxis(m_recoilSide * m_recoilBodyTwist * m_recoil, transform.up) * Quaternion.AngleAxis(-m_recoilBodyPitch * m_recoil, side));
 		ApplyRecoil(m_armPose, m_recoilArm, Quaternion.AngleAxis(-m_recoilArmLift * m_recoil, side));
+	}
+
+	public void Sway ( Vector3 _impulse )
+	{
+		if (isActiveAndEnabled)
+			m_swaySpeed += Vector3.ProjectOnPlane(_impulse, Vector3.up) * (2f * Mathf.PI * m_swayFrequency);
+	}
+
+	private void UpdateSway ( float _deltaTime )
+	{
+		if (m_sway == Vector3.zero && m_swaySpeed == Vector3.zero)
+			return;
+
+		float omega = 2f * Mathf.PI * m_swayFrequency;
+		for (float remaining = Mathf.Min(_deltaTime, .1f); remaining > 0f; remaining -= c_recoilStep)
+		{
+			float step = Mathf.Min(c_recoilStep, remaining);
+			m_swaySpeed += (-omega * omega * m_sway - 2f * m_swayDamping * omega * m_swaySpeed) * step;
+			m_sway = Vector3.ClampMagnitude(m_sway + m_swaySpeed * step, 1f);
+		}
+
+		if (m_sway.sqrMagnitude < .000001f && m_swaySpeed.sqrMagnitude < .0001f)
+		{
+			m_sway = Vector3.zero;
+			m_swaySpeed = Vector3.zero;
+			return;
+		}
+
+		if (m_swaySpine == null)
+			m_swaySpine = GetHumanBone(HumanBodyBones.Spine);
+
+		Vector3 axis = Vector3.Cross(Vector3.up, m_sway);
+		if (axis.sqrMagnitude > .000001f)
+			ApplyRecoil(m_spinePose, m_swaySpine, Quaternion.AngleAxis(m_sway.magnitude * m_swayMaxAngle, axis.normalized));
 	}
 
 	private static void ApplyRecoil ( RecoilPose _pose, Transform _bone, Quaternion _delta )

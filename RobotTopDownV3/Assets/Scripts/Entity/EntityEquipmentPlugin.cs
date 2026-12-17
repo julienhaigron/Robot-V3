@@ -32,6 +32,8 @@ public class EntityEquipmentPlugin : EntityPlugin
 	public int MaxHealth => m_maxHealth;
 
 	private bool m_isDead = false;
+	public DeathCause LastDeathCause { get; private set; }
+	public Vector3 DeathFallDirection { get; private set; }
 	public bool IsDead => m_isDead;
 
 	public int Heal ( int _amount )
@@ -729,6 +731,15 @@ public class EntityEquipmentPlugin : EntityPlugin
 		return GridManager.Instance.GetIncomingSide(GetHitOrigin(_damageInfo), hitTile);
 	}
 
+	private Vector3 GetFallDirection ( TakeDamageCallback _damageInfo )
+	{
+		Vector3 back = -m_linkedEntity.transform.forward;
+		Tile origin = _damageInfo.shotOrigin != null || _damageInfo.entityAttacker != null ? GetHitOrigin(_damageInfo) : null;
+		Vector3 away = origin != null ? m_linkedEntity.transform.position - origin.transform.position : back;
+		away.y = 0f;
+		return away.sqrMagnitude > .01f ? away.normalized : back;
+	}
+
 	private static Tile GetHitOrigin ( TakeDamageCallback _damageInfo )
 	{
 		return _damageInfo.shotOrigin != null ? _damageInfo.shotOrigin : _damageInfo.entityAttacker.Displacement.Coordinates.GetTile();
@@ -798,9 +809,6 @@ public class EntityEquipmentPlugin : EntityPlugin
 		if (m_isDead)
 			return;
 
-		if (_cause != DeathCause.Vanish)
-			PlayDeathVFX(_cause);
-
 		if (m_linkedEntity.LastPerformedAction != null && m_linkedEntity.LastPerformedAction.IsPerforming)
 			m_linkedEntity.LastPerformedAction.CancelAction();
 		
@@ -813,21 +821,20 @@ public class EntityEquipmentPlugin : EntityPlugin
 			, new LogConsole.LogDetails(BuildDeathCard(_damageInfo)), m_linkedEntity, LogConsole.LogWeight.Important);
 
 		m_isDead = true;
+		LastDeathCause = _cause;
+		DeathFallDirection = GetFallDirection(_damageInfo);
 		onDeath?.Invoke(m_linkedEntity.ID);
 		onAnyEntityDeath?.Invoke(m_linkedEntity);
 	}
 
-	private void PlayDeathVFX ( DeathCause _cause )
+	public void PlayDeathVFX ( Vector3 _position )
 	{
-		PoolData deathVFXPool = _cause == DeathCause.Doom
+		PoolData deathVFXPool = LastDeathCause == DeathCause.Doom
 			? GameAssets.current.game.doomDeathVFXPoolData
 			: GameAssets.current.game.deathVFXPoolData;
 
-		if (deathVFXPool == null)
-			return;
-
-		Transform center = m_linkedEntity.Skin == null ? null : m_linkedEntity.Skin.Center;
-		deathVFXPool.Get(center == null ? m_linkedEntity.transform.position : center.position, Quaternion.identity);
+		if (deathVFXPool != null)
+			deathVFXPool.Get(_position, Quaternion.identity);
 	}
 
 	#endregion

@@ -56,7 +56,7 @@ public class EffectSound : MonoBehaviour
 		m_action = null;
 
 		if (m_loopId != 0 && SoundManager.Instance != null)
-			SoundManager.Instance.StopLoop(m_loopId);
+			SoundManager.Instance.Stop(m_loopId);
 
 		m_loopId = 0;
 	}

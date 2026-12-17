@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using DG.Tweening;
+using FIMSpace.FProceduralAnimation;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -6,6 +8,9 @@ public class EntitySkinPlugin : EntityPlugin
 {
 	public const int OverFogSortingOrder = 10;
 	private const string c_toolAimAnimation = "Cannon";
+	private const float c_shoveSway = 1.1f;
+	private const float c_shoveStopSway = .5f;
+	private const float c_shoveLanding = .4f;
 
 	[SerializeField] private GameObject m_visualRoot;
 	[SerializeField] private GameObject m_radarRoot;
@@ -42,6 +47,11 @@ public class EntitySkinPlugin : EntityPlugin
 		HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightHand,
 		HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightToes
 	};
+
+	private DeathCollapse m_deathCollapse;
+	private LegsAnimator m_legs;
+	private bool m_hasLookedForLegs;
+	private Tween m_shoveEnd;
 
 	private bool m_isGuardHeld;
 	private bool m_isAiming;
@@ -213,6 +223,9 @@ public class EntitySkinPlugin : EntityPlugin
 		if (_action.enumID == EntityActionEnumID.Wait)
 			return;
 
+		if (_action is SpecialAction special && _action.preparationDuration > 0 && _action.Data.AimsDuringPreparation && special.AimDuringPreparation())
+			return;
+
 		PlayActionAnimation(_action.Data, null, IsLinkedItemInLeftHand(_action));
 	}
 
@@ -236,7 +249,7 @@ public class EntitySkinPlugin : EntityPlugin
 
 		if (data.AimsDuringPreparation)
 		{
-			VisualyAimAt(_action.linkedEquipmentId, weapon.GetAimPoint(_action, 0), data);
+			VisualyAimAt(_action.linkedEquipmentId, weapon.GetAimPoint(_action, 0), data, true);
 			return;
 		}
 
@@ -294,7 +307,7 @@ public class EntitySkinPlugin : EntityPlugin
 			ReleaseAim();
 	}
 
-	public void VisualyAimAt ( string _weaponID, Vector3 _aimedPosition, EntityActionData _action )
+	public void VisualyAimAt ( string _weaponID, Vector3 _aimedPosition, EntityActionData _action, bool _isPrepared = false )
 	{
 		if (m_humanoidEntityIK == null || !m_linkedEntity.Equipment.Weapons.TryGetValue(_weaponID, out Weapon weapon) || weapon == null)
 			return;
@@ -307,20 +320,20 @@ public class EntitySkinPlugin : EntityPlugin
 
 		m_isAiming = true;
 		m_guardWeapon = weapon;
-		m_humanoidEntityIK.Aim(weapon.transform.parent, _aimedPosition, weapon.transform);
+		m_humanoidEntityIK.Aim(weapon.transform.parent, _aimedPosition, weapon.transform, _isPrepared);
 		if (m_animator != null)
-			AttackPlayer.PlayAim(_action, weapon.Data.aimAnimation, m_humanoidEntityIK.IsHeldInLeftHand(weapon.transform));
+			AttackPlayer.PlayAim(_action, weapon.Data.aimAnimation, m_humanoidEntityIK.IsHeldInLeftHand(weapon.transform), _isPrepared);
 	}
 
-	public bool VisualyAimAt ( ToolEquipment _tool, Vector3 _aimedPosition, EntityActionData _action )
+	public bool VisualyAimAt ( ToolEquipment _tool, Vector3 _aimedPosition, EntityActionData _action, bool _isPrepared = false )
 	{
 		if (m_humanoidEntityIK == null || _tool.View == null || (!_tool.View.IsHeld && _tool.View.Mount != EquipmentMount.Forearm))
 			return false;
 
 		m_isAiming = true;
-		m_humanoidEntityIK.Aim(_tool.transform.parent, _aimedPosition, _tool.transform);
+		m_humanoidEntityIK.Aim(_tool.transform.parent, _aimedPosition, _tool.transform, _isPrepared);
 		if (m_animator != null)
-			AttackPlayer.PlayAim(_action, c_toolAimAnimation, m_humanoidEntityIK.IsHeldInLeftHand(_tool.transform));
+			AttackPlayer.PlayAim(_action, c_toolAimAnimation, m_humanoidEntityIK.IsHeldInLeftHand(_tool.transform), _isPrepared);
 		return true;
 	}
 
@@ -344,11 +357,94 @@ public class EntitySkinPlugin : EntityPlugin
 	private void OnEntityDeath ( int _entityID )
 	{
 		m_attackPlayer?.Stop();
-		Hide();
+		EndShove();
+		EntityEquipmentPlugin equipment = m_linkedEntity.Equipment;
+		if (equipment.LastDeathCause == EntityEquipmentPlugin.DeathCause.Vanish)
+		{
+			Hide();
+			return;
+		}
+
+		Vector3 center = m_center != null ? m_center.position : transform.position;
+		if (m_visualRoot == null || !m_visualRoot.activeInHierarchy || HasLook)
+		{
+			equipment.PlayDeathVFX(center);
+			Hide();
+			return;
+		}
+
+		PoolData burst = GameAssets.current.game.deathBurstVFXPoolData;
+		if (burst != null)
+			burst.Get(center, Quaternion.identity);
+		m_deathCollapse ??= new DeathCollapse(m_visualRoot.transform, m_animator, m_animator, m_humanoidEntityIK, Legs);
+		Tile tile = m_linkedEntity.Displacement.Coordinates.GetTile();
+		Vector3 ground = tile != null ? tile.transform.position : m_visualRoot.transform.position;
+		m_deathCollapse.Play(equipment.DeathFallDirection, ground, IsFlying, GameAssets.current.game.wreckFallSFXID, equipment.PlayDeathVFX, Hide);
+	}
+
+	private LegsAnimator Legs
+	{
+		get
+		{
+			if (!m_hasLookedForLegs)
+			{
+				m_hasLookedForLegs = true;
+				m_legs = m_animator != null ? m_animator.GetComponent<LegsAnimator>() : null;
+			}
+
+			return m_legs;
+		}
+	}
+
+	public void PlayShove ( Vector3 _displacement, float _duration )
+	{
+		Vector3 direction = Vector3.ProjectOnPlane(_displacement, Vector3.up);
+		if (direction.sqrMagnitude < .0001f)
+			return;
+
+		direction.Normalize();
+		EndShove();
+		if (m_humanoidEntityIK != null)
+			m_humanoidEntityIK.Sway(direction * c_shoveSway);
+		if (Legs != null)
+			Legs.User_SetIsSliding(true);
+		PlayShoveDust(GameAssets.current.game.shoveDustVFXPoolData, direction);
+		m_shoveEnd = DOVirtual.DelayedCall(_duration, () => StopShove(direction), false);
+	}
+
+	private void StopShove ( Vector3 _direction )
+	{
+		m_shoveEnd = null;
+		if (m_humanoidEntityIK != null)
+			m_humanoidEntityIK.Sway(_direction * c_shoveStopSway);
+		if (Legs != null)
+		{
+			Legs.User_SetIsSliding(false);
+			Legs.User_HipsPushDown(c_shoveLanding);
+		}
+		PlayShoveDust(GameAssets.current.game.shoveStopVFXPoolData, _direction);
+	}
+
+	private void EndShove ()
+	{
+		if (m_shoveEnd == null)
+			return;
+
+		m_shoveEnd.Kill();
+		m_shoveEnd = null;
+		if (Legs != null)
+			Legs.User_SetIsSliding(false);
+	}
+
+	private void PlayShoveDust ( PoolData _dust, Vector3 _direction )
+	{
+		if (_dust != null && m_visualRoot != null && m_visualRoot.activeInHierarchy)
+			_dust.Get(m_linkedEntity.Displacement.FeetPosition, Quaternion.LookRotation(-_direction));
 	}
 
 	public void Show ( NeuronalMembraneEquipmentData.VisionTypes _type, bool _isInTheOpen )
 	{
+		m_deathCollapse?.Restore();
 		bool isThermic = _type == NeuronalMembraneEquipmentData.VisionTypes.Thermic;
 		bool isRadar = _type == NeuronalMembraneEquipmentData.VisionTypes.Radar;
 
@@ -361,6 +457,7 @@ public class EntitySkinPlugin : EntityPlugin
 
 	public void Hide ()
 	{
+		m_deathCollapse?.Restore();
 		SetRootActive(m_visualRoot, false);
 		SetRootActive(m_thermicRoot, false);
 		SetRootActive(m_radarRoot, false);

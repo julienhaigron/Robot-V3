@@ -78,4 +78,9 @@ public enum SfxId
 	UiHolo = 75,
 	Arene = 76,
 	Hangar = 77,
+	ChargePlasma = 78,
+	ChargePulse = 79,
+	ChargePlasmaCourte = 80,
+	Refroidissement = 81,
+	ChuteEpave = 82,
 }

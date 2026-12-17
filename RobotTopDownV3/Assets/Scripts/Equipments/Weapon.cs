@@ -35,7 +35,7 @@ public class Weapon : MonoBehaviour
 	private const float c_sprayJitter = .25f;
 	private const float c_attackProjectileTimeout = 4f;
 
-	protected virtual Transform LaunchPoint => m_view != null && m_view.Motion.IsFloating ? m_view.Motion.Muzzle : transform.parent != null ? transform.parent : transform;
+	public virtual Transform LaunchPoint => m_view != null && m_view.Motion.IsFloating ? m_view.Motion.Muzzle : transform.parent != null ? transform.parent : transform;
 
 	public Pose LaunchPose
 	{
@@ -522,7 +522,7 @@ public class Weapon : MonoBehaviour
 		_ps.transform.SetPositionAndRotation(_strikePoint, facing * relativeRotation);
 	}
 
-	public Vector3 GetAimPoint ( AttackAction _attackAction, int _attackIndex )
+	public virtual Vector3 GetAimPoint ( AttackAction _attackAction, int _attackIndex )
 	{
 		return GetAimPoint(new WeaponTarget() { targetEntity = _attackAction.GetTargetEntityAt(_attackIndex), targetTile = _attackAction.GetTargetTileAt(_attackIndex) });
 	}

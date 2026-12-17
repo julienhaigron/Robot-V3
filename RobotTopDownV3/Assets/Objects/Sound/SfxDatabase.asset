@@ -1184,3 +1184,94 @@ MonoBehaviour:
     MinInterval: 0.07
     Priority: 1
     Ducks: 0
+  - Id: ChargePlasma
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 654bede351310c540b6057951da96fad, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 78fec70c2bdba6547ad4429e9e27dd3c, type: 3}
+    - {fileID: 8300000, guid: db0e5c84b47814c44a4e6687930812b9, type: 3}
+    Volume: 0.202
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ChargePulse
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 6bcf308130d7b8e479fee17f59bbe438, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 881993b4d58ac8f4996e6eabb8269617, type: 3}
+    - {fileID: 8300000, guid: 0e7f75216afe68a46a0797fe889de0d6, type: 3}
+    Volume: 0.268
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ChargePlasmaCourte
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 28b23c19f5fa3204d8429ee33051e786, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: d33983e485a6b914684af1ab8bb354dc, type: 3}
+    - {fileID: 8300000, guid: ce8c31a7e2483634d9b7997bbc858772, type: 3}
+    Volume: 0.267
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: Refroidissement
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: d9b0f98f8d741d749b72564355f5697c, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 27ae91c6cdf68fb4791f81a907908285, type: 3}
+    - {fileID: 8300000, guid: ef29c9417e91f044bb4987a1f5ac60df, type: 3}
+    Volume: 0.488
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ChuteEpave
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 0068c8cd56533494ab4ba2a265d1f6e6, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 0b1d43445fb1e31449e807500816b3ce, type: 3}
+    - {fileID: 8300000, guid: 18b783d42a00cd94a8a3c9d826bada6f, type: 3}
+    - {fileID: 8300000, guid: c5d1a929faeaf454ba5005f3150f16d2, type: 3}
+    Volume: 0.423
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.04
+    VolumeJitter: 0.1
+    MaxVoices: 3
+    MinInterval: 0.15
+    Priority: 3
+    Ducks: 0

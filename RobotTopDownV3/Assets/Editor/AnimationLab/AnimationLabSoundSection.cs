@@ -8,7 +8,7 @@ public class AnimationLabSoundSection : AnimationLabSection
 	private const string c_actionKey = "AnimationLab.SoundAction";
 	private const float c_waveHeight = 44f;
 
-	private enum Source { Perform, Hit, Effect }
+	private enum Source { Preparation, Charge, Perform, Hit, Cooldown, Effect }
 
 	private class Entry
 	{
@@ -59,8 +59,11 @@ public class AnimationLabSoundSection : AnimationLabSection
 	{
 		List<Entry> entries = new()
 		{
+			new Entry { label = "Début de préparation (son de l'action)", source = Source.Preparation, sound = _action.onPreparationSFXID },
+			new Entry { label = "Charge, finit au tir (son de l'action)", source = Source.Charge, sound = _action.onChargeSFXID },
 			new Entry { label = _action.type == EntityActionData.ActionType.MeleeAttack ? "Frappe (son de l'action)" : "Départ (son de l'action)", source = Source.Perform, sound = _action.onPerformSingleAttackSFXID },
-			new Entry { label = "Impact du projectile (son de l'action)", source = Source.Hit, sound = _action.onSingleAttackHitSFXID }
+			new Entry { label = "Impact du projectile (son de l'action)", source = Source.Hit, sound = _action.onSingleAttackHitSFXID },
+			new Entry { label = "Refroidissement (son de l'action)", source = Source.Cooldown, sound = _action.onCooldownSFXID }
 		};
 
 		AddEffect(entries, "Effet de départ", _action.onPerformVFXPool);
@@ -127,26 +130,24 @@ public class AnimationLabSoundSection : AnimationLabSection
 
 	private static void ChangeSound ( EntityActionData _action, Entry _entry, SfxId _sound )
 	{
+		if (_entry.source == Source.Effect)
+		{
+			if (EditorUtility.DisplayDialog("Son d'effet partagé", "Le son de « " + _entry.effectPrefab.name + " » change pour toutes les actions qui utilisent cet effet. Continuer ?", "Changer", "Annuler"))
+				AnimationLabAssets.SaveEffectSound(_entry.effectPrefab, _sound);
+			GUIUtility.ExitGUI();
+			return;
+		}
+
+		Undo.RecordObject(_action, "Son de l'action");
 		switch (_entry.source)
 		{
-			case Source.Perform:
-				Undo.RecordObject(_action, "Son de l'action");
-				_action.onPerformSingleAttackSFXID = _sound;
-				EditorUtility.SetDirty(_action);
-				break;
-
-			case Source.Hit:
-				Undo.RecordObject(_action, "Son de l'action");
-				_action.onSingleAttackHitSFXID = _sound;
-				EditorUtility.SetDirty(_action);
-				break;
-
-			default:
-				if (EditorUtility.DisplayDialog("Son d'effet partagé", "Le son de « " + _entry.effectPrefab.name + " » change pour toutes les actions qui utilisent cet effet. Continuer ?", "Changer", "Annuler"))
-					AnimationLabAssets.SaveEffectSound(_entry.effectPrefab, _sound);
-				GUIUtility.ExitGUI();
-				break;
+			case Source.Preparation: _action.onPreparationSFXID = _sound; break;
+			case Source.Charge: _action.onChargeSFXID = _sound; break;
+			case Source.Perform: _action.onPerformSingleAttackSFXID = _sound; break;
+			case Source.Hit: _action.onSingleAttackHitSFXID = _sound; break;
+			case Source.Cooldown: _action.onCooldownSFXID = _sound; break;
 		}
+		EditorUtility.SetDirty(_action);
 	}
 
 	private static void DrawShared ( SfxData _sound )

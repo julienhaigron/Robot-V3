@@ -302,7 +302,12 @@ public class SpecialAction : AEntityAction
 			ApplyActionEffect();
 	}
 
-	private bool AimLinkedWeapon ( Entity _user, Entity _targetEntity )
+	public bool AimDuringPreparation ()
+	{
+		return PerformingEntity != null && AimLinkedWeapon(PerformingEntity, GetVisualTargetEntity(), true);
+	}
+
+	private bool AimLinkedWeapon ( Entity _user, Entity _targetEntity, bool _isPrepared = false )
 	{
 		if (string.IsNullOrEmpty(linkedEquipmentId) || _user.Skin == null)
 			return false;
@@ -311,11 +316,11 @@ public class SpecialAction : AEntityAction
 		if (_targetEntity == null)
 			target += Vector3.up * .5f;
 		if (_user.Equipment.Tools.TryGetValue(linkedEquipmentId, out ToolEquipment tool) && tool != null)
-			return _user.Skin.VisualyAimAt(tool, target, Data);
+			return _user.Skin.VisualyAimAt(tool, target, Data, _isPrepared);
 		if (!_user.Equipment.Weapons.TryGetValue(linkedEquipmentId, out Weapon weapon) || weapon == null)
 			return false;
 
-		_user.Skin.VisualyAimAt(linkedEquipmentId, target, Data);
+		_user.Skin.VisualyAimAt(linkedEquipmentId, target, Data, _isPrepared);
 		return true;
 	}
 

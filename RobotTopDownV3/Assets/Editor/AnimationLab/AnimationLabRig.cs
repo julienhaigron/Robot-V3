@@ -322,6 +322,7 @@ public class AnimationLabRig
 		{
 			float preparation = _request.preparationTicks * _request.tickDuration;
 			plan.At(0f, () => Player.StartPreparation(owner, _request.action, _request.key, _request.isLeftHand, _request.timing, preparation));
+			plan.At(0f, () => Feedback.PlayPreparation(_request.action, preparation, weaponVisuals[_request.hand]));
 			time = plan.Add(SegmentKind.Preparation, 0f, preparation, "Préparation");
 		}
 
@@ -340,7 +341,10 @@ public class AnimationLabRig
 		}
 
 		if (_request.cooldownTicks > 0)
+		{
+			plan.At(time, () => Feedback.PlayCooldown(_request.action));
 			time = plan.Add(SegmentKind.Recovery, time, _request.cooldownTicks * _request.tickDuration, "Récupération");
+		}
 		plan.At(time, () => Player.EndAction(owner));
 		return plan;
 	}
@@ -357,11 +361,12 @@ public class AnimationLabRig
 		if (_request.preparationTicks > 0)
 		{
 			float preparation = _request.preparationTicks * _request.tickDuration;
-			if (!isSpecial && _request.aimsDuringPreparation)
-				plan.At(0f, () => AimAt(_request.hand, _request.aimKey, action));
+			plan.At(0f, () => Feedback.PlayPreparation(action, preparation, visual));
+			if (_request.aimsDuringPreparation)
+				plan.At(0f, () => AimAt(_request.hand, _request.aimKey, action, true));
 			else if (!isSpecial && !string.IsNullOrEmpty(_request.preparationKey))
 				plan.At(0f, () => Player.StartPreparation(owner, action, null, IsHeldInLeftHand(_request.hand), new AttackAnimationPlayer.Timing { preparation = EntityActionData.PreparationAnimationMode.Trigger, preparationKey = _request.preparationKey }, preparation));
-			time = plan.Add(SegmentKind.Preparation, 0f, preparation, !isSpecial && _request.aimsDuringPreparation ? "Visée" : "Préparation");
+			time = plan.Add(SegmentKind.Preparation, 0f, preparation, _request.aimsDuringPreparation ? "Visée" : "Préparation");
 		}
 
 		int performTicks = Mathf.Max(1, _request.performTicks);
@@ -404,7 +409,10 @@ public class AnimationLabRig
 		}
 
 		if (_request.cooldownTicks > 0)
+		{
+			plan.At(time, () => Feedback.PlayCooldown(action));
 			time = plan.Add(SegmentKind.Recovery, time, _request.cooldownTicks * _request.tickDuration, !isSpecial && _request.holdsAimDuringCooldown ? "Visée tenue" : "Récupération");
+		}
 		plan.At(time, () =>
 		{
 			ReleaseAim();
@@ -431,11 +439,11 @@ public class AnimationLabRig
 		PlanStart = Time.time;
 	}
 
-	public void AimAt ( int _hand, string _aimKey, EntityActionData _action )
+	public void AimAt ( int _hand, string _aimKey, EntityActionData _action, bool _isPrepared = false )
 	{
 		Transform heldItem = held[_hand] != null ? held[_hand].transform : null;
-		IK.Aim(SocketFor(_hand), Feedback.TargetPoint(_action), heldItem);
-		Player.PlayAim(_action, _aimKey, IsHeldInLeftHand(_hand));
+		IK.Aim(SocketFor(_hand), Feedback.TargetPoint(_action), heldItem, _isPrepared);
+		Player.PlayAim(_action, _aimKey, IsHeldInLeftHand(_hand), _isPrepared);
 		m_isAiming = true;
 	}
 

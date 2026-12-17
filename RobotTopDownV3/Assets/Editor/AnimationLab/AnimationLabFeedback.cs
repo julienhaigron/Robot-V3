@@ -119,6 +119,41 @@ public class AnimationLabFeedback
 		Delay(Mathf.Max(0f, _delay), () => PlayFor(_action, _weapon));
 	}
 
+	public void PlayPreparation ( EntityActionData _action, float _preparationSeconds, WeaponVisual _weapon )
+	{
+		if (!IsEnabled || _action == null)
+			return;
+
+		PlaySound(_action.onPreparationSFXID, _action);
+		SfxData charge = FindSound(_action.onChargeSFXID);
+		if (charge != null)
+			PlaySound(_action.onChargeSFXID, _action, ActionPhaseFeedback.ChargeDelay(_preparationSeconds, charge.LengthOf(_action.FindSoundTweak(_action.onChargeSFXID))));
+		SpawnCharge(_action, _preparationSeconds + ActionPhaseFeedback.ChargeLead, _weapon);
+	}
+
+	private void SpawnCharge ( EntityActionData _action, float _duration, WeaponVisual _weapon )
+	{
+		GameObject prefab = Prefab(_action.onPreparationVFXPool);
+		if (prefab == null || _weapon == null || _weapon.root == null)
+			return;
+
+		Transform launchPoint = _weapon.LaunchPoint;
+		GameObject instance = Spawn(prefab, launchPoint.position, launchPoint.rotation, _duration, _action);
+		if (instance == null)
+			return;
+
+		instance.transform.SetParent(launchPoint, true);
+		Vector3 full = instance.transform.localScale;
+		instance.transform.localScale = full * ActionPhaseFeedback.ChargeStartScale;
+		instance.transform.DOScale(full, _duration).SetEase(Ease.InQuad);
+	}
+
+	public void PlayCooldown ( EntityActionData _action )
+	{
+		if (IsEnabled && _action != null)
+			PlaySound(_action.onCooldownSFXID, _action);
+	}
+
 	public void PlayFor ( EntityActionData _action, WeaponVisual _weapon )
 	{
 		if (_action == null)

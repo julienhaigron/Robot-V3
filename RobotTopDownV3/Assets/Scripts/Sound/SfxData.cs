@@ -61,6 +61,15 @@ public class SfxData
         return Volume * (1f - UnityEngine.Random.Range(0f, VolumeJitter));
     }
 
+    public float LengthOf ( ActionSoundTweak _tweak )
+    {
+        if (Clip == null)
+            return 0f;
+
+        GetWindow(Clip, _tweak, out float start, out float end);
+        return (end - start) / Mathf.Max(.05f, Pitch * (_tweak != null ? _tweak.pitch : 1f));
+    }
+
     public void GetWindow ( AudioClip _clip, ActionSoundTweak _tweak, out float _start, out float _end )
     {
         bool isOwn = _tweak == null || !_tweak.overrideTrim;

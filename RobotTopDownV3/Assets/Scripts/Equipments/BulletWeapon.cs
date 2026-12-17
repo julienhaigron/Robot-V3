@@ -18,7 +18,7 @@ public class BulletWeapon : Weapon
 	[SerializeField] private float m_aimDuration = 1f;
 	[SerializeField] private float m_shootCooldownDuration = .3f;
 
-	protected override Transform LaunchPoint => m_bulletPoint != null ? m_bulletPoint : transform;
+	public override Transform LaunchPoint => m_bulletPoint != null ? m_bulletPoint : transform;
 
 	private static bool FiresBullets ( EntityActionData _data )
 	{
@@ -43,14 +43,11 @@ public class BulletWeapon : Weapon
 	{
 		if (FiresBullets(_attackAction.Data))
 		{
-			Entity targetEntity = _attackAction.GetTargetEntityAt(_attackIndex);
 			Tile targetTile = _attackAction.GetTargetTileAt(_attackIndex);
 			if (targetTile == null)
 				yield break;
 
-			Vector3 targetPosition = _attackAction.Data.targetType == EntityActionData.TargetType.Tile || targetEntity == null
-				? targetTile.transform.position
-				: targetEntity.Skin.Center.position;
+			Vector3 targetPosition = GetAimPoint(_attackAction, _attackIndex);
 
 			Tile curveTile = _attackInfo.CurveTile;
 			if (curveTile != null)
@@ -63,11 +60,26 @@ public class BulletWeapon : Weapon
 			Tile aimedTile = _attackAction.GetTargetTileAt(_attackIndex);
 			if (aimedTile != null && m_user.Skin != null)
 			{
-				m_user.Skin.VisualyAimAt(_attackAction.linkedEquipmentId, aimedTile.transform.position + Vector3.up * .5f, _attackAction.Data);
+				m_user.Skin.VisualyAimAt(_attackAction.linkedEquipmentId, GetAimPoint(_attackAction, _attackIndex), _attackAction.Data);
 				yield return new WaitForSeconds(Paced(m_aimDuration));
 			}
 		}
 
+	}
+
+	public override Vector3 GetAimPoint ( AttackAction _attackAction, int _attackIndex )
+	{
+		Tile targetTile = _attackAction.GetTargetTileAt(_attackIndex);
+		if (targetTile == null)
+			return base.GetAimPoint(_attackAction, _attackIndex);
+
+		if (!FiresBullets(_attackAction.Data))
+			return targetTile.transform.position + Vector3.up * .5f;
+
+		Entity targetEntity = _attackAction.GetTargetEntityAt(_attackIndex);
+		return _attackAction.Data.targetType == EntityActionData.TargetType.Tile || targetEntity == null
+			? targetTile.transform.position
+			: targetEntity.Skin.Center.position;
 	}
 
 	#region Aim Animations

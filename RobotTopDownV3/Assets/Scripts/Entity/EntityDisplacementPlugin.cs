@@ -7,6 +7,8 @@ public class EntityDisplacementPlugin : EntityPlugin
 {
 	public static System.Action<Entity> onAnyEntityMovement;
 	public static System.Action<Entity> onAnyEntitySpawn;
+	private const float c_shoveBaseDuration = .3f;
+	private const float c_shoveDurationPerUnit = .12f;
 
 	[SerializeField] private Transform m_bottomPosition;
 	public Vector3 FeetPosition => m_bottomPosition.position;
@@ -150,12 +152,29 @@ public class EntityDisplacementPlugin : EntityPlugin
 			Rotate(tile, movementDuration);
 
 		KillMovementTweenAndReleasePendingAction();
-
-		m_pendingMovementDoneAction = onMovementDoneAction;
 		m_linkedEntity.Skin.SetIsMoving(true);
-		m_movementTween = transform.DOMove(tile.transform.position - m_bottomPosition.localPosition, movementDuration)
-			.SetEase(Ease.Linear).OnComplete(ConsumePendingMovementDoneAction);
-		EnterTile(tile, false);
+		return TweenTo(tile, onMovementDoneAction, movementDuration, Ease.Linear);
+	}
+
+	public Tween ShoveToTile ( int _tileID, System.Action _onMovementDoneAction )
+	{
+		Tile tile = GridManager.Instance.Tiles[_tileID];
+		if (IsEntryRefused(tile, _onMovementDoneAction))
+			return null;
+
+		KillMovementTweenAndReleasePendingAction();
+		Vector3 shove = tile.transform.position - m_bottomPosition.localPosition - transform.position;
+		float duration = c_shoveBaseDuration + shove.magnitude * c_shoveDurationPerUnit;
+		m_linkedEntity.Skin.PlayShove(shove, duration);
+		return TweenTo(tile, _onMovementDoneAction, duration, Ease.OutCubic);
+	}
+
+	private Tween TweenTo ( Tile _tile, System.Action _onMovementDoneAction, float _duration, Ease _ease )
+	{
+		m_pendingMovementDoneAction = _onMovementDoneAction;
+		m_movementTween = transform.DOMove(_tile.transform.position - m_bottomPosition.localPosition, _duration)
+			.SetEase(_ease).OnComplete(ConsumePendingMovementDoneAction);
+		EnterTile(_tile, false);
 		onAnyEntityMovement?.Invoke(m_linkedEntity);
 
 		return m_movementTween;

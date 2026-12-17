@@ -18,7 +18,7 @@ public class SoundManager : Singleton<SoundManager>
 		public Vector3 position;
 		public Transform follow;
 		public bool hasFollow;
-		public int loopId;
+		public int handle;
 		public float fade;
 		public float fadeSpeed;
 		public float windowStart;
@@ -26,7 +26,7 @@ public class SoundManager : Singleton<SoundManager>
 		public float windowFade;
 
 		public bool IsFree => !source.isPlaying;
-		public bool IsStealable => loopId == 0;
+		public bool IsStealable => !source.loop;
 	}
 
 	[SerializeField]
@@ -59,9 +59,9 @@ public class SoundManager : Singleton<SoundManager>
 	private readonly List<Voice> voices = new();
 	private readonly Dictionary<SfxId, SfxData> lookup = new();
 	private readonly Dictionary<SfxId, float> lastPlayTimes = new();
-	private readonly Dictionary<int, Voice> loops = new();
+	private readonly Dictionary<int, Voice> owned = new();
 	private readonly List<Pending> pendings = new();
-	private int nextLoopId = 1;
+	private int nextHandle = 1;
 
 	private struct Pending
 	{
@@ -70,7 +70,8 @@ public class SoundManager : Singleton<SoundManager>
 		public Transform follow;
 		public ActionSoundTweak tweak;
 		public float due;
-		public int loopId;
+		public int handle;
+		public bool loop;
 	}
 
 	private AudioSource musicSource;
@@ -120,8 +121,8 @@ public class SoundManager : Singleton<SoundManager>
 			if (voice.IsFree)
 				continue;
 
-			if (voice.loopId != 0 && voice.hasFollow && voice.follow == null)
-				StopLoop(voice.loopId);
+			if (voice.handle != 0 && voice.hasFollow && voice.follow == null)
+				Stop(voice.handle);
 
 			if (voice.fadeSpeed > 0f)
 			{
@@ -294,42 +295,65 @@ public class SoundManager : Singleton<SoundManager>
 		StartVoice(_id, null, _position, null, false, _tweak, 0);
 	}
 
+	public int PlayOwned ( SfxId _id, Vector3 _position, float _delay, ActionSoundTweak _tweak )
+	{
+		if (_id == SfxId.None || _tweak != null && _tweak.mute)
+			return 0;
+
+		int handle = nextHandle++;
+		float delay = Mathf.Max(0f, _delay + (_tweak != null ? _tweak.delay : 0f));
+		if (delay > 0f)
+		{
+			pendings.Add(new Pending { id = _id, position = _position, tweak = _tweak, due = Time.time + delay, handle = handle });
+			return handle;
+		}
+
+		Voice voice = StartVoice(_id, null, _position, null, false, _tweak, handle);
+		return voice == null ? 0 : handle;
+	}
+
 	public int StartLoop ( SfxId _id, Transform _follow, ActionSoundTweak _tweak = null )
 	{
 		if (_follow == null || _id == SfxId.None || _tweak != null && _tweak.mute)
 			return 0;
 
-		int loopId = nextLoopId++;
+		int handle = nextHandle++;
 		float delay = ActionSoundTweak.DelayOf(_tweak);
 		if (delay > 0f)
 		{
-			pendings.Add(new Pending { id = _id, follow = _follow, tweak = _tweak, due = Time.time + delay, loopId = loopId });
-			return loopId;
+			pendings.Add(new Pending { id = _id, follow = _follow, tweak = _tweak, due = Time.time + delay, handle = handle, loop = true });
+			return handle;
 		}
 
-		Voice voice = StartVoice(_id, null, _follow.position, _follow, true, _tweak, loopId);
-		return voice == null ? 0 : loopId;
+		Voice voice = StartVoice(_id, null, _follow.position, _follow, true, _tweak, handle);
+		return voice == null ? 0 : handle;
 	}
 
 	public int StartLoop ( SfxId _id )
 	{
-		Voice voice = StartVoice(_id, null, null, null, true, null, nextLoopId++);
-		return voice == null ? 0 : voice.loopId;
+		Voice voice = StartVoice(_id, null, null, null, true, null, nextHandle++);
+		return voice == null ? 0 : voice.handle;
 	}
 
-	public void StopLoop ( int _loopId )
+	public void Stop ( int _handle )
 	{
-		if (_loopId == 0)
+		if (_handle == 0)
 			return;
 
-		pendings.RemoveAll(pending => pending.loopId == _loopId);
-		if (!loops.Remove(_loopId, out Voice voice))
+		pendings.RemoveAll(pending => pending.handle == _handle);
+		if (!owned.Remove(_handle, out Voice voice) || voice.IsFree)
 			return;
 
-		voice.loopId = 0;
+		voice.handle = 0;
+		voice.source.loop = false;
 		voice.follow = null;
 		voice.hasFollow = false;
 		voice.fadeSpeed = loopFadeOut > 0f ? 1f / loopFadeOut : float.MaxValue;
+	}
+
+	public float LengthOf ( SfxId _id, ActionSoundTweak _tweak )
+	{
+		return _id != SfxId.None && lookup.TryGetValue(_id, out SfxData sound) ? sound.LengthOf(_tweak) : 0f;
 	}
 
 	public static void PlayAtSafe ( SfxId _id, Vector3 _position, ActionSoundTweak _tweak = null )
@@ -371,14 +395,14 @@ public class SoundManager : Singleton<SoundManager>
 				continue;
 
 			pendings.RemoveAt(i);
-			if (pending.loopId == 0)
-				StartVoice(pending.id, null, pending.position, null, false, pending.tweak, 0);
+			if (!pending.loop)
+				StartVoice(pending.id, null, pending.position, null, false, pending.tweak, pending.handle);
 			else if (pending.follow != null)
-				StartVoice(pending.id, null, pending.follow.position, pending.follow, true, pending.tweak, pending.loopId);
+				StartVoice(pending.id, null, pending.follow.position, pending.follow, true, pending.tweak, pending.handle);
 		}
 	}
 
-	private Voice StartVoice ( SfxId _id, SoundChannel? _channelOverride, Vector3? _position, Transform _follow, bool _loop, ActionSoundTweak _tweak = null, int _loopId = 0 )
+	private Voice StartVoice ( SfxId _id, SoundChannel? _channelOverride, Vector3? _position, Transform _follow, bool _loop, ActionSoundTweak _tweak = null, int _handle = 0 )
 	{
 		if (_id == SfxId.None)
 			return null;
@@ -409,8 +433,8 @@ public class SoundManager : Singleton<SoundManager>
 		if (voice == null)
 			return null;
 
-		if (voice.loopId != 0)
-			loops.Remove(voice.loopId);
+		if (voice.handle != 0)
+			owned.Remove(voice.handle);
 
 		lastPlayTimes[_id] = now;
 
@@ -426,10 +450,10 @@ public class SoundManager : Singleton<SoundManager>
 		voice.hasFollow = _follow != null;
 		voice.fade = 1f;
 		voice.fadeSpeed = 0f;
-		voice.loopId = _loop ? (_loopId != 0 ? _loopId : nextLoopId++) : 0;
+		voice.handle = _handle != 0 ? _handle : _loop ? nextHandle++ : 0;
 
-		if (_loop)
-			loops[voice.loopId] = voice;
+		if (voice.handle != 0)
+			owned[voice.handle] = voice;
 
 		sound.GetWindow(clip, _tweak, out voice.windowStart, out voice.windowEnd);
 		voice.windowFade = Mathf.Min(sound.FadeOut, (voice.windowEnd - voice.windowStart) * .5f);
@@ -486,7 +510,7 @@ public class SoundManager : Singleton<SoundManager>
 		float position = source.time;
 		if (position >= _voice.windowEnd - .005f)
 		{
-			if (_voice.loopId != 0)
+			if (source.loop)
 			{
 				source.time = _voice.windowStart;
 				return true;
@@ -501,7 +525,7 @@ public class SoundManager : Singleton<SoundManager>
 
 	private float WindowFadeOf ( Voice _voice )
 	{
-		if (_voice.windowFade <= 0f || _voice.loopId != 0 || _voice.source.clip == null)
+		if (_voice.windowFade <= 0f || _voice.source.loop || _voice.source.clip == null)
 			return 1f;
 
 		return Mathf.Clamp01((_voice.windowEnd - _voice.source.time) / _voice.windowFade);
