@@ -9980,6 +9980,7 @@ GameObject:
   - component: {fileID: 7386000000000000002}
   - component: {fileID: 7386000000000000003}
   - component: {fileID: 7386000000000000009}
+  - component: {fileID: 2109322634751245877}
   m_Layer: 0
   m_Name: ShieldFlash_H
   m_TagString: Untagged
@@ -10031,6 +10032,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RTD::TimedParticleStop
   m_emitDuration: 0.3
+--- !u!114 &2109322634751245877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7386000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a40cd1c7079ba164e88b2574dd0ef5b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::EffectSound
+  m_sound: 26
+  m_loop: 0
 --- !u!1001 &7386000000000000104
 PrefabInstance:
   m_ObjectHideFlags: 0

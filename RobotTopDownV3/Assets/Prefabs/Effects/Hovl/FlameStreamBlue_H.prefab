@@ -4859,6 +4859,7 @@ GameObject:
   - component: {fileID: 9186800174896110877}
   - component: {fileID: 7049751157948789055}
   - component: {fileID: 4255606005979808852}
+  - component: {fileID: 6283580059692905883}
   m_Layer: 0
   m_Name: FlameStreamBlue_H
   m_TagString: Untagged
@@ -4910,6 +4911,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RTD::TimedParticleStop
   m_emitDuration: 0.45
+--- !u!114 &6283580059692905883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4917471322868721067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a40cd1c7079ba164e88b2574dd0ef5b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::EffectSound
+  m_sound: 46
+  m_loop: 0
 --- !u!1 &7116233260846094751
 GameObject:
   m_ObjectHideFlags: 0

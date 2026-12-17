@@ -33,8 +33,11 @@ public class AnimationLabFeedback
 	private readonly AnimationLabRig m_rig;
 	private readonly List<GameObject> m_spawned = new();
 	private readonly List<Tween> m_tweens = new();
+	private const int c_maxVoices = 16;
+
 	private Dictionary<string, SfxData> m_sounds;
-	private AudioSource m_audio;
+	private GameObject m_speaker;
+	private readonly List<AudioSource> m_voices = new();
 
 	public bool IsEnabled { get; set; } = true;
 
@@ -108,8 +111,12 @@ public class AnimationLabFeedback
 
 	public void PlayLater ( float _delay, EntityActionData _action, WeaponVisual _weapon )
 	{
-		if (IsEnabled)
-			Delay(Mathf.Max(0f, _delay), () => PlayFor(_action, _weapon));
+		if (!IsEnabled)
+			return;
+
+		if (_action != null && _action.type == EntityActionData.ActionType.MeleeAttack)
+			PlaySound(_action.onPerformSingleAttackSFXID, _action, Mathf.Max(0f, _delay));
+		Delay(Mathf.Max(0f, _delay), () => PlayFor(_action, _weapon));
 	}
 
 	public void PlayFor ( EntityActionData _action, WeaponVisual _weapon )
@@ -132,11 +139,12 @@ public class AnimationLabFeedback
 		Vector3 origin = OriginOf(_weapon);
 		bool isSpray = _action.attackProjectileMode == EntityActionData.AttackProjectileMode.Spray && _action.attackProjectilePool != null;
 		if (!(isSpray && _action.doesSprayRepeatPerformVFX))
-			SpawnPool(_action.onPerformVFXPool, origin, strike - origin, true);
+			SpawnPool(_action.onPerformVFXPool, origin, strike - origin, true, _action);
 		if (_action.type == EntityActionData.ActionType.DistanceAttack && !isSpray)
 			Recoil(_action, _weapon);
 		PlayPerformSystems(_weapon, _action.type == EntityActionData.ActionType.MeleeAttack, strike);
-		PlaySound(_action.onPerformSingleAttackSFXID);
+		if (_action.type != EntityActionData.ActionType.MeleeAttack)
+			PlaySound(_action.onPerformSingleAttackSFXID, _action);
 
 		if (_action.attackProjectileMode == EntityActionData.AttackProjectileMode.None || _action.attackProjectilePool == null)
 		{
@@ -158,7 +166,7 @@ public class AnimationLabFeedback
 					Delay(i * Mathf.Max(0f, _action.attackProjectileSprayInterval), () =>
 					{
 						if (_action.doesSprayRepeatPerformVFX)
-							SpawnPool(_action.onPerformVFXPool, OriginOf(_weapon), point - OriginOf(_weapon), true);
+							SpawnPool(_action.onPerformVFXPool, OriginOf(_weapon), point - OriginOf(_weapon), true, _action);
 						if (_action.type == EntityActionData.ActionType.DistanceAttack)
 							Recoil(_action, _weapon);
 						Fly(_action.attackProjectilePool, OriginOf(_weapon), Route(_action, OriginOf(_weapon), point), 1, speed, hit => Hit(_action, hit));
@@ -188,8 +196,8 @@ public class AnimationLabFeedback
 		Vector3 target = TargetPoint(_action);
 		Vector3 origin = OriginOf(_weapon);
 		PlayPerformSystems(_weapon, false, target);
-		PlaySound(_action.onPerformSingleAttackSFXID);
-		SpawnPool(_action.onPerformVFXPool, origin, _weapon != null && _weapon.root != null ? LaunchPoseOf(_weapon).forward : target - origin, true);
+		PlaySound(_action.onPerformSingleAttackSFXID, _action);
+		SpawnPool(_action.onPerformVFXPool, origin, _weapon != null && _weapon.root != null ? LaunchPoseOf(_weapon).forward : target - origin, true, _action);
 		Recoil(_action, _weapon);
 		PoolData pool = _weapon != null ? _weapon.bulletPool : null;
 		Fly(pool, origin, new List<Vector3> { target }, 1, _weapon != null ? _weapon.bulletSpeed : 20f, hit => Hit(_action, hit));
@@ -203,28 +211,28 @@ public class AnimationLabFeedback
 		Vector3 feet = m_rig.Visual.position;
 		Vector3 target = _action.targetType == EntityActionData.TargetType.Self ? feet : TargetPoint(_action);
 		Vector3 ground = new(target.x, feet.y, target.z);
-		PlaySound(_action.onPerformSingleAttackSFXID);
+		PlaySound(_action.onPerformSingleAttackSFXID, _action);
 		if (_action.codeType == EntityActionData.ActionCodeType.InvokeItem)
 		{
-			SpawnPool(_action.onPerformVFXPool, ground, Vector3.zero, false);
+			SpawnPool(_action.onPerformVFXPool, ground, Vector3.zero, false, _action);
 			return;
 		}
 
 		switch (_action.visualEffectType)
 		{
 			case EntityActionData.VisualEffectType.Spell when _action.spellVfxPrefab != null:
-				Spawn(_action.spellVfxPrefab, _action.targetType == EntityActionData.TargetType.Self ? feet : ground, _action.spellVfxPrefab.transform.rotation, Mathf.Max(.5f, _action.spellVfxLifetime));
+				Spawn(_action.spellVfxPrefab, _action.targetType == EntityActionData.TargetType.Self ? feet : ground, _action.spellVfxPrefab.transform.rotation, Mathf.Max(.5f, _action.spellVfxLifetime), _action);
 				break;
 
 			case EntityActionData.VisualEffectType.Projectile when _action.projectilePool != null:
 				Vector3 origin = OriginOf(_weapon);
-				SpawnPool(_action.onPerformVFXPool, origin, target - origin, true);
+				SpawnPool(_action.onPerformVFXPool, origin, target - origin, true, _action);
 				Recoil(_action, _weapon);
 				Fly(_action.projectilePool, origin, new List<Vector3> { target }, 1, Mathf.Max(1f, _action.projectileSpeed), hit => Hit(_action, hit));
 				break;
 
 			default:
-				SpawnPool(_action.onPerformVFXPool, _action.targetType == EntityActionData.TargetType.Self ? feet : ground, Vector3.zero, false);
+				SpawnPool(_action.onPerformVFXPool, _action.targetType == EntityActionData.TargetType.Self ? feet : ground, Vector3.zero, false, _action);
 				break;
 		}
 	}
@@ -245,7 +253,8 @@ public class AnimationLabFeedback
 		}
 
 		m_spawned.Clear();
-		m_audio = null;
+		m_speaker = null;
+		m_voices.Clear();
 	}
 
 	private Vector3 OriginOf ( WeaponVisual _weapon )
@@ -295,8 +304,8 @@ public class AnimationLabFeedback
 
 	private void Hit ( EntityActionData _action, Vector3 _point )
 	{
-		SpawnPool(_action.onSingleAttackHitVFXPool, _point, Vector3.zero, false);
-		PlaySound(_action.onSingleAttackHitSFXID);
+		SpawnPool(_action.onSingleAttackHitVFXPool, _point, Vector3.zero, false, _action);
+		PlaySound(_action.onSingleAttackHitSFXID, _action);
 	}
 
 	private void Fly ( PoolData _pool, Vector3 _from, List<Vector3> _waypoints, int _hitCount, float _speed, Action<Vector3> _onHit )
@@ -364,17 +373,20 @@ public class AnimationLabFeedback
 		m_tweens.Add(_tween);
 	}
 
-	private void SpawnPool ( PoolData _pool, Vector3 _position, Vector3 _direction, bool _isOriented )
+	private void SpawnPool ( PoolData _pool, Vector3 _position, Vector3 _direction, bool _isOriented, EntityActionData _action )
 	{
 		GameObject prefab = Prefab(_pool);
 		if (prefab != null)
-			Spawn(prefab, _position, _isOriented && _direction.sqrMagnitude > .0001f ? Quaternion.LookRotation(_direction) : Quaternion.identity, c_effectLifetime);
+			Spawn(prefab, _position, _isOriented && _direction.sqrMagnitude > .0001f ? Quaternion.LookRotation(_direction) : Quaternion.identity, c_effectLifetime, _action);
 	}
 
-	private GameObject Spawn ( GameObject _prefab, Vector3 _position, Quaternion _rotation, float _lifetime )
+	private GameObject Spawn ( GameObject _prefab, Vector3 _position, Quaternion _rotation, float _lifetime, EntityActionData _action = null )
 	{
 		if (!IsEnabled || _prefab == null)
 			return null;
+
+		foreach (EffectSound effectSound in _prefab.GetComponentsInChildren<EffectSound>(true))
+			PlaySound(effectSound.Sound, _action);
 
 		GameObject holder = new("Animation Lab FX Holder");
 		holder.SetActive(false);
@@ -407,26 +419,70 @@ public class AnimationLabFeedback
 		}
 	}
 
-	private void PlaySound ( SfxId _id )
+	private void PlaySound ( SfxId _id, EntityActionData _action, float _baseDelay = 0f )
 	{
 		if (!IsEnabled || _id == SfxId.None)
 			return;
 
-		m_sounds ??= LoadSounds();
-		if (!m_sounds.TryGetValue(_id.ToString(), out SfxData sound) || sound.Clip == null)
+		ActionSoundTweak tweak = _action != null ? _action.FindSoundTweak(_id) : null;
+		if (tweak != null && tweak.mute)
 			return;
 
-		if (m_audio == null)
+		Delay(Mathf.Max(0f, _baseDelay + (tweak != null ? tweak.delay : 0f)), () => Audition(_id, tweak));
+	}
+
+	public SfxData FindSound ( SfxId _id )
+	{
+		m_sounds ??= LoadSounds();
+		return _id != SfxId.None && m_sounds.TryGetValue(_id.ToString(), out SfxData sound) ? sound : null;
+	}
+
+	public void Audition ( SfxId _id, ActionSoundTweak _tweak )
+	{
+		SfxData sound = FindSound(_id);
+		AudioClip clip = sound?.PickClip();
+		if (clip == null)
+			return;
+
+		sound.GetWindow(clip, _tweak, out float start, out float end);
+		AudioSource source = TakeVoice();
+		source.DOKill();
+		source.clip = clip;
+		source.loop = false;
+		source.volume = sound.PickVolume() * (_tweak != null ? _tweak.volume : 1f);
+		source.pitch = sound.PickPitch() * (_tweak != null ? _tweak.pitch : 1f);
+		source.Play();
+		source.time = start;
+
+		float length = (end - start) / Mathf.Max(.05f, source.pitch);
+		float fade = Mathf.Min(sound.FadeOut, length * .5f);
+		if (end < clip.length - .01f || fade > 0f)
+			Track(DOTween.Sequence().AppendInterval(Mathf.Max(0f, length - fade)).Append(source.DOFade(0f, fade)).AppendCallback(source.Stop));
+	}
+
+	private AudioSource TakeVoice ()
+	{
+		if (m_speaker == null)
 		{
-			GameObject speaker = new("Animation Lab Audio");
-			m_audio = speaker.AddComponent<AudioSource>();
-			m_audio.spatialBlend = 0f;
-			m_audio.playOnAwake = false;
-			m_spawned.Add(speaker);
+			m_speaker = new GameObject("Animation Lab Audio");
+			m_spawned.Add(m_speaker);
+			m_voices.Clear();
 		}
 
-		m_audio.pitch = sound.Pitch;
-		m_audio.PlayOneShot(sound.Clip, sound.Volume);
+		foreach (AudioSource voice in m_voices)
+		{
+			if (!voice.isPlaying)
+				return voice;
+		}
+
+		if (m_voices.Count >= c_maxVoices)
+			return m_voices[0];
+
+		AudioSource created = m_speaker.AddComponent<AudioSource>();
+		created.spatialBlend = 0f;
+		created.playOnAwake = false;
+		m_voices.Add(created);
+		return created;
 	}
 
 	private static Dictionary<string, SfxData> LoadSounds ()

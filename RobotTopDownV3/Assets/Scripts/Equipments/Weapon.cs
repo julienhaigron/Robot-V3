@@ -57,19 +57,30 @@ public class Weapon : MonoBehaviour
 			m_view.Motion.PointAt(_target);
 	}
 
+	public static void PlayOrientedVFX ( PoolData _pool, Vector3 _position, Vector3 _direction, EntityActionData _action )
+	{
+		EffectSound.Bind(SpawnOrientedVFX(_pool, _position, _direction, _action != null ? _action.name : ""), _action);
+	}
+
 	public static void PlayOrientedVFX ( PoolData _pool, Vector3 _position, Vector3 _direction, string _context )
 	{
+		SpawnOrientedVFX(_pool, _position, _direction, _context);
+	}
+
+	private static PoolElement SpawnOrientedVFX ( PoolData _pool, Vector3 _position, Vector3 _direction, string _context )
+	{
 		if (_pool == null)
-			return;
+			return null;
 
 		try
 		{
 			Quaternion rotation = _direction.sqrMagnitude > .0001f ? Quaternion.LookRotation(_direction) : Quaternion.identity;
-			_pool.Get(_position, rotation);
+			return _pool.Get(_position, rotation);
 		}
 		catch (Exception ex)
 		{
 			Debug.LogError("VFX " + _pool.name + " failed for " + _context + ": " + ex.Message);
+			return null;
 		}
 	}
 
@@ -323,7 +334,9 @@ public class Weapon : MonoBehaviour
 	protected virtual IEnumerator ApplyAttackCR ( AttackAction _attackAction, int _attackIndex, AttackAction.SingleAttackInfo _attackInfo )
 	{
 		bool isFinalStrike = _attackAction.IsLastPerformTick && (_attackAction.attacksInfos == null || _attackIndex >= _attackAction.attacksInfos.Length - 1);
-		if (PlayAttackAnimation(_attackAction, _attackInfo, isFinalStrike, out float impactDelay) && impactDelay > 0f)
+		bool isAnimated = PlayAttackAnimation(_attackAction, _attackInfo, isFinalStrike, out float impactDelay);
+		PlayStrikeSound(_attackAction.Data, isAnimated ? impactDelay : 0f);
+		if (isAnimated && impactDelay > 0f)
 			yield return new WaitForSeconds(impactDelay);
 
 		if (!_attackInfo.isAttackSuccessfull)
@@ -429,7 +442,7 @@ public class Weapon : MonoBehaviour
 			? entity.Skin.Center.position
 			: _target.targetTile != null ? _target.targetTile.transform.position : m_user.transform.position;
 
-		PlayOrientedVFX(_attackAction.Data.onSingleAttackHitVFXPool, position, Vector3.zero, _attackAction.Data.name);
+		PlayOrientedVFX(_attackAction.Data.onSingleAttackHitVFXPool, position, Vector3.zero, _attackAction.Data);
 	}
 
 	protected bool PlayAttackAnimation ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo )
@@ -474,7 +487,7 @@ public class Weapon : MonoBehaviour
 		if (!isSpray && IsAttackVisible())
 		{
 			Vector3 origin = ProjectileOrigin;
-			PlayOrientedVFX(data.onPerformVFXPool, origin, _strikePoint - origin, data.name);
+			PlayOrientedVFX(data.onPerformVFXPool, origin, _strikePoint - origin, data);
 		}
 		if (IsShot(data) && !(data.attackProjectileMode == EntityActionData.AttackProjectileMode.Spray && data.attackProjectilePool != null))
 			PlayShotRecoil(data);
@@ -490,7 +503,14 @@ public class Weapon : MonoBehaviour
 			ps.Play();
 		}
 
-		SoundManager.Instance.Play(_attackAction.Data.onPerformSingleAttackSFXID);
+		if (!isStrikeOnTarget)
+			SoundManager.PlayAtSafe(data.onPerformSingleAttackSFXID, ProjectileOrigin, data.FindSoundTweak(data.onPerformSingleAttackSFXID));
+	}
+
+	private void PlayStrikeSound ( EntityActionData _data, float _impactDelay )
+	{
+		if (_data.type == EntityActionData.ActionType.MeleeAttack && SoundManager.Instance != null)
+			SoundManager.Instance.PlayAfter(_data.onPerformSingleAttackSFXID, transform.position, _impactDelay, _data.FindSoundTweak(_data.onPerformSingleAttackSFXID));
 	}
 
 	private void PlacePerformPSAt ( ParticleSystem _ps, Vector3 _strikePoint )
@@ -574,7 +594,7 @@ public class Weapon : MonoBehaviour
 						continue;
 					LaunchFlight(flight, data.attackProjectilePool, speed, now, isVisible);
 					if (isVisible && data.attackProjectileMode == EntityActionData.AttackProjectileMode.Spray && data.doesSprayRepeatPerformVFX)
-						PlayOrientedVFX(data.onPerformVFXPool, flight.waypoints[0], flight.waypoints[1] - flight.waypoints[0], data.name);
+						PlayOrientedVFX(data.onPerformVFXPool, flight.waypoints[0], flight.waypoints[1] - flight.waypoints[0], data);
 					if (IsShot(data) && data.attackProjectileMode == EntityActionData.AttackProjectileMode.Spray)
 						PlayShotRecoil(data);
 				}

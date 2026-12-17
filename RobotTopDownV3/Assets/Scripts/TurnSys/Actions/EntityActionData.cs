@@ -74,6 +74,22 @@ public class EntityActionData : AParsableScriptableObject
 	public PoolData onSingleAttackHitVFXPool;
 	public PoolData onPerformVFXPool;
 	public PoolData movementTrailPool;
+	[Tooltip("Réglages de son propres à cette action : décalage, début et durée dans le fichier, volume, hauteur. Ils s'appliquent à ses sons et à ceux de ses effets. Réglables au labo d'animation, section Sons.")]
+	public List<ActionSoundTweak> soundTweaks = new();
+
+	public ActionSoundTweak FindSoundTweak ( SfxId _sound )
+	{
+		if (_sound == SfxId.None || soundTweaks == null)
+			return null;
+
+		foreach (ActionSoundTweak tweak in soundTweaks)
+		{
+			if (tweak != null && tweak.sound == _sound)
+				return tweak;
+		}
+
+		return null;
+	}
 
 	public enum VisualEffectType
 	{

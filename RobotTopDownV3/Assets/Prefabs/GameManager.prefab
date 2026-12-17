@@ -56,6 +56,7 @@ MonoBehaviour:
   m_startScreenFocalLength: 300
   m_startScreenFarClipPlane: 1200
   m_hubCameraTfm: {fileID: 5845240906414689164}
+  m_closeRangeNearClipPlane: 0.04
   m_followSmoothTime: 0.35
 --- !u!114 &5089135159799770867
 MonoBehaviour:
@@ -1674,6 +1675,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3410856023377398780}
   - component: {fileID: 5768773148616930351}
+  - component: {fileID: 1702372635495086381}
   m_Layer: 0
   m_Name: SoundManager
   m_TagString: Untagged
@@ -1710,5 +1712,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: RTD::SoundManager
   database: {fileID: 11400000, guid: 201b7202e52098b4780b2f11a6f3e399, type: 2}
   uiSounds: {fileID: 11400000, guid: d5362fba5e6bf6ff70f747bd9f116711, type: 2}
-  poolSize: 16
+  poolSize: 32
   musicFadeDuration: 1
+  panWidth: 0.75
+  offscreenVolume: 0.5
+  loopFadeOut: 0.25
+  duckVolume: 0.55
+  duckAttack: 0.06
+  duckRelease: 0.9
+--- !u!114 &1702372635495086381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9106128514747867737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92c089a4867a58d42988ba1cf66a600d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::GameplaySoundCues
+  m_planningStart: 0
+  m_executionStart: 0
+  m_tick: 0
+  m_victory: 0
+  m_defeat: 0
+  m_arenaAmbience: 0

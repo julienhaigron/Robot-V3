@@ -149,10 +149,10 @@ public class BulletWeapon : Weapon
 		{
 			foreach (ParticleSystem ps in m_onPerformPS)
 				ps.Play();
-			SoundManager.Instance.Play(_attackAction.Data.onPerformSingleAttackSFXID);
 			Pose launch = LaunchPose;
+			SoundManager.PlayAtSafe(_attackAction.Data.onPerformSingleAttackSFXID, launch.position, _attackAction.Data.FindSoundTweak(_attackAction.Data.onPerformSingleAttackSFXID));
 			if (IsAttackVisible())
-				PlayOrientedVFX(_attackAction.Data.onPerformVFXPool, launch.position, launch.forward, _attackAction.Data.name);
+				PlayOrientedVFX(_attackAction.Data.onPerformVFXPool, launch.position, launch.forward, _attackAction.Data);
 			if (i == 0)
 				PlayAttackAnimation(_attackAction, _attackInfo);
 			PlayShotRecoil(_attackAction.Data);

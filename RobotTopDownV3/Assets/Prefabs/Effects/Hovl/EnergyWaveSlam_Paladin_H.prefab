@@ -54135,8 +54135,30 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8133246239348106243, guid: d48c3642142e24d43839c34d76575da2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7608491427698558536}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5259852563806267059, guid: d48c3642142e24d43839c34d76575da2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1557373858064162340}
   m_SourcePrefab: {fileID: 100100000, guid: d48c3642142e24d43839c34d76575da2, type: 3}
+--- !u!1 &1741581049042475470 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5259852563806267059, guid: d48c3642142e24d43839c34d76575da2, type: 3}
+  m_PrefabInstance: {fileID: 5824727399004323709}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1557373858064162340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1741581049042475470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a40cd1c7079ba164e88b2574dd0ef5b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::EffectSound
+  m_sound: 36
+  m_loop: 0
 --- !u!4 &2308814892708338558 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8133246239348106243, guid: d48c3642142e24d43839c34d76575da2, type: 3}

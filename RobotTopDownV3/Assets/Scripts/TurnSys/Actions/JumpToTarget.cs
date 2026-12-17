@@ -21,7 +21,7 @@ public class JumpToTarget : AMovementAction
 		Tile departure = PerformingEntity.Displacement.Coordinates.GetTile();
 		Tile landing = GridManager.Instance.Tiles[targetTileIDs[0]];
 		if (isVisible)
-			Weapon.PlayOrientedVFX(Data.onPerformVFXPool, departure.transform.position, Vector3.zero, Data.name);
+			Weapon.PlayOrientedVFX(Data.onPerformVFXPool, departure.transform.position, Vector3.zero, Data);
 		AttachMovementTrail();
 
 		m_movementTween = PerformingEntity.Displacement.MoveToTile(landing.coordinates.ID, null, true, jumpDuration);
@@ -30,7 +30,7 @@ public class JumpToTarget : AMovementAction
 
 		DetachMovementTrail();
 		if (isVisible && m_movementTween != null)
-			Weapon.PlayOrientedVFX(Data.onSingleAttackHitVFXPool, landing.transform.position, Vector3.zero, Data.name);
+			Weapon.PlayOrientedVFX(Data.onSingleAttackHitVFXPool, landing.transform.position, Vector3.zero, Data);
 
 		EndTick();
 	}

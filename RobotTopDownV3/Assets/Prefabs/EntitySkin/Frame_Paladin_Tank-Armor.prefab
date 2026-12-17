@@ -439,6 +439,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 355ddf901f33f0b4c83968bbbb69faa3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2559994677034364719}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 355ddf901f33f0b4c83968bbbb69faa3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4954513527223906808}
   m_SourcePrefab: {fileID: 100100000, guid: 355ddf901f33f0b4c83968bbbb69faa3, type: 3}
 --- !u!4 &66723646582097025 stripped
 Transform:
@@ -518,6 +521,11 @@ Transform:
 --- !u!4 &7363931943526710674 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8725071002544753435, guid: 355ddf901f33f0b4c83968bbbb69faa3, type: 3}
+  m_PrefabInstance: {fileID: 6979351477069121911}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7444760580523617948 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 355ddf901f33f0b4c83968bbbb69faa3, type: 3}
   m_PrefabInstance: {fileID: 6979351477069121911}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &7733874168141601562 stripped
@@ -616,7 +624,7 @@ MonoBehaviour:
   SendOnMovingGlue: 0
   SendOnStopping: 0
   StepEventOnLanding: 0
-  StepInfoReceiver: {fileID: 0}
+  StepInfoReceiver: {fileID: 7444760580523617948}
   ExtraPelvisOffset: {x: 0, y: 0.13, z: 0}
   ReposeGluingAfter: 0
   GlueOnlyOnIdle: 0
@@ -1210,6 +1218,19 @@ MonoBehaviour:
   - mount: 5
     isOffSide: 0
     transform: {fileID: 3100636005361670612}
+--- !u!114 &4954513527223906808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7789761574637450278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91c8822624f58dd46a464803d2f4ff77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::RobotFootsteps
+  m_step: 61
 --- !u!4 &8718024327311775553 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -7483003600589005258, guid: 355ddf901f33f0b4c83968bbbb69faa3, type: 3}

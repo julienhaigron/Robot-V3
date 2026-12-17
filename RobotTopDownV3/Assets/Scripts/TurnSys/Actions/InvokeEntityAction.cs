@@ -88,7 +88,7 @@ public class InvokeEntityAction : SpecialAction
 				InvokerAnchor.SpawnInvocation(Data.invocatedEntity.GetSavedData(), newEntityID, PerformingEntity, linkedEquipmentId, tile.coordinates.ID);
 
 			if (PerformingEntity.IsAlliedTo(GameManager.Instance.PlayerID) || tile.IsVisible)
-				Weapon.PlayOrientedVFX(Data.onPerformVFXPool, tile.transform.position, Vector3.zero, Data.name);
+				Weapon.PlayOrientedVFX(Data.onPerformVFXPool, tile.transform.position, Vector3.zero, Data);
 		}
 
 		base.Perform(_state);

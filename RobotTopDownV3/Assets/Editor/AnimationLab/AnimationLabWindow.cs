@@ -25,7 +25,7 @@ public class AnimationLabWindow : EditorWindow
 
 	private void OnEnable ()
 	{
-		m_sections = new AnimationLabSection[] { new AnimationLabHandsSection(), new AnimationLabAttackSection(), new AnimationLabShotSection(), new AnimationLabGripSection(), new AnimationLabMovementSection() };
+		m_sections = new AnimationLabSection[] { new AnimationLabHandsSection(), new AnimationLabAttackSection(), new AnimationLabShotSection(), new AnimationLabSoundSection(), new AnimationLabGripSection(), new AnimationLabMovementSection() };
 		m_context.hand = EditorPrefs.GetInt(c_handKey, 0);
 		m_effects = EditorPrefs.GetBool(c_effectsKey, true);
 		EditorApplication.playModeStateChanged += OnPlayModeStateChanged;

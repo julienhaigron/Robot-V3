@@ -357,6 +357,45 @@ public static class AnimationLabAssets
 			&& action.codeType != EntityActionData.ActionCodeType.TurnEntity || action.codeType == EntityActionData.ActionCodeType.MoveThenAttack).OrderBy(action => action.name).ToList();
 	}
 
+	public static List<EntityActionData> GetKnownActions ( EntityEquipmentData _data, Dictionary<EntityActionEnumID, EntityActionData> _actions )
+	{
+		return KnownActions(_data, _actions).OrderBy(action => action.name).ToList();
+	}
+
+	public static void SaveSounds ( SfxData _sound, EntityActionData _action )
+	{
+		foreach (string guid in AssetDatabase.FindAssets("t:SfxDatabase"))
+		{
+			SfxDatabase database = AssetDatabase.LoadAssetAtPath<SfxDatabase>(AssetDatabase.GUIDToAssetPath(guid));
+			if (database == null || _sound == null || !database.Sounds.Contains(_sound))
+				continue;
+
+			EditorUtility.SetDirty(database);
+			AssetDatabase.SaveAssetIfDirty(database);
+		}
+
+		if (_action == null)
+			return;
+
+		EditorUtility.SetDirty(_action);
+		AssetDatabase.SaveAssetIfDirty(_action);
+	}
+
+	public static bool SaveEffectSound ( GameObject _effectPrefab, SfxId _sound )
+	{
+		return EditPrefab(AssetDatabase.GetAssetPath(_effectPrefab), root =>
+		{
+			EffectSound effect = root.GetComponentInChildren<EffectSound>(true);
+			if (effect == null)
+				return false;
+
+			SerializedObject serialized = new(effect);
+			serialized.FindProperty("m_sound").intValue = (int)_sound;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			return true;
+		});
+	}
+
 	private static IEnumerable<EntityActionData> KnownActions ( EntityEquipmentData _data, Dictionary<EntityActionEnumID, EntityActionData> _actions )
 	{
 		if (_data == null || _data.knownedActions == null)

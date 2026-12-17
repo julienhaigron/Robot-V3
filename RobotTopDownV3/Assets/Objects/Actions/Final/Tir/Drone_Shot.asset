@@ -32,11 +32,12 @@ MonoBehaviour:
   recoveryAnimationMode: 0
   recoveryHoldDelay: 0.6
   shotRecoilStrength: 1
-  onPerformSingleAttackSFXID: 7
-  onSingleAttackHitSFXID: 1
+  onPerformSingleAttackSFXID: 0
+  onSingleAttackHitSFXID: 0
   onSingleAttackHitVFXPool: {fileID: 11400000, guid: a0a0dcce70511234c8253f9e41b19c44, type: 2}
   onPerformVFXPool: {fileID: 11400000, guid: 9fa0136752656e145b5fc557661fdbf0, type: 2}
   movementTrailPool: {fileID: 0}
+  soundTweaks: []
   visualEffectType: 0
   visualEffectDuration: 0.3
   projectilePool: {fileID: 0}

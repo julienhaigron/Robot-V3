@@ -20,6 +20,7 @@ public class TurnManager : Singleton<TurnManager>
 	private int m_roundCount = 0;
 	public int RoundCount => m_roundCount;
 	public static Action onEndLevel;
+	public static Action<EndLevelPopup.GameResult> onLevelResult;
 	public static Action onActionTargetsChanged;
 	public static Action<AEntityAction> onDesignatedTargetsChanged;
 	public static Action<RecordedAction> onActionModChanged;
@@ -2652,6 +2653,7 @@ public class TurnManager : Singleton<TurnManager>
 
 		currentPhase = TurnPhase.Off;
 		GameManager.Instance.EndGame(_gameResult);
+		onLevelResult?.Invoke(_gameResult);
 		onEndLevel?.Invoke();
 	}
 

@@ -24567,6 +24567,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7368000000000000002}
   - component: {fileID: 7368000000000000003}
+  - component: {fileID: 438993131765463756}
   m_Layer: 0
   m_Name: MuzzlePlasma_H
   m_TagString: Untagged
@@ -24605,6 +24606,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: RTD::PoolElement
   m_isDiscardedAfterTime: 1
   m_discardAfter: 1
+--- !u!114 &438993131765463756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7368000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a40cd1c7079ba164e88b2574dd0ef5b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::EffectSound
+  m_sound: 14
+  m_loop: 0
 --- !u!1 &7971246781884388721
 GameObject:
   m_ObjectHideFlags: 0

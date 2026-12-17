@@ -253,6 +253,7 @@ public class SpecialAction : AEntityAction
 		}
 
 		GameObject vfx = UnityEngine.Object.Instantiate(Data.spellVfxPrefab, GetVisualTargetPosition(), Data.spellVfxPrefab.transform.rotation);
+		EffectSound.Bind(vfx, Data);
 
 		yield return new WaitForSeconds(Mathf.Min(Data.visualEffectDuration, m_visualBudget));
 		ApplyActionEffect();
@@ -340,7 +341,7 @@ public class SpecialAction : AEntityAction
 				return false;
 
 			if (_user.IsAlliedTo(GameManager.Instance.PlayerID) || _user.IsVisible)
-				Weapon.PlayOrientedVFX(Data.onPerformVFXPool, origin, direction, Data.name);
+				Weapon.PlayOrientedVFX(Data.onPerformVFXPool, origin, direction, Data);
 			if (!string.IsNullOrEmpty(linkedEquipmentId) && _user.Equipment.Weapons.TryGetValue(linkedEquipmentId, out Weapon weapon) && weapon != null)
 				weapon.PlayShotRecoil(Data);
 

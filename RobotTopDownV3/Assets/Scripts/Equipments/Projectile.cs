@@ -176,12 +176,12 @@ public class Projectile : PoolElement
 	private void PlayHitFeedbackAndDiscard ( bool _didImpact )
 	{
 		if (_didImpact)
-			SoundManager.Instance.Play(m_projectileData.onHitSFXID);
+			SoundManager.PlayAtSafe(m_projectileData.onHitSFXID, transform.position, m_projectileData.attackData != null ? m_projectileData.attackData.FindSoundTweak(m_projectileData.onHitSFXID) : null);
 
 		if (m_projectileData.onHitVFXPool != null)
 		{
 			if (_didImpact)
-				m_projectileData.onHitVFXPool.Get(transform.position, Quaternion.identity);
+				EffectSound.Bind(m_projectileData.onHitVFXPool.Get(transform.position, Quaternion.identity), m_projectileData.attackData);
 
 			Discard();
 			return;

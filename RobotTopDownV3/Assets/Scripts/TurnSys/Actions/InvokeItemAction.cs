@@ -132,7 +132,7 @@ public class InvokeItemAction : SpecialAction
 			item.SetPlaced();
 
 			if (PerformingEntity.IsAlliedTo(GameManager.Instance.PlayerID) || PerformingEntity.IsVisible)
-				Weapon.PlayOrientedVFX(Data.onPerformVFXPool, targetTile.transform.position, Vector3.zero, Data.name);
+				Weapon.PlayOrientedVFX(Data.onPerformVFXPool, targetTile.transform.position, Vector3.zero, Data);
 		}
 
 		base.Perform(_state);
