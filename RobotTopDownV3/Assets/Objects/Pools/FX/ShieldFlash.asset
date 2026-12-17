@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: ShieldFlash
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7386000000000000003, guid: bd22ddf5a2c8022ca7f55496096a2bca, type: 3}
+  baseElement: {fileID: 7386000000000000003, guid: 5355a42594739934aad6160c96a2adeb, type: 3}
   size: 4

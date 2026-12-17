@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: DeathExplosion
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 3310054820011760003, guid: 3a71c5e08d4b47f4b9c2d0e6a1f83b52, type: 3}
+  baseElement: {fileID: 3310054820011760003, guid: bd13148439fc85c4eaf05f6984c9af69, type: 3}
   size: 5

@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: MagneticPullHit
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7374000000000000003, guid: 44cd300016eccfeb192ce6c17554dbdd, type: 3}
+  baseElement: {fileID: 7374000000000000003, guid: bd4ebbb9b909f12479c746ba4b116680, type: 3}
   size: 4

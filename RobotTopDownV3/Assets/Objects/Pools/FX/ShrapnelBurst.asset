@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: ShrapnelBurst
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7359000000000000003, guid: 6af7625e4b39e3b00eb9c00398cd2916, type: 3}
+  baseElement: {fileID: 7359000000000000003, guid: b0ba19a1509f69e4980746e042ef9d4d, type: 3}
   size: 4

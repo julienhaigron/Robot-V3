@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: SwordHit
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7340000000000000103, guid: 234daad55d2fddd1dceea531f3392e52, type: 3}
+  baseElement: {fileID: 7340000000000000103, guid: b76fbb71e8e971f428093f1cb7c65a0d, type: 3}
   size: 8

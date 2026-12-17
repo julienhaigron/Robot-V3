@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: FlameStreamBlue
   m_EditorClassIdentifier: RTD::PoolData
-  baseElement: {fileID: 7049751157948789055, guid: b3c4664870af61a468baf89608707212, type: 3}
+  baseElement: {fileID: 7049751157948789055, guid: 1d10260214628124698a81b3f8d531d7, type: 3}
   size: 4

@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: EnergyWaveSlam_Paladin
   m_EditorClassIdentifier: RTD::PoolData
-  baseElement: {fileID: 663674923194448042, guid: 71b310498c2a6944cbbceaf5eea6ba15, type: 3}
+  baseElement: {fileID: 663674923194448042, guid: 2350b4460949a234c80373d24c9dcc07, type: 3}
   size: 4

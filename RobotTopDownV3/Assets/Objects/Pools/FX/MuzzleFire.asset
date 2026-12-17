@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: MuzzleFire
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7354000000000000003, guid: 1028d99cf7628022ab8fb0d6a3782478, type: 3}
+  baseElement: {fileID: 7354000000000000003, guid: 4af2aa577bdd29e42b587304f6540c84, type: 3}
   size: 8

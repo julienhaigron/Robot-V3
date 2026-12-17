@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: StunBurst
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7372000000000000003, guid: cb4cf9499167532ae1f246d5a077cf0f, type: 3}
+  baseElement: {fileID: 7372000000000000003, guid: 090849fe3fa2d9740b7f69998191e897, type: 3}
   size: 4

@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: MuzzleGrenade
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7353000000000000003, guid: 843264cb0d1e8117dd455f0d26503e4b, type: 3}
+  baseElement: {fileID: 7353000000000000003, guid: a57d055119c09254a8af4eb7c9854d93, type: 3}
   size: 8

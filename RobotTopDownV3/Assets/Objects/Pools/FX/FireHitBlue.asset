@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: FireHitBlue
   m_EditorClassIdentifier: RTD::PoolData
-  baseElement: {fileID: 8753271570592997886, guid: 417a4623a939d784db81cc47ef951b73, type: 3}
+  baseElement: {fileID: 8753271570592997886, guid: ddefa3fa55df3e94098fa58d5155ef59, type: 3}
   size: 10

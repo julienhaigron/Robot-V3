@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: PunchHit
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7377000000000000003, guid: 1028d6dfb2b4839b805027da268863ae, type: 3}
+  baseElement: {fileID: 7377000000000000003, guid: c913c864f74224a4ebf52617c5406c48, type: 3}
   size: 8

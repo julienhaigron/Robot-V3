@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: EnergyImpactHeavy_Commando
   m_EditorClassIdentifier: RTD::PoolData
-  baseElement: {fileID: 2049381556037395010, guid: cc0e2d6cf4a13c3418fb7677e0bb5033, type: 3}
+  baseElement: {fileID: 2049381556037395010, guid: 874f149ba52707c47baf1d9a582ed8b4, type: 3}
   size: 6

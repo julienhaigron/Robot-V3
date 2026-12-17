@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: MuzzleDoom
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7355000000000000003, guid: efba574b29d4450eef35e90ce33e6b71, type: 3}
+  baseElement: {fileID: 7355000000000000003, guid: 7f3830ba88ebbcc4f8343a20ce124a2f, type: 3}
   size: 8

@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: GlaiveRelease
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7370000000000000003, guid: c0bdde5ee6d51933cc27587c79c81f29, type: 3}
+  baseElement: {fileID: 7370000000000000003, guid: 2db05ac43bff65940a5863e279cd4502, type: 3}
   size: 4

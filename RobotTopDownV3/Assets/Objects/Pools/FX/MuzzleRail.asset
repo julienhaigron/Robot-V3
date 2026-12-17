@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: MuzzleRail
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7369000000000000003, guid: 25add24f60e075486b1099c329144141, type: 3}
+  baseElement: {fileID: 7369000000000000003, guid: cc5616e78868c43488036e2b2566f84c, type: 3}
   size: 8

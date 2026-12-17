@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: EnergyMuzzle_Commando
   m_EditorClassIdentifier: RTD::PoolData
-  baseElement: {fileID: 3316786478903456912, guid: 794647274aa72ee4a880405287b9bb6b, type: 3}
+  baseElement: {fileID: 3316786478903456912, guid: 446897d14f2a5f04a898a7eff869a7f7, type: 3}
   size: 10

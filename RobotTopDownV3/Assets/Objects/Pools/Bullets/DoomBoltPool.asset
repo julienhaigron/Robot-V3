@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: DoomBolt
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7366000000000000003, guid: 7d7994d421f7012945c444262467ea26, type: 3}
+  baseElement: {fileID: 7366000000000000003, guid: 7bd996b53482a624a9d016313b4b209c, type: 3}
   size: 6

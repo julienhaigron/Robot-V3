@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d02b80ed8cd5c24fba1eb98ab380ef5, type: 3}
   m_Name: MuzzleRocket
   m_EditorClassIdentifier: 
-  baseElement: {fileID: 7352000000000000003, guid: f5cd6df2e31c67f1829483d8e5b3d0ad, type: 3}
+  baseElement: {fileID: 7352000000000000003, guid: d19500a005dfdeb4f9d03efdc2d6e393, type: 3}
   size: 8
