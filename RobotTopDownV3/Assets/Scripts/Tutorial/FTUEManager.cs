@@ -37,7 +37,7 @@ public class FTUEManager : Singleton<FTUEManager>
 		{
 			UIManager ui = UIManager.Instance;
 			return ui.currentPanel != null && ui.currentPanel is not StartMenuPanel && (ui.activePopup == null || ui.activePopup is ReturnToHubPopup)
-				&& !LoadingManager.Instance.IsLoading && !GameManager.Instance.IsOnline && !DialogueManager.Instance.IsPlaying;
+				&& !LoadingManager.Instance.IsLoading && !ui.MatchBriefing.IsShown && !GameManager.Instance.IsOnline && !DialogueManager.Instance.IsPlaying;
 		}
 	}
 

@@ -154,11 +154,12 @@ public class InGameLogConsole : MonoBehaviour
 
 	public void SetConsoleVisibility ( bool _isVisible )
 	{
+		bool canFold = TurnManager.Instance.currentPhase != TurnManager.TurnPhase.Recording || PlayerController.Instance.SelectedEntity != null;
+		m_toggleDisplayConsoleBtn.SetVisible(!_isVisible || canFold, true);
 		if (m_isConsoleExpanded == _isVisible)
 			return;
 
 		m_isConsoleExpanded = _isVisible;
-		m_toggleDisplayConsoleBtn.SetVisible(!m_isConsoleExpanded || PlayerController.Instance.SelectedEntity != null, true);
 		float targetXPos = m_isConsoleExpanded ? m_consoleExpandedXPos : m_consoleCollapsedXPos;
 
 		m_currentToggleConsoleBtnTween?.Kill();

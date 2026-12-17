@@ -121,7 +121,7 @@ public class FacingMarker : GroundDisplay
 
 	private void LateUpdate ()
 	{
-		bool isVisible = m_entity != null && !m_entity.Equipment.IsDead && IsOnGrid(m_entity) && m_entity.IsShownToLocalPlayer;
+		bool isVisible = !MatchIntro.IsPlaying && m_entity != null && !m_entity.Equipment.IsDead && IsOnGrid(m_entity) && m_entity.IsShownToLocalPlayer;
 		SetShown(isVisible);
 		if (!isVisible)
 			return;

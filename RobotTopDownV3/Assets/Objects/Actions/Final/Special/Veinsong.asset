@@ -24,7 +24,7 @@ MonoBehaviour:
   isPlayedFirst: 1
   preparationAnimationKey: 
   afterPerformAnimationKey: 
-  performAnimationKey: 
+  performAnimationKey: OnPush
   performAnimationHitDelay: 0.3
   preparationAnimationMode: 0
   preparationHoldDelay: 0.2
@@ -41,12 +41,13 @@ MonoBehaviour:
   visualEffectDuration: 0.3
   projectilePool: {fileID: 0}
   projectileSpeed: 40
-  spellVfxPrefab: {fileID: 0}
-  spellVfxLifetime: 2
+  spellVfxPrefab: {fileID: 1994062060833205158, guid: 2e00c4ce38f7b274fbd6016d276d93da, type: 3}
+  spellVfxLifetime: 2.5
   attackProjectileMode: 0
   attackProjectilePool: {fileID: 0}
   attackProjectileSpeed: 20
   doesAttackProjectileReturn: 0
+  doesThrowWeapon: 0
   attackProjectileSprayCount: 10
   attackProjectileSprayInterval: 0.04
   doesSprayRepeatPerformVFX: 1

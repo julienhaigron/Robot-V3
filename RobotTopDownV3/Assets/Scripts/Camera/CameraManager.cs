@@ -12,17 +12,21 @@ public class CameraManager : Singleton<CameraManager>
     public GameObject CameraParent => m_cameraParent;
     [SerializeField] private Camera m_camera;
     public Camera Camera => m_camera;
+    [SerializeField] private Camera m_worldUICamera;
 
     [SerializeField] private Transform m_defaultCameraPosition;
     public float DefaultZoomDistance => m_defaultCameraPosition == null ? m_cameraParent.transform.position.y : m_defaultCameraPosition.position.y;
 
+    [SerializeField] private float m_squadViewDepth = -1.85f;
     [SerializeField] private Transform m_startScreenCameraTfm;
     [SerializeField] private float m_startScreenFocalLength = 300f;
     [SerializeField] private float m_startScreenFarClipPlane = 1200f;
     [SerializeField] private Transform m_hubCameraTfm;
+    [SerializeField, Tooltip("Near plane inside the station, where walls pass close to the camera.")] private float m_closeRangeNearClipPlane = .04f;
 
     private float m_defaultFieldOfView;
     private float m_defaultFarClipPlane;
+    private float m_defaultNearClipPlane;
     private Tween m_cameraMoveTween;
     private Tween m_shakeTween;
 
@@ -45,6 +49,7 @@ public class CameraManager : Singleton<CameraManager>
         base.Awake();
         m_defaultFieldOfView = m_camera.fieldOfView;
         m_defaultFarClipPlane = m_camera.farClipPlane;
+        m_defaultNearClipPlane = m_camera.nearClipPlane;
         TurnManager.onEndInputPhase += OnEndInputPhase;
         TurnManager.onStartInputPhase += OnStartInputPhase;
         TurnManager.onEndLevel += OnEndLevel;
@@ -182,6 +187,20 @@ public class CameraManager : Singleton<CameraManager>
         onFollowUnitsChanged?.Invoke();
     }
 
+    public void SetWorldUIShown ( bool _isShown )
+    {
+        int worldUIMask = LayerMask.GetMask("WorldUI");
+        m_worldUICamera.cullingMask = _isShown ? m_worldUICamera.cullingMask | worldUIMask : m_worldUICamera.cullingMask & ~worldUIMask;
+    }
+
+    public Vector3 GetSquadViewPosition ( IReadOnlyList<Entity> _squad )
+    {
+        Bounds bounds = new(_squad[0].transform.position, Vector3.zero);
+        foreach (Entity unit in _squad)
+            bounds.Encapsulate(unit.transform.position);
+        return ClampToBounds(bounds.center + Vector3.forward * m_squadViewDepth);
+    }
+
     public Vector3 ClampToBounds ( Vector3 _position )
     {
         _position.x = Mathf.Clamp(_position.x, XLimits.x - GameConfig.current.game.cameraMovementBoundsOffset.x, XLimits.y + GameConfig.current.game.cameraMovementBoundsOffset.x);
@@ -232,6 +251,13 @@ public class CameraManager : Singleton<CameraManager>
     }
 
     public float DefaultFieldOfView => m_defaultFieldOfView;
+
+    public bool IsMoving => m_cameraMoveTween.IsActive();
+
+    public void SetCloseRange ( bool _isCloseRange )
+    {
+        m_camera.nearClipPlane = _isCloseRange ? m_closeRangeNearClipPlane : m_defaultNearClipPlane;
+    }
 
     public bool TryGetGridOverviewPosition ( Vector3 _forward, float _margin, out Vector3 _position )
     {
@@ -309,6 +335,15 @@ public class CameraManager : Singleton<CameraManager>
                 ? InterpolateFieldOfView(startFieldOfView, travelFieldOfView, Mathf.SmoothStep(0f, 1f, progress * 2f))
                 : InterpolateFieldOfView(travelFieldOfView, _fieldOfView, Mathf.SmoothStep(0f, 1f, progress * 2f - 1f));
         }).SetEase(Ease.InOutCubic);
+    }
+
+    public static Vector3 SampleSpline ( IReadOnlyList<Vector3> _points, float _progress )
+    {
+        float position = Mathf.Clamp01(_progress) * (_points.Count - 1);
+        int index = Mathf.Min((int)position, _points.Count - 2);
+        float t = position - index;
+        Vector3 before = _points[Mathf.Max(0, index - 1)], from = _points[index], to = _points[index + 1], after = _points[Mathf.Min(_points.Count - 1, index + 2)];
+        return .5f * (2f * from + (to - before) * t + (2f * before - 5f * from + 4f * to - after) * t * t + (3f * from - before - 3f * to + after) * t * t * t);
     }
 
     private static Quaternion GetLevelRotation ( Vector3 _forward, Quaternion _fallback )

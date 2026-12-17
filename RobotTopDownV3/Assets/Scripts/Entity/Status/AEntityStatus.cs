@@ -66,6 +66,11 @@ public abstract class AEntityStatus : ScriptableEnum<EntityStatusEnumID>
         return null;
     }
 
+    public virtual Entity GetDamageTaker ( Entity _holder, Entity _attacker )
+    {
+        return _holder;
+    }
+
     public virtual bool TryRedirectDamage ( Entity _holder, ref EntityEquipmentPlugin.TakeDamageCallback _damageInfo )
     {
         return false;

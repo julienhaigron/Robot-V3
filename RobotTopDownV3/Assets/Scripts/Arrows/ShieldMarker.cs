@@ -179,7 +179,7 @@ public class ShieldMarker : GroundDisplay
 
 		Entity owner = m_shield.LinkedEntity;
 		bool isIntact = m_shield.CurrentHp > 0;
-		bool isVisible = owner != null && !owner.Equipment.IsDead && IsOnGrid(owner) && m_shield.IsShownToLocalPlayer;
+		bool isVisible = !MatchIntro.IsPlaying && owner != null && !owner.Equipment.IsDead && IsOnGrid(owner) && m_shield.IsShownToLocalPlayer;
 		float breakProgress = m_breakStart < 0f ? 1f : (Time.time - m_breakStart) / m_breakDuration;
 		SetShown(isVisible && isIntact);
 		AnimateShards(isVisible && !isIntact ? breakProgress : 1f);

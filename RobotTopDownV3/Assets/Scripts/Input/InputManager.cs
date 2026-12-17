@@ -199,7 +199,7 @@ public class InputManager : MonoBehaviour
 		Ray ray = CameraManager.Instance.Camera.ScreenPointToRay(m_mousePosition);
 
 		Tile hoveredTile = null;
-		if (Physics.Raycast(ray, out RaycastHit hitInfo, GameConfig.current.input.interactionRayCastLength, GameConfig.current.input.interactionRayCastLayer)
+		if (!MatchIntro.IsPlaying && Physics.Raycast(ray, out RaycastHit hitInfo, GameConfig.current.input.interactionRayCastLength, GameConfig.current.input.interactionRayCastLayer)
 			&& hitInfo.transform.parent.TryGetComponent(out Tile tile))
 			hoveredTile = tile;
 

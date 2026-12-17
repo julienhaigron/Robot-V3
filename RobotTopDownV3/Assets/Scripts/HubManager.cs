@@ -33,6 +33,7 @@ public class HubManager : Singleton<HubManager>
 	[Title("Depedencies")]
 	[SerializeField] private GameObject m_squadEntitiesParent;
 	[SerializeField] private Transform m_hangarCameraPosition;
+	[SerializeField] private HubStationNavigator m_navigator;
 
 	[Title("Buildings camera")]
 	[SerializeField] private BuildingView[] m_buildingViews = GetDefaultBuildingViews();
@@ -62,6 +63,15 @@ public class HubManager : Singleton<HubManager>
 	private readonly List<GameObject> m_hiddenHubRoots = new();
 	private readonly Dictionary<string, Bounds> m_meshBounds = new();
 
+	private static readonly (EntityEquipmentData.EntityFaction faction, Building building)[] s_shops =
+	{
+		(EntityEquipmentData.EntityFaction.Psy, Building.PsyShop),
+		(EntityEquipmentData.EntityFaction.Commando, Building.CommandoShop),
+		(EntityEquipmentData.EntityFaction.Paladin, Building.PaladinShop),
+	};
+
+	public bool IsCameraFree => !m_isHangarShown && !m_isLoadingHangar && !m_isCameraHeld && !CameraManager.Instance.IsMoving;
+
 	private static BuildingView[] GetDefaultBuildingViews ()
 	{
 		return new BuildingView[]
@@ -83,11 +93,97 @@ public class HubManager : Singleton<HubManager>
 		ShopPanel.onShopInitialized += OnShopInitialized;
 	}
 
+	private void Start ()
+	{
+		CameraManager.Instance.SetCloseRange(true);
+	}
+
 	private void OnDestroy ()
 	{
 		UIManager.onFocusedWindowChanged -= OnFocusedWindowChanged;
 		ShopPanel.onShopInitialized -= OnShopInitialized;
+		if (CameraManager.Instance != null)
+			CameraManager.Instance.SetCloseRange(false);
 	}
+
+	#region Buildings
+
+	public static bool IsBuildingOpen ( Building _building )
+	{
+		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
+		return _building switch
+		{
+			Building.Recycler => save.IsRecyclerOpen,
+			Building.RepairStation => save.IsRepairStationOpen,
+			Building.PsyShop or Building.CommandoShop or Building.PaladinShop => save.AreShopsOpen,
+			_ => true,
+		};
+	}
+
+	public static void OpenBuildingPanel ( Building _building )
+	{
+		switch (_building)
+		{
+			case Building.Hangar:
+				UIManager.Instance.OpenPanel<HangarPanel>();
+				break;
+			case Building.Recycler:
+				UIManager.Instance.OpenPanel<RecyclePanel>().Init();
+				break;
+			case Building.RepairStation:
+				UIManager.Instance.OpenPanel<RepairStationPanel>().Init();
+				break;
+			case Building.Arena:
+				SoloHubPanel.OpenMatchPanel();
+				break;
+			case Building.PsyShop:
+			case Building.CommandoShop:
+			case Building.PaladinShop:
+				UIManager.Instance.OpenPanel<ShopPanel>().Init(s_shops.First(shop => shop.building == _building).faction);
+				break;
+		}
+	}
+
+	public static Building GetShopBuilding ( EntityEquipmentData.EntityFaction _faction )
+	{
+		foreach ((EntityEquipmentData.EntityFaction faction, Building building) in s_shops)
+		{
+			if (faction == _faction)
+				return building;
+		}
+		return Building.Overview;
+	}
+
+	public bool TryGetBuildingNamed ( string _meshName, out Building _building )
+	{
+		BuildingView view = GetViewNamed(_meshName);
+		_building = view != null ? view.building : Building.Overview;
+		return view != null;
+	}
+
+	public IEnumerable<Renderer> GetBuildingRenderers ( Building _building )
+	{
+		return GetStationRenderers().Where(renderer => GetViewNamed(renderer.name)?.building == _building);
+	}
+
+	private BuildingView GetViewNamed ( string _meshName )
+	{
+		return m_buildingViews?.FirstOrDefault(view => view != null && !string.IsNullOrEmpty(view.meshNamePrefix) && _meshName.StartsWith(view.meshNamePrefix, StringComparison.OrdinalIgnoreCase));
+	}
+
+	public IEnumerable<Renderer> GetStationRenderers ()
+	{
+		foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+		{
+			if (transform.IsChildOf(root.transform))
+				continue;
+
+			foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>())
+				yield return renderer;
+		}
+	}
+
+	#endregion
 
 	#region Buildings camera
 
@@ -114,17 +210,6 @@ public class HubManager : Singleton<HubManager>
 			AMatchSetupPanel => Building.Arena,
 			ShopPanel shop => GetShopBuilding(shop.CurrentFaction),
 			_ => null,
-		};
-	}
-
-	private static Building GetShopBuilding ( EntityEquipmentData.EntityFaction _faction )
-	{
-		return _faction switch
-		{
-			EntityEquipmentData.EntityFaction.Psy => Building.PsyShop,
-			EntityEquipmentData.EntityFaction.Commando => Building.CommandoShop,
-			EntityEquipmentData.EntityFaction.Paladin => Building.PaladinShop,
-			_ => Building.Overview,
 		};
 	}
 
@@ -190,7 +275,7 @@ public class HubManager : Singleton<HubManager>
 	{
 		float fieldOfView = CameraManager.Instance.DefaultFieldOfView;
 		if ((_building == Building.Overview || !TryGetBuildingCameraPose(_building, out Vector3 position, out Quaternion rotation, out fieldOfView))
-			&& !CameraManager.Instance.TryGetHubCameraPose(out position, out rotation))
+			&& !TryGetOverviewPose(out position, out rotation))
 			return 0f;
 
 		if (_minDuration <= 0f)
@@ -209,6 +294,14 @@ public class HubManager : Singleton<HubManager>
 		return duration;
 	}
 
+	private bool TryGetOverviewPose ( out Vector3 _position, out Quaternion _rotation )
+	{
+		if (m_navigator != null && m_navigator.TryGetPose(out _position, out _rotation))
+			return true;
+
+		return CameraManager.Instance.TryGetHubCameraPose(out _position, out _rotation);
+	}
+
 	private List<Vector3> BuildCameraPath ( Vector3 _start, Vector3 _end )
 	{
 		List<Vector3> waypoints = new() { _start };
@@ -222,7 +315,7 @@ public class HubManager : Singleton<HubManager>
 		return SampleCatmullRom(waypoints, 12);
 	}
 
-	private bool TryGetStationAxis ( out StationAxis _station )
+	public bool TryGetStationAxis ( out StationAxis _station )
 	{
 		_station = default;
 		if (!TryGetMeshBounds(m_moonMeshName, out Bounds moonBounds) || !TryGetMeshBounds(m_entranceMeshNamePrefix, out Bounds entranceBounds))
@@ -232,7 +325,7 @@ public class HubManager : Singleton<HubManager>
 		return true;
 	}
 
-	private readonly struct StationAxis
+	public readonly struct StationAxis
 	{
 		private const float k_onAxisTolerance = .02f;
 		private const float k_moonClearance = 1.08f;
@@ -240,7 +333,7 @@ public class HubManager : Singleton<HubManager>
 		public readonly Vector3 center;
 		public readonly float radius;
 		public readonly Vector3 axis;
-		private readonly float m_entranceAnchor;
+		public readonly float entranceAnchor;
 
 		public StationAxis ( Bounds _moon, Bounds _entrance, float _outerOffset )
 		{
@@ -248,7 +341,7 @@ public class HubManager : Singleton<HubManager>
 			radius = Mathf.Max(_moon.extents.x, Mathf.Max(_moon.extents.y, _moon.extents.z));
 			Vector3 toEntrance = _entrance.center - center;
 			axis = toEntrance.sqrMagnitude > 1e-8f ? toEntrance.normalized : Vector3.forward;
-			m_entranceAnchor = Vector3.Dot(toEntrance, axis) + _outerOffset;
+			entranceAnchor = Vector3.Dot(toEntrance, axis) + _outerOffset;
 		}
 
 		public bool IsInside ( Vector3 _point ) => (_point - center).sqrMagnitude < radius * radius;
@@ -262,7 +355,7 @@ public class HubManager : Singleton<HubManager>
 			if (IsInside(_point) || (_point - onAxis).magnitude < radius * k_onAxisTolerance)
 				return onAxis;
 
-			return At(Axial(_point) >= 0f ? m_entranceAnchor : -m_entranceAnchor);
+			return At(Axial(_point) >= 0f ? entranceAnchor : -entranceAnchor);
 		}
 
 		public bool IsClearOutside ( Vector3 _from, Vector3 _to )
@@ -365,22 +458,16 @@ public class HubManager : Singleton<HubManager>
 
 		bool hasBounds = false;
 
-		foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+		foreach (Renderer renderer in GetStationRenderers())
 		{
-			if (transform.IsChildOf(root.transform))
+			if (!renderer.name.StartsWith(_meshNamePrefix, StringComparison.OrdinalIgnoreCase))
 				continue;
 
-			foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>())
-			{
-				if (!renderer.name.StartsWith(_meshNamePrefix, StringComparison.OrdinalIgnoreCase))
-					continue;
-
-				if (hasBounds)
-					_bounds.Encapsulate(renderer.bounds);
-				else
-					_bounds = renderer.bounds;
-				hasBounds = true;
-			}
+			if (hasBounds)
+				_bounds.Encapsulate(renderer.bounds);
+			else
+				_bounds = renderer.bounds;
+			hasBounds = true;
 		}
 
 		if (hasBounds)

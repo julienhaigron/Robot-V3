@@ -5,7 +5,6 @@ public class DroneWeapon : BulletWeapon
 	[Header("Drone")]
 	[SerializeField] private DroneBody m_drone;
 	[SerializeField] private Transform[] m_rotors;
-	[SerializeField] private Vector3 m_hoverOffset = new(.45f, 2.3f, -.15f);
 	[SerializeField] private float m_deployedHeight = 1.6f;
 	[SerializeField] private float m_bobAmplitude = .07f;
 	[SerializeField] private float m_bobSpeed = 2.4f;
@@ -26,6 +25,8 @@ public class DroneWeapon : BulletWeapon
 	private Vector3 m_flightFrom;
 	private float m_flightProgress = 1f;
 	private Vector3 m_kick;
+	private float m_rotorPower;
+	private EquipmentView m_view;
 
 	public bool IsDeployed => m_deployedTile != null;
 	public override bool DrivesUserPose => false;
@@ -34,16 +35,17 @@ public class DroneWeapon : BulletWeapon
 		&& (m_user.IsAlliedTo(GameManager.Instance.PlayerID) || (IsDeployed ? m_deployedTile.IsVisible : m_user.IsShownToLocalPlayer));
 
 	private Quaternion Facing => m_user.SkinParent.transform.rotation;
-	private Vector3 HoverAnchor => m_user.Displacement.FeetPosition + Facing * m_hoverOffset;
-	private Vector3 Anchor => IsDeployed ? m_deployedTile.transform.position + Vector3.up * m_deployedHeight : HoverAnchor;
+	private bool IsPerched => !IsDeployed && m_flightProgress >= 1f;
+	private Vector3 Anchor => IsDeployed ? m_deployedTile.transform.position + Vector3.up * m_deployedHeight : transform.position;
 
 	public override void Init ( Entity _user, WeaponEquipmentData _data, string _id )
 	{
 		base.Init(_user, _data, _id);
+		TryGetComponent(out m_view);
 		if (m_drone != null)
 		{
 			m_drone.transform.SetParent(_user.transform, true);
-			m_drone.transform.position = HoverAnchor;
+			m_drone.transform.position = Anchor;
 			m_drone.SetShown(false);
 			m_drone.onLateUpdate = UpdateDrone;
 		}
@@ -92,6 +94,7 @@ public class DroneWeapon : BulletWeapon
 
 		StartFlight();
 		m_deployedTile = _tile;
+		PresentPerch(false);
 		m_sentryRadius = _radius;
 		m_remainingDeployTicks = _duration;
 	}
@@ -100,8 +103,15 @@ public class DroneWeapon : BulletWeapon
 	{
 		StartFlight();
 		m_deployedTile = null;
+		PresentPerch(true);
 		if (m_user != null && !m_user.Equipment.IsDead)
 			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_drone_recalled), LogConsole.Unit(m_user)), LogConsole.LogEventType.ActionResolution, null, m_user);
+	}
+
+	private void PresentPerch ( bool _isPresented )
+	{
+		if (m_view != null)
+			m_view.IsPresented = _isPresented;
 	}
 
 	private void StartFlight ()
@@ -219,7 +229,9 @@ public class DroneWeapon : BulletWeapon
 		if (!isShown)
 			return;
 
-		Vector3 target = Anchor + Vector3.up * (Mathf.Sin(Time.time * m_bobSpeed) * m_bobAmplitude);
+		Vector3 target = Anchor;
+		if (!IsPerched)
+			target += Vector3.up * (Mathf.Sin(Time.time * m_bobSpeed) * m_bobAmplitude);
 		if (m_flightProgress < 1f)
 		{
 			m_flightProgress = Mathf.Min(1f, m_flightProgress + Time.deltaTime / Mathf.Max(.01f, m_flightDuration));
@@ -235,10 +247,11 @@ public class DroneWeapon : BulletWeapon
 		if (look.sqrMagnitude > .0001f)
 			m_drone.transform.rotation = Quaternion.RotateTowards(m_drone.transform.rotation, Quaternion.LookRotation(look), m_turnSpeed * Time.deltaTime);
 
+		m_rotorPower = Mathf.MoveTowards(m_rotorPower, IsPerched && Time.time - m_aimTime > m_aimHold ? 0f : 1f, Time.deltaTime / m_flightDuration);
 		foreach (Transform rotor in m_rotors)
 		{
 			if (rotor != null)
-				rotor.Rotate(0f, m_rotorSpeed * Time.deltaTime, 0f, Space.Self);
+				rotor.Rotate(0f, m_rotorSpeed * m_rotorPower * Time.deltaTime, 0f, Space.Self);
 		}
 	}
 }

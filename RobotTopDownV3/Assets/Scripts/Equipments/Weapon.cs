@@ -35,7 +35,7 @@ public class Weapon : MonoBehaviour
 	private const float c_sprayJitter = .25f;
 	private const float c_attackProjectileTimeout = 4f;
 
-	protected virtual Transform LaunchPoint => transform.parent != null ? transform.parent : transform;
+	protected virtual Transform LaunchPoint => m_view != null && m_view.Motion.IsFloating ? m_view.Motion.Muzzle : transform.parent != null ? transform.parent : transform;
 
 	public Pose LaunchPose
 	{
@@ -48,11 +48,13 @@ public class Weapon : MonoBehaviour
 
 	public Vector3 ProjectileOrigin => LaunchPose.position;
 
-	public virtual bool DrivesUserPose => true;
+	private EquipmentView m_view;
+	public virtual bool DrivesUserPose => m_view == null || m_view.IsHeld;
 
 	public virtual void PointAt ( Vector3 _target )
 	{
-
+		if (m_view != null)
+			m_view.Motion.PointAt(_target);
 	}
 
 	public static void PlayOrientedVFX ( PoolData _pool, Vector3 _position, Vector3 _direction, string _context )
@@ -107,6 +109,7 @@ public class Weapon : MonoBehaviour
 
 	protected virtual void Awake ()
 	{
+		TryGetComponent(out m_view);
 		CaptureAttackFeedbackPoses();
 		SilenceAttackFeedback();
 	}
@@ -451,6 +454,11 @@ public class Weapon : MonoBehaviour
 		if (_data == null || _data.shotRecoilStrength <= 0f || m_user == null || m_user.Skin == null || m_user.Skin.IK == null)
 			return;
 
+		if (m_view != null)
+			m_view.Motion.Kick(_data.shotRecoilStrength);
+		if (!DrivesUserPose)
+			return;
+
 		m_user.Skin.IK.Recoil(_data.shotRecoilStrength, transform, m_data != null && m_data.isTwoHanded);
 	}
 
@@ -546,6 +554,9 @@ public class Weapon : MonoBehaviour
 		float speed = Mathf.Max(1f, data.attackProjectileSpeed) / m_pace;
 		float startTime = Time.time;
 		bool isVisible = IsAttackVisible();
+		bool isThrown = data.doesThrowWeapon && m_view != null;
+		if (isThrown)
+			m_view.SetThrown(true);
 
 		while (Time.time - startTime <= c_attackProjectileTimeout)
 		{
@@ -572,10 +583,13 @@ public class Weapon : MonoBehaviour
 			}
 
 			if (!isRunning)
-				yield break;
+				break;
 
 			yield return null;
 		}
+
+		if (isThrown)
+			m_view.SetThrown(false);
 
 		foreach (AttackFlight flight in flights)
 		{

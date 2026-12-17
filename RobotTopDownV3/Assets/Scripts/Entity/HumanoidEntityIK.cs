@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -22,6 +23,8 @@ public class HumanoidEntityIK : MonoBehaviour
 	private const float c_aimBlendSpeed = 6f;
 	private const float c_recoilImpulse = 1.75f;
 	private const float c_recoilStep = 1f / 120f;
+	private const float c_holdBlendSpeed = 5f;
+	private static readonly Vector3 s_elbowPole = new(.75f, -.6f, -.35f);
 
 	public BodyPartsTransforms bodypartsTransform = new BodyPartsTransforms();
 	public Animator animator;
@@ -39,11 +42,7 @@ public class HumanoidEntityIK : MonoBehaviour
 
 	public float GripAmount { get; set; } = 1f;
 
-	private Quaternion m_defaultHandPivotRotation;
-	private Quaternion m_defaultOffHandPivotRotation;
-
-	private Pose m_renderedMainSocket;
-	private Pose m_renderedOffSocket;
+	private readonly List<Socket> m_sockets = new();
 	private bool m_hasRenderedSockets;
 
 	private Transform m_aimingSocket;
@@ -52,6 +51,17 @@ public class HumanoidEntityIK : MonoBehaviour
 	private Vector3 m_aimTarget;
 	private float m_aimWeight;
 	private bool m_isAiming;
+
+	[SerializeField, HideInInspector] private EquipmentView m_held;
+	[SerializeField, HideInInspector] private Transform m_holdSocket;
+	[SerializeField, HideInInspector] private float m_armLength;
+	[SerializeField, HideInInspector] private Vector3 m_restShoulders;
+	[SerializeField, HideInInspector] private Vector3 m_restChest;
+	private float m_holdWeight;
+	private float m_gripWeight;
+	private Vector3 m_holdPoint;
+	private Vector3 m_gripPoint;
+	public bool IsStriking { get; set; }
 
 	private float m_recoil;
 	private float m_recoilSpeed;
@@ -66,6 +76,13 @@ public class HumanoidEntityIK : MonoBehaviour
 	private float m_leftGrip;
 	private float m_rightGrip;
 
+	private sealed class Socket
+	{
+		public Transform transform;
+		public Quaternion rest;
+		public Pose rendered;
+	}
+
 	private class RecoilPose
 	{
 		public Transform bone;
@@ -78,9 +95,10 @@ public class HumanoidEntityIK : MonoBehaviour
 		if (offHandGrabSocket == null)
 			CreateOffHandSocket();
 
-		m_defaultHandPivotRotation = handGrabSocket.localRotation;
-		if (offHandGrabSocket != null)
-			m_defaultOffHandPivotRotation = offHandGrabSocket.localRotation;
+		Track(handGrabSocket);
+		Track(offHandGrabSocket);
+		if (m_armLength <= 0f)
+			MeasureArms();
 	}
 
 	private void Reset ()
@@ -93,11 +111,14 @@ public class HumanoidEntityIK : MonoBehaviour
 	{
 		UpdateGrip(Time.deltaTime);
 		UpdateAimWeight(Time.deltaTime);
+		UpdateHoldWeight(Time.deltaTime);
 	}
 
 	private void LateUpdate ()
 	{
+		OrientHeldSocket();
 		AimSocket();
+		MeasureHold();
 		UpdateRecoil(Time.deltaTime);
 		CaptureRenderedSockets();
 	}
@@ -120,6 +141,17 @@ public class HumanoidEntityIK : MonoBehaviour
 		return bodypartsTransform.TryGetValue(_characterBodyPart, out Transform part) ? part : null;
 	}
 
+	public void Track ( Transform _socket )
+	{
+		if (_socket != null && FindSocket(_socket) == null)
+			m_sockets.Add(new Socket { transform = _socket, rest = _socket.localRotation });
+	}
+
+	private Socket FindSocket ( Transform _socket )
+	{
+		return m_sockets.Find(socket => socket.transform == _socket);
+	}
+
 	public Transform GetGrabSocket ( int _armIndex )
 	{
 		return _armIndex % 2 == 1 && offHandGrabSocket != null ? offHandGrabSocket : handGrabSocket;
@@ -132,21 +164,21 @@ public class HumanoidEntityIK : MonoBehaviour
 
 	public Pose RenderedPoseOf ( Transform _point )
 	{
-		Transform socket = m_hasRenderedSockets ? HoldingSocketOf(_point) : null;
+		Socket socket = m_hasRenderedSockets ? HoldingSocketOf(_point) : null;
 		if (socket == null)
 			return new Pose(_point.position, _point.rotation);
 
-		Pose rendered = socket == offHandGrabSocket ? m_renderedOffSocket : m_renderedMainSocket;
-		Quaternion toRendered = rendered.rotation * Quaternion.Inverse(socket.rotation);
-		return new Pose(rendered.position + toRendered * (_point.position - socket.position), toRendered * _point.rotation);
+		Quaternion toRendered = socket.rendered.rotation * Quaternion.Inverse(socket.transform.rotation);
+		return new Pose(socket.rendered.position + toRendered * (_point.position - socket.transform.position), toRendered * _point.rotation);
 	}
 
-	private Transform HoldingSocketOf ( Transform _point )
+	private Socket HoldingSocketOf ( Transform _point )
 	{
 		for (Transform current = _point; current != null; current = current.parent)
 		{
-			if (current == handGrabSocket || current == offHandGrabSocket)
-				return current;
+			Socket socket = FindSocket(current);
+			if (socket != null)
+				return socket;
 		}
 
 		return null;
@@ -154,10 +186,8 @@ public class HumanoidEntityIK : MonoBehaviour
 
 	private void CaptureRenderedSockets ()
 	{
-		if (handGrabSocket != null)
-			m_renderedMainSocket = new Pose(handGrabSocket.position, handGrabSocket.rotation);
-		if (offHandGrabSocket != null)
-			m_renderedOffSocket = new Pose(offHandGrabSocket.position, offHandGrabSocket.rotation);
+		foreach (Socket socket in m_sockets)
+			socket.rendered = new Pose(socket.transform.position, socket.transform.rotation);
 		m_hasRenderedSockets = true;
 	}
 
@@ -180,8 +210,8 @@ public class HumanoidEntityIK : MonoBehaviour
 
 	private AvatarIKGoal GetIKGoalOf ( Transform _socket )
 	{
-		Transform leftHand = GetTransform(CharacterBodyPart.LeftHand);
-		return _socket != null && leftHand != null && _socket.IsChildOf(leftHand) ? AvatarIKGoal.LeftHand : AvatarIKGoal.RightHand;
+		Transform leftArm = GetHumanBone(HumanBodyBones.LeftUpperArm) ?? GetTransform(CharacterBodyPart.LeftHand);
+		return _socket != null && leftArm != null && _socket.IsChildOf(leftArm) ? AvatarIKGoal.LeftHand : AvatarIKGoal.RightHand;
 	}
 
 	[Button, HideIf("offHandGrabSocket")]
@@ -258,6 +288,11 @@ public class HumanoidEntityIK : MonoBehaviour
 		return null;
 	}
 
+	private Transform GetChest ()
+	{
+		return GetHumanBone(HumanBodyBones.Chest) ?? GetHumanBone(HumanBodyBones.Spine) ?? GetTransform(CharacterBodyPart.Spine);
+	}
+
 	private Transform GetHumanBone ( HumanBodyBones _bone )
 	{
 		return animator != null && animator.isHuman ? animator.GetBoneTransform(_bone) : null;
@@ -305,10 +340,17 @@ public class HumanoidEntityIK : MonoBehaviour
 
 	private void SetHandGoal ( AvatarIKGoal _goal )
 	{
-		bool isAimed = m_aimWeight > 0f && _goal == m_aimGoal;
-		animator.SetIKPositionWeight(_goal, isAimed ? m_aimWeight : 0f);
-		if (isAimed)
-			animator.SetIKPosition(_goal, m_aimTarget);
+		if (TryGetHoldGoal(_goal, out Vector3 position, out float weight))
+			SetElbowHint(_goal, weight);
+		else if (m_aimWeight > 0f && _goal == m_aimGoal)
+		{
+			position = m_aimTarget;
+			weight = m_aimWeight;
+		}
+
+		animator.SetIKPositionWeight(_goal, weight);
+		if (weight > 0f)
+			animator.SetIKPosition(_goal, position);
 	}
 
 	private void AimSocket ()
@@ -322,7 +364,7 @@ public class HumanoidEntityIK : MonoBehaviour
 
 		Quaternion look = Quaternion.LookRotation(direction);
 		Quaternion aimed = m_aimingHeld != null && m_aimingHeld.parent == m_aimingSocket ? look * Quaternion.Inverse(m_aimingHeld.localRotation) : look;
-		Quaternion rest = m_aimingSocket.parent != null ? m_aimingSocket.parent.rotation * DefaultRotationOf(m_aimingSocket) : aimed;
+		Quaternion rest = m_aimingSocket.parent != null ? RestRotationOf(m_aimingSocket) : aimed;
 		m_aimingSocket.rotation = Quaternion.Slerp(rest, aimed, m_aimWeight);
 	}
 
@@ -330,19 +372,116 @@ public class HumanoidEntityIK : MonoBehaviour
 	{
 		m_aimingSocket = null;
 		m_aimingHeld = null;
-		ResetSocketRotation(handGrabSocket);
-		ResetSocketRotation(offHandGrabSocket);
-	}
-
-	private Quaternion DefaultRotationOf ( Transform _socket )
-	{
-		return _socket == offHandGrabSocket ? m_defaultOffHandPivotRotation : m_defaultHandPivotRotation;
+		foreach (Socket socket in m_sockets)
+			socket.transform.localRotation = socket.rest;
 	}
 
 	private void ResetSocketRotation ( Transform _socket )
 	{
-		if (_socket != null)
-			_socket.localRotation = DefaultRotationOf(_socket);
+		Socket socket = FindSocket(_socket);
+		if (socket != null)
+			_socket.localRotation = socket.rest;
+	}
+
+	private Quaternion RestRotationOf ( Transform _socket )
+	{
+		Socket socket = FindSocket(_socket);
+		Quaternion rest = _socket.parent.rotation * (socket != null ? socket.rest : _socket.localRotation);
+		return _socket == m_holdSocket && m_held != null && m_holdWeight > 0f ? Quaternion.Slerp(rest, GetHoldRotation(), m_holdWeight) : rest;
+	}
+
+	#endregion
+
+	#region Two hands
+
+	public void Hold ( EquipmentView _view )
+	{
+		if (m_held == _view)
+			return;
+
+		ResetSocketRotation(m_holdSocket);
+		m_held = _view;
+		m_holdSocket = _view != null ? _view.transform.parent : m_holdSocket;
+	}
+
+	private void MeasureArms ()
+	{
+		Transform chest = GetChest();
+		Transform leftArm = GetHumanBone(HumanBodyBones.LeftUpperArm);
+		Transform rightArm = GetHumanBone(HumanBodyBones.RightUpperArm);
+		if (chest == null || leftArm == null || rightArm == null)
+			return;
+
+		Vector3 elbow = GetHumanBone(HumanBodyBones.RightLowerArm).position;
+		m_armLength = Vector3.Distance(rightArm.position, elbow) + Vector3.Distance(elbow, GetHumanBone(HumanBodyBones.RightHand).position);
+		m_restShoulders = transform.InverseTransformPoint((leftArm.position + rightArm.position) * .5f);
+		m_restChest = transform.InverseTransformPoint(chest.position);
+	}
+
+	private void UpdateHoldWeight ( float _deltaTime )
+	{
+		bool isHeld = m_held != null && m_held.IsPresented;
+		m_holdWeight = Mathf.MoveTowards(m_holdWeight, isHeld && !IsStriking ? 1f : 0f, c_holdBlendSpeed * _deltaTime);
+		m_gripWeight = Mathf.MoveTowards(m_gripWeight, isHeld && m_held.SecondGrip != null && (!IsStriking || m_held.Motion.IsWorking) ? 1f : 0f, c_holdBlendSpeed * _deltaTime);
+	}
+
+	private bool IsHeldInMirroredHand => GetIKGoalOf(m_holdSocket) != GetIKGoalOf(handGrabSocket);
+
+	private Quaternion GetHoldRotation ()
+	{
+		Vector3 position = default;
+		Quaternion rotation = m_held.HoldRotation;
+		if (IsHeldInMirroredHand)
+			MirrorPose(ref position, ref rotation);
+		return transform.rotation * rotation * Quaternion.Inverse(m_held.transform.localRotation);
+	}
+
+	private void OrientHeldSocket ()
+	{
+		if (m_holdSocket != null && m_held != null)
+			m_holdSocket.rotation = RestRotationOf(m_holdSocket);
+	}
+
+	private void MeasureHold ()
+	{
+		if (m_held == null)
+			return;
+
+		Vector3 position = m_held.HoldPosition;
+		if (IsHeldInMirroredHand)
+			position.x = -position.x;
+		Vector3 crouch = transform.InverseTransformPoint(GetChest().position) - m_restChest;
+		m_holdPoint = m_restShoulders + crouch + position * m_armLength - GetPalmOffset(m_holdSocket);
+		if (m_held.SecondGrip != null)
+			m_gripPoint = transform.InverseTransformPoint(m_held.SecondGrip.position) - GetPalmOffset(IsHeldInMirroredHand ? handGrabSocket : offHandGrabSocket);
+	}
+
+	private Vector3 GetPalmOffset ( Transform _socket )
+	{
+		return _socket == handGrabSocket || _socket == offHandGrabSocket ? transform.InverseTransformVector(_socket.position - _socket.parent.position) : Vector3.zero;
+	}
+
+	private bool TryGetHoldGoal ( AvatarIKGoal _goal, out Vector3 _position, out float _weight )
+	{
+		bool isHolding = _goal == GetIKGoalOf(m_holdSocket);
+		_position = transform.TransformPoint(isHolding ? m_holdPoint : m_gripPoint);
+		_weight = m_holdSocket == null ? 0f : isHolding ? m_holdWeight : m_gripWeight * GetReach(_goal, _position);
+		return _weight > 0f;
+	}
+
+	private float GetReach ( AvatarIKGoal _goal, Vector3 _position )
+	{
+		Transform arm = GetHumanBone(_goal == AvatarIKGoal.LeftHand ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+		return arm == null ? 0f : Mathf.InverseLerp(1.2f, 1.02f, Vector3.Distance(arm.position, _position) / m_armLength);
+	}
+
+	private void SetElbowHint ( AvatarIKGoal _goal, float _weight )
+	{
+		bool isLeft = _goal == AvatarIKGoal.LeftHand;
+		Transform arm = GetHumanBone(isLeft ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+		AvatarIKHint hint = isLeft ? AvatarIKHint.LeftElbow : AvatarIKHint.RightElbow;
+		animator.SetIKHintPositionWeight(hint, _weight);
+		animator.SetIKHintPosition(hint, arm.position + transform.TransformVector(new Vector3(isLeft ? -s_elbowPole.x : s_elbowPole.x, s_elbowPole.y, s_elbowPole.z) * m_armLength));
 	}
 
 	#endregion
@@ -368,6 +507,8 @@ public class HumanoidEntityIK : MonoBehaviour
 		MarkHolding(handGrabSocket, ref isLeftHolding, ref isRightHolding);
 		if (offHandGrabSocket != handGrabSocket)
 			MarkHolding(offHandGrabSocket, ref isLeftHolding, ref isRightHolding);
+		isLeftHolding |= m_gripWeight > .5f;
+		isRightHolding |= m_gripWeight > .5f;
 
 		float step = c_gripSpeed * _deltaTime;
 		m_leftGrip = Mathf.MoveTowards(m_leftGrip, isLeftHolding ? GripAmount : 0f, step);
@@ -380,7 +521,7 @@ public class HumanoidEntityIK : MonoBehaviour
 
 	private void MarkHolding ( Transform _socket, ref bool _isLeftHolding, ref bool _isRightHolding )
 	{
-		if (_socket == null || !HasActiveChild(_socket))
+		if (_socket == null || !IsGripping(_socket))
 			return;
 
 		if (GetIKGoalOf(_socket) == AvatarIKGoal.LeftHand)
@@ -389,11 +530,12 @@ public class HumanoidEntityIK : MonoBehaviour
 			_isRightHolding = true;
 	}
 
-	private static bool HasActiveChild ( Transform _parent )
+	private static bool IsGripping ( Transform _socket )
 	{
-		for (int i = 0; i < _parent.childCount; i++)
+		for (int i = 0; i < _socket.childCount; i++)
 		{
-			if (_parent.GetChild(i).gameObject.activeSelf)
+			Transform child = _socket.GetChild(i);
+			if (child.gameObject.activeSelf && (!child.TryGetComponent(out EquipmentView view) || view.IsGripped))
 				return true;
 		}
 
@@ -436,7 +578,7 @@ public class HumanoidEntityIK : MonoBehaviour
 		}
 
 		if (m_recoilChest == null)
-			m_recoilChest = GetHumanBone(HumanBodyBones.Chest) ?? GetHumanBone(HumanBodyBones.Spine) ?? GetTransform(CharacterBodyPart.Spine);
+			m_recoilChest = GetChest();
 
 		Vector3 side = transform.right;
 		ApplyRecoil(m_chestPose, m_recoilChest, Quaternion.AngleAxis(m_recoilSide * m_recoilBodyTwist * m_recoil, transform.up) * Quaternion.AngleAxis(-m_recoilBodyPitch * m_recoil, side));

@@ -85,6 +85,7 @@ public class PylonWallSettings : ScriptableObject
 	[Button, DisableInEditorMode]
 	private void ReplayRise ( bool _shake = false )
 	{
+		PylonWalls.Bury();
 		PylonWalls.Rise(_shake);
 	}
 }

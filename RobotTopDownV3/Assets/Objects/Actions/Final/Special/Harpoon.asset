@@ -34,12 +34,12 @@ MonoBehaviour:
   shotRecoilStrength: 1
   onPerformSingleAttackSFXID: 0
   onSingleAttackHitSFXID: 0
-  onSingleAttackHitVFXPool: {fileID: 0}
+  onSingleAttackHitVFXPool: {fileID: 11400000, guid: 65f4047d2a77d8145aa5dae072a430ba, type: 2}
   onPerformVFXPool: {fileID: 0}
   movementTrailPool: {fileID: 0}
   visualEffectType: 0
   visualEffectDuration: 0.3
-  projectilePool: {fileID: 0}
+  projectilePool: {fileID: 11400000, guid: 36b908c514b8d8c488f6e20860f323fc, type: 2}
   projectileSpeed: 40
   spellVfxPrefab: {fileID: 0}
   spellVfxLifetime: 2
@@ -47,6 +47,7 @@ MonoBehaviour:
   attackProjectilePool: {fileID: 0}
   attackProjectileSpeed: 20
   doesAttackProjectileReturn: 0
+  doesThrowWeapon: 0
   attackProjectileSprayCount: 10
   attackProjectileSprayInterval: 0.04
   doesSprayRepeatPerformVFX: 1

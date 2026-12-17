@@ -303,12 +303,17 @@ public class SpecialAction : AEntityAction
 
 	private bool AimLinkedWeapon ( Entity _user, Entity _targetEntity )
 	{
-		if (string.IsNullOrEmpty(linkedEquipmentId) || _user.Skin == null || !_user.Equipment.Weapons.TryGetValue(linkedEquipmentId, out Weapon weapon) || weapon == null)
+		if (string.IsNullOrEmpty(linkedEquipmentId) || _user.Skin == null)
 			return false;
 
 		Vector3 target = GetVisualTargetPosition();
 		if (_targetEntity == null)
 			target += Vector3.up * .5f;
+		if (_user.Equipment.Tools.TryGetValue(linkedEquipmentId, out ToolEquipment tool) && tool != null)
+			return _user.Skin.VisualyAimAt(tool, target, Data);
+		if (!_user.Equipment.Weapons.TryGetValue(linkedEquipmentId, out Weapon weapon) || weapon == null)
+			return false;
+
 		_user.Skin.VisualyAimAt(linkedEquipmentId, target, Data);
 		return true;
 	}
@@ -366,6 +371,8 @@ public class SpecialAction : AEntityAction
 	{
 		if (!string.IsNullOrEmpty(linkedEquipmentId) && _user.Equipment.Weapons.TryGetValue(linkedEquipmentId, out Weapon weapon) && weapon != null)
 			return weapon.ProjectileOrigin;
+		if (!string.IsNullOrEmpty(linkedEquipmentId) && _user.Equipment.Tools.TryGetValue(linkedEquipmentId, out ToolEquipment tool) && tool != null)
+			return tool.LaunchPoint.position;
 
 		return _user.Skin != null && _user.Skin.Center != null ? _user.Skin.Center.position : _user.transform.position;
 	}

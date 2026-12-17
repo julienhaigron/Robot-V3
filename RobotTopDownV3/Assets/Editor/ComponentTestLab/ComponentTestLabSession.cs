@@ -633,7 +633,10 @@ public static class ComponentTestLabSession
 			return;
 
 		foreach (Tile tile in GridManager.Instance.Tiles)
+		{
 			tile.SetActiveFOW(NeuronalMembraneEquipmentData.VisionTypes.Optic, !_isRevealed);
+			tile.SetCloseSight(!_isRevealed);
+		}
 
 		IsRevealed = _isRevealed;
 	}

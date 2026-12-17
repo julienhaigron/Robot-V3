@@ -5,6 +5,7 @@ using UnityEngine.Rendering;
 public class EntitySkinPlugin : EntityPlugin
 {
 	public const int OverFogSortingOrder = 10;
+	private const string c_toolAimAnimation = "Cannon";
 
 	[SerializeField] private GameObject m_visualRoot;
 	[SerializeField] private GameObject m_radarRoot;
@@ -18,6 +19,7 @@ public class EntitySkinPlugin : EntityPlugin
 	[SerializeField] private Animator m_animator;
 	[SerializeField] private HumanoidEntityIK m_humanoidEntityIK;
 	public HumanoidEntityIK IK => m_humanoidEntityIK;
+	[SerializeField] private EquipmentMounts m_equipmentMounts;
 	public GameObject GhostSource => m_humanoidEntityIK != null ? m_humanoidEntityIK.gameObject : m_visualRoot;
 
 	[SerializeField] private SerializableDictionary<EntityActionData.ActionType, string> m_animationKeyPerActionDictionary;
@@ -48,9 +50,11 @@ public class EntitySkinPlugin : EntityPlugin
 	private AEntityAction m_performedAction;
 	private Weapon m_guardWeapon;
 
+	public System.Action onLookChanging;
 	private Material m_visionLook;
 	private Material m_forcedLook;
 	private Material m_appliedLook;
+	public bool HasLook => m_appliedLook != null;
 	private readonly List<Renderer> m_lookRenderers = new();
 	public IReadOnlyList<Renderer> LookRenderers => m_lookRenderers;
 	private readonly List<Material[]> m_lookOriginalMaterials = new();
@@ -97,6 +101,22 @@ public class EntitySkinPlugin : EntityPlugin
 		LocomotionPlayer.Set(m_isMoving, m_moveStyle, IsFlying);
 		LocomotionPlayer.Update();
 		StandbyPlayer.Update();
+		if (m_humanoidEntityIK != null)
+			m_humanoidEntityIK.IsStriking = !m_isAiming && m_attackPlayer != null && !m_attackPlayer.IsTopIdle();
+	}
+
+	public Transform GetEquipmentMount ( Component _equipment, int _armIndex )
+	{
+		if (m_humanoidEntityIK == null)
+			return StatusVisualParent;
+
+		Transform mount = m_equipmentMounts != null && _equipment.TryGetComponent(out EquipmentView view) && view.Mount != EquipmentMount.Hand
+			? m_equipmentMounts.Get(view.Mount, _armIndex % 2 == 1) : null;
+		if (mount == null)
+			return m_humanoidEntityIK.GetGrabSocket(_armIndex);
+
+		m_humanoidEntityIK.Track(mount);
+		return mount;
 	}
 
 	public void SetPresentation ( bool _isGuardHeld, float _standby )
@@ -292,6 +312,18 @@ public class EntitySkinPlugin : EntityPlugin
 			AttackPlayer.PlayAim(_action, weapon.Data.aimAnimation, m_humanoidEntityIK.IsHeldInLeftHand(weapon.transform));
 	}
 
+	public bool VisualyAimAt ( ToolEquipment _tool, Vector3 _aimedPosition, EntityActionData _action )
+	{
+		if (m_humanoidEntityIK == null || _tool.View == null || (!_tool.View.IsHeld && _tool.View.Mount != EquipmentMount.Forearm))
+			return false;
+
+		m_isAiming = true;
+		m_humanoidEntityIK.Aim(_tool.transform.parent, _aimedPosition, _tool.transform);
+		if (m_animator != null)
+			AttackPlayer.PlayAim(_action, c_toolAimAnimation, m_humanoidEntityIK.IsHeldInLeftHand(_tool.transform));
+		return true;
+	}
+
 	public void ReleaseAim ()
 	{
 		m_isAiming = false;
@@ -352,6 +384,7 @@ public class EntitySkinPlugin : EntityPlugin
 		if (wantedLook == m_appliedLook)
 			return;
 
+		onLookChanging?.Invoke();
 		RestoreLook();
 		m_appliedLook = wantedLook;
 		if (wantedLook == null)

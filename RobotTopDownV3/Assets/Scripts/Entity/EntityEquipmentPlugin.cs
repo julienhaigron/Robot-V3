@@ -15,6 +15,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 	public Dictionary<string, Weapon> Weapons => m_weapons;
 
 	private Dictionary<string, ToolEquipment> m_tools = new();
+	private EquipmentDisplay m_display;
 	public Dictionary<string, ToolEquipment> Tools => m_tools;
 
 	private Dictionary<string, AItemLinkedData> m_itemsLinkedDataDictionary = new();
@@ -70,6 +71,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 	public override void Init ( EntitySavedData _entityData )
 	{
+		m_display ??= new EquipmentDisplay(m_linkedEntity);
 		if (_entityData.arms != null && _entityData.arms.Length > 0)
 		{
 			for (int armIndex = 0; armIndex < _entityData.arms.Length; armIndex++)
@@ -78,11 +80,10 @@ public class EntityEquipmentPlugin : EntityPlugin
 				if (stringContainer == null || !stringContainer.TryGetData(out EntityEquipmentData data))
 					continue;
 
-				Transform socket = m_linkedEntity.Skin.IK != null ? m_linkedEntity.Skin.IK.GetGrabSocket(armIndex) : m_linkedEntity.Skin.StatusVisualParent;
 				if (data is WeaponEquipmentData weaponData)
-					AddWeapon(weaponData, stringContainer.ID, socket);
+					m_display.Add(stringContainer.ID, AddWeapon(weaponData, stringContainer.ID, m_linkedEntity.Skin.GetEquipmentMount(weaponData.prefab, armIndex)), armIndex % 2 == 1);
 				else if (data is ToolEquipmentData toolData)
-					AddTool(toolData, stringContainer.ID, socket);
+					m_display.Add(stringContainer.ID, AddTool(toolData, stringContainer.ID, m_linkedEntity.Skin.GetEquipmentMount(toolData.prefab, armIndex)), armIndex % 2 == 1);
 			}
 		}
 
@@ -647,6 +648,18 @@ public class EntityEquipmentPlugin : EntityPlugin
 		}
 
 		return false;
+	}
+
+	public Entity GetDamageTaker ( Entity _attacker )
+	{
+		return m_linkedEntity.Status.Select(statusID => GameAssets.current.game.entityStatus[statusID].GetDamageTaker(m_linkedEntity, _attacker))
+			.FirstOrDefault(taker => taker != m_linkedEntity) ?? m_linkedEntity;
+	}
+
+	public bool WouldDieFrom ( int _damage, int _incomingSide )
+	{
+		return !m_isDead && !m_linkedEntity.Data.FrameData.isImmortal
+			&& _damage - m_ablativeArmor - GetShieldsCovering(_incomingSide).Sum(shield => shield.CurrentHp) >= m_currentHealth;
 	}
 
 	public IEnumerable<Shield> GetShieldsCovering ( int _incomingSide )

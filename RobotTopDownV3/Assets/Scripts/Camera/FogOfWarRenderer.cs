@@ -26,6 +26,9 @@ public class FogOfWarRenderer : Singleton<FogOfWarRenderer>
 	[SerializeField] private float m_edgeBlur = 0.25f;
 	[SerializeField] private float m_transitionDuration = 0.3f;
 	[SerializeField] private float m_visionLayersFadeDuration = 0.25f;
+	[SerializeField, Range(0f, 1f), Tooltip("Light fog on the tiles seen from too far to spot a camouflaged unit.")]
+	private float m_distantSightVeil = 0.5f;
+	public float DistantSightVeil => m_distantSightVeil;
 
 	private RenderTexture m_rawMask;
 	private RenderTexture m_softMask;

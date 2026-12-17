@@ -24,8 +24,8 @@ MonoBehaviour:
   isPlayedFirst: 1
   preparationAnimationKey: 
   afterPerformAnimationKey: 
-  performAnimationKey: 
-  performAnimationHitDelay: 0.3
+  performAnimationKey: OnToss
+  performAnimationHitDelay: 0.27
   preparationAnimationMode: 0
   preparationHoldDelay: 0.2
   preparationWindUpRatio: 0.8
@@ -34,12 +34,12 @@ MonoBehaviour:
   shotRecoilStrength: 1
   onPerformSingleAttackSFXID: 0
   onSingleAttackHitSFXID: 0
-  onSingleAttackHitVFXPool: {fileID: 0}
+  onSingleAttackHitVFXPool: {fileID: 11400000, guid: 378aabf57a366f943963f55f48edc589, type: 2}
   onPerformVFXPool: {fileID: 0}
   movementTrailPool: {fileID: 0}
   visualEffectType: 0
   visualEffectDuration: 0.3
-  projectilePool: {fileID: 0}
+  projectilePool: {fileID: 11400000, guid: 71cf5ada489fdcf46bc0008dcbb7e9e8, type: 2}
   projectileSpeed: 40
   spellVfxPrefab: {fileID: 0}
   spellVfxLifetime: 2
@@ -47,6 +47,7 @@ MonoBehaviour:
   attackProjectilePool: {fileID: 0}
   attackProjectileSpeed: 20
   doesAttackProjectileReturn: 0
+  doesThrowWeapon: 0
   attackProjectileSprayCount: 10
   attackProjectileSprayInterval: 0.04
   doesSprayRepeatPerformVFX: 1

@@ -41,12 +41,13 @@ MonoBehaviour:
   visualEffectDuration: 0.3
   projectilePool: {fileID: 0}
   projectileSpeed: 10
-  spellVfxPrefab: {fileID: 7391000000000000001, guid: e1185af38b23013a4c6c3aca2ce1df1d, type: 3}
+  spellVfxPrefab: {fileID: 471909815721439466, guid: 348d9cb48eff7144aa781922c904347d, type: 3}
   spellVfxLifetime: 2.5
   attackProjectileMode: 0
   attackProjectilePool: {fileID: 0}
   attackProjectileSpeed: 20
   doesAttackProjectileReturn: 0
+  doesThrowWeapon: 0
   attackProjectileSprayCount: 10
   attackProjectileSprayInterval: 0.04
   doesSprayRepeatPerformVFX: 1

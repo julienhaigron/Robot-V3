@@ -8,6 +8,7 @@ public class Projectile : PoolElement
 	[SerializeField] protected Rigidbody m_rb;
 	[SerializeField] protected TrailRenderer m_trail;
 	[SerializeField] private ParticleSystem m_onHitPS;
+	[SerializeField, Tooltip("A line of light that ties it to the one who fired it.")] private PoolData m_tetherPool;
 
 	private Renderer[] m_renderers;
 
@@ -226,6 +227,8 @@ public class Projectile : PoolElement
 	public void SetProjectileDataAndLaunch ( ProjectileData _projectileData, Action<Tile> _onImpact, Action _onProjectileDespawn, Tile _curveTile = null )
 	{
 		SetProjectileData(_projectileData);
+		if (m_tetherPool != null)
+			m_tetherPool.Get<EnergyTether>(transform.position, Quaternion.identity).Attach(null, transform);
 
 		if (_curveTile != null)
 		{

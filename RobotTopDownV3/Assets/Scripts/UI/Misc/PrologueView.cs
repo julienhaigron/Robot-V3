@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using DG.Tweening;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -17,17 +18,28 @@ public class PrologueView : MonoBehaviour, IPointerClickHandler
 	[SerializeField] private float m_lineBaseDuration = 2.5f;
 	[SerializeField] private float m_charactersPerSecond = 14f;
 
-	[Title("Descent")]
-	[Tooltip("Centre of the moon, and the direction of the Puits from there to its mouth.")]
-	[SerializeField] private Vector3 m_wellCenter;
-	[SerializeField] private Vector3 m_wellAxis = Vector3.forward;
-	[Tooltip("Where the camera stands on the axis when each card starts, then where it ends.")]
-	[SerializeField] private float[] m_stops;
-	[SerializeField] private float m_travelDuration = 6f;
+	[Serializable]
+	private struct Shot
+	{
+		public Vector3[] path;
+		public Vector3[] look;
+		public float fieldOfView;
+	}
+
+	[Title("Traveling")]
+	[Tooltip("One shot per card. The camera glides from wherever the previous card left it, along the path, looking along the look points.")]
+	[SerializeField] private Shot[] m_shots;
+	[SerializeField, Range(0f, 1f)] private float m_easing = .55f;
 
 	private Action m_onFinished;
 	private int m_index;
 	private Tween m_autoAdvance;
+	private Vector3[] m_path;
+	private Vector3[] m_look;
+	private float m_shotStart;
+	private float m_shotDuration;
+	private float m_fromFieldOfView;
+	private float m_toFieldOfView;
 
 	private void Awake ()
 	{
@@ -47,18 +59,39 @@ public class PrologueView : MonoBehaviour, IPointerClickHandler
 		gameObject.SetActive(true);
 		m_group.alpha = 0f;
 		m_group.DOFade(1f, m_fadeDuration).SetLink(gameObject);
-		CameraManager.Instance.PlaceCameraAt(PositionAt(0), Quaternion.LookRotation(-m_wellAxis));
+		CameraManager.Instance.SetCloseRange(true);
+		Shot first = m_shots[0];
+		CameraManager.Instance.PlaceCameraAt(first.path[0], Quaternion.LookRotation(first.look[0] - first.path[0]), first.fieldOfView);
 		ShowNext();
+	}
+
+	private void Update ()
+	{
+		if (m_path == null)
+			return;
+
+		float time = Mathf.Clamp01((Time.unscaledTime - m_shotStart) / m_shotDuration);
+		float progress = Mathf.Lerp(time, time * time * (3f - 2f * time), m_easing);
+		Vector3 position = CameraManager.SampleSpline(m_path, progress);
+		Vector3 look = CameraManager.SampleSpline(m_look, progress);
+		CameraManager.Instance.PlaceCameraAt(position, Quaternion.LookRotation(look - position, Vector3.up), Mathf.Lerp(m_fromFieldOfView, m_toFieldOfView, progress));
+	}
+
+	private void StartShot ( Shot _shot, float _duration )
+	{
+		Transform camera = CameraManager.Instance.Camera.transform;
+		float lookDistance = Vector3.Distance(_shot.path[0], _shot.look[0]);
+		m_path = _shot.path.Prepend(camera.position).ToArray();
+		m_look = _shot.look.Prepend(camera.position + camera.forward * lookDistance).ToArray();
+		m_fromFieldOfView = CameraManager.Instance.Camera.fieldOfView;
+		m_toFieldOfView = _shot.fieldOfView;
+		m_shotStart = Time.unscaledTime;
+		m_shotDuration = _duration;
 	}
 
 	public void OnPointerClick ( PointerEventData _eventData )
 	{
 		ShowNext();
-	}
-
-	private Vector3 PositionAt ( int _index )
-	{
-		return m_wellCenter + m_wellAxis.normalized * m_stops[Mathf.Clamp(_index, 0, m_stops.Length - 1)];
 	}
 
 	private void ShowNext ()
@@ -79,14 +112,17 @@ public class PrologueView : MonoBehaviour, IPointerClickHandler
 		m_cardGroup.alpha = 0f;
 		m_cardGroup.DOFade(1f, m_fadeDuration).SetLink(gameObject);
 
-		CameraManager.Instance.MoveCameraAlong(new[] { CameraManager.Instance.Camera.transform.position, PositionAt(m_index + 1) }
-			, Quaternion.LookRotation(-m_wellAxis), CameraManager.Instance.DefaultFieldOfView, m_travelDuration);
-		m_autoAdvance = DOVirtual.DelayedCall(m_lineBaseDuration + text.Length / m_charactersPerSecond + (isLast ? m_lineBaseDuration : 0f), ShowNext).SetLink(gameObject);
+		float duration = m_lineBaseDuration + text.Length / m_charactersPerSecond + (isLast ? m_lineBaseDuration : 0f);
+		StartShot(m_shots[Mathf.Min(m_index, m_shots.Length - 1)], duration);
+		m_autoAdvance = DOVirtual.DelayedCall(duration, ShowNext).SetLink(gameObject);
 	}
 
 	private void Finish ()
 	{
 		m_autoAdvance?.Kill();
+		if (m_path != null)
+			CameraManager.Instance.SetCloseRange(false);
+		m_path = null;
 		Action onFinished = m_onFinished;
 		m_onFinished = null;
 		onFinished?.Invoke();

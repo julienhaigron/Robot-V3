@@ -200,7 +200,8 @@ public sealed class InGamePanel : AUIPanel
 				tfm.DOAnchorPos(m_sectionPlacementsDictionary[tfm].positions[isSectionShown ? 0 : 1], m_animationDuration).SetEase(Ease.OutExpo);
 		}
 
-		m_logConsole.SetConsoleVisibility(!_isEntitySelected);
+		if (m_isInInputPhase)
+			m_logConsole.SetConsoleVisibility(!_isEntitySelected);
 	}
 
 	#endregion
@@ -243,6 +244,7 @@ public sealed class InGamePanel : AUIPanel
 		m_isInInputPhase = true;
 		RefreshPhaseLabel();
 		RefreshObjectiveDisplay();
+		m_logConsole.SetConsoleVisibility(!HasSelectedEntity());
 
 		m_squadUnitDisplayList.Show(m_animationDuration);
 		m_endPhaseButton.SetVisible(true, false);
@@ -252,6 +254,7 @@ public sealed class InGamePanel : AUIPanel
 	{
 		m_isInInputPhase = false;
 		RefreshPhaseLabel();
+		m_logConsole.SetConsoleVisibility(false);
 
 		m_squadUnitDisplayList.Hide(m_animationDuration);
 		m_endPhaseButton.SetVisible(false, false);

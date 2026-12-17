@@ -25,10 +25,10 @@ MonoBehaviour:
   canDropRandomly: 1
   requiresBlueprint: 1
   blueprintTier: 3
-  prefab: {fileID: 7856189691443182411, guid: 059f757d72272098b6a88bcabc02c3ca, type: 3}
+  prefab: {fileID: 5465585396024393380, guid: 8a54058a064b1fb46a8eaf19176d8532, type: 3}
   attackAnimationSuccessId: 
   attackAnimationFailureId: 
-  isTwoHanded: 0
+  isTwoHanded: 1
   singleAttackAnimationDuration: 0.3
   guardAnimation: Throw
   guardTorsoYaw: 35

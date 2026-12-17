@@ -1474,6 +1474,11 @@ public enum LocalizationKey
     entity_config_create_unit,
     ladder_blueprint_choice_one,
     ladder_record_one,
+    closeup_duel,
+    closeup_kill,
+    hub_arena,
+    hub_not_open_yet,
+    hub_station_hint,
 }
 
 public static class LocalizationKeyExtensions
@@ -2955,6 +2960,11 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.entity_config_create_unit: return "entity_config/create_unit";
             case LocalizationKey.ladder_blueprint_choice_one: return "ladder/blueprint_choice_one";
             case LocalizationKey.ladder_record_one: return "ladder/record_one";
+            case LocalizationKey.closeup_duel: return "closeup/duel";
+            case LocalizationKey.closeup_kill: return "closeup/kill";
+            case LocalizationKey.hub_arena: return "hub/arena";
+            case LocalizationKey.hub_not_open_yet: return "hub/not_open_yet";
+            case LocalizationKey.hub_station_hint: return "hub/station_hint";
             default: return string.Empty;
         }
     }

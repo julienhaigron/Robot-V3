@@ -24,7 +24,8 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 0
   requiresBlueprint: 1
-  prefab: {fileID: 7856189691443182411, guid: 6b7999d0bcf5448429a52e2e4c8e2ede, type: 3}
+  blueprintTier: 1
+  prefab: {fileID: 6737798715210682404, guid: 5fd2d3a42f193d448bcadd048287f31e, type: 3}
   attackAnimationSuccessId: 
   attackAnimationFailureId: 
   isTwoHanded: 0

@@ -25,7 +25,7 @@ MonoBehaviour:
   canDropRandomly: 1
   requiresBlueprint: 1
   blueprintTier: 2
-  prefab: {fileID: 3050370552699964755, guid: 36439995b7529d14ab4a03536fbc4267, type: 3}
+  prefab: {fileID: 8595736788141622367, guid: 7bfc8eadf446bd54ba8030cd38ae0fbc, type: 3}
   attackAnimationSuccessId: 
   attackAnimationFailureId: 
   isTwoHanded: 0

@@ -103,6 +103,7 @@ public class EntityActionData : AParsableScriptableObject
 	[ShowIf("@attackProjectileMode != AttackProjectileMode.None")] public PoolData attackProjectilePool;
 	[ShowIf("@attackProjectileMode != AttackProjectileMode.None")] public float attackProjectileSpeed = 20f;
 	[ShowIf("@attackProjectileMode != AttackProjectileMode.None")] public bool doesAttackProjectileReturn;
+	[ShowIf("@attackProjectileMode != AttackProjectileMode.None"), Tooltip("The projectile is the weapon itself: the hand is empty while it flies.")] public bool doesThrowWeapon;
 	[ShowIf("@attackProjectileMode == AttackProjectileMode.Spray")] public int attackProjectileSprayCount = 10;
 	[ShowIf("@attackProjectileMode == AttackProjectileMode.Spray")] public float attackProjectileSprayInterval = .04f;
 	[ShowIf("@attackProjectileMode == AttackProjectileMode.Spray")] public bool doesSprayRepeatPerformVFX = true;

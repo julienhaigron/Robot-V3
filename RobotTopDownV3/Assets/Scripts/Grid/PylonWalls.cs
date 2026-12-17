@@ -193,10 +193,21 @@ public class PylonWalls : MonoBehaviour
 			s_instance.SetIntroStart();
 	}
 
-	public static void Rise ( bool _shake )
+	public static void Rise ( bool _shake, float? _delay = null, HashSet<Tile> _lateTiles = null, float _lateDelay = 0f )
 	{
-		if (s_instance != null)
-			s_instance.PlayRise(_shake);
+		if (s_instance != null && s_instance.m_isBuried)
+			s_instance.PlayRise(_shake, _delay ?? s_instance.m_settings.riseDelay, _lateTiles, _lateDelay);
+	}
+
+	public static void StartWaitingWalls ()
+	{
+		if (s_instance == null || s_instance.m_isBuried)
+			return;
+
+		foreach (Column column in s_instance.m_columns)
+			column.startTime = Mathf.Min(column.startTime, Time.time);
+		for (int i = 0; i < s_instance.m_pendingDust.Count; i++)
+			s_instance.m_pendingDust[i] = (Mathf.Min(s_instance.m_pendingDust[i].time, Time.time), s_instance.m_pendingDust[i].tile);
 	}
 
 	public static bool AreTilesSettled ( HashSet<Tile> _tiles )
@@ -630,15 +641,15 @@ public class PylonWalls : MonoBehaviour
 		_plate.renderer.enabled = false;
 	}
 
-	private void PlayRise ( bool _shake )
+	private void PlayRise ( bool _shake, float _delay, HashSet<Tile> _lateTiles, float _lateDelay )
 	{
 		SetIntroStart();
 		float checkerStart = Time.time + k_riseLeadIn;
 		StartCheckerWave(checkerStart);
 		m_isBuried = false;
 
-		float waveStart = checkerStart + m_settings.riseDelay;
-		float waveLength = Schedule();
+		float waveStart = checkerStart + _delay;
+		float waveLength = Schedule(_lateTiles, _lateDelay);
 		Curve curve = RiseCurve();
 		foreach (Column column in m_columns)
 		{
@@ -746,9 +757,15 @@ public class PylonWalls : MonoBehaviour
 		OpenPlate(_plug.plate);
 	}
 
-	private float Schedule ()
+	private float Schedule ( HashSet<Tile> _lateTiles = null, float _lateDelay = 0f )
 	{
 		ComputeTileDelays();
+		HashSet<Tile> lateTiles = _lateTiles ?? new();
+		foreach (Tile tile in m_waveTiles)
+		{
+			if (lateTiles.Contains(tile))
+				m_tileDelays[tile] = _lateDelay;
+		}
 
 		float motionScale = m_settings.motion switch
 		{
@@ -760,13 +777,15 @@ public class PylonWalls : MonoBehaviour
 		float total = 0f;
 		foreach (Column column in m_columns)
 		{
+			bool isLate = System.Array.Exists(column.deps, lateTiles.Contains);
 			float baseDelay = 0f;
 			foreach (Tile tile in column.deps)
 				baseDelay += m_tileDelays[tile];
 
-			column.when = baseDelay / column.deps.Length + KindOffset(column);
+			column.when = (isLate ? _lateDelay : baseDelay / column.deps.Length) + KindOffset(column);
 			column.riseDuration = m_settings.columnDuration * motionScale * (0.8f + 0.18f * Mathf.Min(2.5f, column.height));
-			total = Mathf.Max(total, column.when + column.riseDuration);
+			if (!isLate)
+				total = Mathf.Max(total, column.when + column.riseDuration);
 		}
 
 		return total;

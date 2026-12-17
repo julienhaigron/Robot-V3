@@ -16,11 +16,11 @@ public class StructureShortcutsFolder : MonoBehaviour
 	private void Awake ()
 	{
 		foreach (KeyValuePair<EntityEquipmentData.EntityFaction, BuildingBtn> shopBtn in m_openShopBtns)
-			shopBtn.Value.Init(UIManager.Instance.GetPanel<ShopPanel>());
+			shopBtn.Value.Init(HubManager.GetShopBuilding(shopBtn.Key));
 
-		m_hangarBtn.Init(UIManager.Instance.GetPanel<HangarPanel>());
-		m_recycleShopBtn.Init(UIManager.Instance.GetPanel<RecyclePanel>());
-		m_repairBtn.Init(UIManager.Instance.GetPanel<RepairStationPanel>());
+		m_hangarBtn.Init(HubManager.Building.Hangar);
+		m_recycleShopBtn.Init(HubManager.Building.Recycler);
+		m_repairBtn.Init(HubManager.Building.RepairStation);
 		m_shortenFolderToggleBtn.onClick += OnClickShortenFolderToggle;
 
 		RefreshLevels();
@@ -58,10 +58,10 @@ public class StructureShortcutsFolder : MonoBehaviour
 
 	public void RefreshVisual ()
 	{
-		m_repairBtn.SetInteractability(GameDatas.current.currentPlayerSave.IsRepairStationOpen);
-		m_recycleShopBtn.SetInteractability(GameDatas.current.currentPlayerSave.IsRecyclerOpen);
-		foreach (KeyValuePair<EntityEquipmentData.EntityFaction, BuildingBtn> shopBtn in m_openShopBtns)
-			shopBtn.Value.SetInteractability(GameDatas.current.currentPlayerSave.AreShopsOpen);
+		m_repairBtn.RefreshInteractability();
+		m_recycleShopBtn.RefreshInteractability();
+		foreach (BuildingBtn shopBtn in m_openShopBtns.Values)
+			shopBtn.RefreshInteractability();
 	}
 
 	private void OnClickShortenFolderToggle ()

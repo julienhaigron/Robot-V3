@@ -8,9 +8,15 @@ public class GuardedStatus : AEntityStatus
 		return !TryGetGuardian(_holder, out _);
 	}
 
+	public override Entity GetDamageTaker ( Entity _holder, Entity _attacker )
+	{
+		return _attacker != null && _attacker != _holder && TryGetGuardian(_holder, out Entity guardian) ? guardian : _holder;
+	}
+
 	public override bool TryRedirectDamage ( Entity _holder, ref EntityEquipmentPlugin.TakeDamageCallback _damageInfo )
 	{
-		if (_damageInfo.isRedirected || _damageInfo.entityAttacker == null || _damageInfo.entityAttacker == _holder || !TryGetGuardian(_holder, out Entity guardian))
+		Entity guardian = GetDamageTaker(_holder, _damageInfo.entityAttacker);
+		if (_damageInfo.isRedirected || guardian == _holder)
 			return false;
 
 		_damageInfo.isRedirected = true;

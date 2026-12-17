@@ -56,15 +56,17 @@ public class TileUIPlugin : MonoBehaviour
 	private static MaterialPropertyBlock s_fowBlock;
 	private Color? m_fowMask;
 
-	public void SetFOW ( bool _isFogged, bool _hasThermal, bool _hasRadar )
+	public void SetFOW ( float _density, bool _hasThermal, bool _hasRadar )
 	{
-		Color mask = _isFogged ? new Color(1f, _hasThermal ? 1f : 0f, _hasRadar ? 1f : 0f) : Color.black;
+		bool isFogged = _density > 0f;
+		float density = Mathf.LinearToGammaSpace(_density);
+		Color mask = new(density, _hasThermal ? density : 0f, _hasRadar ? density : 0f);
 		if (m_fowMask == mask)
 			return;
 
 		m_fowMask = mask;
-		m_fow.SetActive(_isFogged);
-		if (_isFogged)
+		m_fow.SetActive(isFogged);
+		if (isFogged)
 		{
 			s_fowBlock ??= new MaterialPropertyBlock();
 			s_fowBlock.SetColor(s_fowMaskID, mask);

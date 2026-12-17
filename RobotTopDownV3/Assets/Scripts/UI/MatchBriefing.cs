@@ -31,11 +31,6 @@ public class MatchBriefing : MonoBehaviour, ILoadingScreen
 	[Title("Arrival")]
 	[SerializeField] private float m_briefingFadeOutDuration = .7f;
 	[SerializeField] private float m_squadZoomOnFadeOut = 1.12f;
-	[SerializeField] private float m_descentDelay = .2f;
-	[SerializeField] private float m_descentDuration = 2.2f;
-	[SerializeField] private float m_macroFramingMargin = 1.1f;
-	[SerializeField, Range(0f, 1f)] private float m_materializeAt = .8f;
-	[SerializeField] private float m_materializeStagger = .08f;
 	[SerializeField] private float m_bannerFadeDuration = .35f;
 	[SerializeField] private float m_bannerHoldDuration = 1.8f;
 
@@ -59,6 +54,7 @@ public class MatchBriefing : MonoBehaviour, ILoadingScreen
 	[SerializeField] private TextMeshProUGUI m_bannerTMP;
 
 	private bool m_isShown;
+	public bool IsShown => m_isShown;
 	private bool m_isStartRequested;
 	private float m_elapsed;
 	private float m_loadProgress;
@@ -226,37 +222,10 @@ public class MatchBriefing : MonoBehaviour, ILoadingScreen
 
 		m_startButton.SetInteractability(false);
 
-		Camera camera = CameraManager.Instance.Camera;
-		Vector3 gameplayPosition = camera.transform.position;
-		Quaternion gameplayRotation = camera.transform.rotation;
-		bool hasDescent = CameraManager.Instance.TryGetGridOverviewPosition(gameplayRotation * Vector3.forward, m_macroFramingMargin, out Vector3 macroPosition);
-		if (hasDescent)
-			CameraManager.Instance.PlaceCameraAt(macroPosition, gameplayRotation);
-
-		List<Entity> squad = GetPlayerSquad();
-		Material hologram = GhostEntity.DefaultHologram;
-		foreach (Entity entity in squad)
-			entity.Skin.SetForcedLook(hologram);
-
 		m_briefingGroup.blocksRaycasts = false;
 		m_briefingGroup.DOFade(0f, m_briefingFadeOutDuration).SetUpdate(true).OnComplete(HideSquad);
 		m_squadRect.DOScale(m_squadZoomOnFadeOut, m_briefingFadeOutDuration).SetUpdate(true);
-		yield return Wait(m_descentDelay);
-
-		float descentDuration = hasDescent ? m_descentDuration : 0f;
-		if (hasDescent)
-			CameraManager.Instance.MoveCameraAlong(new[] { macroPosition, gameplayPosition }, gameplayRotation, CameraManager.Instance.DefaultFieldOfView, descentDuration);
-
-		float materializeTime = descentDuration * m_materializeAt;
-		yield return Wait(materializeTime);
-		foreach (Entity entity in squad)
-		{
-			if (entity != null)
-				entity.Skin.SetForcedLook(null);
-			yield return Wait(m_materializeStagger);
-		}
-
-		yield return Wait(descentDuration - materializeTime - m_materializeStagger * squad.Count);
+		yield return UIManager.Instance.MatchIntro.Play(GameManager.Instance.CurrentMission, GameDatas.current.currentPlayerSave.ladder.IsBigMatchLaunched);
 
 		m_isShown = false;
 		m_briefingGroup.gameObject.SetActive(false);

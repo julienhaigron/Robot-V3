@@ -52,12 +52,14 @@ public class GridManager : Singleton<GridManager>
 	public class EntityVision
 	{
 		public readonly HashSet<Tile> opticTiles;
+		public readonly HashSet<Tile> closeTiles;
 		public readonly HashSet<Tile> senseTiles;
 		public readonly NeuronalMembraneEquipmentData.VisionTypes sense;
 
-		public EntityVision ( HashSet<Tile> _opticTiles, HashSet<Tile> _senseTiles, NeuronalMembraneEquipmentData.VisionTypes _sense )
+		public EntityVision ( HashSet<Tile> _opticTiles, HashSet<Tile> _closeTiles, HashSet<Tile> _senseTiles, NeuronalMembraneEquipmentData.VisionTypes _sense )
 		{
 			opticTiles = _opticTiles;
+			closeTiles = _closeTiles;
 			senseTiles = _senseTiles;
 			sense = _sense;
 		}
@@ -1444,7 +1446,8 @@ public class GridManager : Singleton<GridManager>
 			? new HashSet<Tile>()
 			: GetTilesInVisionRange(_from, 0, _entity.Data.GetVisionRange(), true, true, true).ToHashSet();
 
-		return new EntityVision(opticTiles, senseTiles, sense);
+		HashSet<Tile> closeTiles = opticTiles.Where(tile => _from.coordinates.DistanceTo(tile.coordinates) <= GameConfig.current.game.occultedOpticRange).ToHashSet();
+		return new EntityVision(opticTiles, closeTiles, senseTiles, sense);
 	}
 
 	public void OnNewEntity ( Entity _entity )
@@ -1503,24 +1506,26 @@ public class GridManager : Singleton<GridManager>
 
 	private static void ApplyFogChange ( EntityVision _previous, EntityVision _current )
 	{
-		ApplyFogChange(_previous?.opticTiles, _current?.opticTiles, NeuronalMembraneEquipmentData.VisionTypes.Optic);
-		ApplyFogChange(_previous?.senseTiles, _current?.senseTiles, (_current ?? _previous).sense);
+		NeuronalMembraneEquipmentData.VisionTypes sense = (_current ?? _previous).sense;
+		ApplySightChange(_previous?.opticTiles, _current?.opticTiles, ( tile, isRemoving ) => tile.SetActiveFOW(NeuronalMembraneEquipmentData.VisionTypes.Optic, isRemoving));
+		ApplySightChange(_previous?.closeTiles, _current?.closeTiles, ( tile, isRemoving ) => tile.SetCloseSight(isRemoving));
+		ApplySightChange(_previous?.senseTiles, _current?.senseTiles, ( tile, isRemoving ) => tile.SetActiveFOW(sense, isRemoving));
 	}
 
-	private static void ApplyFogChange ( HashSet<Tile> _previous, HashSet<Tile> _current, NeuronalMembraneEquipmentData.VisionTypes _type )
+	private static void ApplySightChange ( HashSet<Tile> _previous, HashSet<Tile> _current, Action<Tile, bool> _setSight )
 	{
 		_previous ??= s_noTiles;
 		_current ??= s_noTiles;
 		foreach (Tile tile in _previous)
 		{
 			if (!_current.Contains(tile))
-				tile.SetActiveFOW(_type, true);
+				_setSight(tile, true);
 		}
 
 		foreach (Tile tile in _current)
 		{
 			if (!_previous.Contains(tile))
-				tile.SetActiveFOW(_type);
+				_setSight(tile, false);
 		}
 	}
 

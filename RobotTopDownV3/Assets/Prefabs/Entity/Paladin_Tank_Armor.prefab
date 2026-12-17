@@ -105,6 +105,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 96086472d3f3a42499d18f104048fa72, type: 3}
+--- !u!114 &2349427042927140075 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2559994677034364719, guid: 96086472d3f3a42499d18f104048fa72, type: 3}
+  m_PrefabInstance: {fileID: 224118862333375428}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d418ddf4e358fc419edfd77c24db284, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::EquipmentMounts
 --- !u!4 &2450102161697299527 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2385984237094973315, guid: 96086472d3f3a42499d18f104048fa72, type: 3}
@@ -195,6 +206,10 @@ PrefabInstance:
       propertyPath: m_animator
       value: 
       objectReference: {fileID: 5849645200411186904}
+    - target: {fileID: 4353477765861233231, guid: facf97aac763a09489a27b119520aaff, type: 3}
+      propertyPath: m_equipmentMounts
+      value: 
+      objectReference: {fileID: 2349427042927140075}
     - target: {fileID: 4353477765861233231, guid: facf97aac763a09489a27b119520aaff, type: 3}
       propertyPath: m_animationProfile
       value: 

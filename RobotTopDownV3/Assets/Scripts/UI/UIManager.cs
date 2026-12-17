@@ -30,6 +30,8 @@ public sealed class UIManager : SingletonPersistant<UIManager>
 	public bool IsSwitchingPanel => m_panelTransition != null && m_panelTransition.IsSwitchingPanel;
 	private MatchBriefing m_matchBriefing;
 	public MatchBriefing MatchBriefing => m_matchBriefing;
+	private MatchIntro m_matchIntro;
+	public MatchIntro MatchIntro => m_matchIntro;
 	private MatchExtraction m_matchExtraction;
 	public MatchExtraction MatchExtraction => m_matchExtraction;
 	private bool m_isSwitchingThroughTransition;
@@ -57,6 +59,7 @@ public sealed class UIManager : SingletonPersistant<UIManager>
 
 		m_panelTransition = GetComponentInChildren<PanelTransition>(true);
 		m_matchBriefing = GetComponentInChildren<MatchBriefing>(true);
+		m_matchIntro = GetComponentInChildren<MatchIntro>(true);
 		m_matchExtraction = GetComponentInChildren<MatchExtraction>(true);
 		m_panels = new List<AUIPanel>();
 		m_popups = new List<AUIPopup>();

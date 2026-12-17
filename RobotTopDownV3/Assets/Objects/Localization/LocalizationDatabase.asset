@@ -5998,8 +5998,10 @@ MonoBehaviour:
     - "Lire les r\xE8gles du classement"
   - key: tuto/league_shop
     values:
-    - "The shops are open to you. Each corp sells its parts for its own credits: every match offer shows which one pays."
-    - "Les boutiques vous sont ouvertes. Chaque corpo vend ses pi\xE8ces contre ses propres cr\xE9dits : l'offre de chaque match montre laquelle paie."
+    - 'The shops are open to you. Each corp sells its parts for its own credits:
+      every match offer shows which one pays.'
+    - "Les boutiques vous sont ouvertes. Chaque corpo vend ses pi\xE8ces contre ses
+      propres cr\xE9dits : l'offre de chaque match montre laquelle paie."
   - key: tuto/league_shop_goal
     values:
     - Visit a shop
@@ -6065,8 +6067,10 @@ MonoBehaviour:
     - Vu au radar seulement
   - key: tip/radar
     values:
-    - "Radar tells you where it is: an outline in the open, a dot behind a wall. Your shots lose {0} of their chance to hit."
-    - "Le radar le situe : une silhouette \xE0 d\xE9couvert, un point derri\xE8re un mur. Vos tirs y perdent {0} de chances de toucher."
+    - 'Radar tells you where it is: an outline in the open, a dot behind a wall.
+      Your shots lose {0} of their chance to hit.'
+    - "Le radar le situe : une silhouette \xE0 d\xE9couvert, un point derri\xE8re
+      un mur. Vos tirs y perdent {0} de chances de toucher."
   - key: tip/interception_title
     values:
     - Interception
@@ -6227,8 +6231,10 @@ MonoBehaviour:
     - Inviter un ami
   - key: endlevel/repair_offered
     values:
-    - Ida covers all repairs through day {0}. After that, damage taken in a match will break components.
-    - "R\xE9parations offertes par Ida jusqu'au jour {0}. Ensuite, les d\xE9g\xE2ts subis en match ab\xEEmeront des composants."
+    - Ida covers all repairs through day {0}. After that, damage taken in a match
+      will break components.
+    - "R\xE9parations offertes par Ida jusqu'au jour {0}. Ensuite, les d\xE9g\xE2ts
+      subis en match ab\xEEmeront des composants."
   - key: entity_config/create_unit
     values:
     - Create this unit
@@ -6241,3 +6247,24 @@ MonoBehaviour:
     values:
     - Lost once to them
     - "1 d\xE9faite contre eux"
+  - key: closeup/duel
+    values:
+    - '{0} vs {1}'
+    - '{0} contre {1}'
+  - key: closeup/kill
+    values:
+    - "DESTROYED \xB7 {0}"
+    - "DESTRUCTION \xB7 {0}"
+  - key: hub/arena
+    values:
+    - ARENA
+    - "AR\xC8NE"
+  - key: hub/not_open_yet
+    values:
+    - Not open yet
+    - Pas encore ouvert
+  - key: hub/station_hint
+    values:
+    - "Wheel: travel the station \xB7 Drag: look around \xB7 Click a building: enter"
+    - "Molette : parcourir la station \xB7 Glisser : regarder autour \xB7 Clic sur
+      un b\xE2timent : entrer"

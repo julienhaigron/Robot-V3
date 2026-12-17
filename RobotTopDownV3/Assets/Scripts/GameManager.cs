@@ -281,7 +281,7 @@ public class GameManager : SingletonPersistant<GameManager>
 			m_playersEntityAnchor[1].Init(m_playerTwoEntityDatas, 1);
 		}
 		m_fogCanvas.gameObject.SetActive(true);
-		CameraManager.Instance.TeleportCameraTo(m_playersEntityAnchor[PlayerID].Entities[0].transform.position, Quaternion.identity);
+		CameraManager.Instance.TeleportCameraTo(CameraManager.Instance.GetSquadViewPosition(m_playersEntityAnchor[PlayerID].Entities), Quaternion.identity);
 		PlayerController.Instance.ClearGhosts();
 		PlayerController.Instance.ResetZoom();
 		PlayerController.Instance.ResetRotation();
@@ -454,10 +454,17 @@ public class GameManager : SingletonPersistant<GameManager>
 		UIManager.Instance.ClosePanel<InGamePanel>(true);
 		m_fogCanvas.gameObject.SetActive(false);
 		if (IsOnline)
-		{
 			m_lobby.EndMatch();
+		StartCoroutine(ShowResult(_gameResult, IsOnline));
+	}
+
+	private IEnumerator ShowResult ( EndLevelPopup.GameResult _gameResult, bool _isOnline )
+	{
+		while (ResolutionDirector.IsShowingKill)
+			yield return null;
+
+		if (_isOnline)
 			UIManager.Instance.OpenPopup<OnlineMatchPopup>().ShowResult(_gameResult);
-		}
 		else
 			UIManager.Instance.OpenPopup<EndLevelPopup>().Init(_gameResult, m_currentMission);
 	}

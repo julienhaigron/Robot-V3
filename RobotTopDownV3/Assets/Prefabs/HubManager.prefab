@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3786735140990918336}
   - component: {fileID: 8429498299415530980}
+  - component: {fileID: 64196393436519445}
   m_Layer: 0
   m_Name: HubManager
   m_TagString: Untagged
@@ -48,6 +49,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_squadEntitiesParent: {fileID: 3967864743854188152}
   m_hangarCameraPosition: {fileID: 3760803590592018951}
+  m_navigator: {fileID: 64196393436519445}
   m_buildingViews:
   - building: 1
     meshNamePrefix: Hangar
@@ -93,6 +95,41 @@ MonoBehaviour:
   m_entranceOuterOffset: 0.45
   m_hangarSceneName: HangarScene
   m_unitSpacing: 2.2
+--- !u!114 &64196393436519445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1984644418023539490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6fe48097cfc18549892616f34c4d2f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RTD::HubStationNavigator
+  m_hub: {fileID: 8429498299415530980}
+  m_railEndAxial: -0.2
+  m_wheelStep: 0.15
+  m_railSmoothTime: 0.3
+  m_degreesPerPixel: 0.12
+  m_yawLimits: {x: -180, y: 180}
+  m_pitchLimits: {x: -60, y: 60}
+  m_lookSmoothTime: 0.1
+  m_dragThreshold: 6
+  m_pickDistance: 12
+  m_highlightMaterial: {fileID: 2100000, guid: 705646da83a5efa4d9bf033dbb1b407a, type: 2}
+  m_defaultColor: {r: 0.56, g: 0.89, b: 1, a: 1}
+  m_lockedColor: {r: 0.42, g: 0.45, b: 0.5, a: 1}
+  m_buildingColors:
+  - building: 4
+    color: {r: 0.95, g: 0.35, b: 0.41, a: 1}
+  - building: 5
+    color: {r: 0.21, g: 0.63, b: 0.94, a: 1}
+  - building: 6
+    color: {r: 1, g: 0.78, b: 0.16, a: 1}
+  m_highlightIntensity: 1.3
+  m_highlightPulse: 0.25
+  m_highlightFadeIn: 0.15
 --- !u!1 &3605053867823303492
 GameObject:
   m_ObjectHideFlags: 0

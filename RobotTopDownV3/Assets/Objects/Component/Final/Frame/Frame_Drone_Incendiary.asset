@@ -30,7 +30,8 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 0
   requiresBlueprint: 0
-  prefab: {fileID: 975633150165840247, guid: a7b197b347784094e82fec9383384256, type: 3}
+  blueprintTier: 1
+  prefab: {fileID: 2563408551354503827, guid: a371254394053e04985ec191e2379f38, type: 3}
   maxHealth: 3
   energyCapacity: 0
   armouringSlotAvailable: 1

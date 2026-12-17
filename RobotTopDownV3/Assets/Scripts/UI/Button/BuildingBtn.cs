@@ -8,14 +8,13 @@ using Sirenix.OdinInspector;
 public class BuildingBtn : MonoBehaviour
 {
 	[SerializeField] private BaseButton m_openPanelBtn;
-	[SerializeField] private EntityEquipmentData.EntityFaction m_shopFaction;
 	[SerializeField] private TextMeshProUGUI m_levelTMP;
 
-	private AUIPanel m_panel;
+	private HubManager.Building m_building;
 
-	public void Init( AUIPanel _panel )
+	public void Init ( HubManager.Building _building )
 	{
-		m_panel = _panel;
+		m_building = _building;
 		m_openPanelBtn.onClick += OnClickOpenPanel;
 	}
 
@@ -26,20 +25,12 @@ public class BuildingBtn : MonoBehaviour
 
 	private void OnClickOpenPanel ()
 	{
-		if (m_panel is HangarPanel)
-			UIManager.Instance.OpenPanel(m_panel);
-		else if (m_panel is RecyclePanel)
-			UIManager.Instance.OpenPanel<RecyclePanel>().Init();
-		else if (m_panel is RepairStationPanel)
-			UIManager.Instance.OpenPanel<RepairStationPanel>().Init();
-		else if(m_panel is ShopPanel)
-			UIManager.Instance.OpenPanel<ShopPanel>().Init(m_shopFaction);
-
+		HubManager.OpenBuildingPanel(m_building);
 	}
 
-	public void SetInteractability (bool _isInstaractable)
+	public void RefreshInteractability ()
 	{
-		m_openPanelBtn.SetInteractability(_isInstaractable);
+		m_openPanelBtn.SetInteractability(HubManager.IsBuildingOpen(m_building));
 	}
 
 }

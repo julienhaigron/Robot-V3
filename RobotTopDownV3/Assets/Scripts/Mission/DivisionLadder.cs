@@ -68,6 +68,7 @@ public class DivisionLadder
 	public float Progress => StableCount <= 1 ? 1f : (StableCount - playerRank) / (float)(StableCount - 1);
 	public bool IsDescent => Rules != null && Rules.IsDescent;
 	public int DescentLevel => StableCount - playerRank;
+	public bool IsBigMatchLaunched => isExhibitionLaunched || (isChallengeLaunched && Opponent != null && (IsDescent || Opponent.IsBoss));
 
 	public static GameConfig.DivisionRules GetRules ( int _division )
 	{

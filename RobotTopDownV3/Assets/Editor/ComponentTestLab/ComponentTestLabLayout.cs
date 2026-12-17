@@ -547,7 +547,7 @@ public class ComponentTestLabLayout
 	private static FrameEquipmentData PickBaseFrame ( List<EntityEquipmentData> _components )
 	{
 		return _components.OfType<FrameEquipmentData>()
-			.Where(frame => frame.prefab != null && !frame.isImmortal && GetActions(frame).Any(IsMovement))
+			.Where(frame => frame.prefab != null && frame.prefab.Skin.IK != null && !frame.isImmortal && GetActions(frame).Any(IsMovement))
 			.OrderBy(frame => frame.faction == EntityEquipmentData.EntityFaction.Starting ? 0 : 1)
 			.ThenBy(frame => HasPassiveEffects(frame) ? 1 : 0)
 			.ThenBy(frame => frame.name, StringComparer.Ordinal)

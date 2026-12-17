@@ -53,6 +53,7 @@ public class Tile : MonoBehaviour
 	//private HashSet<NeuronalMembraneEquipmentData.VisionTypes> m_currentVisionTypesOnThisTile = new();
 	private Dictionary<NeuronalMembraneEquipmentData.VisionTypes, int> m_visionTypeCounts = new();
 	private int m_opticVisionBlockerCount = 0;
+	private int m_closeSightCount = 0;
 
 	[Serializable]
 	public class TileContent
@@ -495,6 +496,12 @@ public class Tile : MonoBehaviour
 		RefreshFOW();
 	}
 
+	public void SetCloseSight ( bool _isRemoving = false )
+	{
+		m_closeSightCount = Mathf.Max(0, m_closeSightCount + (_isRemoving ? -1 : 1));
+		RefreshFOW();
+	}
+
 	//Smoke and alike block optic vision on this tile without touching the vision counters,
 	//so lifting the block cannot resurrect a vision that nobody provides anymore.
 	public void SetOpticVisionBlocked ( bool _isBlocked )
@@ -517,7 +524,8 @@ public class Tile : MonoBehaviour
 			}
 		}
 
-		m_ui.SetFOW(!HasVision(NeuronalMembraneEquipmentData.VisionTypes.Optic), HasVision(NeuronalMembraneEquipmentData.VisionTypes.Thermic), HasVision(NeuronalMembraneEquipmentData.VisionTypes.Radar));
+		float density = !HasVision(NeuronalMembraneEquipmentData.VisionTypes.Optic) ? 1f : m_closeSightCount > 0 ? 0f : FogOfWarRenderer.Instance.DistantSightVeil;
+		m_ui.SetFOW(density, HasVision(NeuronalMembraneEquipmentData.VisionTypes.Thermic), HasVision(NeuronalMembraneEquipmentData.VisionTypes.Radar));
 	}
 
 	private bool HasVision ( NeuronalMembraneEquipmentData.VisionTypes _visionType )

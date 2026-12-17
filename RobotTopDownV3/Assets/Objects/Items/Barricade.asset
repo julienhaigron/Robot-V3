@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c35d977fdd5c30438ff59fa603a6a49, type: 3}
   m_Name: Barricade
   m_EditorClassIdentifier: RTD::CoverItemData
-  itemPrefab: {fileID: 6520863086066432982, guid: 948aed38ecf1b331da43881ff6a82869, type: 3}
+  itemPrefab: {fileID: 6520863086066432982, guid: 521e9be71a042f94981dd486f4cb2c74, type: 3}
   canWalkThrough: 0
   isTargetable: 1
   maxHealth: 10

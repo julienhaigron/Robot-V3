@@ -24,10 +24,11 @@ MonoBehaviour:
   reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
-  prefab: {fileID: 7856189691443182411, guid: 4453635204763dc9f73f762e34f099aa, type: 3}
+  blueprintTier: 1
+  prefab: {fileID: 5368968983107787071, guid: 4e1115a65c09c404db7fc69930e18397, type: 3}
   attackAnimationSuccessId: 
   attackAnimationFailureId: 
-  isTwoHanded: 0
+  isTwoHanded: 1
   singleAttackAnimationDuration: 0.3
   guardAnimation: Throw
   guardTorsoYaw: 35

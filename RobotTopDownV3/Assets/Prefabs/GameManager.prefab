@@ -49,7 +49,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_cameraParent: {fileID: 529478190741356514}
   m_camera: {fileID: 4593530489708470118}
+  m_worldUICamera: {fileID: 6483729387159089662}
   m_defaultCameraPosition: {fileID: 6807961408405058028}
+  m_squadViewDepth: -1.85
   m_startScreenCameraTfm: {fileID: 52386940438864599}
   m_startScreenFocalLength: 300
   m_startScreenFarClipPlane: 1200
@@ -76,6 +78,7 @@ MonoBehaviour:
   m_edgeBlur: 0.25
   m_transitionDuration: 0.3
   m_visionLayersFadeDuration: 0.25
+  m_distantSightVeil: 0.5
 --- !u!1 &1407988919663270164
 GameObject:
   m_ObjectHideFlags: 0
@@ -1485,6 +1488,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9e91d8e434c7654b8eaf9bf9ebceda5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  m_textColor: {r: 0.8, g: 0.83, b: 0.9, a: 1}
+  m_allyColor: {r: 0.43, g: 0.76, b: 1, a: 1}
+  m_enemyColor: {r: 1, g: 0.5, b: 0.44, a: 1}
+  m_actionColor: {r: 1, g: 0.89, b: 0.62, a: 1}
+  m_valueColor: {r: 1, g: 1, b: 1, a: 1}
+  m_mutedColor: {r: 0.5, g: 0.52, b: 0.62, a: 1}
 --- !u!114 &8023675843807254108
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -47,6 +47,7 @@ MonoBehaviour:
   attackProjectilePool: {fileID: 11400000, guid: 6d44ef6aa050c712b431d36b5aeef4dc, type: 2}
   attackProjectileSpeed: 18
   doesAttackProjectileReturn: 1
+  doesThrowWeapon: 1
   attackProjectileSprayCount: 10
   attackProjectileSprayInterval: 0.04
   doesSprayRepeatPerformVFX: 1
