@@ -26,7 +26,7 @@ MonoBehaviour:
   afterPerformAnimationKey: 
   performAnimationKey: OnToss
   performAnimationHitDelay: 0.27
-  preparationAnimationMode: 0
+  preparationAnimationMode: 1
   preparationHoldDelay: 0.2
   preparationWindUpRatio: 0.8
   recoveryAnimationMode: 0
@@ -34,9 +34,14 @@ MonoBehaviour:
   shotRecoilStrength: 1
   onPerformSingleAttackSFXID: 0
   onSingleAttackHitSFXID: 0
+  onPreparationSFXID: 64
+  onChargeSFXID: 88
+  onCooldownSFXID: 81
   onSingleAttackHitVFXPool: {fileID: 11400000, guid: 378aabf57a366f943963f55f48edc589, type: 2}
   onPerformVFXPool: {fileID: 0}
+  onPreparationVFXPool: {fileID: 11400000, guid: 8eabf4a969afc464ea434325f3c00856, type: 2}
   movementTrailPool: {fileID: 0}
+  soundTweaks: []
   visualEffectType: 0
   visualEffectDuration: 0.3
   projectilePool: {fileID: 11400000, guid: 71cf5ada489fdcf46bc0008dcbb7e9e8, type: 2}

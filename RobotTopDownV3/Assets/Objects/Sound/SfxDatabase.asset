@@ -594,11 +594,11 @@ MonoBehaviour:
     Variants:
     - {fileID: 8300000, guid: 4520c87ced089b94da1a425720631e5e, type: 3}
     - {fileID: 8300000, guid: c95832990f68fc644bdff62b64ac9f29, type: 3}
-    Volume: 0.454
+    Volume: 0.25
     Pitch: 1
     ClipStart: 0
-    ClipDuration: 0
-    FadeOut: 0
+    ClipDuration: 0.7
+    FadeOut: 0.2
     PitchJitter: 0.04
     VolumeJitter: 0.1
     MaxVoices: 3
@@ -1393,6 +1393,145 @@ MonoBehaviour:
     - {fileID: 8300000, guid: f152e1de5a04938489d77ad6cbb35289, type: 3}
     - {fileID: 8300000, guid: de954805b1983014cabf36956f7f3f90, type: 3}
     Volume: 0.438
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ArmementMinigun
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 4af75b34a91021d47a22e17a26390097, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: c8f66670bcc875e46810bcce019bfb01, type: 3}
+    Volume: 0.572
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: RefroidissementMinigun
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 1854e551308c170449ea73ee22d1b7c3, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 76193596a4ddfc2438e437817d876f35, type: 3}
+    Volume: 0.314
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ArmementMissiles
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 0b755fa9dc799e443ba23481d7ff6350, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 4e3b48a316ed51349aa9ff0c4b815e0d, type: 3}
+    Volume: 0.314
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ArmementGrenade
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 5097373eb1f10ee4785c7e0d606f0a76, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: c081971ed6cd8a1439e8f11fde3a22b5, type: 3}
+    - {fileID: 8300000, guid: c8ec5bd19a801a04d8d81b3ee4802fae, type: 3}
+    Volume: 0.292
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: AllumageLanceFlammes
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: dc696ee599884b84a882c3856aaadbec, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 157dd80e8e66db746a18a0b2d52ac7ca, type: 3}
+    - {fileID: 8300000, guid: 714b135c4b39a9d43ba0dfdafe599bd4, type: 3}
+    Volume: 0.571
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ExtinctionLanceFlammes
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 287e37f11cd6cf441a9b005c98ef6bf7, type: 3}
+    Variants: []
+    Volume: 0.197
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ChargementCanon
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: b57fe0c4b06aefe4ca4c3addfd31c7c6, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 7c31694e195417345a119c07dfb37896, type: 3}
+    Volume: 0.223
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ChargeMecanique
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 0d7237d46790190478404c4d13487967, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: eb6533795b97cb14eadc360e9cf47e6c, type: 3}
+    - {fileID: 8300000, guid: 3821c99574f044342bbd2b7b2c36b092, type: 3}
+    - {fileID: 8300000, guid: c0355b60ca4cbf44488a213943823110, type: 3}
+    Volume: 0.262
     Pitch: 1
     ClipStart: 0
     ClipDuration: 0

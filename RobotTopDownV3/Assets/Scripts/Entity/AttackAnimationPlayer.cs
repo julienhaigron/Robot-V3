@@ -73,6 +73,7 @@ public class AttackAnimationPlayer : AnimatorLayerDriver
 	private Tween m_ramp;
 	private Tween m_pending;
 	private int m_aimState;
+	private int m_lastAimState;
 
 	public object Owner => m_owner;
 	public bool IsHolding => m_phase is Phase.WindUp or Phase.Preparation or Phase.Recovery;
@@ -205,6 +206,19 @@ public class AttackAnimationPlayer : AnimatorLayerDriver
 		return IsPlayable && HasIdleState() && m_animator.GetCurrentAnimatorStateInfo(Layer).shortNameHash == m_idleState && !m_animator.IsInTransition(Layer);
 	}
 
+	public bool IsTopStriking ()
+	{
+		if (!IsPlayable || !HasIdleState())
+			return true;
+
+		return !IsAtRest(m_animator.GetCurrentAnimatorStateInfo(Layer).shortNameHash) || (m_animator.IsInTransition(Layer) && !IsAtRest(m_animator.GetNextAnimatorStateInfo(Layer).shortNameHash));
+	}
+
+	private bool IsAtRest ( int _state )
+	{
+		return _state == m_idleState || _state == m_lastAimState;
+	}
+
 	public bool HasAimState ( string _key, bool _isLeftHand )
 	{
 		return !string.IsNullOrEmpty(_key) && HasState(AimStateName(_key, _isLeftHand));
@@ -220,6 +234,7 @@ public class AttackAnimationPlayer : AnimatorLayerDriver
 		ApplyTuning(_data, AimStatePrefix + _key);
 		CrossFadeTo(state, _isPrepared ? HumanoidEntityIK.PreparedAimRaise : c_aimFadeIn);
 		m_aimState = state;
+		m_lastAimState = state;
 		return true;
 	}
 

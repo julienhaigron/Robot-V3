@@ -325,6 +325,8 @@ public class AnimationLabRig
 			plan.At(0f, () => Feedback.PlayPreparation(_request.action, preparation, weaponVisuals[_request.hand]));
 			time = plan.Add(SegmentKind.Preparation, 0f, preparation, "Préparation");
 		}
+		else
+			plan.At(0f, () => Feedback.PlayPreparation(_request.action, 0f, weaponVisuals[_request.hand]));
 
 		int performTicks = Mathf.Max(1, _request.performTicks);
 		for (int i = 0; i < performTicks; i++)
@@ -368,6 +370,8 @@ public class AnimationLabRig
 				plan.At(0f, () => Player.StartPreparation(owner, action, null, IsHeldInLeftHand(_request.hand), new AttackAnimationPlayer.Timing { preparation = EntityActionData.PreparationAnimationMode.Trigger, preparationKey = _request.preparationKey }, preparation));
 			time = plan.Add(SegmentKind.Preparation, 0f, preparation, _request.aimsDuringPreparation ? "Visée" : "Préparation");
 		}
+		else
+			plan.At(0f, () => Feedback.PlayPreparation(action, 0f, visual));
 
 		int performTicks = Mathf.Max(1, _request.performTicks);
 		for (int tick = 0; tick < performTicks; tick++)

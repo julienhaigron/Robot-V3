@@ -125,6 +125,9 @@ public class AnimationLabFeedback
 			return;
 
 		PlaySound(_action.onPreparationSFXID, _action);
+		if (_preparationSeconds <= 0f)
+			return;
+
 		SfxData charge = FindSound(_action.onChargeSFXID);
 		if (charge != null)
 			PlaySound(_action.onChargeSFXID, _action, ActionPhaseFeedback.ChargeDelay(_preparationSeconds, charge.LengthOf(_action.FindSoundTweak(_action.onChargeSFXID))));

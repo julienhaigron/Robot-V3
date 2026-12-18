@@ -53,8 +53,9 @@ MonoBehaviour:
   m_isDiscardedAfterTime: 1
   m_discardAfter: 4
   m_rb: {fileID: 5478765675733972146}
-  m_trail: {fileID: 3295257863744513318}
+  m_trail: {fileID: 0}
   m_onHitPS: {fileID: 2220465484172537345}
+  m_tetherPool: {fileID: 0}
 --- !u!54 &5478765675733972146
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4957,7 +4958,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &7503774099887763590
 Transform:
   m_ObjectHideFlags: 0
@@ -5230,6 +5231,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 19c9bcb035d8724458fec758f4fdac67, type: 3}
       propertyPath: m_Name
       value: Bullet
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 19c9bcb035d8724458fec758f4fdac67, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

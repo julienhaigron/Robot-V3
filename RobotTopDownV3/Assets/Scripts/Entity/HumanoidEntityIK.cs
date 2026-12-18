@@ -27,6 +27,7 @@ public class HumanoidEntityIK : MonoBehaviour
 	private const float c_recoilImpulse = 1.75f;
 	private const float c_recoilStep = 1f / 120f;
 	private const float c_holdBlendSpeed = 5f;
+	private const float c_palmFollow = 6f;
 	private static readonly Vector3 s_elbowPole = new(.75f, -.6f, -.35f);
 
 	public BodyPartsTransforms bodypartsTransform = new BodyPartsTransforms();
@@ -71,6 +72,9 @@ public class HumanoidEntityIK : MonoBehaviour
 	private float m_gripWeight;
 	private Vector3 m_holdPoint;
 	private Vector3 m_gripPoint;
+	private Vector3 m_holdPalm;
+	private Vector3 m_gripPalm;
+	private bool m_hasPalms;
 	public bool IsStriking { get; set; }
 
 	private float m_recoil;
@@ -337,6 +341,12 @@ public class HumanoidEntityIK : MonoBehaviour
 		m_isAiming = true;
 	}
 
+	public void Retarget ( Vector3 _position )
+	{
+		if (m_isAiming)
+			m_aimDestination = _position;
+	}
+
 	public void ReleaseAim ()
 	{
 		m_isAiming = false;
@@ -359,12 +369,14 @@ public class HumanoidEntityIK : MonoBehaviour
 
 	private void SetHandGoal ( AvatarIKGoal _goal )
 	{
-		if (TryGetHoldGoal(_goal, out Vector3 position, out float weight))
-			SetElbowHint(_goal, weight);
-		else if (m_aimWeight > 0f && _goal == m_aimGoal)
+		float aimWeight = m_aimWeight > 0f && _goal == m_aimGoal ? AimBlend : 0f;
+		Vector3 position = m_aimTarget;
+		float weight = aimWeight;
+		if (TryGetHoldGoal(_goal, out Vector3 hold, out float holdWeight))
 		{
-			position = m_aimTarget;
-			weight = AimBlend;
+			SetElbowHint(_goal, holdWeight);
+			weight = 1f - (1f - aimWeight) * (1f - holdWeight);
+			position = (m_aimTarget * (aimWeight * (1f - holdWeight)) + hold * holdWeight) / weight;
 		}
 
 		animator.SetIKPositionWeight(_goal, weight);
@@ -428,6 +440,7 @@ public class HumanoidEntityIK : MonoBehaviour
 
 		ResetSocketRotation(m_holdSocket);
 		m_held = _view;
+		m_hasPalms = false;
 		m_holdSocket = _view != null ? _view.transform.parent : m_holdSocket;
 	}
 
@@ -478,9 +491,15 @@ public class HumanoidEntityIK : MonoBehaviour
 		if (IsHeldInMirroredHand)
 			position.x = -position.x;
 		Vector3 crouch = transform.InverseTransformPoint(GetChest().position) - m_restChest;
-		m_holdPoint = m_restShoulders + crouch + position * m_armLength - GetPalmOffset(m_holdSocket);
+		float follow = m_hasPalms ? 1f - Mathf.Exp(-c_palmFollow * Time.deltaTime) : 1f;
+		m_holdPalm = Vector3.Lerp(m_holdPalm, GetPalmOffset(m_holdSocket), follow);
+		m_holdPoint = m_restShoulders + crouch + position * m_armLength - m_holdPalm;
 		if (m_held.SecondGrip != null)
-			m_gripPoint = transform.InverseTransformPoint(m_held.SecondGrip.position) - GetPalmOffset(IsHeldInMirroredHand ? handGrabSocket : offHandGrabSocket);
+		{
+			m_gripPalm = Vector3.Lerp(m_gripPalm, GetPalmOffset(IsHeldInMirroredHand ? handGrabSocket : offHandGrabSocket), follow);
+			m_gripPoint = transform.InverseTransformPoint(m_held.SecondGrip.position) - m_gripPalm;
+		}
+		m_hasPalms = true;
 	}
 
 	private Vector3 GetPalmOffset ( Transform _socket )

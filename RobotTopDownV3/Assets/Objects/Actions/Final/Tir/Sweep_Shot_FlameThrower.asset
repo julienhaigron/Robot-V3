@@ -34,9 +34,14 @@ MonoBehaviour:
   shotRecoilStrength: 0.15
   onPerformSingleAttackSFXID: 0
   onSingleAttackHitSFXID: 0
+  onPreparationSFXID: 94
+  onChargeSFXID: 0
+  onCooldownSFXID: 95
   onSingleAttackHitVFXPool: {fileID: 11400000, guid: 292ce58c9edd8d54282e32234251fc11, type: 2}
   onPerformVFXPool: {fileID: 11400000, guid: 91811640b71cee244b2c38f2378b9b2a, type: 2}
+  onPreparationVFXPool: {fileID: 0}
   movementTrailPool: {fileID: 0}
+  soundTweaks: []
   visualEffectType: 0
   visualEffectDuration: 0.3
   projectilePool: {fileID: 0}

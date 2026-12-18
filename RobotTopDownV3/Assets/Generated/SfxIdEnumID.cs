@@ -90,4 +90,12 @@ public enum SfxId
 	ChargeRailgun = 87,
 	ChargePsy = 88,
 	Rechargement = 89,
+	ArmementMinigun = 90,
+	RefroidissementMinigun = 91,
+	ArmementMissiles = 92,
+	ArmementGrenade = 93,
+	AllumageLanceFlammes = 94,
+	ExtinctionLanceFlammes = 95,
+	ChargementCanon = 96,
+	ChargeMecanique = 97,
 }

@@ -87,6 +87,7 @@ public class Projectile : PoolElement
 		if (!m_isInit || m_rb.isKinematic)
 			return;
 
+		FaceFlight();
 		Vector3 destination = m_projectileData.HasValidTarget ? m_projectileData.Destination : m_launchDestination;
 		float planarDistance = Vector2.Distance(new Vector2(transform.position.x, transform.position.z)
 			, new Vector2(destination.x, destination.z));
@@ -134,7 +135,7 @@ public class Projectile : PoolElement
 			m_onImpact?.Invoke(_impactTile);
 		}
 
-		PlayHitFeedbackAndDiscard(m_didHitSomething || didHitWall);
+		PlayHitFeedbackAndDiscard(m_didHitSomething || didHitWall, _impactTile);
 	}
 
 	private bool IsIntendedTarget ( Wall _wall )
@@ -173,7 +174,7 @@ public class Projectile : PoolElement
 		return false;
 	}
 
-	private void PlayHitFeedbackAndDiscard ( bool _didImpact )
+	private void PlayHitFeedbackAndDiscard ( bool _didImpact, Tile _impactTile )
 	{
 		if (_didImpact)
 			SoundManager.PlayAtSafe(m_projectileData.onHitSFXID, transform.position, m_projectileData.attackData != null ? m_projectileData.attackData.FindSoundTweak(m_projectileData.onHitSFXID) : null);
@@ -181,7 +182,7 @@ public class Projectile : PoolElement
 		if (m_projectileData.onHitVFXPool != null)
 		{
 			if (_didImpact)
-				EffectSound.Bind(m_projectileData.onHitVFXPool.Get(transform.position, Quaternion.identity), m_projectileData.attackData);
+				EffectSound.Bind(m_projectileData.onHitVFXPool.Get(HitEffectPosition(_impactTile), Quaternion.identity), m_projectileData.attackData);
 
 			Discard();
 			return;
@@ -194,6 +195,19 @@ public class Projectile : PoolElement
 		}
 		else
 			Discard();
+	}
+
+	private void FaceFlight ()
+	{
+		Vector3 velocity = m_rb.linearVelocity;
+		if (velocity.sqrMagnitude > .01f)
+			m_rb.rotation = Quaternion.LookRotation(velocity);
+	}
+
+	private Vector3 HitEffectPosition ( Tile _impactTile )
+	{
+		bool isArea = m_projectileData.attackData != null && m_projectileData.attackData.aoeType != EntityActionData.AOEType.Noone;
+		return isArea && _impactTile != null ? _impactTile.transform.position : transform.position;
 	}
 
 	protected virtual void SetProjectileData ( ProjectileData _projectileData )
@@ -287,6 +301,7 @@ public class Projectile : PoolElement
 		Vector3 planarVelocity = planarDisplacement / time;
 
 		m_rb.linearVelocity = planarVelocity + Vector3.up * verticalVelocity;
+		FaceFlight();
 		m_onImpact = _onImpact;
 		m_onDespawnNoEntityHit = _onProjectileDespawn;
 	}
@@ -307,6 +322,7 @@ public class Projectile : PoolElement
 		float velocityY = (displacement.y + 0.5f * gravity * time * time) / time;
 
 		m_rb.linearVelocity = velocityXZ + Vector3.up * velocityY;
+		FaceFlight();
 		m_onImpact = _onImpact;
 		m_onDespawnNoEntityHit = _onProjectileDespawn;
 	}
@@ -318,6 +334,7 @@ public class Projectile : PoolElement
 
 		Vector3 dir = (m_projectileData.Destination - transform.position).normalized;
 		m_rb.linearVelocity = dir * m_projectileData.speed.x + Vector3.up * m_projectileData.speed.y;
+		FaceFlight();
 
 		m_onImpact = _onImpact;
 		m_onDespawnNoEntityHit = _onProjectileDespawn;

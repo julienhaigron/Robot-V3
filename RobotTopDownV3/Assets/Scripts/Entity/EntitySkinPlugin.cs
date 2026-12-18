@@ -117,7 +117,7 @@ public class EntitySkinPlugin : EntityPlugin
 		LocomotionPlayer.Update();
 		StandbyPlayer.Update();
 		if (m_humanoidEntityIK != null)
-			m_humanoidEntityIK.IsStriking = !m_isAiming && m_attackPlayer != null && !m_attackPlayer.IsTopIdle();
+			m_humanoidEntityIK.IsStriking = !m_isAiming && m_attackPlayer != null && m_attackPlayer.IsTopStriking();
 	}
 
 	public Transform GetEquipmentMount ( Component _equipment, int _armIndex )
@@ -340,6 +340,12 @@ public class EntitySkinPlugin : EntityPlugin
 		if (m_animator != null)
 			AttackPlayer.PlayAim(_action, c_toolAimAnimation, m_humanoidEntityIK.IsHeldInLeftHand(_tool.transform), _isPrepared);
 		return true;
+	}
+
+	public void RetargetAim ( Vector3 _aimedPosition )
+	{
+		if (m_isAiming && m_humanoidEntityIK != null)
+			m_humanoidEntityIK.Retarget(_aimedPosition);
 	}
 
 	public void ReleaseAim ()

@@ -34,14 +34,19 @@ MonoBehaviour:
   shotRecoilStrength: 1
   onPerformSingleAttackSFXID: 0
   onSingleAttackHitSFXID: 0
+  onPreparationSFXID: 38
+  onChargeSFXID: 0
+  onCooldownSFXID: 0
   onSingleAttackHitVFXPool: {fileID: 0}
   onPerformVFXPool: {fileID: 0}
+  onPreparationVFXPool: {fileID: 0}
   movementTrailPool: {fileID: 0}
+  soundTweaks: []
   visualEffectType: 1
   visualEffectDuration: 0.3
   projectilePool: {fileID: 0}
   projectileSpeed: 10
-  spellVfxPrefab: {fileID: 2001613784730927274, guid: 63bc864380d99ef40a8e2b13b71ac9c7, type: 3}
+  spellVfxPrefab: {fileID: 8462499273963352622, guid: 883e266e0f7be0441abf0f6581df32e8, type: 3}
   spellVfxLifetime: 2
   attackProjectileMode: 0
   attackProjectilePool: {fileID: 0}

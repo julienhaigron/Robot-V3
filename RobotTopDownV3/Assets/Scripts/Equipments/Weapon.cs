@@ -34,6 +34,10 @@ public class Weapon : MonoBehaviour
 	private const float c_missOffset = .7f;
 	private const float c_sprayJitter = .25f;
 	private const float c_attackProjectileTimeout = 4f;
+	private const int c_swingSamples = 4;
+	private const float c_minSwing = .05f;
+	private readonly Vector3[] m_swingPoints = new Vector3[c_swingSamples];
+	private int m_swingIndex;
 
 	public virtual Transform LaunchPoint => m_view != null && m_view.Motion.IsFloating ? m_view.Motion.Muzzle : transform.parent != null ? transform.parent : transform;
 
@@ -123,6 +127,28 @@ public class Weapon : MonoBehaviour
 		TryGetComponent(out m_view);
 		CaptureAttackFeedbackPoses();
 		SilenceAttackFeedback();
+	}
+
+	private void LateUpdate ()
+	{
+		if (m_onPerformPS == null || m_onPerformPS.Count == 0 || m_view == null)
+			return;
+
+		m_swingPoints[m_swingIndex] = SwingPoint();
+		m_swingIndex = (m_swingIndex + 1) % c_swingSamples;
+	}
+
+	private Vector3 SwingPoint ()
+	{
+		Renderer[] renderers = m_view.Motion.Renderers;
+		if (renderers == null || renderers.Length == 0 || renderers[0] == null)
+			return m_view.Motion.Model.position;
+
+		Bounds bounds = renderers[0].bounds;
+		for (int i = 1; i < renderers.Length; i++)
+			if (renderers[i] != null)
+				bounds.Encapsulate(renderers[i].bounds);
+		return bounds.center;
 	}
 
 	private void CaptureAttackFeedbackPoses ()
@@ -515,11 +541,33 @@ public class Weapon : MonoBehaviour
 
 	private void PlacePerformPSAt ( ParticleSystem _ps, Vector3 _strikePoint )
 	{
+		Quaternion relativeRotation = m_onPerformPSRelativeRotations.TryGetValue(_ps, out Quaternion rotation) ? rotation : Quaternion.identity;
+		_ps.transform.SetPositionAndRotation(_strikePoint, StrikeFrame(_strikePoint) * relativeRotation);
+	}
+
+	private Quaternion StrikeFrame ( Vector3 _strikePoint )
+	{
+		if (m_view != null)
+		{
+			Vector3 latest = m_swingPoints[(m_swingIndex + c_swingSamples - 1) % c_swingSamples];
+			Vector3 swing = latest - m_swingPoints[m_swingIndex];
+			Vector3 pivot = m_user.Skin != null && m_user.Skin.Center != null ? m_user.Skin.Center.position : m_user.transform.position;
+			Vector3 normal = Vector3.Cross(latest - pivot, swing);
+			if (swing.sqrMagnitude >= c_minSwing * c_minSwing && normal.sqrMagnitude > .0001f)
+				return Quaternion.LookRotation(Vector3.Cross(swing, normal), normal);
+		}
+
 		Vector3 direction = _strikePoint - m_user.transform.position;
 		direction.y = 0f;
-		Quaternion facing = direction.sqrMagnitude > .0001f ? Quaternion.LookRotation(direction) : m_user.transform.rotation;
-		Quaternion relativeRotation = m_onPerformPSRelativeRotations.TryGetValue(_ps, out Quaternion rotation) ? rotation : Quaternion.identity;
-		_ps.transform.SetPositionAndRotation(_strikePoint, facing * relativeRotation);
+		return direction.sqrMagnitude > .0001f ? Quaternion.LookRotation(direction) : m_user.transform.rotation;
+	}
+
+	private void FollowSpray ( Vector3 _point )
+	{
+		if (!DrivesUserPose)
+			PointAt(_point);
+		else if (m_user != null && m_user.Skin != null)
+			m_user.Skin.RetargetAim(_point);
 	}
 
 	public virtual Vector3 GetAimPoint ( AttackAction _attackAction, int _attackIndex )
@@ -593,6 +641,8 @@ public class Weapon : MonoBehaviour
 					if (now < flight.launchTime)
 						continue;
 					LaunchFlight(flight, data.attackProjectilePool, speed, now, isVisible);
+					if (data.attackProjectileMode == EntityActionData.AttackProjectileMode.Spray)
+						FollowSpray(flight.waypoints[1]);
 					if (isVisible && data.attackProjectileMode == EntityActionData.AttackProjectileMode.Spray && data.doesSprayRepeatPerformVFX)
 						PlayOrientedVFX(data.onPerformVFXPool, flight.waypoints[0], flight.waypoints[1] - flight.waypoints[0], data);
 					if (IsShot(data) && data.attackProjectileMode == EntityActionData.AttackProjectileMode.Spray)

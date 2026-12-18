@@ -25,12 +25,14 @@ public sealed class ActionPhaseFeedback
 
 		SoundManager manager = SoundManager.Instance;
 		Vector3 position = entity.transform.position;
+		if (_action.lifetime == 0 && manager != null)
+			manager.PlayAt(data.onPreparationSFXID, position, data.FindSoundTweak(data.onPreparationSFXID));
+
 		if (_action.lifetime == 0 && _action.preparationDuration > 0)
 		{
 			float preparation = _action.preparationDuration * GameConfig.current.game.actionDuration;
 			if (manager != null)
 			{
-				manager.PlayAt(data.onPreparationSFXID, position, data.FindSoundTweak(data.onPreparationSFXID));
 				ActionSoundTweak chargeTweak = data.FindSoundTweak(data.onChargeSFXID);
 				m_chargeSound = manager.PlayOwned(data.onChargeSFXID, position, ChargeDelay(preparation, manager.LengthOf(data.onChargeSFXID, chargeTweak)), chargeTweak);
 			}
