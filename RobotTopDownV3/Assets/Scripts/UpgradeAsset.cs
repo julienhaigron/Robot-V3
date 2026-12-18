@@ -45,11 +45,6 @@ public class UpgradeAsset : ScriptableObject
     protected Sprite m_sprite;
     public Sprite sprite => m_sprite;
 
-    [HorizontalGroup("Icon", .5f), LabelWidth(0), BoxGroup("Icon/Outline")]
-    [HideLabel]
-    [PreviewField(ObjectFieldAlignment.Center, Height = 100f)]
-    [SerializeField]
-    protected Sprite m_outlineSprite;
 
 
     [TitleGroup("Value")]
@@ -63,7 +58,6 @@ public class UpgradeAsset : ScriptableObject
     protected ulong[] m_price;
     [SerializeField]
     protected CurrencyType m_currencyType;
-    public CurrencyType currencyType => m_currencyType;
 
 
     [TitleGroup("Level")]

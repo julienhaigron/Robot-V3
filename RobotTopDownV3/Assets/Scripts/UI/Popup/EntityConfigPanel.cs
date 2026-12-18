@@ -17,7 +17,6 @@ public class EntityConfigPanel : AUIPanel
 
 	[Title("Inventory")]
 	[SerializeField] private ComponentDisplayGrid m_inventoryGrid;
-	public ComponentDisplayGrid InventoryGrid => m_inventoryGrid;
 	[SerializeField] private SerializableDictionary<EntityEquipmentData.EquipmentType, BaseButton> m_componentTypeFilterBtnDictionary = new();
 	[SerializeField] private BaseButton m_allFilterTypeToggleBtn;
 	[SerializeField] private GameObject m_filterCursorFO;

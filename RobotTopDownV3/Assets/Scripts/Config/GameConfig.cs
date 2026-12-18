@@ -85,7 +85,6 @@ public partial class GameConfig : ScriptableObject
 		[Min(0)] public int occultedOpticRange = 5;
 		[Range(0f, 1f)] public float radarShotPenalty = .2f;
 
-		public SerializableDictionary<WeaponEquipmentData.DistanceType, float> distanceTypeSpreadEvaluation;
 		public int pushCollisionDamage = 2;
 		public EntityStatusEnumID pushCollisionStatus = EntityStatusEnumID.Marked;
 		[Min(0)] public int pushCollisionStatusDuration = 1;
@@ -240,7 +239,6 @@ public partial class GameConfig : ScriptableObject
 	[System.Serializable]
 	public class UI
 	{
-		public LayerMask wallLayerMask;
 		public float doubleClickDelay = 0.25f;
 		public EntityEquipmentData.SecondaryStat.StatType[] damageStats;
 		public EntityEquipmentData.SecondaryStat.StatType[] resistanceStats;
@@ -314,12 +312,8 @@ public partial class GameConfig : ScriptableObject
 	public class Input
 	{
 		public float interactionRayCastLength = 100f;
-		public LayerMask uiLayer;
 		public LayerMask entityLayer;
 		public LayerMask interactionRayCastLayer;
-		public LayerMask tileInternRayCastLayer;
-		public LayerMask wallRayCastLayer;
-
 	}
 	
 	[System.Serializable]

@@ -956,8 +956,7 @@ public class PlayerController : Singleton<PlayerController>
 		if (m_isShowingDesignationPreview)
 			ClearRangePreviewOutlines();
 
-		if (hoverOwner != null && ToolTipManager.Instance.IsShownFor(hoverOwner))
-			ToolTipManager.Instance.Hide();
+		ToolTipManager.Instance.HideFor(hoverOwner);
 
 		m_isShowingDesignationPreview = false;
 		m_designationHoveredEnemy = null;

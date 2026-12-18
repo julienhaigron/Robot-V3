@@ -122,6 +122,12 @@ public class ToolTipManager : Singleton<ToolTipManager>
 		return m_isActive && m_hasOwner && m_owner == _owner;
 	}
 
+	public void HideFor ( GameObject _owner )
+	{
+		if (_owner != null && IsShownFor(_owner))
+			Hide();
+	}
+
 	public void Hide ()
 	{
 		m_isActive = false;

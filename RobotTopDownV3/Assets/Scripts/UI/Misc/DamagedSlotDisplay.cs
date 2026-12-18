@@ -29,7 +29,6 @@ public class DamagedSlotDisplay : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     public void OnPointerExit ( PointerEventData _eventData )
     {
-        if (ToolTipManager.Instance.IsShownFor(gameObject))
-            ToolTipManager.Instance.Hide();
+        ToolTipManager.Instance.HideFor(gameObject);
     }
 }

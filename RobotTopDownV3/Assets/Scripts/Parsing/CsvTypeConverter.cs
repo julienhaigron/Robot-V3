@@ -7,6 +7,18 @@ using UnityEditor;
 
 public static class CsvTypeConverter
 {
+    private static readonly HashSet<Type> s_assetTypes = new()
+    {
+        typeof(FrameEquipmentData), typeof(ReactorEquipmentData), typeof(BrainEquipmentData), typeof(NeuronalMembraneEquipmentData),
+        typeof(WeaponEquipmentData), typeof(ToolEquipmentData), typeof(ArmorEquipmentData), typeof(OccultorEquipmentData),
+        typeof(ChipsetEquipmentData), typeof(AItemData)
+    };
+
+    private static readonly HashSet<Type> s_assetListTypes = new()
+    {
+        typeof(ChipsetEquipmentData[]), typeof(EntityEquipmentData[]), typeof(AEntityStatus[])
+    };
+
     private static IEnumerable<string> SplitNames ( string _rawValue )
     {
         foreach (string raw in _rawValue.Split(","))
@@ -67,106 +79,10 @@ public static class CsvTypeConverter
         #endregion
 
         #region Scriptables
-        else if (_targetType == typeof(FrameEquipmentData))
-        {
-            if (TryGetFrameComponent(_rawValue, out FrameEquipmentData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(ReactorEquipmentData))
-        {
-            if (TryGetReactorComponent(_rawValue, out ReactorEquipmentData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(BrainEquipmentData))
-        {
-            if (TryGetBrainComponent(_rawValue, out BrainEquipmentData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(NeuronalMembraneEquipmentData))
-        {
-            if (TryGetNeuronalMembraneComponent(_rawValue, out NeuronalMembraneEquipmentData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(WeaponEquipmentData))
-        {
-            if (TryGetWeaponComponent(_rawValue, out WeaponEquipmentData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(ToolEquipmentData))
-        {
-            if (TryGetToolComponent(_rawValue, out ToolEquipmentData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(ArmorEquipmentData))
-        {
-            if (TryGetArmorComponent(_rawValue, out ArmorEquipmentData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(OccultorEquipmentData))
-        {
-            if (TryGetOccultorComponent(_rawValue, out OccultorEquipmentData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(ChipsetEquipmentData))
-        {
-            if (TryGetChipsetComponent(_rawValue, out ChipsetEquipmentData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(ChipsetEquipmentData[]))
-        {
-            List<ChipsetEquipmentData> equipments = new();
-            foreach (string raw in SplitNames(_rawValue))
-            {
-                if (TryGetChipsetComponent(raw, out ChipsetEquipmentData data) || TryGetChipsetComponent(raw.Replace(" ", ""), out data))
-                    equipments.Add(data);
-            }
-            return equipments.ToArray();
-        }
-        else if (_targetType == typeof(AItemData))
-        {
-            if (TryGetItemData(_rawValue, out AItemData data))
-                return data;
-            else
-                return null;
-        }
-        else if (_targetType == typeof(EntityEquipmentData[]))
-        {
-            List<EntityEquipmentData> equipments = new();
-            foreach (string raw in SplitNames(_rawValue))
-            {
-                if (TryGetEquipmentComponent(raw, out EntityEquipmentData data) || TryGetEquipmentComponent(raw.Replace(" ", ""), out data))
-                    equipments.Add(data);
-            }
-            return equipments.ToArray();
-        }
-        else if (_targetType == typeof(AEntityStatus[]))
-        {
-            List<AEntityStatus> statuses = new();
-            foreach (string raw in SplitNames(_rawValue))
-            {
-                if (TryGetStatus(raw, out AEntityStatus data) || TryGetStatus(raw.Replace(" ", ""), out data))
-                    statuses.Add(data);
-            }
-            return statuses.ToArray();
-        }
+        else if (s_assetTypes.Contains(_targetType))
+            return TryGetAsset(_rawValue, _targetType, out ScriptableObject asset) ? asset : null;
+        else if (s_assetListTypes.Contains(_targetType))
+            return GetAssets(_rawValue, _targetType.GetElementType());
         #endregion
 
         #region Class
@@ -186,16 +102,7 @@ public static class CsvTypeConverter
             return stat;
         }
         else if (_targetType == typeof(EntityEquipmentData.SecondaryStat[]))
-        {
-            if (string.IsNullOrEmpty(_rawValue))
-                return null;
-            List<EntityEquipmentData.SecondaryStat> stats = new();
-            string[] rawStats = _rawValue.Replace(" ", "").Split(",");
-            foreach (string rawStat in rawStats)
-                stats.Add((EntityEquipmentData.SecondaryStat)Convert(rawStat.Replace("[", "").Replace("]", ""), typeof(EntityEquipmentData.SecondaryStat)));
-
-            return stats.ToArray();
-        }
+            return ConvertList<EntityEquipmentData.SecondaryStat>(_rawValue);
 
         else if (_targetType == typeof(ChipsetEquipmentData.ConditionalStatBonus))
         {
@@ -217,16 +124,7 @@ public static class CsvTypeConverter
             return stat;
         }
         else if (_targetType == typeof(ChipsetEquipmentData.ConditionalStatBonus[]))
-        {
-            if (string.IsNullOrEmpty(_rawValue))
-                return null;
-            List<ChipsetEquipmentData.ConditionalStatBonus> stats = new();
-            string[] rawStats = _rawValue.Replace(" ", "").Split(",");
-            foreach (string rawStat in rawStats)
-                stats.Add((ChipsetEquipmentData.ConditionalStatBonus)Convert(rawStat.Replace("[", "").Replace("]", ""), typeof(ChipsetEquipmentData.ConditionalStatBonus)));
-
-            return stats.ToArray();
-        }
+            return ConvertList<ChipsetEquipmentData.ConditionalStatBonus>(_rawValue);
 
         else if (_targetType == typeof(AEntityPassiveEffect.PassiveEffectContainer))
         {
@@ -249,16 +147,7 @@ public static class CsvTypeConverter
             return passiveEffect;
         }
         else if (_targetType == typeof(AEntityPassiveEffect.PassiveEffectContainer[]))
-        {
-            if (string.IsNullOrEmpty(_rawValue))
-                return null;
-            List<AEntityPassiveEffect.PassiveEffectContainer> stats = new();
-            string[] rawStats = _rawValue.Replace(" ", "").Split(",");
-            foreach (string rawStat in rawStats)
-                stats.Add((AEntityPassiveEffect.PassiveEffectContainer)Convert(rawStat.Replace("[", "").Replace("]", ""), typeof(AEntityPassiveEffect.PassiveEffectContainer)));
-
-            return stats.ToArray();
-        }
+            return ConvertList<AEntityPassiveEffect.PassiveEffectContainer>(_rawValue);
 
 
         #endregion
@@ -299,195 +188,40 @@ public static class CsvTypeConverter
         return null;
     }
 
-	private static bool TryGetFrameComponent( this string _input, out FrameEquipmentData _data )
-	{
-		string[] guids = AssetDatabase.FindAssets("t:FrameEquipmentData");
-
-		foreach (string guid in guids)
-		{
-			_data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(FrameEquipmentData)) as FrameEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-		}
-
-		_data = null;
-		return false;
-	}
-
-    private static bool TryGetReactorComponent ( this string _input, out ReactorEquipmentData _data )
+    private static T[] ConvertList<T> ( string _rawValue )
     {
-        string[] guids = AssetDatabase.FindAssets("t:ReactorEquipmentData");
+        List<T> items = new();
+        foreach (string rawItem in _rawValue.Replace(" ", "").Split(","))
+            items.Add((T)Convert(rawItem.Replace("[", "").Replace("]", ""), typeof(T)));
 
-        foreach (string guid in guids)
-        {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(ReactorEquipmentData)) as ReactorEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-        }
-
-        _data = null;
-        return false;
+        return items.ToArray();
     }
 
-    private static bool TryGetBrainComponent ( this string _input, out BrainEquipmentData _data )
+    private static Array GetAssets ( string _rawValue, Type _elementType )
     {
-        string[] guids = AssetDatabase.FindAssets("t:BrainEquipmentData");
-
-        foreach (string guid in guids)
+        List<ScriptableObject> assets = new();
+        foreach (string raw in SplitNames(_rawValue))
         {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(BrainEquipmentData)) as BrainEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
+            if (TryGetAsset(raw, _elementType, out ScriptableObject asset) || TryGetAsset(raw.Replace(" ", ""), _elementType, out asset))
+                assets.Add(asset);
         }
 
-        _data = null;
-        return false;
+        Array result = Array.CreateInstance(_elementType, assets.Count);
+        for (int i = 0; i < assets.Count; i++)
+            result.SetValue(assets[i], i);
+        return result;
     }
 
-    private static bool TryGetNeuronalMembraneComponent ( this string _input, out NeuronalMembraneEquipmentData _data )
+    private static bool TryGetAsset ( string _name, Type _type, out ScriptableObject _asset )
     {
-        string[] guids = AssetDatabase.FindAssets("t:NeuronalMembraneEquipmentData");
-
-        foreach (string guid in guids)
+        foreach (string guid in AssetDatabase.FindAssets("t:" + _type.Name))
         {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(NeuronalMembraneEquipmentData)) as NeuronalMembraneEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
+            _asset = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), _type) as ScriptableObject;
+            if (_asset != null && string.Equals(_asset.name, _name))
                 return true;
         }
 
-        _data = null;
-        return false;
-    }
-
-    private static bool TryGetWeaponComponent ( this string _input, out WeaponEquipmentData _data )
-    {
-        string[] guids = AssetDatabase.FindAssets("t:WeaponEquipmentData");
-
-        foreach (string guid in guids)
-        {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(WeaponEquipmentData)) as WeaponEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-        }
-
-        _data = null;
-        return false;
-    }
-
-    private static bool TryGetToolComponent ( this string _input, out ToolEquipmentData _data )
-    {
-        string[] guids = AssetDatabase.FindAssets("t:ToolEquipmentData");
-
-        foreach (string guid in guids)
-        {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(ToolEquipmentData)) as ToolEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-        }
-
-        _data = null;
-        return false;
-    }
-
-    private static bool TryGetArmorComponent ( this string _input, out ArmorEquipmentData _data )
-    {
-        string[] guids = AssetDatabase.FindAssets("t:ArmorEquipmentData");
-
-        foreach (string guid in guids)
-        {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(ArmorEquipmentData)) as ArmorEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-        }
-
-        _data = null;
-        return false;
-    }
-
-    private static bool TryGetOccultorComponent ( this string _input, out OccultorEquipmentData _data )
-    {
-        string[] guids = AssetDatabase.FindAssets("t:OccultorEquipmentData");
-
-        foreach (string guid in guids)
-        {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(OccultorEquipmentData)) as OccultorEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-        }
-
-        _data = null;
-        return false;
-    }
-
-    private static bool TryGetChipsetComponent ( this string _input, out ChipsetEquipmentData _data )
-    {
-        string[] guids = AssetDatabase.FindAssets("t:ChipsetEquipmentData");
-
-        foreach (string guid in guids)
-        {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(ChipsetEquipmentData)) as ChipsetEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-        }
-
-        _data = null;
-        return false;
-    }
-
-    private static bool TryGetEquipmentComponent ( this string _input, out EntityEquipmentData _data )
-    {
-        string[] guids = AssetDatabase.FindAssets("t:EntityEquipmentData");
-
-        foreach (string guid in guids)
-        {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(EntityEquipmentData)) as EntityEquipmentData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-        }
-
-        _data = null;
-        return false;
-    }
-
-    private static bool TryGetStatus ( this string _input, out AEntityStatus _data )
-    {
-        string[] guids = AssetDatabase.FindAssets("t:AEntityStatus");
-
-        foreach (string guid in guids)
-        {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(AEntityStatus)) as AEntityStatus;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-        }
-
-        _data = null;
-        return false;
-    }
-
-    private static bool TryGetItemData ( this string _input, out AItemData _data )
-    {
-        string[] guids = AssetDatabase.FindAssets("t:AItemData");
-
-        foreach (string guid in guids)
-        {
-            _data = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), typeof(AItemData)) as AItemData;
-
-            if (_data != null && string.Equals(_data.name, _input))
-                return true;
-        }
-
-        _data = null;
+        _asset = null;
         return false;
     }
 }

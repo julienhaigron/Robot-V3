@@ -356,7 +356,6 @@ public class GameManager : SingletonPersistant<GameManager>
 		return null;
 	}
 
-	//Both players number the items they plan: each owner has its own range, split again between the two machines.
 	private int ReserveItemID ( int _ownerID )
 	{
 		return (10000 * _ownerID) + (_ownerID == PlayerID ? 0 : 5000) + m_issuedItemCount++;

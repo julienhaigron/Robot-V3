@@ -81,38 +81,22 @@ public static class Utils
 	}
 
 #if UNITY_EDITOR
-	public static void PlusHandleCap ( int _controlID, Vector3 _position, Quaternion _rotation, float _size,
-		EventType _eventType )
+	public static void PlusHandleCap ( int _controlID, Vector3 _position, Quaternion _rotation, float _size, EventType _eventType )
 	{
-		switch (_eventType)
-		{
-			case EventType.MouseMove:
-			case EventType.Layout:
-				HandleUtility.AddControl(_controlID, HandleUtility.DistanceToCircle(_position, _size));
-				break;
-			case EventType.Repaint:
-				Graphics.DrawMeshNow(Resources.Load<Mesh>("Plus"), StartCapDraw(_position, _rotation, _size));
-				break;
-		}
+		MeshHandleCap("Plus", _controlID, _position, _rotation, _size, _eventType);
 	}
 
-	public static void MinusHandleCap ( int _controlID, Vector3 _position, Quaternion _rotation, float _size,
-		EventType _eventType )
+	public static void MinusHandleCap ( int _controlID, Vector3 _position, Quaternion _rotation, float _size, EventType _eventType )
 	{
-		switch (_eventType)
-		{
-			case EventType.MouseMove:
-			case EventType.Layout:
-				HandleUtility.AddControl(_controlID, HandleUtility.DistanceToCircle(_position, _size));
-				break;
-			case EventType.Repaint:
-				Graphics.DrawMeshNow(Resources.Load<Mesh>("Minus"), StartCapDraw(_position, _rotation, _size));
-				break;
-		}
+		MeshHandleCap("Minus", _controlID, _position, _rotation, _size, _eventType);
 	}
 
-	public static void LinkHandleCap ( int _controlID, Vector3 _position, Quaternion _rotation, float _size,
-		EventType _eventType )
+	public static void LinkHandleCap ( int _controlID, Vector3 _position, Quaternion _rotation, float _size, EventType _eventType )
+	{
+		MeshHandleCap("Link", _controlID, _position, _rotation, _size, _eventType);
+	}
+
+	private static void MeshHandleCap ( string _meshName, int _controlID, Vector3 _position, Quaternion _rotation, float _size, EventType _eventType )
 	{
 		switch (_eventType)
 		{
@@ -121,7 +105,7 @@ public static class Utils
 				HandleUtility.AddControl(_controlID, HandleUtility.DistanceToCircle(_position, _size));
 				break;
 			case EventType.Repaint:
-				Graphics.DrawMeshNow(Resources.Load<Mesh>("Link"), StartCapDraw(_position, _rotation, _size));
+				Graphics.DrawMeshNow(Resources.Load<Mesh>(_meshName), StartCapDraw(_position, _rotation, _size));
 				break;
 		}
 	}

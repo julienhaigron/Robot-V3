@@ -797,7 +797,6 @@ public class TurnManager : Singleton<TurnManager>
 		WriteCurrentTargetTilesInto(_action);
 		if (_action is AMovementAction movementAction)
 			movementAction.SyncEndWithPath();
-		//A withdrawn placement frees its invocation: the tiles armed at the display's selection are stale.
 		if (_action.Data.GetMainActionType() != EntityActionData.MainActionType.Movement)
 			AnnounceSelectedAction(_action);
 
@@ -1904,7 +1903,6 @@ public class TurnManager : Singleton<TurnManager>
 
 		foreach (int entityID in new List<int>(m_actionsToPlay.Keys))
 		{
-			//Cancelling a replaced invocation discards its pending drone, whose queue leaves m_actionsToPlay.
 			if (!m_actionsToPlay.TryGetValue(entityID, out Queue<RecordedAction> actionsToCheck))
 				continue;
 
@@ -2657,12 +2655,11 @@ public class TurnManager : Singleton<TurnManager>
 		onEndLevel?.Invoke();
 	}
 
-	public void AddEntityMidGame ( Entity _entity, Action _onEndSpawn = null )
+	public void AddEntityMidGame ( Entity _entity )
 	{
 		if (currentPhase == TurnPhase.Recording)
 		{
 			m_remainingActionToken[_entity.ID] = GameConfig.current.game.actionTokenPerRound;
-			_onEndSpawn?.Invoke();
 			return;
 		}
 
@@ -2674,8 +2671,6 @@ public class TurnManager : Singleton<TurnManager>
 
 		for (int i = 1; i < remainingActionTickThisTurn; i++)
 			m_recordedActionInput[_entity.ID].Enqueue(new RecordedAction(GetAction(EntityActionEnumID.Wait, _entity.ID, null, currentTick + i), availableState));
-
-		_onEndSpawn?.Invoke();
 	}
 
 	#endregion

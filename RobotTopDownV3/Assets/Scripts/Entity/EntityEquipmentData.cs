@@ -26,7 +26,6 @@ public class EntityEquipmentData : AParsableScriptableObject
 	public ulong creditCost;
 
 	public int recyclingDurationAmount = 1;
-	public int reparingDurationAmount = 1;
 	[Parsing("Can Drop")]
 	public bool canDropRandomly = true;
 	[Parsing("Blueprint")]
@@ -270,12 +269,6 @@ public class EntityEquipmentData : AParsableScriptableObject
 			default:
 				return false;
 		}
-	}
-
-	public bool TryGetEquipmentType ( out EquipmentType _type )
-	{
-		_type = GetEquipmentType();
-		return true;
 	}
 
 	public System.Tuple<CurrencyType, ulong> GetPrice ()

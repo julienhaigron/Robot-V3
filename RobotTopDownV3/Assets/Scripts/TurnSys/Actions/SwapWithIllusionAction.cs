@@ -19,6 +19,5 @@ public class SwapWithIllusionAction : SpecialAction
 			user.Displacement.SwapWith(illusion.Displacement);
 
 		base.Perform(_state);
-		EndTick();
 	}
 }

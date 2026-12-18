@@ -14,7 +14,6 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
     public Sprite icon;
 
     public DialogueData preMissionDialogue;
-    public DialogueData afterMissionDialogue;
 
     public GridData map;
     public bool shakeOnWallRise;

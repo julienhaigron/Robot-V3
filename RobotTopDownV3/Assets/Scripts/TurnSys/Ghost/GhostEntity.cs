@@ -1,9 +1,8 @@
 using FIMSpace.FProceduralAnimation;
 using UnityEngine;
 
-public class GhostEntity : MonoBehaviour
+public class GhostEntity : AGhost
 {
-	[SerializeField] private Transform m_visual;
 	[SerializeField] private Material m_hologramMaterial;
 	public static Material DefaultHologram => GameAssets.current.game.baseGhost != null ? GameAssets.current.game.baseGhost.m_hologramMaterial : null;
 
@@ -26,18 +25,5 @@ public class GhostEntity : MonoBehaviour
 			if (renderer is MeshRenderer || renderer is SkinnedMeshRenderer)
 				EntitySkinPlugin.OverrideMaterials(renderer, m_hologramMaterial);
 		}
-	}
-
-	public void ShowAtPositionAndOrientation ( Tile _position, int _orientation )
-	{
-		transform.position = _position.transform.position;
-		m_visual.localRotation = RotateEntityAction.GetFacingRotation(_orientation);
-		gameObject.SetActive(true);
-	}
-
-	public void Hide ()
-	{
-		transform.position = new Vector3(0f, -10f, 0f);
-		gameObject.SetActive(false);
 	}
 }

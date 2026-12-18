@@ -14,7 +14,6 @@ public class EntityActionData : AParsableScriptableObject
 	public EntityActionEnumID enumID = EntityActionEnumID.Unknowned;
 
 	public Sprite icon;
-	public Color tileOutlineColor = Color.green;
 	[SerializeField, Parsing("Préparation")] private int m_tokenPreparationDuration;
 	[SerializeField, Parsing("Refroidissement")] private int m_tokenCooldown;
 	[Parsing("Durée")]

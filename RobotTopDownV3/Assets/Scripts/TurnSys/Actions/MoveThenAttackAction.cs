@@ -132,16 +132,8 @@ public class MoveThenAttackAction : AttackAction
 		if (canReachDestination && _otherAction is AMovementAction otherMove
 			&& (otherMove.TargetsAnyOf(positionAfterMovementID) || otherMove is MoveToTargetAction walk && IsSwappingTilesWith(walk)) && otherMove.CanEnterTargets())
 		{
-			if (WinsTieBreak())
-			{
-				otherMove.DropPath();
-				doesOtherHaveConflict = true;
-			}
-			else
-			{
-				doesSelfHaveConflict = true;
-				DropDash();
-			}
+			doesSelfHaveConflict = LosesTileContest(otherMove, DropDash);
+			doesOtherHaveConflict = !doesSelfHaveConflict;
 		}
 		else if (!canReachDestination || IsDashStopBookedByAnother(destination))
 		{

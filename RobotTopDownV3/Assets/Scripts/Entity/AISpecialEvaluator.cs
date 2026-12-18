@@ -901,7 +901,7 @@ public static class AISpecialEvaluator
 				continue;
 
 			int damage = blast.damage;
-			foreach (Tile tile in GridManager.Instance.GetTilesInVisionRange(_context.casterTile, 1, blast.explosionRange, false, true, true))
+			foreach (Tile tile in blast.GetBlastTiles(_context.casterTile))
 			{
 				Entity entity = tile.GetCurrentEntity();
 				if (entity == null || entity == caster || entity.Equipment.IsDead || entity.IsImmortal)

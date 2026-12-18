@@ -464,7 +464,7 @@ public class SpecialAction : AEntityAction
 		if (entity == null || !isInRange)
 			return false;
 
-		Entity performer = GameManager.Instance.GetEntityFromID(performingEntityID);
+		Entity performer = PerformingEntity;
 		return Data.targetsAllies ? entity != performer && entity.IsAlliedTo(performer.OwnerID) : !entity.IsAlliedTo(performer.OwnerID);
 	}
 }

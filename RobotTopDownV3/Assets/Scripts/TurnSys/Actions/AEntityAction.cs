@@ -379,8 +379,6 @@ public abstract class AEntityAction : INetworkSerializable
 		m_phaseFeedback.Stop();
 	}
 
-	//A move writes the tile slots only once it plays: a cancel while planning has nothing to restore, and would
-	//otherwise write the unit (or a drone not yet spawned) on its tile.
 	protected void RestorePerformerOnItsTile ()
 	{
 		if (TurnManager.Instance.currentPhase != TurnManager.TurnPhase.Recording)
@@ -424,9 +422,16 @@ public abstract class AEntityAction : INetworkSerializable
 
 	}
 
-	protected static bool WinsTieBreak ()
+	protected static bool LosesTileContest ( AMovementAction _rival, Action _dropOwnMove )
 	{
-		return UnityEngine.Random.Range(0, 2) == 0;
+		if (UnityEngine.Random.Range(0, 2) == 0)
+		{
+			_rival.DropPath();
+			return false;
+		}
+
+		_dropOwnMove();
+		return true;
 	}
 
 	protected List<string> GetTargetedEntityNames ()

@@ -9,13 +9,6 @@ public class WeaponEquipmentData : EntityEquipmentData
     public Weapon prefab;
 
     //public int accuracy;
-    public enum DistanceType
-	{
-        Close,
-        Mid,
-        Long
-	}
-    //public SerializableDictionary<DistanceType, float> distanceAccuracyBonus;
 
     //animation
     public string attackAnimationSuccessId;

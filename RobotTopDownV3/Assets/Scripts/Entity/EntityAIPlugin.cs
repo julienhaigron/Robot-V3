@@ -292,7 +292,7 @@ public class EntityAIPlugin : EntityPlugin
 							return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
 					}
 
-					List<int> tileIDs = new();
+					MoveToTargetAction stepToFiringTile = null;
 					if (firingTile != from)
 					{
 						List<Tile> pathToFiringTile = GridManager.Instance.GetPath(from, firingTile, true, _movingEntity: m_linkedEntity, _canTraverseAllies: true);
@@ -300,25 +300,15 @@ public class EntityAIPlugin : EntityPlugin
 							return WaitIfStillUntargeted(_recordedAction, resultInfo, failureReason);
 
 						pathToFiringTile.Reverse();
-						for (int i = 0; i < movementAction.movementSpeed && i + 1 < pathToFiringTile.Count; i++)
-							tileIDs.Add(pathToFiringTile[i + 1].coordinates.ID);
+						stepToFiringTile = CreateStepAlong(movementAction, pathToFiringTile, firingTile, _recordedAction.action.supposedPositionAtActionStartID, true);
 					}
 
-					if (tileIDs.Count > 0)
-					{
-						MoveToTargetAction moveToAction = (TurnManager.Instance.GetAction(movementAction.enumID, m_linkedEntity.ID, null, TurnManager.currentTick) as MoveToTargetAction);
-						moveToAction.mode = MoveToTargetAction.MoveActionMode.Coordinate;
-						moveToAction.targetTileID = firingTile.coordinates.ID;
-						moveToAction.targetTileIDs = tileIDs.ToArray();
-						moveToAction.Init(GameAssets.current.game.entityActionsData[movementAction.enumID], null, m_linkedEntity.ID, _recordedAction.action.supposedPositionAtActionStartID, TurnManager.currentTick);
-						resultInfo.ReplaceAction(moveToAction, "Gets in position to shoot target");
-					}
+					if (stepToFiringTile != null)
+						resultInfo.ReplaceAction(stepToFiringTile, "Gets in position to shoot target");
 					else
-					{
 						resultInfo.ReplaceAction(GetWaitActionFor(_recordedAction), "Already in position to shoot target");
-					}
 
-					if (tileIDs.Count == 0 && CanFireFrom(from, committedTarget, true))
+					if (stepToFiringTile == null && CanFireFrom(from, committedTarget, true))
 					{
 						Tile orientationTo = GetResolutionTileOf(GetFirstAvailableAttackAction(), committedTarget);
 						int firingOrientation = orientationTo == null || orientationTo == from
@@ -485,20 +475,9 @@ public class EntityAIPlugin : EntityPlugin
 
 		m_lastEntitiesTargeted = _enemies;
 
-		Tile from = m_linkedEntity.Displacement.Coordinates.GetTile();
-		int maxAmount = attackAction.Data.GetMaxTargetAmount(attackAction, m_linkedEntity, null) * attackAction.actualDuration;
-		int[] targetTilesID = new int[maxAmount];
-		int[] targetEntitiesID = new int[maxAmount];
-		for (int i = 0; i < maxAmount; i++)
-		{
-			Entity target = m_lastEntitiesTargeted[i % m_lastEntitiesTargeted.Count];
-			targetTilesID[i] = GetAoETargetTile(attackAction, from, GetAimTileOf(target)).coordinates.ID;
-			targetEntitiesID[i] = target.ID;
-		}
-
-		attackAction.linkedEquipmentId = _equipmentID;
-		attackAction.targetedEntityIDs = targetEntitiesID;
-		attackAction.targetTileIDs = targetTilesID;
+		FillActionTargets(attackAction, _enemies, null, m_linkedEntity.Displacement.Coordinates.GetTile(), -1, out int[] targetTileIDs, out int[] targetedEntityIDs);
+		attackAction.targetedEntityIDs = targetedEntityIDs;
+		attackAction.targetTileIDs = targetTileIDs;
 		attackAction.Init(GameAssets.current.game.entityActionsData[attackAction.enumID], _equipmentID, m_linkedEntity.ID, _recordedAction.action.supposedPositionAtActionStartID, TurnManager.currentTick);
 		_resultInfo.ReplaceAction(attackAction, _reason);
 		return true;
@@ -991,14 +970,7 @@ public class EntityAIPlugin : EntityPlugin
 			return null;
 
 		Tile committed = GridManager.Instance.Tiles[currentMove.finalTargetTileID];
-		if (committed == null || committed.IsObstacle(_isThisTurn))
-			return null;
-
-		Entity occupant = committed.GetEntity(_isThisTurn);
-		if (occupant != null && occupant != m_linkedEntity)
-			return null;
-
-		return CanFireFrom(committed, _target, _isThisTurn, _attack) ? committed : null;
+		return IsUsableFiringTile(committed, _target, _isThisTurn, _attack) ? committed : null;
 	}
 
 	public bool CanFireFrom ( Tile _from, Entity _target, bool _isThisTurn = true, EntityActionData _attack = null )
@@ -1257,25 +1229,25 @@ public class EntityAIPlugin : EntityPlugin
 			return false;
 
 		path.Reverse();
-		List<int> tileIDs = new();
-		for (int i = 0; i < _movementActionData.movementSpeed && i + 1 < path.Count; i++)
-			tileIDs.Add(path[i + 1].coordinates.ID);
-
-		if (tileIDs.Count == 0)
-			return false;
-
-		MoveToTargetAction moveToAction = TurnManager.Instance.GetAction(_movementActionData.enumID, m_linkedEntity.ID, null, TurnManager.currentTick) as MoveToTargetAction;
+		MoveToTargetAction moveToAction = CreateStepAlong(_movementActionData, path, _destination, _recordedAction.action.supposedPositionAtActionStartID, _isThisTurn);
 		if (moveToAction == null)
 			return false;
 
+		_resultInfo.ReplaceAction(moveToAction, _reasonTxt);
+		return true;
+	}
+
+	private MoveToTargetAction CreateStepAlong ( EntityActionData _movementActionData, List<Tile> _path, Tile _destination, int _startTileID, bool _isThisTurn )
+	{
+		int stepEnd = MoveToTargetAction.GetStepEnd(_path, 0, _movementActionData.movementSpeed, _isThisTurn);
+		if (stepEnd == 0 || TurnManager.Instance.GetAction(_movementActionData.enumID, m_linkedEntity.ID, null, TurnManager.currentTick) is not MoveToTargetAction moveToAction)
+			return null;
+
 		moveToAction.mode = MoveToTargetAction.MoveActionMode.Coordinate;
 		moveToAction.targetTileID = _destination.coordinates.ID;
-		moveToAction.targetTileIDs = tileIDs.ToArray();
-		moveToAction.Init(GameAssets.current.game.entityActionsData[_movementActionData.enumID], null, m_linkedEntity.ID
-			, _recordedAction.action.supposedPositionAtActionStartID, TurnManager.currentTick);
-		_resultInfo.ReplaceAction(moveToAction, _reasonTxt);
-
-		return true;
+		moveToAction.targetTileIDs = _path.Skip(1).Take(stepEnd).Select(tile => tile.coordinates.ID).ToArray();
+		moveToAction.Init(_movementActionData, null, m_linkedEntity.ID, _startTileID, TurnManager.currentTick);
+		return moveToAction;
 	}
 
 	private bool TryFlee ( TurnManager.RecordedAction _recordedAction, ref CheckActionResultInfo _resultInfo )

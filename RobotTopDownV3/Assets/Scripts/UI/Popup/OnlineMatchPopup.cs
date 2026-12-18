@@ -66,7 +66,6 @@ public class OnlineMatchPopup : AUIPopup
 		m_continueBtn.gameObject.SetActive(_isVisible);
 	}
 
-	//The pause runs on timeScale 0, so the countdown reads unscaled time.
 	private void Update ()
 	{
 		if (!m_isCountingDown)

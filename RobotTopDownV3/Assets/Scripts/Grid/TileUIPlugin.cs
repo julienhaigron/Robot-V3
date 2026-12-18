@@ -55,6 +55,7 @@ public class TileUIPlugin : MonoBehaviour
 	private static readonly int s_fowMaskID = Shader.PropertyToID("_Color");
 	private static MaterialPropertyBlock s_fowBlock;
 	private Color? m_fowMask;
+	private Renderer m_fowRenderer;
 
 	public void SetFOW ( float _density, bool _hasThermal, bool _hasRadar )
 	{
@@ -70,7 +71,9 @@ public class TileUIPlugin : MonoBehaviour
 		{
 			s_fowBlock ??= new MaterialPropertyBlock();
 			s_fowBlock.SetColor(s_fowMaskID, mask);
-			m_fow.GetComponent<Renderer>().SetPropertyBlock(s_fowBlock);
+			if (m_fowRenderer == null)
+				m_fowRenderer = m_fow.GetComponent<Renderer>();
+			m_fowRenderer.SetPropertyBlock(s_fowBlock);
 		}
 
 		FogOfWarRenderer.Instance.MarkDirty();

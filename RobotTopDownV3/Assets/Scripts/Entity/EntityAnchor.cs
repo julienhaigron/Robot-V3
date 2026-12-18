@@ -136,7 +136,6 @@ public class EntityAnchor : MonoBehaviour
 		return firstID;
 	}
 
-	//Ids given while a tick resolves count down from 99, so they never meet the ones each player reserves while planning.
 	public int ReserveResolutionID ( int _playerID )
 	{
 		return (100 * _playerID) + 99 - m_issuedResolutionIDCount++;
@@ -254,11 +253,11 @@ public class EntityAnchor : MonoBehaviour
 		return _entity != null;
 	}
 
-	public void SpawnEntityDuringPlay ( EntitySavedData _entityData, int _entityID, int _playerID, int _tileID, System.Action _onEndSpawn = null )
+	public void SpawnEntityDuringPlay ( EntitySavedData _entityData, int _entityID, int _playerID, int _tileID )
 	{
 		Entity entity = CreateOnTile(_entityData, _entityID, _playerID, _tileID, false);
 		onEntityAdded?.Invoke(entity);
-		TurnManager.Instance.AddEntityMidGame(entity, _onEndSpawn);
+		TurnManager.Instance.AddEntityMidGame(entity);
 	}
 
 	private Entity CreateOnTile ( EntitySavedData _entityData, int _entityID, int _playerID, int _tileID, bool _isPending )

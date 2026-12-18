@@ -439,10 +439,6 @@ MonoBehaviour:
     shopComponentDisplay: {fileID: 238999215012183287, guid: 6f453533517bae141a49dd4045d68209, type: 3}
     repareUnitDisplay: {fileID: 2730158438967537338, guid: b3dc026fa6d69c64a8ec51febb7d4343, type: 3}
     baseLobbyDisplay: {fileID: 2566041125526859700, guid: cc5b4c04e157c914381ced09bd279f76, type: 3}
-    baseEntityActionDisplay: {fileID: 1776869416438720975, guid: 43cde6fde6a65d04c81939ddc6df829d, type: 3}
-    flyingDamageFontAsset: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-    flyingDamageCritFontAsset: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-    critIcon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
     statusDisplayPrefab: {fileID: 4648805977819339727, guid: a644c3a9cc6d76d49933b728bcd7e368, type: 3}
     damageIcon: {fileID: 1120056339, guid: c2bd876b34d633845b45c8192d7dda8b, type: 3}
     tileGroundMaterials:

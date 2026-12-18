@@ -43,7 +43,6 @@ public sealed class UIManager : SingletonPersistant<UIManager>
 	public AUIPopup activePopup { get; private set; }
 	private List<Type> previousPanels { get; set; }
 	public AUIPanel currentPanel { get; private set; }
-	public HashSet<AUIWindow> oppenedPanels = new();
 	public AUIPanel nextPanel { get; private set; }
 	public AUIPanel rootPanel { get; private set; }
 	private Dictionary<Type, AUITopCanvas> topCanvasesDictionary { get; set; }

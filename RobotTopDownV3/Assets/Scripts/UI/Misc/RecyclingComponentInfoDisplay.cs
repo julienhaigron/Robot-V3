@@ -55,8 +55,7 @@ public class RecyclingComponentInfoDisplay : MonoBehaviour, IPointerEnterHandler
 
 	public void OnPointerExit ( PointerEventData _eventData )
 	{
-		if (ToolTipManager.Instance.IsShownFor(gameObject))
-			ToolTipManager.Instance.Hide();
+		ToolTipManager.Instance.HideFor(gameObject);
 	}
 
 	private static string PriceText ( ulong _price )

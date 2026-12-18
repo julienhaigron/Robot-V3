@@ -514,8 +514,6 @@ public class BotEnnemiPlayer : MonoBehaviour
 				return;
 			}
 
-			MoveToTargetAction movementAction = TurnManager.Instance.GetAction(movementActionData, _entity.ID, _entity.ComponentLinkedToAction[movementActionData.enumID][0], i) as MoveToTargetAction;
-
 			List<int> thisActionPath = new();
 			bool doesStopOnDestination = false;
 			for (int j = 0; j < movementActionData.movementSpeed; j++)
@@ -541,14 +539,8 @@ public class BotEnnemiPlayer : MonoBehaviour
 				return;
 			}
 
-			movementAction.targetTileIDs = thisActionPath.ToArray();
-			movementAction.mode = MoveToTargetAction.MoveActionMode.Coordinate;
-			movementAction.targetTileID = targetNode == null ? thisActionPath[^1] : targetNode.coordinates.ID;
-
-			movementAction.Init(movementActionData, movementAction.linkedEquipmentId, _entity.ID
-				, movementAction.supposedPositionAtActionStartID, i);
-
-			if (!TurnManager.Instance.AddAction(_entity.ID, movementAction, _moveState))
+			MoveToTargetAction movementAction = QueueStep(_entity, movementActionData, thisActionPath, targetNode == null ? thisActionPath[^1] : targetNode.coordinates.ID, i, _moveState);
+			if (movementAction == null)
 			{
 				AddWaitActionsFrom(_entity, i, _idleState);
 				return;
@@ -636,8 +628,6 @@ public class BotEnnemiPlayer : MonoBehaviour
 			if (movementActionData == null)
 				return spentTokens;
 
-			MoveToTargetAction movementAction = TurnManager.Instance.GetAction(movementActionData, _entity.ID, _entity.ComponentLinkedToAction[movementActionData.enumID][0], spentTokens) as MoveToTargetAction;
-
 			List<int> thisActionPath = new();
 			int stepEnd = MoveToTargetAction.GetStepEnd(_path, walkedTiles, movementActionData.movementSpeed, true);
 			for (int j = walkedTiles + 1; j <= stepEnd; j++)
@@ -646,14 +636,8 @@ public class BotEnnemiPlayer : MonoBehaviour
 			if (thisActionPath.Count == 0)
 				return spentTokens;
 
-			movementAction.targetTileIDs = thisActionPath.ToArray();
-			movementAction.mode = MoveToTargetAction.MoveActionMode.Coordinate;
-			movementAction.targetTileID = _path[^1].coordinates.ID;
-
-			movementAction.Init(movementActionData, movementAction.linkedEquipmentId, _entity.ID
-				, movementAction.supposedPositionAtActionStartID, spentTokens);
-
-			if (!TurnManager.Instance.AddAction(_entity.ID, movementAction, _state))
+			MoveToTargetAction movementAction = QueueStep(_entity, movementActionData, thisActionPath, _path[^1].coordinates.ID, spentTokens, _state);
+			if (movementAction == null)
 				return spentTokens;
 
 			_didReachEnd = thisActionPath[^1] == _path[^1].coordinates.ID;
@@ -662,6 +646,17 @@ public class BotEnnemiPlayer : MonoBehaviour
 		}
 
 		return spentTokens;
+	}
+
+	private static MoveToTargetAction QueueStep ( Entity _entity, EntityActionData _movementActionData, List<int> _stepTileIDs, int _destinationID, int _startTick, Entity.EntityState _state )
+	{
+		MoveToTargetAction movementAction = TurnManager.Instance.GetAction(_movementActionData, _entity.ID, _entity.ComponentLinkedToAction[_movementActionData.enumID][0], _startTick) as MoveToTargetAction;
+		movementAction.targetTileIDs = _stepTileIDs.ToArray();
+		movementAction.mode = MoveToTargetAction.MoveActionMode.Coordinate;
+		movementAction.targetTileID = _destinationID;
+		movementAction.Init(_movementActionData, movementAction.linkedEquipmentId, _entity.ID, movementAction.supposedPositionAtActionStartID, _startTick);
+
+		return TurnManager.Instance.AddAction(_entity.ID, movementAction, _state) ? movementAction : null;
 	}
 
 	private void AddWaitActionsFrom ( Entity _entity, int _fromToken, Entity.EntityState _state )

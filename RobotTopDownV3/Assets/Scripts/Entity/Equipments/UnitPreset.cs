@@ -1,5 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Sirenix.OdinInspector;
 
@@ -24,10 +24,6 @@ public class UnitPreset : AParsableScriptableObject
     public ChipsetEquipmentData[] chipsets;
 
     public Sprite icon;
-
-    public bool isInvocation = false;
-    [ShowIf("@isInvocation")]
-    public bool isTangible = true;
 
     [Parsing("Role")]
     public EnnemiAIRole aiRole = EnnemiAIRole.PatrolPath;
@@ -70,29 +66,21 @@ public class UnitPreset : AParsableScriptableObject
         newUnit.name = this.GetLocalizedName();
         newUnit.isRepairing = false;
         newUnit.aiRole = aiRole;
-        newUnit.frame = new() { ID = frame.name + GameDatas.current.GetNextEquipmentIndex(), dataID = frame.name, isDamaged = false };
-        newUnit.reactor = new() { ID = reactor.name + GameDatas.current.GetNextEquipmentIndex(), dataID = reactor.name, isDamaged = false };
-        newUnit.neuronalMembrane = new() { ID = neuronalMembrane.name + GameDatas.current.GetNextEquipmentIndex(), dataID = neuronalMembrane.name, isDamaged = false };
-        newUnit.brain = new() { ID = brain.name + GameDatas.current.GetNextEquipmentIndex(), dataID = brain.name, isDamaged = false };
-
-        List<GameDatas.PlayerSave.Component> armsContainer = new();
-        foreach (EntityEquipmentData arm in arms)
-            armsContainer.Add(new() { ID = arm.name + GameDatas.current.GetNextEquipmentIndex(), dataID = arm.name, isDamaged = false });
-        newUnit.arms = armsContainer.ToArray();
-
-        List<GameDatas.PlayerSave.Component> auxiliaryContainer = new();
-        foreach (EntityEquipmentData arm in auxiliary)
-            auxiliaryContainer.Add(new() { ID = arm.name + GameDatas.current.GetNextEquipmentIndex(), dataID = arm.name, isDamaged = false });
-        newUnit.auxiliar = auxiliaryContainer.ToArray();
-
-        List<GameDatas.PlayerSave.Component> chipstetsContainer = new();
-        foreach (ChipsetEquipmentData arm in chipsets)
-            chipstetsContainer.Add(new() { ID = arm.name + GameDatas.current.GetNextEquipmentIndex(), dataID = arm.name, isDamaged = false });
-        newUnit.chipsets = chipstetsContainer.ToArray();
-
+        newUnit.frame = NewComponent(frame);
+        newUnit.reactor = NewComponent(reactor);
+        newUnit.neuronalMembrane = NewComponent(neuronalMembrane);
+        newUnit.brain = NewComponent(brain);
+        newUnit.arms = arms.Select(NewComponent).ToArray();
+        newUnit.auxiliar = auxiliary.Select(NewComponent).ToArray();
+        newUnit.chipsets = chipsets.Select(NewComponent).ToArray();
         newUnit.currentHp = newUnit.GetMaxHealth();
 
         return newUnit;
+    }
+
+    private static GameDatas.PlayerSave.Component NewComponent ( EntityEquipmentData _data )
+    {
+        return new() { ID = _data.name + GameDatas.current.GetNextEquipmentIndex(), dataID = _data.name };
     }
 
     [Button]

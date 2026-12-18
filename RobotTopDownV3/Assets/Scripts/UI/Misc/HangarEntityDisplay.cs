@@ -81,12 +81,6 @@ public class HangarEntityDisplay : MonoBehaviour
 		m_energyTMP.color = hasFrame && energyUsed > _data.EnergyCapacity ? m_energyExceededColor : m_valueColor;
 	}
 
-	public void HideComponents ()
-	{
-		foreach (DamagedSlotDisplay slot in m_mainComponentSlots.Values.Concat(m_subSlots))
-			slot.Hide();
-	}
-
 	private void RefreshToggleVisual ( bool _isInstant )
 	{
 		if (_isInstant)

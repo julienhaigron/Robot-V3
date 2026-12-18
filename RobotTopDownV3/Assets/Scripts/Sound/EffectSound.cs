@@ -10,7 +10,6 @@ public class EffectSound : MonoBehaviour
 	private EntityActionData m_action;
 
 	public SfxId Sound => m_sound;
-	public bool IsLoop => m_loop;
 
 	public static void Bind ( Component _effect, EntityActionData _action )
 	{

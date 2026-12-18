@@ -7,12 +7,16 @@ public class DamageOnDeathPassiveEffect : AEntityPassiveEffect
 	public int explosionRange = 1;
 	public int damage;
 
+	public List<Tile> GetBlastTiles ( Tile _center )
+	{
+		return GridManager.Instance.GetTilesInVisionRange(_center, 1, explosionRange, false, true, true);
+	}
+
 	public override void OnDeathTrigger ( Entity _deadEntity )
 	{
 		base.OnDeathTrigger(_deadEntity);
-		List<Tile> tilesInRange = GridManager.Instance.GetTilesInVisionRange(_deadEntity.Displacement.Coordinates.GetTile(), 1, explosionRange, false, true, true);
 
-		foreach(Tile tile in tilesInRange)
+		foreach (Tile tile in GetBlastTiles(_deadEntity.Displacement.Coordinates.GetTile()))
 		{
 			Entity victim = tile.GetCurrentEntity();
 			if (victim == null || victim == _deadEntity || victim.Equipment.IsDead)
@@ -20,12 +24,9 @@ public class DamageOnDeathPassiveEffect : AEntityPassiveEffect
 
 			victim.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback()
 			{
-				critical = false,
 				damage = victim.Equipment.GetDamageAfterResistances(damage),
 				entityAttacker = _deadEntity,
-				entityTargeted = victim,
-				hitNormal = Vector3.zero,
-				hitPos = Vector3.zero
+				entityTargeted = victim
 			});
 		}
 	}

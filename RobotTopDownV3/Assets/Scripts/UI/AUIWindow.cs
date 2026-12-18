@@ -7,7 +7,6 @@ using DG.Tweening;
 
 public class AUIWindow : UICanvasParent
 {
-	public Action onWindowOpened;
 	public Action onWindowClosed;
 
 	[SerializeField] protected GameObject m_blockClickGO;

@@ -77,7 +77,6 @@ public partial class GameDatas : ScriptableObject
 	[System.Serializable]
 	public partial class App
 	{
-		public bool hapticEnabled = true;
 		public float masterVolume = 1f;
 		public float musicVolume = 1f;
 		public float sfxVolume = 1f;
@@ -787,31 +786,23 @@ public partial class GameDatas : ScriptableObject
 	#region Saving
 	public static void Save ( GameDatas datas, string savePath = null, bool usePersistentPath = true )
 	{
+		if (datas == null)
+		{
+			return;
+		}
 #if UNITY_EDITOR
 		if (datas.preventSave)
 		{
 			return;
 		}
 #endif
-		if (datas == null)
-		{
-			return;
-		}
 
 		onBeforeSave?.Invoke();
 
 		datas.StampCurrentSaveTime();
 
-		if (savePath == null)
-		{
-			savePath = m_defaultSaveFile;
-		}
-		if (usePersistentPath && !savePath.StartsWith(Application.persistentDataPath))
-		{
-			savePath = Application.persistentDataPath + "/" + savePath;
-		}
 		BinaryFormatter bf = new BinaryFormatter();
-		FileStream file = File.Create(savePath);
+		FileStream file = File.Create(ResolveSavePath(savePath, usePersistentPath));
 		bf.Serialize(file, DatasToJson(datas));
 		file.Close();
 		SetDatasDirty(datas);
@@ -851,51 +842,49 @@ public partial class GameDatas : ScriptableObject
 		return gameDatas;
 	}
 
+	private static string ResolveSavePath ( string _savePath, bool _usePersistentPath = true )
+	{
+		string savePath = _savePath ?? m_defaultSaveFile;
+		return _usePersistentPath && !savePath.StartsWith(Application.persistentDataPath) ? Application.persistentDataPath + "/" + savePath : savePath;
+	}
+
+	private static string ReadSaveJson ( string _savePath, bool _usePersistentPath )
+	{
+		string savePath = ResolveSavePath(_savePath, _usePersistentPath);
+		if (!File.Exists(savePath))
+			return null;
+
+		FileStream file = File.Open(savePath, FileMode.Open);
+		BinaryFormatter bf = new BinaryFormatter();
+		try
+		{
+			string jsonDatas = (string)bf.Deserialize(file);
+			file.Close();
+			//TODO: save backup of this datas
+			return jsonDatas;
+		}
+		catch (Exception e)
+		{
+			Debug.LogError(e.Message);
+			file.Close();
+			File.Delete(savePath);
+			//TODO: load backup cause failed
+			return null;
+		}
+	}
+
 	public static GameDatas Load ( string savePath = null, bool usePersistentPath = true )
 	{
 		onBeforeLoad?.Invoke();
-		string jsonDatas = null;
-		if (savePath == null)
-		{
-			savePath = m_defaultSaveFile;
-		}
-		if (usePersistentPath && !savePath.StartsWith(Application.persistentDataPath))
-		{
-			savePath = Application.persistentDataPath + "/" + savePath;
-		}
-		if (File.Exists(savePath))
-		{
-			FileStream file = File.Open(savePath, FileMode.Open);
-			BinaryFormatter bf = new BinaryFormatter();
-			try
-			{
-				jsonDatas = (string)bf.Deserialize(file);
-				file.Close();
-				//TODO: save backup of this datas
-			}
-			catch (Exception e)
-			{
-				Debug.LogError(e.Message);
-				file.Close();
-				File.Delete(savePath);
-				//TODO: load backup cause failed
-			}
-		}
-
-		GameDatas gameDatas = LoadFromJson(jsonDatas);
+		GameDatas gameDatas = LoadFromJson(ReadSaveJson(savePath, usePersistentPath));
 		onAfterLoad?.Invoke();
-		return (gameDatas);
+		return gameDatas;
 	}
 
 	public void Load ()
 	{
 		onBeforeLoad?.Invoke();
-		string savePath = m_defaultSaveFile;
-		if (!savePath.StartsWith(Application.persistentDataPath))
-		{
-			savePath = Application.persistentDataPath + "/" + savePath;
-		}
-		if (!File.Exists(savePath))
+		if (!File.Exists(ResolveSavePath(m_defaultSaveFile)))
 		{
 			GameDatas gameDatas = ScriptableObject.CreateInstance<GameDatas>();
 			gameDatas.name = name;
@@ -938,35 +927,7 @@ public partial class GameDatas : ScriptableObject
 
 	public static void Override ( GameDatas gameDatasToOverride, string savePath = null, bool usePersistentPath = true )
 	{
-		string jsonDatas = null;
-		if (savePath == null)
-		{
-			savePath = m_defaultSaveFile;
-		}
-		if (usePersistentPath && !savePath.StartsWith(Application.persistentDataPath))
-		{
-			savePath = Application.persistentDataPath + "/" + savePath;
-		}
-		if (File.Exists(savePath))
-		{
-			FileStream file = File.Open(savePath, FileMode.Open);
-			BinaryFormatter bf = new BinaryFormatter();
-			try
-			{
-				jsonDatas = (string)bf.Deserialize(file);
-				file.Close();
-				//TODO: save backup of this datas
-			}
-			catch (Exception e)
-			{
-				Debug.LogError(e.Message);
-				file.Close();
-				File.Delete(savePath);
-				//TODO: load backup cause failed
-			}
-		}
-
-		OverrideFromJson(gameDatasToOverride, jsonDatas);
+		OverrideFromJson(gameDatasToOverride, ReadSaveJson(savePath, usePersistentPath));
 	}
 
 	[Title("Editor Tools")]
@@ -994,11 +955,7 @@ public partial class GameDatas : ScriptableObject
 	public static void Clear ()
 	{
 		bool prevSave = current.preventSave;
-		string savePath = defaultSaveFile;
-		if (!savePath.StartsWith(Application.persistentDataPath))
-		{
-			savePath = Application.persistentDataPath + "/" + savePath;
-		}
+		string savePath = ResolveSavePath(defaultSaveFile);
 		if (File.Exists(savePath))
 		{
 			File.Delete(savePath);

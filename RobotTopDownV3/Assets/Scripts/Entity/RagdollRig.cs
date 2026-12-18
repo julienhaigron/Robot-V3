@@ -67,7 +67,6 @@ public sealed class RagdollRig
 	private GameObject m_ground;
 
 	public Rigidbody Core { get; private set; }
-	public bool IsBuilt => m_bodies.Count > 0;
 
 	public static bool CanRig ( Animator _animator )
 	{

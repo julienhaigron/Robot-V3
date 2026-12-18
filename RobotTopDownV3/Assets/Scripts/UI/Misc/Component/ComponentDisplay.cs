@@ -114,26 +114,10 @@ public class ComponentDisplay : GestureDisplay
 				m_hasOutline = true;
 				break;
 			case DisplayMode.RepairStation:
-				m_titleTMP.text = m_componentData == null ? null : m_componentData.GetLocalizedName();
-				m_titleTMP.gameObject.SetActive(false);
-				m_componentTypeIcon.gameObject.SetActive(false);
-				m_priceBackground.gameObject.SetActive(true);
-				m_priceTMP.gameObject.SetActive(true);
-				m_priceTMP.text = m_componentData == null ? null : GetDisplayedPrice(m_componentData, m_currentDisplayMode).Item2.ToString();
-				m_descriptionTMP.gameObject.SetActive(true);
-				m_hasOutline = false;
-				m_descriptionTMP.text = LocalizationManager.Instance.Get(LocalizationKey.component_repair);
+				ShowStationPrice(LocalizationKey.component_repair, false);
 				break;
 			case DisplayMode.RecyclingStation:
-				m_titleTMP.text = m_componentData == null ? null : m_componentData.GetLocalizedName();
-				m_titleTMP.gameObject.SetActive(false);
-				m_componentTypeIcon.gameObject.SetActive(false);
-				m_priceBackground.gameObject.SetActive(true);
-				m_priceTMP.gameObject.SetActive(true);
-				m_priceTMP.text = m_componentData == null ? null : GetDisplayedPrice(m_componentData, m_currentDisplayMode).Item2.ToString();
-				m_descriptionTMP.gameObject.SetActive(true);
-				m_hasOutline = true;
-				m_descriptionTMP.text = LocalizationManager.Instance.Get(LocalizationKey.component_recycle);
+				ShowStationPrice(LocalizationKey.component_recycle, true);
 				break;
 			case DisplayMode.ShopBuying:
 				m_titleTMP.text = m_componentData == null ? null : m_componentData.GetLocalizedName();
@@ -150,7 +134,6 @@ public class ComponentDisplay : GestureDisplay
 				m_titleTMP.text = m_componentData == null ? null : m_componentData.GetLocalizedName();
 				m_titleTMP.gameObject.SetActive(false);
 				m_componentTypeIcon.gameObject.SetActive(false);
-				m_priceBackground.gameObject.SetActive(true);
 				m_priceBackground.gameObject.SetActive(false);
 				m_priceTMP.gameObject.SetActive(true);
 				m_priceTMP.text = m_componentData == null ? null : GetDisplayedPrice(m_componentData, m_currentDisplayMode).Item2.ToString();
@@ -162,7 +145,6 @@ public class ComponentDisplay : GestureDisplay
 				m_icon.gameObject.SetActive(false);
 				m_componentTypeIcon.gameObject.SetActive(false);
 				m_priceBackground.gameObject.SetActive(false);
-				m_priceBackground.gameObject.SetActive(false);
 				m_priceTMP.gameObject.SetActive(false);
 				m_descriptionTMP.gameObject.SetActive(false);
 				m_hasOutline = true;
@@ -170,6 +152,19 @@ public class ComponentDisplay : GestureDisplay
 		}
 
 		RefreshOutline();
+	}
+
+	private void ShowStationPrice ( LocalizationKey _description, bool _hasOutline )
+	{
+		m_titleTMP.text = m_componentData == null ? null : m_componentData.GetLocalizedName();
+		m_titleTMP.gameObject.SetActive(false);
+		m_componentTypeIcon.gameObject.SetActive(false);
+		m_priceBackground.gameObject.SetActive(true);
+		m_priceTMP.gameObject.SetActive(true);
+		m_priceTMP.text = m_componentData == null ? null : GetDisplayedPrice(m_componentData, m_currentDisplayMode).Item2.ToString();
+		m_descriptionTMP.gameObject.SetActive(true);
+		m_hasOutline = _hasOutline;
+		m_descriptionTMP.text = LocalizationManager.Instance.Get(_description);
 	}
 
 	private void OnTransformParentChanged ()

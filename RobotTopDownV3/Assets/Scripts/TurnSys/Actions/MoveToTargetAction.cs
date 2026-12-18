@@ -156,16 +156,8 @@ public class MoveToTargetAction : AMovementAction
 		}
 		else if (_otherAction is MoveToTargetAction otherMove && (otherMove.TargetsAnyOf(targetTileIDs) || IsSwappingTilesWith(otherMove)) && otherMove.CanEnterTargets())
 		{
-			if (WinsTieBreak())
-			{
-				otherMove.DropPath();
-				doesOtherHaveConflict = true;
-			}
-			else
-			{
-				doesSelfHaveConflict = true;
-				DropPath();
-			}
+			doesSelfHaveConflict = LosesTileContest(otherMove, DropPath);
+			doesOtherHaveConflict = !doesSelfHaveConflict;
 		}
 
 		if (!doesSelfHaveConflict)

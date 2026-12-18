@@ -30,8 +30,7 @@ public class ComponentRewardDisplay : ARewardDisplay, IPointerEnterHandler, IPoi
 
     public void OnPointerExit ( PointerEventData _eventData )
     {
-        if (ToolTipManager.Instance.IsShownFor(gameObject))
-            ToolTipManager.Instance.Hide();
+        ToolTipManager.Instance.HideFor(gameObject);
     }
 
     protected virtual string GetDisplayedName ( EntityEquipmentData _component )

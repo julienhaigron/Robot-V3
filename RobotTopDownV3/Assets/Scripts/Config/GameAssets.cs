@@ -112,12 +112,8 @@ public class GameAssets : ScriptableObject
         public ComponentDisplay shopComponentDisplay;
         public RepareUnitDisplay repareUnitDisplay;
         public LobbyDisplay baseLobbyDisplay;
-        public EntityActionDisplay baseEntityActionDisplay;
-        [Title("Flying Number")]
-        public Material flyingDamageFontAsset;
-        public Material flyingDamageCritFontAsset;
-        public Sprite critIcon;
         public EntityStatusDisplay statusDisplayPrefab;
+        [Title("Flying Number")]
         public Sprite damageIcon;
 
         [Title("Tile")]

@@ -1239,8 +1239,6 @@ public class GridManager : Singleton<GridManager>
 			&& (!CanPhaseThrough(_movingEntity) || _tile.GroundType == TileGroundType.Void || _tile == _to);
 	}
 
-	//Planning reads the round-start slot, where no post of this round exists yet. A mover still knows the posts
-	//its own side plans this round, at any tick, but not the other side's.
 	private static bool IsPlannedObstacleFor ( Tile _tile, bool _isThisTurn, Entity _movingEntity )
 	{
 		TurnManager turnManager = TurnManager.Instance;
@@ -1792,11 +1790,6 @@ public struct TileCoordinates
 		return (Mathf.Abs(X - other.X)
 			  + Mathf.Abs(Y - other.Y)
 			  + Mathf.Abs(Z - other.Z)) / 2;
-	}
-
-	public bool IsEqualTo ( TileCoordinates _otherCoordinates )
-	{
-		return _otherCoordinates.X == X && _otherCoordinates.Y == Y && _otherCoordinates.Z == Z;
 	}
 
 	public override string ToString ()
