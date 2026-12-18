@@ -426,6 +426,7 @@ MonoBehaviour:
     deathVFXPoolData: {fileID: 11400000, guid: b8d417f2c69e4a04b93615d7ea08c264, type: 2}
     doomDeathVFXPoolData: {fileID: 11400000, guid: e42b90d56af34c1489a7b3f052c7d618, type: 2}
     deathBurstVFXPoolData: {fileID: 11400000, guid: 479087a67ec2ca5458a4307eb27169fe, type: 2}
+    deathArcsVFXPoolData: {fileID: 11400000, guid: b35d0505a6b4f254ca47e903dde2fb0a, type: 2}
     shoveDustVFXPoolData: {fileID: 11400000, guid: 07e4f6a2ab5c83d010a5339a53304621, type: 2}
     shoveStopVFXPoolData: {fileID: 11400000, guid: 818ed2359193a9e4b36c3f5ec3e94899, type: 2}
     wreckFallSFXID: 82

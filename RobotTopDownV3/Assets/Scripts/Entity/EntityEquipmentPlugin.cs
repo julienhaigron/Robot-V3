@@ -731,7 +731,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		return GridManager.Instance.GetIncomingSide(GetHitOrigin(_damageInfo), hitTile);
 	}
 
-	private Vector3 GetFallDirection ( TakeDamageCallback _damageInfo )
+	public Vector3 HitDirectionOf ( TakeDamageCallback _damageInfo )
 	{
 		Vector3 back = -m_linkedEntity.transform.forward;
 		Tile origin = _damageInfo.shotOrigin != null || _damageInfo.entityAttacker != null ? GetHitOrigin(_damageInfo) : null;
@@ -822,7 +822,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 		m_isDead = true;
 		LastDeathCause = _cause;
-		DeathFallDirection = GetFallDirection(_damageInfo);
+		DeathFallDirection = HitDirectionOf(_damageInfo);
 		onDeath?.Invoke(m_linkedEntity.ID);
 		onAnyEntityDeath?.Invoke(m_linkedEntity);
 	}

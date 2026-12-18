@@ -1275,3 +1275,131 @@ MonoBehaviour:
     MinInterval: 0.15
     Priority: 3
     Ducks: 0
+  - Id: PetiteExplosion
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: b4fac3b5950001c44a542acb89f2f9d8, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 62ccb630b53c7ed42995775b08a92f5e, type: 3}
+    - {fileID: 8300000, guid: 3ccbd04857980884c827b13a875139cd, type: 3}
+    - {fileID: 8300000, guid: dbc21c20f0d01c94f96f39f5deac7b58, type: 3}
+    Volume: 0.419
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 1.2
+    FadeOut: 0.35
+    PitchJitter: 0.05
+    VolumeJitter: 0.1
+    MaxVoices: 4
+    MinInterval: 0.08
+    Priority: 2
+    Ducks: 0
+  - Id: Dysfonctionnement
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: c9fe4fb3a8c346d4487547774d74d977, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: c588f80a3e079244d93890385c22273d, type: 3}
+    - {fileID: 8300000, guid: 3e52548152d6e9044a5b29e152753aa0, type: 3}
+    - {fileID: 8300000, guid: 50bbaff02d96da0439ad05ba188fce9c, type: 3}
+    Volume: 0.438
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 1.2
+    FadeOut: 0.3
+    PitchJitter: 0.05
+    VolumeJitter: 0.1
+    MaxVoices: 4
+    MinInterval: 0.08
+    Priority: 2
+    Ducks: 0
+  - Id: ChargeSniper
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 3b3ff081cb0d68647900f9ad1f5cde51, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: db95a837e32d9f841bc7d0d630a6ab4d, type: 3}
+    - {fileID: 8300000, guid: af0d82393959bc14a8494e4b64dd74b3, type: 3}
+    Volume: 0.653
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ChargeVeille
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 94e4d16ad3020a047acee95f088ac466, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 9ba9f1a82db461d4c9f79ed6354c06e3, type: 3}
+    Volume: 0.275
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ChargeRailgun
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: a2b407b12ad17b744a891ac846427ac6, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: af222ee81383a8c4da9fdf57817cc0c0, type: 3}
+    - {fileID: 8300000, guid: 20240bd332d500d4c93472bd3325b378, type: 3}
+    Volume: 0.287
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: ChargePsy
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 482b3361deab1264a986289b51622098, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: cbd5b3775f3d2084793d6c1458ac2dbe, type: 3}
+    - {fileID: 8300000, guid: 9e95d251e7111654e822acdd2082e923, type: 3}
+    Volume: 0.529
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: Rechargement
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 0d5c6f75d14cfb243ba563cc6e807387, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: d8c36e6f50751034fa90e28f7bfed896, type: 3}
+    - {fileID: 8300000, guid: f152e1de5a04938489d77ad6cbb35289, type: 3}
+    - {fileID: 8300000, guid: de954805b1983014cabf36956f7f3f90, type: 3}
+    Volume: 0.438
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0

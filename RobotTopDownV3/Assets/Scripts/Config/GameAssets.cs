@@ -92,8 +92,10 @@ public class GameAssets : ScriptableObject
         public PoolData targetLaserPoolData;
         public PoolData deathVFXPoolData;
         public PoolData doomDeathVFXPoolData;
-        [Tooltip("Gerbe d'étincelles au moment de la destruction, avant la chute de l'épave.")]
+        [Tooltip("Petite explosion sur le corps d'un robot détruit, pendant son dysfonctionnement et quand il touche le sol.")]
         public PoolData deathBurstVFXPoolData;
+        [Tooltip("Arcs électriques sur le buste d'un robot détruit, pendant son dysfonctionnement.")]
+        public PoolData deathArcsVFXPoolData;
         [Tooltip("Poussière aux pieds d'une unité poussée ou attirée, au départ de la glissade.")]
         public PoolData shoveDustVFXPoolData;
         [Tooltip("Poussière et choc quand l'unité poussée ou attirée s'arrête.")]

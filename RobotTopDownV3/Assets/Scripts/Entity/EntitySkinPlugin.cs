@@ -11,6 +11,10 @@ public class EntitySkinPlugin : EntityPlugin
 	private const float c_shoveSway = 1.1f;
 	private const float c_shoveStopSway = .5f;
 	private const float c_shoveLanding = .4f;
+	private const float c_hitSway = 1.4f;
+	private const float c_hitSwayFloor = .35f;
+	private const float c_hitDamageScale = 4f;
+	private const float c_hitHipsDip = .25f;
 
 	[SerializeField] private GameObject m_visualRoot;
 	[SerializeField] private GameObject m_radarRoot;
@@ -80,6 +84,7 @@ public class EntitySkinPlugin : EntityPlugin
 		m_linkedEntity.onStartPerformAction += OnStartActionPerform;
 		m_linkedEntity.onEndPerformAction += OnEndActionPerform;
 		m_linkedEntity.Equipment.onDeath += OnEntityDeath;
+		m_linkedEntity.Equipment.onHealthChangeDamage += OnDamaged;
 		TurnManager.onStartInputPhase += OnStartInputPhase;
 		if (m_humanoidEntityIK != null)
 			m_humanoidEntityIK.GripAmount = m_animationProfile != null ? m_animationProfile.gripAmount : 1f;
@@ -373,13 +378,33 @@ public class EntitySkinPlugin : EntityPlugin
 			return;
 		}
 
-		PoolData burst = GameAssets.current.game.deathBurstVFXPoolData;
-		if (burst != null)
-			burst.Get(center, Quaternion.identity);
-		m_deathCollapse ??= new DeathCollapse(m_visualRoot.transform, m_animator, m_animator, m_humanoidEntityIK, Legs);
+		if (m_deathCollapse == null)
+		{
+			m_deathCollapse = m_visualRoot.AddComponent<DeathCollapse>();
+			m_deathCollapse.Init(m_animator, m_animator, m_humanoidEntityIK, Legs);
+		}
+
 		Tile tile = m_linkedEntity.Displacement.Coordinates.GetTile();
 		Vector3 ground = tile != null ? tile.transform.position : m_visualRoot.transform.position;
-		m_deathCollapse.Play(equipment.DeathFallDirection, ground, IsFlying, GameAssets.current.game.wreckFallSFXID, equipment.PlayDeathVFX, Hide);
+		m_deathCollapse.Play(equipment.DeathFallDirection, ground, Hide);
+	}
+
+	private void RestoreFromDeath ()
+	{
+		if (m_deathCollapse != null)
+			m_deathCollapse.Restore();
+	}
+
+	private void OnDamaged ( EntityEquipmentPlugin.TakeDamageCallback _damageInfo )
+	{
+		EntityEquipmentPlugin equipment = m_linkedEntity.Equipment;
+		if (_damageInfo.damage <= 0 || equipment.CurrentHealth <= 0 || m_humanoidEntityIK == null || m_visualRoot == null || !m_visualRoot.activeInHierarchy)
+			return;
+
+		float share = Mathf.Clamp01(_damageInfo.damage * c_hitDamageScale / Mathf.Max(1, equipment.MaxHealth));
+		m_humanoidEntityIK.Sway(equipment.HitDirectionOf(_damageInfo) * (c_hitSway * Mathf.Lerp(c_hitSwayFloor, 1f, share)));
+		if (Legs != null)
+			Legs.User_HipsPushDown(c_hitHipsDip * share);
 	}
 
 	private LegsAnimator Legs
@@ -444,7 +469,7 @@ public class EntitySkinPlugin : EntityPlugin
 
 	public void Show ( NeuronalMembraneEquipmentData.VisionTypes _type, bool _isInTheOpen )
 	{
-		m_deathCollapse?.Restore();
+		RestoreFromDeath();
 		bool isThermic = _type == NeuronalMembraneEquipmentData.VisionTypes.Thermic;
 		bool isRadar = _type == NeuronalMembraneEquipmentData.VisionTypes.Radar;
 
@@ -457,7 +482,7 @@ public class EntitySkinPlugin : EntityPlugin
 
 	public void Hide ()
 	{
-		m_deathCollapse?.Restore();
+		RestoreFromDeath();
 		SetRootActive(m_visualRoot, false);
 		SetRootActive(m_thermicRoot, false);
 		SetRootActive(m_radarRoot, false);

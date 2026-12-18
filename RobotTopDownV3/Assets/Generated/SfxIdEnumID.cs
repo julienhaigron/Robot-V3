@@ -83,4 +83,11 @@ public enum SfxId
 	ChargePlasmaCourte = 80,
 	Refroidissement = 81,
 	ChuteEpave = 82,
+	PetiteExplosion = 83,
+	Dysfonctionnement = 84,
+	ChargeSniper = 85,
+	ChargeVeille = 86,
+	ChargeRailgun = 87,
+	ChargePsy = 88,
+	Rechargement = 89,
 }
