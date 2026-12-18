@@ -396,7 +396,9 @@ public class AttackAction : AEntityAction
 
 		Tile from = _effect.centerType == EntityActionData.AOECenterType.Self ? GetAttackOriginTile() : center;
 		int minDistance = _effect.effectRange.x != -1 ? _effect.effectRange.x : Data.aoeMinEffectRange;
-		int maxDistance = _effect.effectRange.y != -1 ? _effect.effectRange.y : Data.aoeMaxEffectRange;
+		bool coversWholeZone = _effect.effectRange.y == -1 || _effect.effectRange.y == Data.aoeMaxEffectRange;
+		int maxDistance = (_effect.effectRange.y != -1 ? _effect.effectRange.y : Data.aoeMaxEffectRange)
+			+ (coversWholeZone ? Data.GetOverdriveZoneBonus(this, PerformingEntity) : 0);
 		return GetEntitiesCaughtIn(GridManager.Instance.GetTilesInAoERange(_effect.aoeType, PerformingEntity, from, center, minDistance, maxDistance
 			, Data.maxChainedTarget, true, OrientationAtPerform, GetEntityCaughtOn));
 	}

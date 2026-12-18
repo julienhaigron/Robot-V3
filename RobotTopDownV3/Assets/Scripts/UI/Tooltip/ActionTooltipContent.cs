@@ -266,6 +266,16 @@ public sealed class ActionTooltipContent
 		if (huntBonuses.Count > 0)
 			keywords.Add(new ActionKeyword { type = ActionKeywordType.Hunt, bonuses = huntBonuses });
 
+		foreach (Condition.ConditionType targetState in Condition.TargetStateConditions)
+		{
+			if (targetState == Condition.ConditionType.IsTargetMarked)
+				continue;
+
+			List<AEntityPassiveEffect> stateBonuses = CollectBonuses(targetState, null);
+			if (stateBonuses.Count > 0)
+				keywords.Add(new ActionKeyword { type = ActionKeywordType.TargetState, condition = targetState, bonuses = stateBonuses });
+		}
+
 		if (data.conditionType == Condition.ConditionType.DidNotUseThisGame)
 			Add(ActionKeywordType.Unique);
 		if (data.conditionType == Condition.ConditionType.DidNotAttackThisTurn)

@@ -22,6 +22,7 @@ public class EntityAIPlugin : EntityPlugin
 		public Entity entity;
 		public EntityActionEnumID actionID;
 		public string linkedEquipmentID;
+		public AEntityAction action;
 	}
 
 	private List<Entity> m_lastEntitiesTargeted = new();
@@ -612,6 +613,22 @@ public class EntityAIPlugin : EntityPlugin
 		_recordedAction.AddActionMod(TurnManager.Instance.GetAction(ability.data, m_linkedEntity.ID, ability.componentID, TurnManager.currentTick));
 	}
 
+	public void RefillTargetsAfterBoost ( AEntityAction _action )
+	{
+		if (m_lastTargetedStructure != null || m_lastEntitiesTargeted.Count == 0 || _action.targetedEntityIDs == null || _action.targetedEntityIDs.Length == 0
+			|| !m_lastEntitiesTargeted.Exists(_enemy => _enemy.ID == _action.targetedEntityIDs[0]))
+			return;
+
+		int maxAmount = _action.Data.GetMaxTargetAmount(_action, m_linkedEntity, null) * _action.actualDuration;
+		if (maxAmount <= _action.targetedEntityIDs.Length)
+			return;
+
+		FillActionTargets(_action, m_lastEntitiesTargeted, null, m_linkedEntity.Displacement.Coordinates.GetTile(), -1, out int[] targetTileIDs, out int[] targetedEntityIDs);
+		_action.SetResolvedTargets(targetTileIDs, targetedEntityIDs);
+		if (_action.IsPerformingAtTick(TurnManager.currentTick))
+			_action.ConflictCheckPrewarm();
+	}
+
 	private bool IsWorthUsing ( SpecialAbilityState _ability )
 	{
 		if (!HasEnemyInVisionRange())
@@ -859,7 +876,7 @@ public class EntityAIPlugin : EntityPlugin
 			foreach (Entity entity in GetLivingEnemies())
 			{
 				if (TryGetAimTileOf(entity, pair.Item1.NeedsDetectedTarget, out Tile aimTile) && tilesInWeaponCone.Contains(aimTile) && !WouldHitAlly(relatedAction, from, aimTile))
-					m_entitiesInActionRangeInfos.Add(new() { tile = aimTile, actionID = pair.Item1.enumID, entity = entity, linkedEquipmentID = pair.Item2 });
+					m_entitiesInActionRangeInfos.Add(new() { tile = aimTile, actionID = pair.Item1.enumID, entity = entity, linkedEquipmentID = pair.Item2, action = relatedAction });
 			}
 		}
 
@@ -896,7 +913,7 @@ public class EntityAIPlugin : EntityPlugin
 					_enemies.Add(info.entity);
 			}
 
-			SortEnemiesByStickyThenRange(_enemies, m_linkedEntity.Displacement.Coordinates.GetTile(), GetStickyTarget());
+			SortEnemiesForAttack(_enemies, m_linkedEntity.Displacement.Coordinates.GetTile(), GetStickyTarget(), m_entitiesInActionRangeInfos[0].action);
 			return _enemies.Count > 0;
 		}
 	}
@@ -1741,7 +1758,7 @@ public class EntityAIPlugin : EntityPlugin
 				enemies.Add(entity);
 		}
 
-		SortEnemiesByStickyThenRange(enemies, _from, _stickyTarget);
+		SortEnemiesForAttack(enemies, _from, _stickyTarget, _blastAction);
 
 		return enemies;
 	}
@@ -1754,16 +1771,19 @@ public class EntityAIPlugin : EntityPlugin
 		return stickyTarget != null && stickyTarget.IsImmortal ? null : stickyTarget;
 	}
 
-	private void SortEnemiesByStickyThenRange ( List<Entity> _enemies, Tile _from, Entity _stickyTarget )
+	private void SortEnemiesForAttack ( List<Entity> _enemies, Tile _from, Entity _stickyTarget, AEntityAction _attack )
 	{
-		Dictionary<Entity, (bool isDetected, int range)> keys = new();
+		Dictionary<Entity, (bool isDetected, bool hasBonus, int range)> keys = new();
 		foreach (Entity enemy in _enemies)
-			keys[enemy] = (IsDetectedByTeam(enemy), GetRangeBetween(_from, GetAimTileOf(enemy)));
+			keys[enemy] = (IsDetectedByTeam(enemy), _attack != null && _attack.Data.HasTargetBonusAgainst(_attack, m_linkedEntity, enemy), GetRangeBetween(_from, GetAimTileOf(enemy)));
 
 		_enemies.Sort(( _a, _b ) =>
 		{
 			if (keys[_a].isDetected != keys[_b].isDetected)
 				return keys[_a].isDetected ? -1 : 1;
+
+			if (keys[_a].hasBonus != keys[_b].hasBonus)
+				return keys[_a].hasBonus ? -1 : 1;
 
 			bool isAsticky = _a == _stickyTarget;
 			bool isBsticky = _b == _stickyTarget;

@@ -29,7 +29,8 @@ public enum ActionKeywordType
 	NoAttack,
 	CurvedShot,
 	QuickDraw,
-	SpecialAbility
+	SpecialAbility,
+	TargetState
 }
 
 public enum ActionKeywordFamily
@@ -59,6 +60,7 @@ public struct ActionKeyword
 	public AItemData item;
 	public EntityActionData ability;
 	public List<AEntityPassiveEffect> bonuses;
+	public Condition.ConditionType condition;
 
 	public ActionKeywordFamily Family => type switch
 	{
@@ -67,7 +69,7 @@ public struct ActionKeyword
 			or ActionKeywordType.Chain or ActionKeywordType.Lingering => ActionKeywordFamily.Zone,
 		ActionKeywordType.Status or ActionKeywordType.Push or ActionKeywordType.Pull or ActionKeywordType.SelfDestruct
 			or ActionKeywordType.SpecialAbility => ActionKeywordFamily.Effect,
-		ActionKeywordType.Steady or ActionKeywordType.Hunt => ActionKeywordFamily.Condition,
+		ActionKeywordType.Steady or ActionKeywordType.Hunt or ActionKeywordType.TargetState => ActionKeywordFamily.Condition,
 		ActionKeywordType.Unique or ActionKeywordType.NoAttack => ActionKeywordFamily.Limit,
 		_ => isUnit ? ActionKeywordFamily.Unit : ActionKeywordFamily.Mechanic
 	};
@@ -96,6 +98,7 @@ public struct ActionKeyword
 				case ActionKeywordType.Pull: return string.Format(localization.Get(LocalizationKey.keyword_pull), value);
 				case ActionKeywordType.Steady: return string.Format(localization.Get(LocalizationKey.keyword_steady_chip), BonusText);
 				case ActionKeywordType.Hunt: return string.Format(localization.Get(LocalizationKey.keyword_hunt_chip), BonusText);
+				case ActionKeywordType.TargetState: return string.Format(localization.Get(LocalizationKey.keyword_target_state_chip), condition.GetLocalizedTitle(), BonusText);
 				case ActionKeywordType.Status:
 					if (isRemoval)
 						return string.Format(localization.Get(LocalizationKey.keyword_status_remove), status.GetLocalizedName());
@@ -123,6 +126,7 @@ public struct ActionKeyword
 				case ActionKeywordType.SelfDestruct: return localization.Get(LocalizationKey.keyword_self_destruct);
 				case ActionKeywordType.Steady: return localization.Get(LocalizationKey.keyword_steady);
 				case ActionKeywordType.Hunt: return localization.Get(LocalizationKey.keyword_hunt);
+				case ActionKeywordType.TargetState: return localization.Get(LocalizationKey.keyword_target_state);
 				case ActionKeywordType.Unique: return localization.Get(LocalizationKey.keyword_unique);
 				case ActionKeywordType.NoAttack: return localization.Get(LocalizationKey.keyword_no_attack);
 				case ActionKeywordType.CurvedShot: return localization.Get(LocalizationKey.keyword_curved_shot);
@@ -170,6 +174,7 @@ public struct ActionKeyword
 				case ActionKeywordType.SelfDestruct: return localization.Get(LocalizationKey.keyword_self_destruct_desc);
 				case ActionKeywordType.Steady: return string.Format(localization.Get(LocalizationKey.keyword_steady_desc), BonusText);
 				case ActionKeywordType.Hunt: return string.Format(localization.Get(LocalizationKey.keyword_hunt_desc), BonusText);
+				case ActionKeywordType.TargetState: return string.Format(localization.Get(LocalizationKey.keyword_target_state_desc), condition.GetLocalizedTitle(), BonusText);
 				case ActionKeywordType.Unique: return localization.Get(LocalizationKey.keyword_unique_desc);
 				case ActionKeywordType.NoAttack: return localization.Get(LocalizationKey.keyword_no_attack_desc);
 				case ActionKeywordType.CurvedShot: return localization.Get(LocalizationKey.keyword_curved_shot_desc);

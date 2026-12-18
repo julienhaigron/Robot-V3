@@ -83,6 +83,12 @@ MonoBehaviour:
   baseDamage: 0
   statusHitProbability: 1
   passiveEffects:
+  - enumID: 10
+    conditionType: 0
+    targetType: 1
+    aoeType: 0
+    centerType: 0
+    effectRange: {x: -1, y: -1}
   - enumID: 16
     conditionType: 0
     targetType: 1

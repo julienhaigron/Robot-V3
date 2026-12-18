@@ -297,7 +297,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 	public List<Tile> GetTilesInAoERangeFrom ( AEntityAction _action, Tile _casterTile, Tile _targetTile, int _orientation, bool _isThisTurn = false, System.Func<Tile, Entity> _entityOnTile = null )
 	{
 		bool isCenteredOnCaster = _action.Data.aoECenterType == EntityActionData.AOECenterType.Self;
-		int maxDistance = isCenteredOnCaster ? _action.Data.GetMaxRange(_action, m_linkedEntity, null) : _action.Data.GetAoEMaxRange(_action, m_linkedEntity, null);
+		int maxDistance = _action.Data.GetZoneMaxRange(_action, m_linkedEntity, null);
 		int minDistance = isCenteredOnCaster ? _action.Data.minDistance : _action.Data.aoeMinEffectRange;
 		Tile from = !isCenteredOnCaster ? _targetTile : _casterTile;
 		return GridManager.Instance.GetTilesInAoERange(_action.Data.aoeType, m_linkedEntity, from, _targetTile, minDistance, maxDistance, _action.Data.maxChainedTarget, _isThisTurn, _orientation, _entityOnTile);
@@ -499,6 +499,9 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 	public float GetAreaEvadeChance ( AttackAction _attackAction, Tile _origin, Tile _hitTile )
 	{
+		if (_attackAction.IsBoostedBy(EntityStatusEnumID.TacticalScanner))
+			return 0f;
+
 		float cover = 0f;
 		if (_origin != null && _hitTile != null && _origin != _hitTile && !_attackAction.Data.FiresOverWalls)
 			GridManager.Instance.IsThereCoverBeween(_origin, _hitTile, out _, out cover);

@@ -77,7 +77,10 @@ public class PushOrPullPassiveEffect : AEntityPassiveEffect
 		Tile destination = push.destination;
 
 		if (push.didCollide)
+		{
 			ApplyCollisionDamage(_targetEntity, push.blockingEntity, push.blockingTile);
+			ApplyCollisionStatus(_entity, _targetEntity);
+		}
 
 		if (destination != origin && !_targetEntity.Equipment.IsDead)
 		{
@@ -103,6 +106,13 @@ public class PushOrPullPassiveEffect : AEntityPassiveEffect
 
 		if (_blockingTile != null && _blockingTile.Wall != null && _blockingTile.Wall.Health > 0)
 			_blockingTile.Wall.TakeDamage(collisionDamage);
+	}
+
+	private static void ApplyCollisionStatus ( Entity _pusher, Entity _pushedEntity )
+	{
+		GameConfig.GameSettings config = GameConfig.current.game;
+		if (config.pushCollisionStatusDuration > 0 && !_pushedEntity.Equipment.IsDead)
+			_pushedEntity.AddStatus(config.pushCollisionStatus, config.pushCollisionStatusDuration, _pusher);
 	}
 
 	private void TakeCollisionDamage ( Entity _entity, int _damage )

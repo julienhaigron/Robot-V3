@@ -87,6 +87,8 @@ public partial class GameConfig : ScriptableObject
 
 		public SerializableDictionary<WeaponEquipmentData.DistanceType, float> distanceTypeSpreadEvaluation;
 		public int pushCollisionDamage = 2;
+		public EntityStatusEnumID pushCollisionStatus = EntityStatusEnumID.Marked;
+		[Min(0)] public int pushCollisionStatusDuration = 1;
 		[Range(0f, 1f)] public float maxDamageResistance = .6f;
 		[Range(0f, 1f)] public float maxDamageReflection = .6f;
 		[Range(0f, 1f)] public float maxStatusDurationReduction = .5f;

@@ -609,6 +609,9 @@ public enum LocalizationKey
     keyword_hunt,
     keyword_hunt_chip,
     keyword_hunt_desc,
+    keyword_target_state,
+    keyword_target_state_chip,
+    keyword_target_state_desc,
     keyword_unique,
     keyword_unique_desc,
     keyword_no_attack,
@@ -763,6 +766,10 @@ public enum LocalizationKey
     condition_is_in_cooldown,
     condition_cells12_from_start,
     condition_did_not_use_this_game,
+    condition_is_target_stunned,
+    condition_is_target_rooted,
+    condition_is_target_burning,
+    condition_is_target_controlled,
     hub_skip_tutorials,
     fow_last_seen_now,
     fow_last_seen_round,
@@ -974,6 +981,7 @@ public enum LocalizationKey
     effect_activateenergyshield,
     effect_heal15,
     effect_psyorb10,
+    effect_markoncontrol,
     log_aoe_mitigation,
     action_lunge,
     action_glaive_dash,
@@ -2095,6 +2103,9 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.keyword_hunt: return "keyword/hunt";
             case LocalizationKey.keyword_hunt_chip: return "keyword/hunt_chip";
             case LocalizationKey.keyword_hunt_desc: return "keyword/hunt_desc";
+            case LocalizationKey.keyword_target_state: return "keyword/target_state";
+            case LocalizationKey.keyword_target_state_chip: return "keyword/target_state_chip";
+            case LocalizationKey.keyword_target_state_desc: return "keyword/target_state_desc";
             case LocalizationKey.keyword_unique: return "keyword/unique";
             case LocalizationKey.keyword_unique_desc: return "keyword/unique_desc";
             case LocalizationKey.keyword_no_attack: return "keyword/no_attack";
@@ -2249,6 +2260,10 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.condition_is_in_cooldown: return "condition/is_in_cooldown";
             case LocalizationKey.condition_cells12_from_start: return "condition/cells12_from_start";
             case LocalizationKey.condition_did_not_use_this_game: return "condition/did_not_use_this_game";
+            case LocalizationKey.condition_is_target_stunned: return "condition/is_target_stunned";
+            case LocalizationKey.condition_is_target_rooted: return "condition/is_target_rooted";
+            case LocalizationKey.condition_is_target_burning: return "condition/is_target_burning";
+            case LocalizationKey.condition_is_target_controlled: return "condition/is_target_controlled";
             case LocalizationKey.hub_skip_tutorials: return "hub/skip_tutorials";
             case LocalizationKey.fow_last_seen_now: return "fow/last_seen_now";
             case LocalizationKey.fow_last_seen_round: return "fow/last_seen_round";
@@ -2460,6 +2475,7 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.effect_activateenergyshield: return "effect/activateenergyshield";
             case LocalizationKey.effect_heal15: return "effect/heal15";
             case LocalizationKey.effect_psyorb10: return "effect/psyorb10";
+            case LocalizationKey.effect_markoncontrol: return "effect/markoncontrol";
             case LocalizationKey.log_aoe_mitigation: return "log/aoe_mitigation";
             case LocalizationKey.action_lunge: return "action/lunge";
             case LocalizationKey.action_glaive_dash: return "action/glaive_dash";

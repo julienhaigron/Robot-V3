@@ -32,6 +32,7 @@ public static class AISpecialEvaluator
 	private const float c_collisionValue = 0.3f;
 	private const float c_lethalValue = 5f;
 	private const float c_strategyBonus = 1.5f;
+	private const float c_payoffBonus = 0.5f;
 	private const float c_crowdBonus = 1.2f;
 	private const int c_packThreatRange = 2;
 	private const float c_blastHitValue = 1.5f;
@@ -256,11 +257,12 @@ public static class AISpecialEvaluator
 				float statusValue = GetStatusValue(statusEffect.statusApplied);
 				if (_target.Status.Contains(statusEffect.statusApplied))
 					statusValue *= c_alreadyAppliedFactor;
-				return _isAlly ? statusValue : statusValue * GetStatusStrategyFactor(_context, statusEffect.statusApplied, _target);
+				return _isAlly ? statusValue : statusValue * GetStatusContextFactor(_context, statusEffect.statusApplied, _target);
 
 			case PushOrPullPassiveEffect pushEffect:
-				float pushValue = GetPushValue(pushEffect.PredictPush(_target, _center, _context.casterTile), _target);
-				return _isAlly ? pushValue : pushValue * GetControlStrategyFactor(_context, _target);
+				PushOrPullPassiveEffect.PushPrediction push = pushEffect.PredictPush(_target, _center, _context.casterTile);
+				float pushValue = GetPushValue(push, _target);
+				return _isAlly ? pushValue : pushValue * GetControlStrategyFactor(_context, _target) + GetCollisionStatusValue(_context, push, _target);
 
 			case InstantDeathPassiveEffect:
 				return c_lethalValue;
@@ -305,6 +307,31 @@ public static class AISpecialEvaluator
 			default:
 				return 0f;
 		}
+	}
+
+	private static float GetCollisionStatusValue ( Context _context, PushOrPullPassiveEffect.PushPrediction _push, Entity _target )
+	{
+		GameConfig.GameSettings config = GameConfig.current.game;
+		if (!_push.didCollide || _push.fallsIntoVoid || config.pushCollisionStatusDuration <= 0)
+			return 0f;
+
+		return GetStatusValue(config.pushCollisionStatus) * GetStatusContextFactor(_context, config.pushCollisionStatus, _target);
+	}
+
+	private static float GetStatusContextFactor ( Context _context, EntityStatusEnumID _status, Entity _target )
+	{
+		return GetStatusStrategyFactor(_context, _status, _target) * GetPayoffFactor(_context.caster, _status);
+	}
+
+	private static float GetPayoffFactor ( Entity _caster, EntityStatusEnumID _status )
+	{
+		foreach (Entity ally in GameManager.Instance.PlayersEntityAnchor[_caster.OwnerID].Entities)
+		{
+			if (ally != null && !ally.Equipment.IsDead && ally.CanExploit(_status))
+				return 1f + c_payoffBonus;
+		}
+
+		return 1f;
 	}
 
 	private static float GetStatusStrategyFactor ( Context _context, EntityStatusEnumID _status, Entity _target )
@@ -722,7 +749,7 @@ public static class AISpecialEvaluator
 				if (!approach.Value.Any(step => step.coordinates.DistanceTo(tile.coordinates) <= _trap.range))
 					continue;
 
-				score += GetStatusValue(status) * GetStatusStrategyFactor(_context, status, approach.Key) * c_trapPersistence;
+				score += GetStatusValue(status) * GetStatusContextFactor(_context, status, approach.Key) * c_trapPersistence;
 				affected.Add(approach.Key);
 			}
 
@@ -761,7 +788,7 @@ public static class AISpecialEvaluator
 
 				score += Mathf.Min(1f, damage / (float)Mathf.Max(1, approach.Key.Equipment.CurrentHealth)) * c_mineValue;
 				if (_mine.givenStatus != null)
-					score += GetStatusValue(_mine.givenStatus.enumID) * GetStatusStrategyFactor(_context, _mine.givenStatus.enumID, approach.Key);
+					score += GetStatusValue(_mine.givenStatus.enumID) * GetStatusContextFactor(_context, _mine.givenStatus.enumID, approach.Key);
 				affected.Add(approach.Key);
 			}
 

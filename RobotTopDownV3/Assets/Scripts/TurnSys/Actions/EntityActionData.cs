@@ -447,24 +447,46 @@ public class EntityActionData : AParsableScriptableObject
 
 	public int GetMaxRange ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity )
 	{
+		int range = maxDistance;
 		if (_action != null && _performingEntity != null && ContainsEffect(_performingEntity, EntityPassiveEffectEnumID.MaxRangeUp, out AEntityPassiveEffect.PassiveEffectContainer effectContainer)
 			&& Condition.UseConditionPredicate(_action, _performingEntity, _targetEntity, effectContainer.conditionType))
 		{
-			return maxDistance + (GameAssets.current.game.entityEffects[EntityPassiveEffectEnumID.MaxRangeUp] as MaxRangeUpPassiveEffect).rangeBoostAmount;
+			range += (GameAssets.current.game.entityEffects[EntityPassiveEffectEnumID.MaxRangeUp] as MaxRangeUpPassiveEffect).rangeBoostAmount;
 		}
 
-		return maxDistance;
+		if (aoECenterType == AOECenterType.Self)
+			range += GetOverdriveZoneBonus(_action, _performingEntity);
+
+		return range;
 	}
 
 	public int GetAoEMaxRange ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity )
 	{
+		int range = aoeMaxEffectRange;
 		if (_action != null && _performingEntity != null && ContainsEffect(_performingEntity, EntityPassiveEffectEnumID.MaxAoERangeUp, out AEntityPassiveEffect.PassiveEffectContainer effectContainer)
 			&& Condition.UseConditionPredicate(_action, _performingEntity, _targetEntity, effectContainer.conditionType))
 		{
-			return aoeMaxEffectRange + (GameAssets.current.game.entityEffects[EntityPassiveEffectEnumID.MaxAoERangeUp] as MaxAoERangeUpPassiveEffect).rangeBoostAmount;
+			range += (GameAssets.current.game.entityEffects[EntityPassiveEffectEnumID.MaxAoERangeUp] as MaxAoERangeUpPassiveEffect).rangeBoostAmount;
 		}
 
-		return aoeMaxEffectRange;
+		if (aoECenterType == AOECenterType.Target)
+			range += GetOverdriveZoneBonus(_action, _performingEntity);
+
+		return range;
+	}
+
+	public int GetZoneMaxRange ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity )
+	{
+		return aoECenterType == AOECenterType.Self ? GetMaxRange(_action, _performingEntity, _targetEntity) : GetAoEMaxRange(_action, _performingEntity, _targetEntity);
+	}
+
+	private bool IsMultiTarget => maxTargetAmount > 1;
+
+	public int GetOverdriveZoneBonus ( AEntityAction _action, Entity _performingEntity )
+	{
+		return aoeType != AOEType.Noone && !IsMultiTarget && _performingEntity != null && _performingEntity.HasChargeFor(EntityStatusEnumID.Overdrive, _action)
+			? (GameAssets.current.game.entityStatus[EntityStatusEnumID.Overdrive] as OverdriveStatus).bonusZoneRange
+			: 0;
 	}
 
 	public int GetMaxTargetAmount ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity )
@@ -476,7 +498,7 @@ public class EntityActionData : AParsableScriptableObject
 			amount += (GameAssets.current.game.entityEffects[EntityPassiveEffectEnumID.MaxTargetUp] as MaxTargetUpPassiveEffect).targetBoostAmount;
 		}
 
-		if (_performingEntity != null && _performingEntity.HasChargeFor(EntityStatusEnumID.Overdrive, _action))
+		if (IsMultiTarget && _performingEntity != null && _performingEntity.HasChargeFor(EntityStatusEnumID.Overdrive, _action))
 			amount += (GameAssets.current.game.entityStatus[EntityStatusEnumID.Overdrive] as OverdriveStatus).bonusTargets;
 
 		return amount;
@@ -485,17 +507,8 @@ public class EntityActionData : AParsableScriptableObject
 	public float GetDamageFactor ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity )
 	{
 		float totalDamageFactor = damageFactor;
-		if (_action != null && _performingEntity != null && ContainsEffect(_performingEntity, EntityPassiveEffectEnumID.DamageUpOnMarked, out AEntityPassiveEffect.PassiveEffectContainer effectContainer)
-			&& Condition.UseConditionPredicate(_action, _performingEntity, _targetEntity, effectContainer.conditionType))
-		{
-			totalDamageFactor += (GameAssets.current.game.entityEffects[EntityPassiveEffectEnumID.DamageUpOnMarked] as DamageUpPassiveEffect).damageBoostAmount;
-		}
-
-		if (_action != null && _performingEntity != null && ContainsEffect(_performingEntity, EntityPassiveEffectEnumID.DoubleDamage, out AEntityPassiveEffect.PassiveEffectContainer effectContainer2)
-			&& Condition.UseConditionPredicate(_action, _performingEntity, _targetEntity, effectContainer2.conditionType))
-		{
-			totalDamageFactor += (GameAssets.current.game.entityEffects[EntityPassiveEffectEnumID.DoubleDamage] as DamageUpPassiveEffect).damageBoostAmount;
-		}
+		if (_action != null && _performingEntity != null)
+			totalDamageFactor += GetConditionalDamageBonus(_action, _performingEntity, _targetEntity);
 
 		if (_performingEntity != null && _performingEntity.HasChargeFor(EntityStatusEnumID.Assault, _action))
 			totalDamageFactor += (GameAssets.current.game.entityStatus[EntityStatusEnumID.Assault] as AssaultStatus).GetDamageBonus(_action, _performingEntity);
@@ -505,6 +518,36 @@ public class EntityActionData : AParsableScriptableObject
 			totalDamageFactor += (GameAssets.current.game.entityEffects[EntityPassiveEffectEnumID.Horde] as HordePassiveEffect).GetDamageBonus(_performingEntity);
 
 		return totalDamageFactor;
+	}
+
+	private float GetConditionalDamageBonus ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity )
+	{
+		float bonus = 0f;
+		HashSet<EntityPassiveEffectEnumID> counted = new();
+		foreach (AEntityPassiveEffect.PassiveEffectContainer container in passiveEffects.Concat(_performingEntity.AllPassiveEffects))
+		{
+			if (GameAssets.current.game.entityEffects.TryGetValue(container.enumID, out AEntityPassiveEffect effect) && effect is DamageUpPassiveEffect damageUp
+				&& counted.Add(container.enumID) && Condition.UseConditionPredicate(_action, _performingEntity, _targetEntity, container.conditionType))
+				bonus += damageUp.damageBoostAmount;
+		}
+
+		return bonus;
+	}
+
+	public bool HasTargetBonusAgainst ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity )
+	{
+		foreach (AEntityPassiveEffect.PassiveEffectContainer container in passiveEffects.Concat(_performingEntity.AllPassiveEffects))
+		{
+			if (Condition.IsTargetState(container.conditionType) && Condition.UseConditionPredicate(_action, _performingEntity, _targetEntity, container.conditionType))
+				return true;
+		}
+
+		return false;
+	}
+
+	public bool ReadsTargetStatus ( EntityStatusEnumID _statusID )
+	{
+		return passiveEffects.Any(_container => Condition.ReadsTargetStatus(_container.conditionType, _statusID));
 	}
 
 	public int GetHitAmount ( AEntityAction _action, Entity _performingEntity, Entity _targetEntity )

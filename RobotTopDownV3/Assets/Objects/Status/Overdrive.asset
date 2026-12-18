@@ -25,3 +25,4 @@ MonoBehaviour:
   entityPrefab: {fileID: 0}
   entityVisualAnchor: 0
   bonusTargets: 2
+  bonusZoneRange: 1

@@ -1,4 +1,4 @@
-//GENERATED 35
+//GENERATED 38
 public enum EntityPassiveEffectEnumID
 {
 	Unknown,
@@ -38,6 +38,9 @@ public enum EntityPassiveEffectEnumID
 	ApplyGuardedStatus,
 	Heal15,
 	PsyOrb10,
+	DamageUp30,
+	DamageUp50,
+	MarkOnControl,
 	//#END#ENTITYPASSIVEEFFECTENUMID#//
 
 }

@@ -45,10 +45,13 @@ public abstract class AEntityPassiveEffect : ScriptableEnum<EntityPassiveEffectE
 		ApplyEffect(_performingEntity, _targetEntity, _effectContainer);
 	}
 
-	public virtual void ApplyEffect ( Tile _tile )
+	public virtual void ApplyEffect ( Tile _tile, Entity _performingEntity )
 	{
+	}
 
-    }
+	public virtual void OnStatusInflicted ( Entity _source, Entity _target, EntityStatusEnumID _statusID )
+	{
+	}
 
 	public virtual void OnDeathTrigger(Entity _deadEntity )
 	{

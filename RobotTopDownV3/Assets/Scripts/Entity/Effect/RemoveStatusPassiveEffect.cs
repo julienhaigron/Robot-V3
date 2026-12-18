@@ -15,7 +15,7 @@ public class RemoveStatusPassiveEffect : AEntityPassiveEffect
 		base.ApplyEffect(_entity, _targetEntity, _effectContainer);
 	}
 
-	public override void ApplyEffect(Tile _tile )
+	public override void ApplyEffect ( Tile _tile, Entity _performingEntity )
 	{
 		_tile.RemoveStatus(statusRemoved);
 	}

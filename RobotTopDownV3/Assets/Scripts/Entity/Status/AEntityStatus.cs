@@ -7,7 +7,7 @@ using Sirenix.OdinInspector;
 public abstract class AEntityStatus : ScriptableEnum<EntityStatusEnumID>
 {
     public enum DurationType { Tick, Round, Charges }
-    public enum ChargeConsumer { None, MeleeAttack, Shot, MultiTargetShot, Movement }
+    public enum ChargeConsumer { None, MeleeAttack, Shot, MultiTargetOrAreaShot, Movement }
 
     public DurationType durationType = DurationType.Tick;
     [ShowIf("@durationType != DurationType.Round")] public ChargeConsumer consumedBy = ChargeConsumer.None;
@@ -50,7 +50,7 @@ public abstract class AEntityStatus : ScriptableEnum<EntityStatusEnumID>
         {
             ChargeConsumer.MeleeAttack => data.type == EntityActionData.ActionType.MeleeAttack,
             ChargeConsumer.Shot => data.type == EntityActionData.ActionType.DistanceAttack,
-            ChargeConsumer.MultiTargetShot => data.type == EntityActionData.ActionType.DistanceAttack && data.maxTargetAmount > 1,
+            ChargeConsumer.MultiTargetOrAreaShot => data.type == EntityActionData.ActionType.DistanceAttack && (data.maxTargetAmount > 1 || data.aoeType != EntityActionData.AOEType.Noone),
             ChargeConsumer.Movement => data.GetMainActionType() == EntityActionData.MainActionType.Movement,
             _ => false
         };

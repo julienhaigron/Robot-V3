@@ -4,4 +4,5 @@ using UnityEngine;
 public class OverdriveStatus : AEntityStatus
 {
 	public int bonusTargets = 2;
+	public int bonusZoneRange = 1;
 }

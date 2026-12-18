@@ -149,7 +149,7 @@ public class SpecialAction : AEntityAction
 			foreach (AEntityPassiveEffect.PassiveEffectContainer effect in Data.passiveEffects)
 			{
 				if (effect.targetType != EntityActionData.TargetType.Self)
-					GameAssets.current.game.entityEffects[effect.enumID].ApplyEffect(tiles[tileID]);
+					GameAssets.current.game.entityEffects[effect.enumID].ApplyEffect(tiles[tileID], _user);
 			}
 		}
 

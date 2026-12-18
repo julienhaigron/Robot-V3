@@ -65,6 +65,8 @@ MonoBehaviour:
       - 0.33
       - 0.33
     pushCollisionDamage: 2
+    pushCollisionStatus: 3
+    pushCollisionStatusDuration: 1
     maxDamageResistance: 0.6
     maxDamageReflection: 0.6
     maxStatusDurationReduction: 0.5

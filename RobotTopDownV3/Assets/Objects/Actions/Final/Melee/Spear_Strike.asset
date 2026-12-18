@@ -90,7 +90,13 @@ MonoBehaviour:
   damageFactor: 1
   baseDamage: 10
   statusHitProbability: 0
-  passiveEffects: []
+  passiveEffects:
+  - enumID: 36
+    conditionType: 13
+    targetType: 0
+    aoeType: 0
+    centerType: 0
+    effectRange: {x: -1, y: -1}
   invocatedEntity: {fileID: 0}
   invocatedItem: {fileID: 0}
   invocationCountLimit: 1

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Marked
   m_EditorClassIdentifier: 
   enumID: 3
-  durationType: 0
+  durationType: 1
   consumedBy: 0
   doesStackCharges: 0
   isBoundAtPlanning: 0

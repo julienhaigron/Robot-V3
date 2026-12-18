@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Condition
@@ -15,7 +17,46 @@ public class Condition
 		IsInCooldown, 
 		Cells12FromStart,
 		DidNotUseThisGame,
-		IsDroneDocked
+		IsDroneDocked,
+		IsTargetStunned,
+		IsTargetRooted,
+		IsTargetBurning,
+		IsTargetControlled
+	}
+
+	private static readonly Dictionary<ConditionType, EntityStatusEnumID[]> s_targetStatuses = new()
+	{
+		{ ConditionType.IsTargetMarked, new[] { EntityStatusEnumID.Marked } },
+		{ ConditionType.IsTargetStunned, new[] { EntityStatusEnumID.Stun } },
+		{ ConditionType.IsTargetRooted, new[] { EntityStatusEnumID.Rooted } },
+		{ ConditionType.IsTargetBurning, new[] { EntityStatusEnumID.Burn1 } },
+		{ ConditionType.IsTargetControlled, new[] { EntityStatusEnumID.Stun, EntityStatusEnumID.Rooted } }
+	};
+
+	public static IEnumerable<ConditionType> TargetStateConditions => s_targetStatuses.Keys;
+
+	public static bool IsTargetState ( ConditionType _conditionType )
+	{
+		return s_targetStatuses.ContainsKey(_conditionType);
+	}
+
+	public static bool ReadsTargetStatus ( ConditionType _conditionType, EntityStatusEnumID _statusID )
+	{
+		return s_targetStatuses.TryGetValue(_conditionType, out EntityStatusEnumID[] statuses) && Array.IndexOf(statuses, _statusID) >= 0;
+	}
+
+	private static bool IsTargetIn ( ConditionType _conditionType, Entity _targetEntity )
+	{
+		if (_targetEntity == null)
+			return false;
+
+		foreach (EntityStatusEnumID statusID in s_targetStatuses[_conditionType])
+		{
+			if (_targetEntity.Status.Contains(statusID))
+				return true;
+		}
+
+		return false;
 	}
 
 	public static bool UseConditionPredicate ( AEntityAction _action, Entity _entity, Entity _targetEntity, ConditionType _conditionType )
@@ -41,7 +82,11 @@ public class Condition
 				bool liveCheck2 = !_entity.Equipment.DidAttackThisTurn;
 				return isLive ? liveCheck2 : recordedCheck2;
 			case ConditionType.IsTargetMarked:
-				return _targetEntity != null && _targetEntity.Status.Contains(EntityStatusEnumID.Marked);
+			case ConditionType.IsTargetStunned:
+			case ConditionType.IsTargetRooted:
+			case ConditionType.IsTargetBurning:
+			case ConditionType.IsTargetControlled:
+				return IsTargetIn(_conditionType, _targetEntity);
 			case ConditionType.NoEnnemy8CellDistance:
 				return !IsEnemyWithin(_entity, GetPositionOf(_action, _entity, isLive), 1, 8);
 			case ConditionType.Ennemy2Cell3Distance:

@@ -42,6 +42,7 @@ public class Tile : MonoBehaviour
 	private List<EntityStatusEnumID> m_status = new();
 	public List<EntityStatusEnumID> Status => m_status;
 	private Dictionary<AEntityStatus, int> m_remainingDurationToActiveEffects = new();
+	private Dictionary<EntityStatusEnumID, int> m_statusSourceIDs = new();
 	[SerializeField] private Transform m_statusVisualsParent;
 	private Dictionary<EntityStatusEnumID, GameObject> m_statusVisuals = new();
 
@@ -450,18 +451,27 @@ public class Tile : MonoBehaviour
 
 	#endregion
 
+	public Entity GetStatusSource ( EntityStatusEnumID _statusID )
+	{
+		return m_statusSourceIDs.TryGetValue(_statusID, out int sourceID) ? GameManager.Instance.GetEntityFromID(sourceID) : null;
+	}
+
 	public int GetRemainingStatusDuration ( EntityStatusEnumID _statusID )
 	{
 		return m_remainingDurationToActiveEffects.TryGetValue(GameAssets.current.game.entityStatus[_statusID], out int duration) ? duration : 0;
 	}
 
-	public void AddStatus ( EntityStatusEnumID _statusID, int _duration )
+	public void AddStatus ( EntityStatusEnumID _statusID, int _duration, Entity _source = null )
 	{
 		AEntityStatus statusData = GameAssets.current.game.entityStatus[_statusID];
 		statusData.ApplyStatus(this);
 		if (!m_status.Contains(_statusID))
 			m_status.Add(_statusID);
 		m_remainingDurationToActiveEffects[statusData] = _duration;
+		if (_source != null)
+			m_statusSourceIDs[_statusID] = _source.ID;
+		else
+			m_statusSourceIDs.Remove(_statusID);
 		GridManager.Instance.MarkLineOfSightDirty();
 
 		//spawn visual
@@ -474,6 +484,7 @@ public class Tile : MonoBehaviour
 		GameAssets.current.game.entityStatus[_statusID].RemoveStatus(this);
 		m_status.Remove(_statusID);
 		m_remainingDurationToActiveEffects.Remove(GameAssets.current.game.entityStatus[_statusID]);
+		m_statusSourceIDs.Remove(_statusID);
 		GridManager.Instance.MarkLineOfSightDirty();
 
 		if (m_statusVisuals.ContainsKey(_statusID))

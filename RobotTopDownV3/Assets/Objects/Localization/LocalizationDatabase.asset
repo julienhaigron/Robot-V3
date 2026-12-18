@@ -2486,6 +2486,18 @@ MonoBehaviour:
     values:
     - 'Against a Marked target: {0}. The mark is then removed.'
     - "Contre une cible Marqu\xE9e : {0}. La marque est alors retir\xE9e."
+  - key: keyword/target_state
+    values:
+    - '[keyword/target_state]'
+    - '[keyword/target_state]'
+  - key: keyword/target_state_chip
+    values:
+    - '{0}: {1}'
+    - '{0} : {1}'
+  - key: keyword/target_state_desc
+    values:
+    - '[keyword/target_state_desc] {0}: {1}'
+    - '[keyword/target_state_desc] {0} : {1}'
   - key: keyword/unique
     values:
     - Once per match
@@ -3143,6 +3155,22 @@ MonoBehaviour:
     values:
     - if the action has not been used this Match
     - si l'action n'a pas encore servi ce Match
+  - key: condition/is_target_stunned
+    values:
+    - '[condition/is_target_stunned]'
+    - '[condition/is_target_stunned]'
+  - key: condition/is_target_rooted
+    values:
+    - '[condition/is_target_rooted]'
+    - '[condition/is_target_rooted]'
+  - key: condition/is_target_burning
+    values:
+    - '[condition/is_target_burning]'
+    - '[condition/is_target_burning]'
+  - key: condition/is_target_controlled
+    values:
+    - '[condition/is_target_controlled]'
+    - '[condition/is_target_controlled]'
   - key: hub/skip_tutorials
     values:
     - SKIP TUTORIALS
@@ -4012,6 +4040,10 @@ MonoBehaviour:
     values:
     - Psionic burst 10
     - "\xC9clat psionique 10"
+  - key: effect/markoncontrol
+    values:
+    - '[effect/markoncontrol]'
+    - '[effect/markoncontrol]'
   - key: log/aoe_mitigation
     values:
     - '{0} evades the area attack: half damage (chance {1})'

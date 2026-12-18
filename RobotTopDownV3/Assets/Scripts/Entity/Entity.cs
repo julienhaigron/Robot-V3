@@ -100,7 +100,8 @@ public class Entity : MonoBehaviour
 	private bool m_isInTheOpen = false;
 	private bool m_isInCompendium = false;
 	private int m_heatTick = -1;
-	public bool IsHot => TurnManager.Instance != null && TurnManager.Instance.IsWithinLastTicks(m_heatTick, GameConfig.current.game.heatDuration);
+	public bool IsHot => m_status.Contains(EntityStatusEnumID.Burn1)
+		|| (TurnManager.Instance != null && TurnManager.Instance.IsWithinLastTicks(m_heatTick, GameConfig.current.game.heatDuration));
 	private NeuronalMembraneEquipmentData.VisionTypes m_howIsUnitVisible = NeuronalMembraneEquipmentData.VisionTypes.Radar;
 	public NeuronalMembraneEquipmentData.VisionTypes HowIsUnitVisible => m_howIsUnitVisible;
 	public bool IsShownToLocalPlayer => IsAlliedTo(GameManager.Instance.PlayerID)
@@ -570,6 +571,8 @@ public class Entity : MonoBehaviour
 			m_statusDamageFactors[status] = 1f + (_source == null ? 0f : _source.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.StatusDamageBonus));
 		if (_source != null)
 			m_statusSourceIDs[_statusID] = _source.ID;
+		if (_source != null && _source != this)
+			NotifyStatusInflicted(_source, _statusID);
 
 		if (wasAlreadyActive)
 		{
@@ -584,6 +587,32 @@ public class Entity : MonoBehaviour
 		LogStatus(status, duration, duration);
 
 		onStatusAdded?.Invoke(_statusID);
+	}
+
+	private void NotifyStatusInflicted ( Entity _source, EntityStatusEnumID _statusID )
+	{
+		foreach (AEntityPassiveEffect.PassiveEffectContainer container in _source.AllPassiveEffects)
+		{
+			if (GameAssets.current.game.entityEffects.TryGetValue(container.enumID, out AEntityPassiveEffect effect))
+				effect.OnStatusInflicted(_source, this, _statusID);
+		}
+	}
+
+	public bool CanExploit ( EntityStatusEnumID _statusID )
+	{
+		foreach (AEntityPassiveEffect.PassiveEffectContainer container in m_allPassiveEffects)
+		{
+			if (Condition.ReadsTargetStatus(container.conditionType, _statusID))
+				return true;
+		}
+
+		foreach (EntityActionEnumID actionID in m_componentLinkedToAction.Keys)
+		{
+			if (GameAssets.current.game.entityActionsData.TryGetValue(actionID, out EntityActionData data) && data != null && data.ReadsTargetStatus(_statusID))
+				return true;
+		}
+
+		return false;
 	}
 
 	private int GetStatusDuration ( int _baseDuration, Entity _source )
@@ -904,6 +933,8 @@ public class Entity : MonoBehaviour
 		{
 			ActivateSpecialAbility(ability);
 			RefreshPlannedAbilityStatus(_recordedAction.action);
+			if (IsBotControlled)
+				m_ai.RefillTargetsAfterBoost(_recordedAction.action);
 		}
 		else if (IsAlliedTo(GameManager.Instance.PlayerID))
 			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_ability_not_activated), LogConsole.Unit(this), LogConsole.ActionName(m_specialAbility.data.GetLocalizedName()))
