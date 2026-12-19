@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,7 +34,12 @@ public class CompendiumPopup : AUIPopup
 	[SerializeField] private ScrollRect m_sheetScroll;
 	[SerializeField] private Color m_lockedColor = new(.45f, .47f, .58f, 1f);
 
+	[Header("Actions")]
+	[SerializeField] private CompendiumActionView m_actionViewPrefab;
+	[SerializeField] private RectTransform m_actionViewContainer;
+
 	private readonly List<CompendiumEntryView> m_views = new();
+	private readonly List<CompendiumActionView> m_actionViews = new();
 	private readonly Dictionary<Compendium.Category, Compendium.Entry> m_selection = new();
 	private Compendium.Category m_category = Compendium.Category.Rules;
 	private List<Compendium.Entry> m_entries = new();
@@ -158,11 +164,12 @@ public class CompendiumPopup : AUIPopup
 		m_sheetSubtitleTMP.gameObject.SetActive(hasEntry);
 		m_sheetBodyTMP.gameObject.SetActive(hasEntry);
 		m_sheetIcon.gameObject.SetActive(false);
+		bool isKnown = hasEntry && _entry.IsDiscovered;
+		ShowActions(isKnown ? _entry.Actions.ToList() : new List<EntityActionData>());
 		if (!hasEntry)
 			return;
 
 		LocalizationManager localization = LocalizationManager.Instance;
-		bool isKnown = _entry.IsDiscovered;
 		Sprite icon = isKnown ? _entry.Icon : m_lockedIcon;
 		m_sheetIcon.gameObject.SetActive(icon != null);
 		m_sheetIcon.sprite = icon;
@@ -172,5 +179,21 @@ public class CompendiumPopup : AUIPopup
 		m_sheetBodyTMP.text = isKnown ? _entry.Body : localization.Get(_entry.LockedHint);
 		LayoutRebuilder.ForceRebuildLayoutImmediate(m_sheetScroll.content);
 		m_sheetScroll.verticalNormalizedPosition = 1f;
+	}
+
+	private void ShowActions ( List<EntityActionData> _actions )
+	{
+		while (m_actionViews.Count < _actions.Count)
+			m_actionViews.Add(Instantiate(m_actionViewPrefab, m_actionViewContainer));
+
+		HashSet<string> explained = new();
+		for (int i = 0; i < m_actionViews.Count; i++)
+		{
+			bool isUsed = i < _actions.Count;
+			m_actionViews[i].gameObject.SetActive(isUsed);
+			if (isUsed)
+				m_actionViews[i].Bind(_actions[i], explained);
+		}
+		m_actionViewContainer.gameObject.SetActive(_actions.Count > 0);
 	}
 }

@@ -6,7 +6,7 @@ using UnityEngine;
 
 public static class Compendium
 {
-	public enum Category { Rules, Components, Actions, Statuses }
+	public enum Category { Rules, Components, Statuses }
 
 	public abstract class Entry
 	{
@@ -20,6 +20,7 @@ public static class Compendium
 		public virtual LocalizationKey LockedHint => LocalizationKey.compendium_locked_component;
 		public bool IsDiscovered => ID == null || Compendium.IsDiscovered(ID);
 		public virtual string SortKey => Title;
+		public virtual IEnumerable<EntityActionData> Actions => Enumerable.Empty<EntityActionData>();
 	}
 
 	private sealed class RuleEntry : Entry
@@ -54,6 +55,7 @@ public static class Compendium
 		public override string Title => data.GetLocalizedName();
 		public override Sprite Icon => data.icon;
 		public override string SortKey => ((int)data.GetEquipmentType()).ToString("D2") + (int)data.faction + Title;
+		public override IEnumerable<EntityActionData> Actions => data.GetKnownActions();
 
 		public override string Subtitle
 		{
@@ -71,94 +73,10 @@ public static class Compendium
 			{
 				StringBuilder text = new();
 				foreach (EntityEquipmentData.StatDescription stat in data.GetDesciption())
-					text.Append(TextTooltip.Line(stat.FullTitle, stat.DisplayValue));
+					if (stat.ID != EntityEquipmentData.SecondaryStat.StatType.Action)
+						text.Append(TextTooltip.Line(stat.FullTitle, stat.DisplayValue));
 				return text.ToString().TrimStart('\n');
 			}
-		}
-	}
-
-	private sealed class ActionEntry : Entry
-	{
-		public readonly EntityActionData data;
-
-		public ActionEntry ( EntityActionData _data )
-		{
-			data = _data;
-		}
-
-		public override Category Category => Category.Actions;
-		public override string ID => ActionID(data.enumID);
-		public override string Title => data.GetLocalizedName();
-		public override Sprite Icon => data.icon;
-		public override LocalizationKey LockedHint => LocalizationKey.compendium_locked_action;
-		public override string SortKey => (data.IsSpecialAbility ? "1" : "0") + (int)data.GetMainActionType() + Title;
-
-		public override string Subtitle
-		{
-			get
-			{
-				ActionTooltipContent content = new(data, null);
-				return content.TypeLabel + " · " + content.TargetLabel;
-			}
-		}
-
-		public override string Body
-		{
-			get
-			{
-				ActionTooltipContent content = new(data, null);
-				StringBuilder text = new();
-				string description = data.GetLocalizedDescription();
-				if (!string.IsNullOrEmpty(description))
-					text.Append(description).Append(TextTooltip.ROWS_GAP);
-
-				if (content.HasTempo)
-				{
-					text.Append(TextTooltip.Line(Get(LocalizationKey.compendium_total_duration), content.CostValue + " " + content.CostUnit));
-					AppendPhase(text, LocalizationKey.compendium_phase_preparation, content.preparation);
-					AppendPhase(text, LocalizationKey.compendium_phase_perform, content.Duration);
-					AppendPhase(text, LocalizationKey.compendium_phase_cooldown, content.cooldown);
-				}
-				if (content.HasSpeed)
-					text.Append(TextTooltip.Line(Get(LocalizationKey.tooltip_speed), content.SpeedValue));
-				if (content.HasRange)
-					text.Append(TextTooltip.Line(Get(LocalizationKey.tooltip_range), content.RangeValue));
-				if (content.HasDamage)
-					text.Append(TextTooltip.Line(Get(LocalizationKey.tooltip_damage), data.baseDamage + (content.hits > 1 ? " x" + content.hits : "")));
-				if (content.targets > 1 && data.GetMainActionType() != EntityActionData.MainActionType.Movement)
-					text.Append(TextTooltip.Line(Get(LocalizationKey.compendium_targets), content.targets.ToString()));
-
-				if (content.hasExchange)
-				{
-					List<ActionExchange.Row> rows = new();
-					content.exchange.GetRows(rows);
-					text.Append(TextTooltip.ROWS_GAP).Append('\n').Append(Get(LocalizationKey.exchange_title).ToUpperInvariant());
-					foreach (ActionExchange.Row row in rows)
-						text.Append("\n• ").Append(row.text);
-					string exchange = content.exchange.GetDescription();
-					if (!string.IsNullOrEmpty(exchange))
-						text.Append('\n').Append(exchange);
-				}
-
-				foreach (ActionKeyword keyword in content.keywords)
-				{
-					text.Append(TextTooltip.ROWS_GAP).Append("\n<b>").Append(keyword.Title).Append("</b>");
-					if (!string.IsNullOrEmpty(keyword.Text) && keyword.Text != description)
-						text.Append('\n').Append(keyword.Text);
-					if (!string.IsNullOrEmpty(keyword.Note))
-						text.Append('\n').Append(keyword.Note);
-				}
-
-				AppendSources(text, LocalizationKey.compendium_carried_by, GetEntries(Category.Components).OfType<ComponentEntry>()
-					.Where(_entry => _entry.data.knownedActions != null && _entry.data.knownedActions.Contains(data.enumID)));
-				return text.ToString().TrimStart('\n');
-			}
-		}
-
-		private static void AppendPhase ( StringBuilder _text, LocalizationKey _label, int _ticks )
-		{
-			if (_ticks > 0)
-				_text.Append(TextTooltip.Line(Get(_label), string.Format(Get(_ticks > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick), _ticks)));
 		}
 	}
 
@@ -190,8 +108,18 @@ public static class Compendium
 			get
 			{
 				StringBuilder text = new(data.GetLocalizedDescription());
-				AppendSources(text, LocalizationKey.compendium_applied_by, GetEntries(Category.Actions).OfType<ActionEntry>().Where(_entry => Applies(_entry.data, data.enumID)));
+				AppendSources(text, LocalizationKey.compendium_applied_by, Appliers(data.enumID));
 				return text.ToString();
+			}
+		}
+
+		private static IEnumerable<(Entry, string)> Appliers ( EntityStatusEnumID _status )
+		{
+			foreach (ComponentEntry component in GetEntries(Category.Components).OfType<ComponentEntry>())
+			{
+				string[] actions = component.data.GetKnownActions().Where(_action => Applies(_action, _status)).Select(_action => _action.GetLocalizedName()).ToArray();
+				if (actions.Length > 0)
+					yield return (component, component.Title + " (" + string.Join(", ", actions) + ")");
 			}
 		}
 	}
@@ -235,7 +163,6 @@ public static class Compendium
 	#region Discovery
 
 	public static string ComponentID ( EntityEquipmentData _data ) => "c:" + _data.name;
-	public static string ActionID ( EntityActionEnumID _id ) => "a:" + _id;
 	public static string StatusID ( EntityStatusEnumID _id ) => "s:" + _id;
 
 	public static bool IsDiscovered ( string _id )
@@ -246,15 +173,8 @@ public static class Compendium
 
 	public static void DiscoverComponent ( EntityEquipmentData _data )
 	{
-		if (_data == null)
-			return;
-
-		Discover(ComponentID(_data));
-		if (_data.knownedActions == null)
-			return;
-
-		foreach (EntityActionEnumID action in _data.knownedActions)
-			Discover(ActionID(action));
+		if (_data != null)
+			Discover(ComponentID(_data));
 	}
 
 	public static void DiscoverUnit ( EntitySavedData _unit )
@@ -324,14 +244,6 @@ public static class Compendium
 			case Category.Components:
 				return GameAssets.current.equipments.Values.Where(IsListed).Select(_data => (Entry)new ComponentEntry(_data)).ToList();
 
-			case Category.Actions:
-				HashSet<EntityActionEnumID> granted = new();
-				foreach (EntityEquipmentData component in GameAssets.current.equipments.Values.Where(IsListed))
-					if (component.knownedActions != null)
-						granted.UnionWith(component.knownedActions);
-				return granted.Select(_id => GameAssets.current.game.entityActionsData.TryGetValue(_id, out EntityActionData action) ? action : null)
-					.Where(_action => _action != null).Select(_action => (Entry)new ActionEntry(_action)).ToList();
-
 			case Category.Statuses:
 				return GameAssets.current.game.entityStatus.Values.Where(_status => _status != null).Select(_status => (Entry)new StatusEntry(_status)).ToList();
 
@@ -343,6 +255,72 @@ public static class Compendium
 	private static bool IsListed ( EntityEquipmentData _data )
 	{
 		return _data != null && _data.faction != EntityEquipmentData.EntityFaction.Dummy && !_data.name.Contains("Cheat") && !_data.name.EndsWith("_Broken");
+	}
+
+	public static string ActionHeader ( EntityActionData _data )
+	{
+		ActionTooltipContent content = new(_data, null);
+		return "<size=118%><b>" + _data.GetLocalizedName() + "</b></size>\n" + TextTooltip.Label(content.TypeLabel + " · " + content.TargetLabel);
+	}
+
+	public static string ActionDetails ( EntityActionData _data, HashSet<string> _explained )
+	{
+		StringBuilder text = new();
+		AppendActionDetails(text, _data, _explained);
+		return text.ToString().TrimStart('\n');
+	}
+
+	private static void AppendActionDetails ( StringBuilder _text, EntityActionData _data, HashSet<string> _explained )
+	{
+		ActionTooltipContent content = new(_data, null);
+		string description = _data.GetLocalizedDescription();
+		if (!string.IsNullOrEmpty(description))
+			_text.Append('\n').Append(description).Append(TextTooltip.ROWS_GAP);
+
+		if (content.HasTempo)
+		{
+			_text.Append(TextTooltip.Line(Get(LocalizationKey.compendium_total_duration), content.CostValue + " " + content.CostUnit));
+			AppendPhase(_text, LocalizationKey.compendium_phase_preparation, content.preparation);
+			AppendPhase(_text, LocalizationKey.compendium_phase_perform, content.Duration);
+			AppendPhase(_text, LocalizationKey.compendium_phase_cooldown, content.cooldown);
+		}
+		if (content.HasSpeed)
+			_text.Append(TextTooltip.Line(Get(LocalizationKey.tooltip_speed), content.SpeedValue));
+		if (content.HasRange)
+			_text.Append(TextTooltip.Line(Get(LocalizationKey.tooltip_range), content.RangeValue));
+		if (content.HasDamage)
+			_text.Append(TextTooltip.Line(Get(LocalizationKey.tooltip_damage), _data.baseDamage + (content.hits > 1 ? " x" + content.hits : "")));
+		if (content.targets > 1 && _data.GetMainActionType() != EntityActionData.MainActionType.Movement)
+			_text.Append(TextTooltip.Line(Get(LocalizationKey.compendium_targets), content.targets.ToString()));
+
+		if (content.hasExchange)
+		{
+			List<ActionExchange.Row> rows = new();
+			content.exchange.GetRows(rows);
+			_text.Append(TextTooltip.ROWS_GAP).Append('\n').Append(Get(LocalizationKey.exchange_title).ToUpperInvariant());
+			foreach (ActionExchange.Row row in rows)
+				_text.Append("\n• ").Append(row.text);
+			string exchange = content.exchange.GetDescription();
+			if (!string.IsNullOrEmpty(exchange) && _explained.Add(exchange))
+				_text.Append('\n').Append(exchange);
+		}
+
+		foreach (ActionKeyword keyword in content.keywords)
+		{
+			_text.Append(TextTooltip.ROWS_GAP).Append("\n<b>").Append(keyword.Title).Append("</b>");
+			if (!_explained.Add(keyword.Title + '\n' + keyword.Text + '\n' + keyword.Note))
+				continue;
+			if (!string.IsNullOrEmpty(keyword.Text) && keyword.Text != description)
+				_text.Append('\n').Append(keyword.Text);
+			if (!string.IsNullOrEmpty(keyword.Note))
+				_text.Append('\n').Append(keyword.Note);
+		}
+	}
+
+	private static void AppendPhase ( StringBuilder _text, LocalizationKey _label, int _ticks )
+	{
+		if (_ticks > 0)
+			_text.Append(TextTooltip.Line(Get(_label), string.Format(Get(_ticks > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick), _ticks)));
 	}
 
 	private static bool Applies ( EntityActionData _action, EntityStatusEnumID _status )
@@ -359,14 +337,14 @@ public static class Compendium
 		return false;
 	}
 
-	private static void AppendSources ( StringBuilder _text, LocalizationKey _label, IEnumerable<Entry> _sources )
+	private static void AppendSources ( StringBuilder _text, LocalizationKey _label, IEnumerable<(Entry, string)> _sources )
 	{
 		List<string> names = new();
 		int unknown = 0;
-		foreach (Entry source in _sources)
+		foreach ((Entry source, string name) in _sources)
 		{
 			if (source.IsDiscovered)
-				names.Add(source.Title);
+				names.Add(name);
 			else
 				unknown++;
 		}

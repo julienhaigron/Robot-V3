@@ -35,6 +35,11 @@ public class TextTooltip : TooltipCard
 		return "\n" + ROW_LABEL_COLOR + _label + "</color>  " + ROW_VALUE_COLOR + _value + "</color>";
 	}
 
+	public static string Label ( string _text )
+	{
+		return ROW_LABEL_COLOR + _text + "</color>";
+	}
+
 	public void Show ( string _title, string _text, RectTransform _anchor, Sprite _icon, Color? _accent )
 	{
 		Open();

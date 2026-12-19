@@ -1214,17 +1214,14 @@ public enum LocalizationKey
     compendium_title,
     compendium_tab_rules,
     compendium_tab_components,
-    compendium_tab_actions,
     compendium_tab_statuses,
     compendium_count,
     compendium_locked_name,
     compendium_locked_title,
     compendium_locked_component,
-    compendium_locked_action,
     compendium_locked_status,
     compendium_rule,
     compendium_status,
-    compendium_carried_by,
     compendium_applied_by,
     compendium_unknown_one,
     compendium_unknown_many,
@@ -2708,17 +2705,14 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.compendium_title: return "compendium/title";
             case LocalizationKey.compendium_tab_rules: return "compendium/tab_rules";
             case LocalizationKey.compendium_tab_components: return "compendium/tab_components";
-            case LocalizationKey.compendium_tab_actions: return "compendium/tab_actions";
             case LocalizationKey.compendium_tab_statuses: return "compendium/tab_statuses";
             case LocalizationKey.compendium_count: return "compendium/count";
             case LocalizationKey.compendium_locked_name: return "compendium/locked_name";
             case LocalizationKey.compendium_locked_title: return "compendium/locked_title";
             case LocalizationKey.compendium_locked_component: return "compendium/locked_component";
-            case LocalizationKey.compendium_locked_action: return "compendium/locked_action";
             case LocalizationKey.compendium_locked_status: return "compendium/locked_status";
             case LocalizationKey.compendium_rule: return "compendium/rule";
             case LocalizationKey.compendium_status: return "compendium/status";
-            case LocalizationKey.compendium_carried_by: return "compendium/carried_by";
             case LocalizationKey.compendium_applied_by: return "compendium/applied_by";
             case LocalizationKey.compendium_unknown_one: return "compendium/unknown_one";
             case LocalizationKey.compendium_unknown_many: return "compendium/unknown_many";

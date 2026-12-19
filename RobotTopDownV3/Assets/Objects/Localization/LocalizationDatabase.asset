@@ -5021,10 +5021,6 @@ MonoBehaviour:
     values:
     - Components
     - Composants
-  - key: compendium/tab_actions
-    values:
-    - Actions
-    - Actions
   - key: compendium/tab_statuses
     values:
     - Statuses
@@ -5046,12 +5042,6 @@ MonoBehaviour:
     - Own it, see it in a shop or face it in a match to unlock this sheet.
     - "Poss\xE9dez-le, croisez-le en boutique ou affrontez-le en match pour d\xE9bloquer
       cette fiche."
-  - key: compendium/locked_action
-    values:
-    - Own, see in a shop or face a component that carries this action to unlock its
-      sheet.
-    - "Poss\xE9dez, croisez en boutique ou affrontez un composant qui porte cette
-      action pour d\xE9bloquer sa fiche."
   - key: compendium/locked_status
     values:
     - This status unlocks the first time it appears in a match.
@@ -5064,10 +5054,6 @@ MonoBehaviour:
     values:
     - Status
     - Statut
-  - key: compendium/carried_by
-    values:
-    - Carried by
-    - "Port\xE9 par"
   - key: compendium/applied_by
     values:
     - Applied by

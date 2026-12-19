@@ -643,7 +643,7 @@ public class GridManager : Singleton<GridManager>
 		List<Tile> candidates = GetTilesInVisionRange(_from, _minDistance, _maxDistance, _ignoreObstacles, _isThisTurn, false);
 		foreach (Tile tile in candidates)
 		{
-			if (IsInArc(_from, tile, (HexDirection)_orientation, _isLargeArc))
+			if (IsInArc(_from.coordinates, tile.coordinates, (HexDirection)_orientation, _isLargeArc))
 				tilesInRange.Add(tile);
 		}
 
@@ -700,7 +700,7 @@ public class GridManager : Singleton<GridManager>
 		return tilesInRange;
 	}
 
-	public CubeF CubeLerp ( TileCoordinates a, TileCoordinates b, float t )
+	public static CubeF CubeLerp ( TileCoordinates a, TileCoordinates b, float t )
 	{
 		return new CubeF(
 			Mathf.Lerp(a.X, b.X, t),
@@ -709,7 +709,7 @@ public class GridManager : Singleton<GridManager>
 		);
 	}
 
-	public TileCoordinates CubeRound ( CubeF f )
+	public static TileCoordinates CubeRound ( CubeF f )
 	{
 		int rx = Mathf.RoundToInt(f.x);
 		int ry = Mathf.RoundToInt(f.y);
@@ -738,141 +738,113 @@ public class GridManager : Singleton<GridManager>
 
 	public List<Tile> GetTilesInCone ( Tile _from, int _minDistance, int _maxDistance, int _orientation, EntityActionData.AOEType _type, bool _isThisTurn )
 	{
-		List<Tile> tilesInRange = new();
+		return GetConeCoordinates(_from.coordinates, _minDistance, _maxDistance, _orientation, _type, ( _a, _b ) => IsOpenStep(_a, _b, _isThisTurn)).Select(_tile => _tile.GetTile()).ToList();
+	}
 
-		Tile origin = _from.Neighbors[_orientation];
-		if (origin == null || !IsVisionLineClear(_from, origin, _isThisTurn))
+	public static List<TileCoordinates> GetConeCoordinates ( TileCoordinates _from, int _minDistance, int _maxDistance, int _orientation, EntityActionData.AOEType _type, Func<TileCoordinates, TileCoordinates, bool> _isOpen )
+	{
+		List<TileCoordinates> tilesInRange = new();
+
+		TileCoordinates origin = _from.Neighbor(_orientation);
+		if (!_isOpen(_from, origin))
 			return tilesInRange;
 
-		List<Tile> previousLine = new();
-		previousLine.Add(origin);
+		List<TileCoordinates> previousLine = new() { origin };
 		tilesInRange.Add(origin);
-		int leftOrientation = _orientation - 1;
-		if (leftOrientation < 0)
-			leftOrientation += 6;
-		int rightOrientation = _orientation + 1;
-		if (rightOrientation > 5)
-			rightOrientation -= 6;
+		int leftOrientation = (_orientation + 5) % 6;
+		int rightOrientation = (_orientation + 1) % 6;
 
-		int cursor = 0;
-		/*if(_type == EntityActionData.ConeType.Thin)
-		{
-			if (_distance <= 1 || !IsVisionLineClear(_from, origin.Neighbors[_orientation], _isThisTurn))
-				return tilesInRange;
-
-			previousLine.Clear();
-			previousLine.Add(origin.Neighbors[_orientation]);
-			tilesInRange.Add(origin.Neighbors[_orientation]);
-			cursor++;
-		}*/
-
-		Tile leftestTile = previousLine[0];
-		Tile rightestTile = previousLine[^1];
-		for (; cursor < _maxDistance - 1; cursor++)
+		TileCoordinates leftestTile = origin;
+		TileCoordinates rightestTile = origin;
+		for (int cursor = 0; cursor < _maxDistance - 1; cursor++)
 		{
 			if (previousLine.Count == 0)
 				break;
 
-			List<Tile> newLine = new();
-
+			List<TileCoordinates> newLine = new();
 			if (_type == EntityActionData.AOEType.ThinCone)
 			{
 				if (cursor % 2 == 0)
 				{
-					if (leftestTile.Neighbors[_orientation] != null && IsVisionLineClear(origin, leftestTile.Neighbors[_orientation], _isThisTurn))
-						leftestTile = leftestTile.Neighbors[_orientation];
-					if (rightestTile.Neighbors[_orientation] != null && IsVisionLineClear(origin, rightestTile.Neighbors[_orientation], _isThisTurn))
-						rightestTile = rightestTile.Neighbors[_orientation];
-					foreach (Tile tile in previousLine)
-					{
-						if (tile.Neighbors[_orientation] != null && IsVisionLineClear(origin, tile.Neighbors[_orientation], _isThisTurn))
-							newLine.Add(tile.Neighbors[_orientation]);
-					}
+					if (_isOpen(origin, leftestTile.Neighbor(_orientation)))
+						leftestTile = leftestTile.Neighbor(_orientation);
+					if (_isOpen(origin, rightestTile.Neighbor(_orientation)))
+						rightestTile = rightestTile.Neighbor(_orientation);
 				}
 				else
 				{
-					if (leftestTile.Neighbors[leftOrientation] != null && IsVisionLineClear(origin, leftestTile.Neighbors[leftOrientation], _isThisTurn))
+					if (_isOpen(origin, leftestTile.Neighbor(leftOrientation)))
 					{
-						leftestTile = leftestTile.Neighbors[leftOrientation];
+						leftestTile = leftestTile.Neighbor(leftOrientation);
 						newLine.Add(leftestTile);
 					}
-					if (rightestTile.Neighbors[rightOrientation] != null && IsVisionLineClear(origin, rightestTile.Neighbors[rightOrientation], _isThisTurn))
+					if (_isOpen(origin, rightestTile.Neighbor(rightOrientation)))
 					{
-						rightestTile = rightestTile.Neighbors[rightOrientation];
+						rightestTile = rightestTile.Neighbor(rightOrientation);
 						newLine.Add(rightestTile);
 					}
-					for (int j = 0; j < previousLine.Count; j++)
-					{
-						if (previousLine[j].Neighbors[_orientation] != null && IsVisionLineClear(origin, previousLine[j].Neighbors[_orientation], _isThisTurn))
-						{
-							newLine.Add(previousLine[j].Neighbors[_orientation]);
-						}
-					}
+				}
+
+				foreach (TileCoordinates tile in previousLine)
+					if (_isOpen(origin, tile.Neighbor(_orientation)))
+						newLine.Add(tile.Neighbor(_orientation));
+			}
+			else if (cursor == 0)
+			{
+				TileCoordinates first = previousLine[0];
+				if (_isOpen(origin, first.Neighbor(leftOrientation)))
+				{
+					leftestTile = first.Neighbor(leftOrientation);
+					newLine.Add(leftestTile);
+				}
+				if (_isOpen(origin, first.Neighbor(_orientation)))
+					newLine.Add(first.Neighbor(_orientation));
+				if (_isOpen(origin, first.Neighbor(rightOrientation)))
+				{
+					rightestTile = first.Neighbor(rightOrientation);
+					newLine.Add(rightestTile);
 				}
 			}
 			else
 			{
-				if (cursor == 0)
+				AddConeEdge(ref leftestTile, leftOrientation, _orientation, origin, newLine, _isOpen);
+				AddConeEdge(ref rightestTile, rightOrientation, _orientation, origin, newLine, _isOpen);
+				foreach (TileCoordinates tile in previousLine)
 				{
-					if (previousLine[0].Neighbors[leftOrientation] != null && IsVisionLineClear(origin, previousLine[0].Neighbors[leftOrientation], _isThisTurn))
-					{
-						newLine.Add(previousLine[0].Neighbors[leftOrientation]);
-						leftestTile = previousLine[0].Neighbors[leftOrientation];
-					}
-					if (previousLine[0].Neighbors[_orientation] != null && IsVisionLineClear(origin, previousLine[0].Neighbors[_orientation], _isThisTurn))
-						newLine.Add(previousLine[0].Neighbors[_orientation]);
-					if (previousLine[0].Neighbors[rightOrientation] != null && IsVisionLineClear(origin, previousLine[0].Neighbors[rightOrientation], _isThisTurn))
-					{
-						newLine.Add(previousLine[0].Neighbors[rightOrientation]);
-						rightestTile = previousLine[0].Neighbors[rightOrientation];
-					}
+					TileCoordinates next = tile.Neighbor(_orientation);
+					if (_isOpen(origin, next) && !tilesInRange.Contains(next) && !newLine.Contains(next))
+						newLine.Add(next);
 				}
-				else
-				{
-					Tile leftAnchor = leftestTile.Neighbors[leftOrientation];
-					if (leftAnchor != null && IsVisionLineClear(origin, leftAnchor, _isThisTurn))
-					{
-						newLine.Add(leftAnchor);
-						if (leftAnchor.Neighbors[leftOrientation] != null && IsVisionLineClear(origin, leftAnchor.Neighbors[leftOrientation], _isThisTurn))
-						{
-							leftestTile = leftAnchor.Neighbors[leftOrientation];
-							newLine.Add(leftestTile);
-						}
-						if (leftAnchor.Neighbors[_orientation] != null && IsVisionLineClear(origin, leftAnchor.Neighbors[_orientation], _isThisTurn))
-							newLine.Add(leftAnchor.Neighbors[_orientation]);
-					}
-					Tile rightAnchor = rightestTile.Neighbors[rightOrientation];
-					if (rightAnchor != null && IsVisionLineClear(origin, rightAnchor, _isThisTurn))
-					{
-						newLine.Add(rightAnchor);
-						if (rightAnchor.Neighbors[rightOrientation] != null && IsVisionLineClear(origin, rightAnchor.Neighbors[rightOrientation], _isThisTurn))
-						{
-							rightestTile = rightAnchor.Neighbors[rightOrientation];
-							newLine.Add(rightestTile);
-						}
-						if (rightAnchor.Neighbors[_orientation] != null && IsVisionLineClear(origin, rightAnchor.Neighbors[_orientation], _isThisTurn))
-							newLine.Add(rightAnchor.Neighbors[_orientation]);
-					}
-
-					foreach (Tile tile in previousLine)
-					{
-						if (tile.Neighbors[_orientation] != null && IsVisionLineClear(origin, tile.Neighbors[_orientation], _isThisTurn)
-							&& !tilesInRange.Contains(tile.Neighbors[_orientation]) && !newLine.Contains(tile.Neighbors[_orientation]))
-							newLine.Add(tile.Neighbors[_orientation]);
-					}
-				}
-
 			}
 
 			tilesInRange.AddRange(newLine);
-			previousLine = new(newLine);
+			previousLine = newLine;
 		}
 
-		for (int i = tilesInRange.Count - 1; i >= 0; i--)
-			if (_from.coordinates.DistanceTo(tilesInRange[i].coordinates) < _minDistance)
-				tilesInRange.RemoveAt(i);
-
+		tilesInRange.RemoveAll(_tile => _from.DistanceTo(_tile) < _minDistance);
 		return tilesInRange;
+	}
+
+	private static void AddConeEdge ( ref TileCoordinates _edge, int _side, int _orientation, TileCoordinates _origin, List<TileCoordinates> _line, Func<TileCoordinates, TileCoordinates, bool> _isOpen )
+	{
+		TileCoordinates anchor = _edge.Neighbor(_side);
+		if (!_isOpen(_origin, anchor))
+			return;
+
+		_line.Add(anchor);
+		if (_isOpen(_origin, anchor.Neighbor(_side)))
+		{
+			_edge = anchor.Neighbor(_side);
+			_line.Add(_edge);
+		}
+		if (_isOpen(_origin, anchor.Neighbor(_orientation)))
+			_line.Add(anchor.Neighbor(_orientation));
+	}
+
+	private bool IsOpenStep ( TileCoordinates _from, TileCoordinates _to, bool _isThisTurn )
+	{
+		Tile to = _to.GetTile();
+		return to != null && IsVisionLineClear(_from.GetTile(), to, _isThisTurn);
 	}
 
 	public HashSet<Tile> GetTilesInVisionCone ( Tile _from, int _minDistance, int _maxDistance, int _orientation, bool _ignoreObstacles, bool _isThisTurn, bool _ignoreVisibility = false )
@@ -1385,11 +1357,11 @@ public class GridManager : Singleton<GridManager>
 		return _to.Distance;
 	}
 
-	public bool IsInArc ( Tile _origin, Tile _target, HexDirection _facing, bool _largeArc )
+	public static bool IsInArc ( TileCoordinates _origin, TileCoordinates _target, HexDirection _facing, bool _largeArc )
 	{
-		int dx = _target.coordinates.X - _origin.coordinates.X;
-		int dy = _target.coordinates.Y - _origin.coordinates.Y;
-		int dz = _target.coordinates.Z - _origin.coordinates.Z;
+		int dx = _target.X - _origin.X;
+		int dy = _target.Y - _origin.Y;
+		int dz = _target.Z - _origin.Z;
 
 		var (fx, fy, fz) = TileCoordinates.ForwardVectors[(int)_facing];
 		int forward = dx * fx + dy * fy + dz * fz;
@@ -1790,6 +1762,12 @@ public struct TileCoordinates
 		return (Mathf.Abs(X - other.X)
 			  + Mathf.Abs(Y - other.Y)
 			  + Mathf.Abs(Z - other.Z)) / 2;
+	}
+
+	public TileCoordinates Neighbor ( int _direction )
+	{
+		(int x, int _, int z) = ForwardVectors[_direction];
+		return new TileCoordinates(X + x, Z + z, -1);
 	}
 
 	public override string ToString ()
