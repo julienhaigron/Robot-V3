@@ -84,6 +84,12 @@ public sealed class SpecialAbilityState
 		onChanged?.Invoke();
 	}
 
+	public void GrantCharges ( int _charges )
+	{
+		m_points = Mathf.Min(MaxPoints, m_points + _charges * ratio);
+		onChanged?.Invoke();
+	}
+
 	public void Activate ( int _charges, int _absoluteTick )
 	{
 		m_points = Mathf.Max(0, m_points - _charges * ratio);

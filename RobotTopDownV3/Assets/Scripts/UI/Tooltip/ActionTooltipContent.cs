@@ -245,8 +245,12 @@ public sealed class ActionTooltipContent
 						percent = isSelf ? 0 : StatusChance.ToPercent()
 					});
 					break;
-				case RemoveStatusPassiveEffect removeStatus when GameAssets.current.game.entityStatus.TryGetValue(removeStatus.statusRemoved, out AEntityStatus removed) && removed != null:
-					keywords.Add(new ActionKeyword { type = ActionKeywordType.Status, status = removed, isRemoval = true });
+				case RemoveStatusPassiveEffect removeStatus:
+					foreach (EntityStatusEnumID statusID in removeStatus.statusesRemoved)
+					{
+						if (GameAssets.current.game.entityStatus.TryGetValue(statusID, out AEntityStatus removed) && removed != null)
+							keywords.Add(new ActionKeyword { type = ActionKeywordType.Status, status = removed, isRemoval = true });
+					}
 					break;
 				case PushOrPullPassiveEffect pushOrPull when pushOrPull.movementStrength != 0:
 					Add(pushOrPull.movementStrength > 0 ? ActionKeywordType.Push : ActionKeywordType.Pull, Mathf.Abs(pushOrPull.movementStrength));

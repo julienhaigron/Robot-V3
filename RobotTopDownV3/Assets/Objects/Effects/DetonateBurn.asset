@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2731cff19710eac4c9c6a0326b46ce98, type: 3}
+  m_Name: DetonateBurn
+  m_EditorClassIdentifier: RTD::ConsumeStatusDamagePassiveEffect
+  enumID: 40
+  displayName: DetonateBurn
+  consumedStatus: 1
+  damage: 10
+  detonationVFXPool: {fileID: 11400000, guid: 41055fbce587bd73c361a10dd777f8ea, type: 2}

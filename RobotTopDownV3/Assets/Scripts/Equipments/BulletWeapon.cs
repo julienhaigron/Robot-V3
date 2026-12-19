@@ -217,6 +217,7 @@ public class BulletWeapon : Weapon
 		{
 			foreach (AttackAction.AreaHit hit in _attackInfo.areaHits)
 				ApplyDamageAndEffects(_attackAction, hit.Victim, _attackInfo);
+			_attackAction.Data.ApplyTileEffects(_attackInfo.areaTileIDs, m_user);
 		}
 		else
 			ApplyDamageAndEffects(_attackAction, _designatedTarget != null ? _designatedTarget : _attackAction.GetEntityCaughtOn(_impactTile), _attackInfo);

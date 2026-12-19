@@ -98,5 +98,11 @@ public enum EntityActionEnumID
 	Overwatch_Shot,
 	Set_Rockfall,
 	Veinsong,
+	Psionic_Strike,
+	Grapple,
+	Bola,
+	Detonate,
+	Purge,
+	Relay_Charge,
 	//#END#ENTITYACTIONENUMID#//
 }

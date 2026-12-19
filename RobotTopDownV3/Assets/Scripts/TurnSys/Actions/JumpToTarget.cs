@@ -43,16 +43,25 @@ public class JumpToTarget : AMovementAction
 
 	public override bool TileInteractPredicate ( Tile _tile )
 	{
-		return m_takeOffTile != null && IsJumpLanding(m_takeOffTile, _tile) && CanEndOn(_tile);
+		return m_takeOffTile != null && IsLandingFrom(m_takeOffTile, _tile) && CanEndOn(_tile);
 	}
 
-	private static bool IsJumpLanding ( Tile _takeOff, Tile _landing )
+	private bool IsLandingFrom ( Tile _takeOff, Tile _landing )
+	{
+		return IsJumpLanding(_takeOff, _landing, Data.minDistance, Data.maxDistance);
+	}
+
+	public static bool IsJumpLanding ( Tile _takeOff, Tile _landing, int _minDistance, int _maxDistance )
 	{
 		for (int i = 0; i < 6; i++)
 		{
-			Tile jumpedOver = _takeOff.GetNeighbor((HexDirection)i);
-			if (jumpedOver != null && jumpedOver.GetNeighbor((HexDirection)i) == _landing)
-				return true;
+			Tile tile = _takeOff;
+			for (int distance = 1; distance <= _maxDistance && tile != null; distance++)
+			{
+				tile = tile.GetNeighbor((HexDirection)i);
+				if (distance >= _minDistance && tile == _landing)
+					return true;
+			}
 		}
 
 		return false;
@@ -95,7 +104,7 @@ public class JumpToTarget : AMovementAction
 
 	public override bool CanEnterTargets ()
 	{
-		return base.CanEnterTargets() && IsJumpLanding(PerformingEntity.Displacement.Coordinates.GetTile(), GridManager.Instance.Tiles[targetTileIDs[0]]);
+		return base.CanEnterTargets() && IsLandingFrom(PerformingEntity.Displacement.Coordinates.GetTile(), GridManager.Instance.Tiles[targetTileIDs[0]]);
 	}
 
 	public override void GhostDisplay ( Entity.EntityState _state )

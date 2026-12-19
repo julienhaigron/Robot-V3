@@ -1,4 +1,4 @@
-//GENERATED 38
+//GENERATED 43
 public enum EntityPassiveEffectEnumID
 {
 	Unknown,
@@ -41,6 +41,11 @@ public enum EntityPassiveEffectEnumID
 	DamageUp30,
 	DamageUp50,
 	MarkOnControl,
+	DamageUp40,
+	ApplySabotagedStatus,
+	DetonateBurn,
+	CleanseControl,
+	GrantReactorCharge,
 	//#END#ENTITYPASSIVEEFFECTENUMID#//
 
 }

@@ -1,7 +1,7 @@
 using Sirenix.OdinInspector;
 using System;
 using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
+using System.Text;
 using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
@@ -31,6 +31,13 @@ public partial class GameDatas : ScriptableObject
 	public static Action onNewDay;
 	public static Action onNewCycle;
 
+	private const int c_saveVersion = 1;
+	private const string c_tempSuffix = ".tmp";
+	private const string c_backupSuffix = ".bak";
+	private const string c_bootSuffix = ".boot";
+	private const byte c_saveFileEnd = 11;
+	private static readonly byte[] s_saveFilePrefix = { 0, 1, 0, 0, 0, 255, 255, 255, 255, 1, 0, 0, 0, 0, 0, 0, 0, 6, 1, 0, 0, 0 };
+
 #if UNITY_EDITOR
 	[TitleGroup("Quick Settings")]
 	[InfoBox("PreventSave is ignored in builds.")]
@@ -38,6 +45,8 @@ public partial class GameDatas : ScriptableObject
 
 #endif
 
+	[TitleGroup("Saved Datas")]
+	public int saveVersion;
 	[TitleGroup("Saved Datas")]
 	public App app = new App();
 	[TitleGroup("Saved Datas")]
@@ -186,6 +195,7 @@ public partial class GameDatas : ScriptableObject
 		public List<EntitySavedData> allBuiltUnits = new();
 		public List<int> squadUnitsIndex = new();
 		public List<Component> equipmentInventory = new();
+		public List<Component> unavailableComponents = new();
 		public int equipmentCounter = 0;
 
 		public SerializableDictionary<CurrencyType, ulong> currencies = new SerializableDictionary<CurrencyType, ulong>();
@@ -676,6 +686,19 @@ public partial class GameDatas : ScriptableObject
 
 		public void Initialize ()
 		{
+			AddMissingEntries();
+			NewDay();
+			dayCount = 0;
+		}
+
+		public void RepairAfterLoad ()
+		{
+			AddMissingEntries();
+			SetAsideUnavailableComponents();
+		}
+
+		private void AddMissingEntries ()
+		{
 			if (currencies == null)
 			{
 				currencies = new SerializableDictionary<CurrencyType, ulong>();
@@ -715,9 +738,81 @@ public partial class GameDatas : ScriptableObject
 					upgradeLevels.Add(upgrade.saveKey, 0);
 				}
 			}
+		}
 
-			NewDay();
-			dayCount = 0;
+		private static bool IsUnavailable ( Component _component )
+		{
+			return _component != null && !string.IsNullOrEmpty(_component.ID) && _component.GetData<EntityEquipmentData>() == null;
+		}
+
+		private void SetAside ( Component _component )
+		{
+			if (unavailableComponents.Contains(_component))
+				return;
+
+			Debug.LogWarning("Save: component " + _component.dataID + " no longer exists, set aside.");
+			unavailableComponents.Add(_component);
+		}
+
+		private void SetAsideUnavailableSlots ( Component[] _slots )
+		{
+			if (_slots == null)
+				return;
+
+			for (int i = 0; i < _slots.Length; i++)
+			{
+				if (IsUnavailable(_slots[i]))
+				{
+					SetAside(_slots[i]);
+					_slots[i] = null;
+				}
+			}
+		}
+
+		private void SetAsideUnavailableComponents ()
+		{
+			for (int i = unavailableComponents.Count - 1; i >= 0; i--)
+			{
+				if (!IsUnavailable(unavailableComponents[i]))
+				{
+					AddEquipmentToInventory(unavailableComponents[i]);
+					unavailableComponents.RemoveAt(i);
+				}
+			}
+
+			foreach (EntitySavedData unit in allBuiltUnits.ToArray())
+			{
+				if (IsUnavailable(unit.frame) || IsUnavailable(unit.reactor) || IsUnavailable(unit.neuronalMembrane) || IsUnavailable(unit.brain))
+				{
+					DisassembleUnit(unit);
+					continue;
+				}
+
+				SetAsideUnavailableSlots(unit.arms);
+				SetAsideUnavailableSlots(unit.auxiliar);
+				SetAsideUnavailableSlots(unit.chipsets);
+			}
+
+			for (int i = equipmentInventory.Count - 1; i >= 0; i--)
+			{
+				if (IsUnavailable(equipmentInventory[i]))
+				{
+					SetAside(equipmentInventory[i]);
+					equipmentInventory.RemoveAt(i);
+				}
+			}
+
+			for (int i = 0; i < dayData.currentlyRecyclingComponents.Count; i++)
+			{
+				DayData.RecyclingComponentData data = dayData.currentlyRecyclingComponents[i];
+				if (data != null && IsUnavailable(data.component))
+				{
+					SetAside(data.component);
+					dayData.currentlyRecyclingComponents[i] = null;
+				}
+			}
+
+			dayData.itemsInShop.RemoveAll(shopData => shopData != null && IsUnavailable(shopData.component));
 		}
 
 		#region Currencies
@@ -800,11 +895,17 @@ public partial class GameDatas : ScriptableObject
 		onBeforeSave?.Invoke();
 
 		datas.StampCurrentSaveTime();
+		datas.saveVersion = c_saveVersion;
 
-		BinaryFormatter bf = new BinaryFormatter();
-		FileStream file = File.Create(ResolveSavePath(savePath, usePersistentPath));
-		bf.Serialize(file, DatasToJson(datas));
-		file.Close();
+		string path = ResolveSavePath(savePath, usePersistentPath);
+		try
+		{
+			WriteSaveFile(path, DatasToJson(datas), IsMainSaveFile(path));
+		}
+		catch (Exception e)
+		{
+			Debug.LogError("Save failed, the previous file is kept: " + e);
+		}
 		SetDatasDirty(datas);
 
 		onAfterSave?.Invoke();
@@ -818,6 +919,40 @@ public partial class GameDatas : ScriptableObject
 	public void Save ()
 	{
 		Save(this, m_defaultSaveFile);
+	}
+
+	private static void WriteSaveFile ( string _path, string _json, bool _keepBackup )
+	{
+		string tempPath = _path + c_tempSuffix;
+		using (FileStream stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+		using (BinaryWriter writer = new BinaryWriter(stream, new UTF8Encoding(false)))
+		{
+			writer.Write(s_saveFilePrefix);
+			writer.Write(_json);
+			writer.Write(c_saveFileEnd);
+			writer.Flush();
+			stream.Flush(true);
+		}
+
+		if (!File.Exists(_path))
+		{
+			File.Move(tempPath, _path);
+			return;
+		}
+
+		string backupPath = _keepBackup ? _path + c_backupSuffix : null;
+		try
+		{
+			File.Replace(tempPath, _path, backupPath, true);
+		}
+		catch (Exception e)
+		{
+			Debug.LogWarning("Atomic save replace failed, copying instead: " + e.Message);
+			if (backupPath != null)
+				File.Copy(_path, backupPath, true);
+			File.Copy(tempPath, _path, true);
+			File.Delete(tempPath);
+		}
 	}
 
 	public static GameDatas LoadFromJson ( string jsonDatas )
@@ -848,28 +983,84 @@ public partial class GameDatas : ScriptableObject
 		return _usePersistentPath && !savePath.StartsWith(Application.persistentDataPath) ? Application.persistentDataPath + "/" + savePath : savePath;
 	}
 
+	private static bool IsMainSaveFile ( string _resolvedPath )
+	{
+		return _resolvedPath == ResolveSavePath(m_defaultSaveFile);
+	}
+
 	private static string ReadSaveJson ( string _savePath, bool _usePersistentPath )
 	{
 		string savePath = ResolveSavePath(_savePath, _usePersistentPath);
 		if (!File.Exists(savePath))
 			return null;
 
-		FileStream file = File.Open(savePath, FileMode.Open);
-		BinaryFormatter bf = new BinaryFormatter();
+		if (TryReadSaveFile(savePath, out string json, out int version))
+		{
+			if (IsMainSaveFile(savePath))
+			{
+				TryCopy(savePath, savePath + c_bootSuffix);
+				if (version > c_saveVersion && !File.Exists(savePath + ".v" + version))
+					TryCopy(savePath, savePath + ".v" + version);
+			}
+			return json;
+		}
+
+		if (!IsMainSaveFile(savePath))
+			return null;
+
+		TryCopy(savePath, savePath + ".corrupt-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+		foreach (string backupPath in new[] { savePath + c_backupSuffix, savePath + c_bootSuffix })
+		{
+			if (File.Exists(backupPath) && TryReadSaveFile(backupPath, out json, out _))
+			{
+				Debug.LogWarning("Save file unreadable, restored from " + backupPath);
+				TryCopy(backupPath, savePath);
+				return json;
+			}
+		}
+		return null;
+	}
+
+	private static bool TryReadSaveFile ( string _path, out string _json, out int _version )
+	{
+		_json = null;
+		_version = 0;
+		GameDatas probe = CreateInstance<GameDatas>();
 		try
 		{
-			string jsonDatas = (string)bf.Deserialize(file);
-			file.Close();
-			//TODO: save backup of this datas
-			return jsonDatas;
+			using (BinaryReader reader = new BinaryReader(File.OpenRead(_path), new UTF8Encoding(false, true)))
+			{
+				if (!reader.ReadBytes(s_saveFilePrefix.Length).SequenceEqual(s_saveFilePrefix))
+					throw new InvalidDataException("unknown file header");
+				_json = reader.ReadString();
+				if (string.IsNullOrWhiteSpace(_json) || reader.ReadByte() != c_saveFileEnd)
+					throw new InvalidDataException("truncated file");
+			}
+			JsonUtility.FromJsonOverwrite(_json, probe);
+			_version = probe.saveVersion;
+			return true;
 		}
 		catch (Exception e)
 		{
-			Debug.LogError(e.Message);
-			file.Close();
-			File.Delete(savePath);
-			//TODO: load backup cause failed
-			return null;
+			Debug.LogError("Unreadable save file " + _path + ": " + e.Message);
+			_json = null;
+			return false;
+		}
+		finally
+		{
+			DestroyImmediate(probe);
+		}
+	}
+
+	private static void TryCopy ( string _from, string _to )
+	{
+		try
+		{
+			File.Copy(_from, _to, true);
+		}
+		catch (Exception e)
+		{
+			Debug.LogError("Couldn't copy " + _from + " to " + _to + ": " + e.Message);
 		}
 	}
 
@@ -969,8 +1160,9 @@ public partial class GameDatas : ScriptableObject
 
 	public void Initialize ()
 	{
-		//meta.Initialize();
-
+		if (playerSaves != null)
+			foreach (PlayerSave save in playerSaves)
+				save?.RepairAfterLoad();
 
 		Debug.Log("Game Datas Initialized.");
 	}

@@ -394,6 +394,8 @@ public class Weapon : MonoBehaviour
 			if (effectHit.Victim is Entity victim)
 				ApplyEffects(victim, _attackAction.effects[effectHit.effectIndex]);
 
+		_attackAction.Data.ApplyTileEffects(_attackInfo.areaTileIDs, m_user);
+
 		yield return new WaitForSeconds(Paced(m_data.singleAttackAnimationDuration));
 	}
 
@@ -424,6 +426,9 @@ public class Weapon : MonoBehaviour
 
 	protected void DealDamage ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity, int _damage )
 	{
+		if (!_attackAction.HasHit(_entity) && _attackAction.Data.HasTargetBonusAgainst(_attackAction, m_user, _entity))
+			PlayPayoffVFX(_attackAction, _entity);
+
 		_entity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback()
 		{
 			entityAttacker = m_user,
@@ -442,6 +447,15 @@ public class Weapon : MonoBehaviour
 
 		if (isFirstHitOnTarget && _attackAction.TryGetReactionOf(_entity, out AttackAction reaction))
 			_entity.Equipment.PlayRiposte(reaction);
+	}
+
+	private static void PlayPayoffVFX ( AttackAction _attackAction, Entity _entity )
+	{
+		if (!_entity.IsAlliedTo(GameManager.Instance.PlayerID) && !_entity.IsVisible)
+			return;
+
+		Vector3 position = _entity.Skin != null && _entity.Skin.Center != null ? _entity.Skin.Center.position : _entity.transform.position;
+		PlayOrientedVFX(GameAssets.current.game.targetStatePayoffVFXPool, position, Vector3.up, _attackAction.Data);
 	}
 
 	protected int GetDamageOn ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity )

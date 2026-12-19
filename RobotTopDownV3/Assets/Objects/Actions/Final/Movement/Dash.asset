@@ -16,7 +16,6 @@ MonoBehaviour:
   displayName: Dash
   enumID: 78
   icon: {fileID: 0}
-  tileOutlineColor: {r: 0, g: 1, b: 0, a: 1}
   m_tokenPreparationDuration: 0
   m_tokenCooldown: 2
   tokenDuration: 1

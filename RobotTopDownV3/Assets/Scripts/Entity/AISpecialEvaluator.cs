@@ -51,6 +51,8 @@ public static class AISpecialEvaluator
 	private const float c_thornsScore = 1.5f;
 	private const float c_guardScore = 2f;
 	private const float c_healScore = 1.2f;
+	private const float c_chargeGrantScore = 1.2f;
+	private const float c_firstChargeBonus = 1f;
 	private const float c_lowHealthHealBonus = 1f;
 	private const float c_coverLineFactor = 3f;
 	private const int c_threatRange = 5;
@@ -270,6 +272,9 @@ public static class AISpecialEvaluator
 			case DealCircleDamagePassiveEffect circleDamage:
 				return GetDamageValue(circleDamage.damage, _target);
 
+			case ConsumeStatusDamagePassiveEffect consume:
+				return !_isAlly && consume.CanConsumeOn(_context.caster, _target) ? GetDamageValue(consume.GetDamageOn(_target), _target) : 0f;
+
 			default:
 				return 0f;
 		}
@@ -304,6 +309,8 @@ public static class AISpecialEvaluator
 				return 1f;
 			case EntityStatusEnumID.Marked:
 				return 0.6f;
+			case EntityStatusEnumID.Sabotaged:
+				return 0.5f;
 			default:
 				return 0f;
 		}
@@ -508,6 +515,22 @@ public static class AISpecialEvaluator
 				value += GetBuffStatusValue(statusEffect.statusApplied, _target);
 			else if (effect is HealPassiveEffect heal)
 				value += GetHealValue(heal.healAmount, _target);
+			else if (effect is RemoveStatusPassiveEffect removal)
+				value += GetCleanseValue(removal, _target);
+			else if (effect is GrantAbilityChargePassiveEffect grant && grant.CanGrantTo(_target))
+				value += _target.SpecialAbility.Charges == 0 ? c_chargeGrantScore + c_firstChargeBonus : c_chargeGrantScore;
+		}
+
+		return value;
+	}
+
+	private static float GetCleanseValue ( RemoveStatusPassiveEffect _removal, Entity _target )
+	{
+		float value = 0f;
+		foreach (EntityStatusEnumID statusID in _removal.statusesRemoved)
+		{
+			if (_target.Status.Contains(statusID))
+				value += GetStatusValue(statusID);
 		}
 
 		return value;

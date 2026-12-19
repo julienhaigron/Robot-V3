@@ -544,6 +544,22 @@ public class EntityActionData : AParsableScriptableObject
 		return false;
 	}
 
+	public void ApplyTileEffects ( IEnumerable<int> _tileIDs, Entity _performingEntity )
+	{
+		if (!doesAffectTile || _tileIDs == null)
+			return;
+
+		Tile[] tiles = GridManager.Instance.Tiles;
+		foreach (int tileID in _tileIDs)
+		{
+			foreach (AEntityPassiveEffect.PassiveEffectContainer effect in passiveEffects)
+			{
+				if (effect.targetType != TargetType.Self)
+					GameAssets.current.game.entityEffects[effect.enumID].ApplyEffect(tiles[tileID], _performingEntity);
+			}
+		}
+	}
+
 	public bool ReadsTargetStatus ( EntityStatusEnumID _statusID )
 	{
 		return passiveEffects.Any(_container => Condition.ReadsTargetStatus(_container.conditionType, _statusID));

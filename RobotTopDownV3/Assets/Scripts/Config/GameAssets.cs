@@ -102,6 +102,7 @@ public class GameAssets : ScriptableObject
         public PoolData shoveStopVFXPoolData;
         [Tooltip("Choc de l'épave qui touche le sol après une destruction.")]
         public SfxId wreckFallSFXID;
+        public PoolData targetStatePayoffVFXPool;
     }
 
     [System.Serializable]

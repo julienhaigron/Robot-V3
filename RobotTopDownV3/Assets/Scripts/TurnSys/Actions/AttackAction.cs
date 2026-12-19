@@ -203,6 +203,11 @@ public class AttackAction : AEntityAction
 		return 0;
 	}
 
+	public bool HasHit ( Entity _entity )
+	{
+		return m_hitEntityIDs.Contains(_entity.ID);
+	}
+
 	public bool RegisterHitOn ( Entity _entity )
 	{
 		return m_hitEntityIDs.Add(_entity.ID);

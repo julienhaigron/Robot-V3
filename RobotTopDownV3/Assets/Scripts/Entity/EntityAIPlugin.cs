@@ -741,6 +741,22 @@ public class EntityAIPlugin : EntityPlugin
 		return best;
 	}
 
+	public EntityActionData GetJumpAction ( int _remainingTokens )
+	{
+		if (!m_actionPriorityQueues.TryGetValue(EntityActionData.MainActionType.Movement, out ActionReplacements queue))
+			return null;
+
+		foreach (EntityActionEnumID actionEnumID in queue.priorityQueue)
+		{
+			EntityActionData data = GameAssets.current.game.entityActionsData[actionEnumID];
+			if (data.codeType == EntityActionData.ActionCodeType.JumpMove && MeetsCondition(actionEnumID, LastTargetedEntity)
+				&& data.GetTokenTotalCost(null, m_linkedEntity, null) <= _remainingTokens)
+				return data;
+		}
+
+		return null;
+	}
+
 	private Entity LastTargetedEntity => m_lastEntitiesTargeted.Count > 0 ? m_lastEntitiesTargeted[0] : null;
 
 	private bool MeetsCondition ( EntityActionEnumID _actionID, Entity _target )
@@ -1784,7 +1800,7 @@ public class EntityAIPlugin : EntityPlugin
 
 	private static Tile GetAoETargetTile ( AEntityAction _action, Tile _from, Tile _aimTile )
 	{
-		return _action.Data.aoeType != EntityActionData.AOEType.Noone && _action.Data.aoECenterType == EntityActionData.AOECenterType.Self
+		return _action.Data.aoeType != EntityActionData.AOEType.Noone && _action.Data.aoeType != EntityActionData.AOEType.Ray && _action.Data.aoECenterType == EntityActionData.AOECenterType.Self
 			? _from.GetNeighbor((HexDirection)GridManager.Instance.GetClosestOrientation(_from, _aimTile))
 			: _aimTile;
 	}

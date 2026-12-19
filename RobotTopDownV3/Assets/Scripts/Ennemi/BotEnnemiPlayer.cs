@@ -624,6 +624,14 @@ public class BotEnnemiPlayer : MonoBehaviour
 		int walkedTiles = 0;
 		while (spentTokens < GameConfig.current.game.actionTokenPerRound)
 		{
+			if (TryQueueJump(_entity, _path, walkedTiles, spentTokens, _state, out int landingIndex, out int jumpCost))
+			{
+				_didReachEnd = landingIndex == _path.Count - 1;
+				spentTokens += jumpCost;
+				walkedTiles = landingIndex;
+				continue;
+			}
+
 			EntityActionData movementActionData = _entity.AI.GetWalkingAction(_path.Count - 1 - walkedTiles, GameConfig.current.game.actionTokenPerRound - spentTokens);
 			if (movementActionData == null)
 				return spentTokens;
@@ -646,6 +654,40 @@ public class BotEnnemiPlayer : MonoBehaviour
 		}
 
 		return spentTokens;
+	}
+
+	private static bool TryQueueJump ( Entity _entity, List<Tile> _path, int _walkedTiles, int _spentTokens, Entity.EntityState _state, out int _landingIndex, out int _cost )
+	{
+		_landingIndex = -1;
+		_cost = 0;
+		int remainingTokens = GameConfig.current.game.actionTokenPerRound - _spentTokens;
+		EntityActionData jumpData = _entity.AI.GetJumpAction(remainingTokens);
+		if (jumpData == null)
+			return false;
+
+		Tile takeOff = _path[_walkedTiles];
+		for (int i = _path.Count - 1; i > _walkedTiles + 1 && _landingIndex < 0; i--)
+		{
+			if (_path[i].GetCurrentEntity() == null && JumpToTarget.IsJumpLanding(takeOff, _path[i], jumpData.minDistance, jumpData.maxDistance))
+				_landingIndex = i;
+		}
+
+		if (_landingIndex < 0)
+			return false;
+
+		_cost = Mathf.Max(1, jumpData.GetTokenTotalCost(null, _entity, null));
+		int remainingTiles = _path.Count - 1 - _walkedTiles;
+		EntityActionData walkData = _entity.AI.GetWalkingAction(remainingTiles, remainingTokens);
+		float walkPace = walkData == null ? 0f : Mathf.Min(walkData.movementSpeed, remainingTiles) / (float)Mathf.Max(1, walkData.GetTokenTotalCost(null, _entity, null));
+		if ((_landingIndex - _walkedTiles) / (float)_cost <= walkPace)
+			return false;
+
+		if (TurnManager.Instance.GetAction(jumpData, _entity.ID, _entity.ComponentLinkedToAction[jumpData.enumID][0], _spentTokens) is not JumpToTarget jump)
+			return false;
+
+		jump.targetTileIDs = new[] { _path[_landingIndex].coordinates.ID };
+		jump.Init(jumpData, jump.linkedEquipmentId, _entity.ID, jump.supposedPositionAtActionStartID, _spentTokens);
+		return TurnManager.Instance.AddAction(_entity.ID, jump, _state);
 	}
 
 	private static MoveToTargetAction QueueStep ( Entity _entity, EntityActionData _movementActionData, List<int> _stepTileIDs, int _destinationID, int _startTick, Entity.EntityState _state )

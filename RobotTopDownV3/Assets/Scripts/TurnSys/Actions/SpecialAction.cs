@@ -144,14 +144,7 @@ public class SpecialAction : AEntityAction
 	private void ApplyOnAoEZone ( Entity _user )
 	{
 		Tile[] tiles = GridManager.Instance.Tiles;
-		foreach (int tileID in Data.doesAffectTile ? areaTileIDs : Array.Empty<int>())
-		{
-			foreach (AEntityPassiveEffect.PassiveEffectContainer effect in Data.passiveEffects)
-			{
-				if (effect.targetType != EntityActionData.TargetType.Self)
-					GameAssets.current.game.entityEffects[effect.enumID].ApplyEffect(tiles[tileID], _user);
-			}
-		}
+		Data.ApplyTileEffects(areaTileIDs, _user);
 
 		for (int i = 0; i < areaVictimIDs.Length; i++)
 		{
