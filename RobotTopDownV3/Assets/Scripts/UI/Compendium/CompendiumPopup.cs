@@ -21,6 +21,7 @@ public class CompendiumPopup : AUIPopup
 
 	[Header("List")]
 	[SerializeField] private CompendiumEntryView m_entryPrefab;
+	[SerializeField] private CompendiumGroupView m_groupPrefab;
 	[SerializeField] private RectTransform m_listContent;
 	[SerializeField] private ScrollRect m_listScroll;
 	[SerializeField] private TextMeshProUGUI m_countTMP;
@@ -39,10 +40,13 @@ public class CompendiumPopup : AUIPopup
 	[SerializeField] private RectTransform m_actionViewContainer;
 
 	private readonly List<CompendiumEntryView> m_views = new();
+	private readonly List<CompendiumGroupView> m_groupViews = new();
 	private readonly List<CompendiumActionView> m_actionViews = new();
+	private readonly HashSet<int> m_openGroups = new();
 	private readonly Dictionary<Compendium.Category, Compendium.Entry> m_selection = new();
 	private Compendium.Category m_category = Compendium.Category.Rules;
 	private List<Compendium.Entry> m_entries = new();
+	private int m_sibling;
 
 	private void Awake ()
 	{
@@ -110,21 +114,10 @@ public class CompendiumPopup : AUIPopup
 			tab.underline.SetActive(isSelected);
 		}
 
-		while (m_views.Count < m_entries.Count)
-		{
-			CompendiumEntryView view = Instantiate(m_entryPrefab, m_listContent);
-			view.onClicked += OnEntryClicked;
-			m_views.Add(view);
-		}
-
 		Compendium.Entry selected = GetSelection();
-		for (int i = 0; i < m_views.Count; i++)
-		{
-			bool isUsed = i < m_entries.Count;
-			m_views[i].gameObject.SetActive(isUsed);
-			if (isUsed)
-				m_views[i].Bind(m_entries[i], m_entries[i] == selected);
-		}
+		if (_resetScroll && selected != null && selected.GroupKey >= 0)
+			m_openGroups.Add(selected.GroupKey);
+		RefreshList(selected);
 
 		m_countTMP.gameObject.SetActive(m_category != Compendium.Category.Rules);
 		m_countTMP.text = string.Format(LocalizationManager.Instance.Get(LocalizationKey.compendium_count), Compendium.CountDiscovered(m_entries), m_entries.Count);
@@ -134,6 +127,69 @@ public class CompendiumPopup : AUIPopup
 			m_listScroll.verticalNormalizedPosition = 1f;
 		}
 		ShowSheet(selected);
+	}
+
+	private void RefreshList ( Compendium.Entry _selected )
+	{
+		m_sibling = 0;
+		int entryCount = 0;
+		int groupCount = 0;
+		for (int i = 0; i < m_entries.Count; i++)
+		{
+			Compendium.Entry entry = m_entries[i];
+			if (entry.GroupKey >= 0 && (i == 0 || m_entries[i - 1].GroupKey != entry.GroupKey))
+			{
+				List<Compendium.Entry> members = m_entries.Skip(i).TakeWhile(_entry => _entry.GroupKey == entry.GroupKey).ToList();
+				GroupView(groupCount++).Bind(entry.GroupKey, entry.GroupTitle, Compendium.CountDiscovered(members), members.Count, m_openGroups.Contains(entry.GroupKey));
+			}
+			if (entry.GroupKey < 0 || m_openGroups.Contains(entry.GroupKey))
+				EntryView(entryCount++).Bind(entry, entry == _selected);
+		}
+
+		HideFrom(m_views, entryCount);
+		HideFrom(m_groupViews, groupCount);
+	}
+
+	private CompendiumEntryView EntryView ( int _index )
+	{
+		if (_index == m_views.Count)
+		{
+			CompendiumEntryView view = Instantiate(m_entryPrefab, m_listContent);
+			view.onClicked += OnEntryClicked;
+			m_views.Add(view);
+		}
+		return Place(m_views[_index]);
+	}
+
+	private CompendiumGroupView GroupView ( int _index )
+	{
+		if (_index == m_groupViews.Count)
+		{
+			CompendiumGroupView view = Instantiate(m_groupPrefab, m_listContent);
+			view.onClicked += OnGroupClicked;
+			m_groupViews.Add(view);
+		}
+		return Place(m_groupViews[_index]);
+	}
+
+	private T Place<T> ( T _view ) where T : Component
+	{
+		_view.gameObject.SetActive(true);
+		_view.transform.SetSiblingIndex(m_sibling++);
+		return _view;
+	}
+
+	private static void HideFrom<T> ( List<T> _views, int _count ) where T : Component
+	{
+		for (int i = _count; i < _views.Count; i++)
+			_views[i].gameObject.SetActive(false);
+	}
+
+	private void OnGroupClicked ( CompendiumGroupView _view )
+	{
+		if (!m_openGroups.Remove(_view.Key))
+			m_openGroups.Add(_view.Key);
+		RefreshList(GetSelection());
 	}
 
 	private Compendium.Entry GetSelection ()

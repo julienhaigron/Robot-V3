@@ -738,113 +738,20 @@ public class GridManager : Singleton<GridManager>
 
 	public List<Tile> GetTilesInCone ( Tile _from, int _minDistance, int _maxDistance, int _orientation, EntityActionData.AOEType _type, bool _isThisTurn )
 	{
-		return GetConeCoordinates(_from.coordinates, _minDistance, _maxDistance, _orientation, _type, ( _a, _b ) => IsOpenStep(_a, _b, _isThisTurn)).Select(_tile => _tile.GetTile()).ToList();
-	}
-
-	public static List<TileCoordinates> GetConeCoordinates ( TileCoordinates _from, int _minDistance, int _maxDistance, int _orientation, EntityActionData.AOEType _type, Func<TileCoordinates, TileCoordinates, bool> _isOpen )
-	{
-		List<TileCoordinates> tilesInRange = new();
-
-		TileCoordinates origin = _from.Neighbor(_orientation);
-		if (!_isOpen(_from, origin))
-			return tilesInRange;
-
-		List<TileCoordinates> previousLine = new() { origin };
-		tilesInRange.Add(origin);
-		int leftOrientation = (_orientation + 5) % 6;
-		int rightOrientation = (_orientation + 1) % 6;
-
-		TileCoordinates leftestTile = origin;
-		TileCoordinates rightestTile = origin;
-		for (int cursor = 0; cursor < _maxDistance - 1; cursor++)
+		List<Tile> tilesInRange = new();
+		foreach (TileCoordinates coordinates in GetConeCoordinates(_from.coordinates, _minDistance, _maxDistance, (HexDirection)_orientation, _type))
 		{
-			if (previousLine.Count == 0)
-				break;
-
-			List<TileCoordinates> newLine = new();
-			if (_type == EntityActionData.AOEType.ThinCone)
-			{
-				if (cursor % 2 == 0)
-				{
-					if (_isOpen(origin, leftestTile.Neighbor(_orientation)))
-						leftestTile = leftestTile.Neighbor(_orientation);
-					if (_isOpen(origin, rightestTile.Neighbor(_orientation)))
-						rightestTile = rightestTile.Neighbor(_orientation);
-				}
-				else
-				{
-					if (_isOpen(origin, leftestTile.Neighbor(leftOrientation)))
-					{
-						leftestTile = leftestTile.Neighbor(leftOrientation);
-						newLine.Add(leftestTile);
-					}
-					if (_isOpen(origin, rightestTile.Neighbor(rightOrientation)))
-					{
-						rightestTile = rightestTile.Neighbor(rightOrientation);
-						newLine.Add(rightestTile);
-					}
-				}
-
-				foreach (TileCoordinates tile in previousLine)
-					if (_isOpen(origin, tile.Neighbor(_orientation)))
-						newLine.Add(tile.Neighbor(_orientation));
-			}
-			else if (cursor == 0)
-			{
-				TileCoordinates first = previousLine[0];
-				if (_isOpen(origin, first.Neighbor(leftOrientation)))
-				{
-					leftestTile = first.Neighbor(leftOrientation);
-					newLine.Add(leftestTile);
-				}
-				if (_isOpen(origin, first.Neighbor(_orientation)))
-					newLine.Add(first.Neighbor(_orientation));
-				if (_isOpen(origin, first.Neighbor(rightOrientation)))
-				{
-					rightestTile = first.Neighbor(rightOrientation);
-					newLine.Add(rightestTile);
-				}
-			}
-			else
-			{
-				AddConeEdge(ref leftestTile, leftOrientation, _orientation, origin, newLine, _isOpen);
-				AddConeEdge(ref rightestTile, rightOrientation, _orientation, origin, newLine, _isOpen);
-				foreach (TileCoordinates tile in previousLine)
-				{
-					TileCoordinates next = tile.Neighbor(_orientation);
-					if (_isOpen(origin, next) && !tilesInRange.Contains(next) && !newLine.Contains(next))
-						newLine.Add(next);
-				}
-			}
-
-			tilesInRange.AddRange(newLine);
-			previousLine = newLine;
+			Tile tile = coordinates.GetTile();
+			if (tile != null && IsVisionLineClear(_from, tile, _isThisTurn))
+				tilesInRange.Add(tile);
 		}
-
-		tilesInRange.RemoveAll(_tile => _from.DistanceTo(_tile) < _minDistance);
 		return tilesInRange;
 	}
 
-	private static void AddConeEdge ( ref TileCoordinates _edge, int _side, int _orientation, TileCoordinates _origin, List<TileCoordinates> _line, Func<TileCoordinates, TileCoordinates, bool> _isOpen )
+	public static IEnumerable<TileCoordinates> GetConeCoordinates ( TileCoordinates _from, int _minDistance, int _maxDistance, HexDirection _facing, EntityActionData.AOEType _type )
 	{
-		TileCoordinates anchor = _edge.Neighbor(_side);
-		if (!_isOpen(_origin, anchor))
-			return;
-
-		_line.Add(anchor);
-		if (_isOpen(_origin, anchor.Neighbor(_side)))
-		{
-			_edge = anchor.Neighbor(_side);
-			_line.Add(_edge);
-		}
-		if (_isOpen(_origin, anchor.Neighbor(_orientation)))
-			_line.Add(anchor.Neighbor(_orientation));
-	}
-
-	private bool IsOpenStep ( TileCoordinates _from, TileCoordinates _to, bool _isThisTurn )
-	{
-		Tile to = _to.GetTile();
-		return to != null && IsVisionLineClear(_from.GetTile(), to, _isThisTurn);
+		bool isLarge = _type == EntityActionData.AOEType.LargeCone;
+		return TileCoordinates.InRange(_from, Mathf.Max(1, _minDistance), _maxDistance).Where(_tile => IsInArc(_from, _tile, _facing, isLarge));
 	}
 
 	public HashSet<Tile> GetTilesInVisionCone ( Tile _from, int _minDistance, int _maxDistance, int _orientation, bool _ignoreObstacles, bool _isThisTurn, bool _ignoreVisibility = false )
@@ -1762,6 +1669,17 @@ public struct TileCoordinates
 		return (Mathf.Abs(X - other.X)
 			  + Mathf.Abs(Y - other.Y)
 			  + Mathf.Abs(Z - other.Z)) / 2;
+	}
+
+	public static IEnumerable<TileCoordinates> InRange ( TileCoordinates _center, int _minDistance, int _maxDistance )
+	{
+		for (int x = -_maxDistance; x <= _maxDistance; x++)
+			for (int z = Mathf.Max(-_maxDistance, -x - _maxDistance); z <= Mathf.Min(_maxDistance, -x + _maxDistance); z++)
+			{
+				TileCoordinates tile = new(_center.X + x, _center.Z + z, -1);
+				if (_center.DistanceTo(tile) >= _minDistance)
+					yield return tile;
+			}
 	}
 
 	public TileCoordinates Neighbor ( int _direction )

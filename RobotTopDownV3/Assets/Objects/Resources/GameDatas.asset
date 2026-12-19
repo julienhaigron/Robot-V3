@@ -28,7 +28,7 @@ MonoBehaviour:
     lastPlayerSaveSelectedID: 0
   playerSaves:
   - saveName: Julien
-    lastSaveTimeTicks: 639333232394759054
+    lastSaveTimeTicks: 639333235071534466
     allBuiltUnits:
     - name: Enclume
       index: 0
@@ -140,7 +140,7 @@ MonoBehaviour:
       isDamaged: 0
       acquisitionDateTicks: 639333196189098767
     unavailableComponents: []
-    equipmentCounter: 156
+    equipmentCounter: 180
     currencies:
       keys: 01000000020000000300000004000000
       values: 0000000000000000000000000000000000000000000000000000000000000000

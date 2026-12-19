@@ -21,6 +21,8 @@ public static class Compendium
 		public bool IsDiscovered => ID == null || Compendium.IsDiscovered(ID);
 		public virtual string SortKey => Title;
 		public virtual IEnumerable<EntityActionData> Actions => Enumerable.Empty<EntityActionData>();
+		public virtual int GroupKey => -1;
+		public virtual string GroupTitle => null;
 	}
 
 	private sealed class RuleEntry : Entry
@@ -56,6 +58,8 @@ public static class Compendium
 		public override Sprite Icon => data.icon;
 		public override string SortKey => ((int)data.GetEquipmentType()).ToString("D2") + (int)data.faction + Title;
 		public override IEnumerable<EntityActionData> Actions => data.GetKnownActions();
+		public override int GroupKey => (int)data.GetEquipmentType();
+		public override string GroupTitle => EntityEquipmentData.GetLocalizedTypeName(data.GetEquipmentType());
 
 		public override string Subtitle
 		{
@@ -179,12 +183,8 @@ public static class Compendium
 
 	public static void DiscoverUnit ( EntitySavedData _unit )
 	{
-		if (_unit == null)
-			return;
-
-		foreach (GameDatas.PlayerSave.Component component in _unit.GetAllEquipments())
-			if (component != null)
-				DiscoverComponent(component.GetData<EntityEquipmentData>());
+		foreach (EntityEquipmentData data in ComponentsOf(_unit))
+			DiscoverComponent(data);
 	}
 
 	public static void DiscoverStatus ( EntityStatusEnumID _status )
@@ -198,14 +198,25 @@ public static class Compendium
 		if (save == null)
 			return;
 
-		foreach (GameDatas.PlayerSave.Component component in save.equipmentInventory)
+		IEnumerable<EntityEquipmentData> owned = save.equipmentInventory.Where(_component => _component != null).Select(_component => _component.GetData<EntityEquipmentData>())
+			.Concat(save.allBuiltUnits.SelectMany(ComponentsOf))
+			.Concat(save.ownedBlueprints.Concat(save.unlockedBlueprints).Select(_name => GameAssets.current.equipments.TryGetValue(_name, out EntityEquipmentData data) ? data : null));
+		foreach (EntityEquipmentData data in owned.Where(_data => _data != null))
+		{
+			DiscoverComponent(data);
+			foreach (EntityStatusEnumID status in data.GetKnownActions().SelectMany(AppliedStatuses))
+				DiscoverStatus(status);
+		}
+	}
+
+	private static IEnumerable<EntityEquipmentData> ComponentsOf ( EntitySavedData _unit )
+	{
+		if (_unit == null)
+			yield break;
+
+		foreach (GameDatas.PlayerSave.Component component in _unit.GetAllEquipments())
 			if (component != null)
-				DiscoverComponent(component.GetData<EntityEquipmentData>());
-		foreach (EntitySavedData unit in save.allBuiltUnits)
-			DiscoverUnit(unit);
-		foreach (string blueprint in save.ownedBlueprints.Concat(save.unlockedBlueprints))
-			if (GameAssets.current.equipments.TryGetValue(blueprint, out EntityEquipmentData data))
-				DiscoverComponent(data);
+				yield return component.GetData<EntityEquipmentData>();
 	}
 
 	private static void Discover ( string _id )
@@ -323,18 +334,21 @@ public static class Compendium
 			_text.Append(TextTooltip.Line(Get(_label), string.Format(Get(_ticks > 1 ? LocalizationKey.tooltip_duration_ticks : LocalizationKey.tooltip_duration_tick), _ticks)));
 	}
 
-	private static bool Applies ( EntityActionData _action, EntityStatusEnumID _status )
+	private static bool Applies ( EntityActionData _action, EntityStatusEnumID _status ) => AppliedStatuses(_action).Contains(_status);
+
+	private static IEnumerable<EntityStatusEnumID> AppliedStatuses ( EntityActionData _action )
 	{
-		if (_action.IsSpecialAbility && _action.abilityEffect == EntityActionData.SpecialAbilityEffect.Status && _action.abilityStatus == _status)
-			return true;
+		if (_action.IsSpecialAbility && _action.abilityEffect == EntityActionData.SpecialAbilityEffect.Status)
+			yield return _action.abilityStatus;
+		if (_action.IsSpecialAbility && _action.abilityEffect == EntityActionData.SpecialAbilityEffect.Illusion)
+			yield return EntityStatusEnumID.Illusion;
 		if (_action.passiveEffects == null)
-			return false;
+			yield break;
 
 		foreach (AEntityPassiveEffect.PassiveEffectContainer container in _action.passiveEffects)
 			if (GameAssets.current.game.entityEffects.TryGetValue(container.enumID, out AEntityPassiveEffect effect)
-				&& effect is ApplyStatusPassiveEffect applyStatus && applyStatus.Status != null && applyStatus.Status.enumID == _status)
-				return true;
-		return false;
+				&& effect is ApplyStatusPassiveEffect applyStatus && applyStatus.Status != null)
+				yield return applyStatus.Status.enumID;
 	}
 
 	private static void AppendSources ( StringBuilder _text, LocalizationKey _label, IEnumerable<(Entry, string)> _sources )

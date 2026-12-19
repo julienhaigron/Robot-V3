@@ -531,14 +531,11 @@ public class Entity : MonoBehaviour
 
 	private void DiscoverInCompendium ()
 	{
-		if (!m_isInCompendium)
-		{
-			m_isInCompendium = true;
-			Compendium.DiscoverUnit(m_data);
-		}
+		if (m_isInCompendium)
+			return;
 
-		foreach (EntityStatusEnumID status in m_status)
-			Compendium.DiscoverStatus(status);
+		m_isInCompendium = true;
+		Compendium.DiscoverUnit(m_data);
 	}
 
 	public int GetRemainingStatusDuration ( EntityStatusEnumID _statusID )
@@ -580,7 +577,7 @@ public class Entity : MonoBehaviour
 			return;
 		}
 
-		if (IsShownToLocalPlayer)
+		if (IsAlliedTo(GameManager.Instance.PlayerID))
 			Compendium.DiscoverStatus(_statusID);
 		ShowStatusVisual(_statusID, status);
 

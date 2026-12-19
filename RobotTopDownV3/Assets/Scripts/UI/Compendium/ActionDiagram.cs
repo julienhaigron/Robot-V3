@@ -265,7 +265,7 @@ public sealed class ActionDiagram
 
 			case EntityActionData.AOEType.LargeCone:
 			case EntityActionData.AOEType.ThinCone:
-				m_zone.AddRange(GridManager.GetConeCoordinates(s_origin, Mathf.Max(1, _action.minDistance), Mathf.Min(_content.maxRange, MAX_SHOWN_DISTANCE), (int)HexDirection.E, _action.aoeType, ( _from, _to ) => true).Distinct());
+				m_zone.AddRange(GridManager.GetConeCoordinates(s_origin, _action.minDistance, Mathf.Min(_content.maxRange, MAX_SHOWN_DISTANCE), HexDirection.E, _action.aoeType));
 				m_zone.Sort(( _a, _b ) => Point(_b).y.CompareTo(Point(_a).y));
 				SetDelivery(Perform > 1 ? Delivery.Sweep : Delivery.Burst, .3f);
 				foreach (TileCoordinates tile in new[] { m_zone[m_zone.Count / 4], m_zone[m_zone.Count * 3 / 4] })
@@ -275,7 +275,7 @@ public sealed class ActionDiagram
 			case EntityActionData.AOEType.LargeArc:
 			case EntityActionData.AOEType.ThinArc:
 				m_zone.Add(_target);
-				foreach (TileCoordinates tile in Disk(_target, Mathf.Max(1, _action.aoeMinEffectRange), Mathf.Max(1, _action.aoeMaxEffectRange)))
+				foreach (TileCoordinates tile in TileCoordinates.InRange(_target, Mathf.Max(1, _action.aoeMinEffectRange), Mathf.Max(1, _action.aoeMaxEffectRange)))
 					if (GridManager.IsInArc(_target, tile, HexDirection.E, _action.aoeType == EntityActionData.AOEType.LargeArc))
 						m_zone.Add(tile);
 				foreach (TileCoordinates tile in m_zone.Take(2))
@@ -496,12 +496,12 @@ public sealed class ActionDiagram
 
 	private void AddRange ( int _min, int _max )
 	{
-		m_range.AddRange(Disk(s_origin, Mathf.Max(1, _min), Mathf.Min(_max, MAX_SHOWN_DISTANCE + 6)));
+		m_range.AddRange(TileCoordinates.InRange(s_origin, Mathf.Max(1, _min), Mathf.Min(_max, MAX_SHOWN_DISTANCE + 6)));
 	}
 
 	private void AddDisk ( TileCoordinates _center, int _min, int _max )
 	{
-		foreach (TileCoordinates tile in Disk(_center, _min, _max))
+		foreach (TileCoordinates tile in TileCoordinates.InRange(_center, _min, _max))
 			if (!m_zone.Contains(tile))
 				m_zone.Add(tile);
 	}
@@ -510,17 +510,6 @@ public sealed class ActionDiagram
 	{
 		m_delivery = _delivery;
 		m_impact = _impact;
-	}
-
-	private static IEnumerable<TileCoordinates> Disk ( TileCoordinates _center, int _min, int _max )
-	{
-		for (int x = -_max; x <= _max; x++)
-			for (int z = Mathf.Max(-_max, -x - _max); z <= Mathf.Min(_max, -x + _max); z++)
-			{
-				TileCoordinates tile = new(_center.X + x, _center.Z + z, -1);
-				if (_center.DistanceTo(tile) >= _min)
-					yield return tile;
-			}
 	}
 
 	private static TileCoordinates Ahead ( int _distance ) => new(_distance, 0, -1);
