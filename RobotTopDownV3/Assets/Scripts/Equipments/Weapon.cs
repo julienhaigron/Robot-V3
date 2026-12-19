@@ -427,7 +427,7 @@ public class Weapon : MonoBehaviour
 	protected void DealDamage ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity, int _damage )
 	{
 		if (!_attackAction.HasHit(_entity) && _attackAction.Data.HasTargetBonusAgainst(_attackAction, m_user, _entity))
-			PlayPayoffVFX(_attackAction, _entity);
+			PlayPayoffVFX(_attackAction, m_user, _entity);
 
 		_entity.Equipment.TakeDamage(new EntityEquipmentPlugin.TakeDamageCallback()
 		{
@@ -449,13 +449,14 @@ public class Weapon : MonoBehaviour
 			_entity.Equipment.PlayRiposte(reaction);
 	}
 
-	private static void PlayPayoffVFX ( AttackAction _attackAction, Entity _entity )
+	private static void PlayPayoffVFX ( AttackAction _attackAction, Entity _attacker, Entity _entity )
 	{
 		if (!_entity.IsAlliedTo(GameManager.Instance.PlayerID) && !_entity.IsVisible)
 			return;
 
 		Vector3 position = _entity.Skin != null && _entity.Skin.Center != null ? _entity.Skin.Center.position : _entity.transform.position;
-		PlayOrientedVFX(GameAssets.current.game.targetStatePayoffVFXPool, position, Vector3.up, _attackAction.Data);
+		Vector3 direction = _attacker != null ? Vector3.ProjectOnPlane(position - _attacker.transform.position, Vector3.up) : Vector3.zero;
+		PlayOrientedVFX(GameAssets.current.game.targetStatePayoffVFXPool, position, direction.sqrMagnitude > 0.01f ? direction.normalized : Vector3.up, _attackAction.Data);
 	}
 
 	protected int GetDamageOn ( AttackAction _attackAction, AttackAction.SingleAttackInfo _attackInfo, Entity _entity )

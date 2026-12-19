@@ -444,7 +444,7 @@ MonoBehaviour:
     shoveDustVFXPoolData: {fileID: 11400000, guid: 07e4f6a2ab5c83d010a5339a53304621, type: 2}
     shoveStopVFXPoolData: {fileID: 11400000, guid: 818ed2359193a9e4b36c3f5ec3e94899, type: 2}
     wreckFallSFXID: 82
-    targetStatePayoffVFXPool: {fileID: 11400000, guid: a7ca0993cd7feb8532293906c8abd0a1, type: 2}
+    targetStatePayoffVFXPool: {fileID: 11400000, guid: 3a7e878d3f66d9849b458174d0e0d1da, type: 2}
   ui:
     baseEquipmentSprite: {fileID: -1360359492, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
     baseComponentDisplay: {fileID: 6816767632338375938, guid: 6e102cf7754096846b421344887ef18e, type: 3}
