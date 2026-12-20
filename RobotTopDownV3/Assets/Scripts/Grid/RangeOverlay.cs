@@ -6,7 +6,7 @@ public class RangeOverlay : MonoBehaviour
 {
 	private const string k_materialResourcePath = "RangeOverlay";
 	private const string k_wallMaterialResourcePath = "RangeOverlayWalls";
-	private const float k_heightAboveGround = 0.01f;
+	private const float k_heightAboveFloor = 0.03f;
 	private const int k_bytesPerTile = 4;
 	private const int k_rangeChannel = 0;
 	private const int k_aoeChannel = 1;
@@ -214,7 +214,7 @@ public class RangeOverlay : MonoBehaviour
 		};
 
 		m_meshFilter = gameObject.AddComponent<MeshFilter>();
-		m_meshFilter.sharedMesh = BuildGridQuad(_width, _height);
+		m_meshFilter.sharedMesh = BuildGridQuad(_width, _height, "RangeOverlayQuad");
 
 		m_renderer = gameObject.AddComponent<MeshRenderer>();
 		m_renderer.sharedMaterial = _material;
@@ -334,22 +334,17 @@ public class RangeOverlay : MonoBehaviour
 		return mesh;
 	}
 
-	private static Mesh BuildGridQuad ( int _width, int _height )
-	{
-		return BuildGridQuad(_width, _height, k_heightAboveGround, "RangeOverlayQuad");
-	}
-
-	public static Mesh BuildGridQuad ( int _width, int _height, float _heightAboveGround, string _name )
+	public static Mesh BuildGridQuad ( int _width, int _height, string _name )
 	{
 		GetGridBounds(_width, _height, out float minX, out float maxX, out float minZ, out float maxZ);
 
 		Mesh mesh = new Mesh { name = _name };
 		mesh.vertices = new Vector3[]
 		{
-			new Vector3(minX, _heightAboveGround, minZ),
-			new Vector3(minX, _heightAboveGround, maxZ),
-			new Vector3(maxX, _heightAboveGround, maxZ),
-			new Vector3(maxX, _heightAboveGround, minZ)
+			new Vector3(minX, k_heightAboveFloor, minZ),
+			new Vector3(minX, k_heightAboveFloor, maxZ),
+			new Vector3(maxX, k_heightAboveFloor, maxZ),
+			new Vector3(maxX, k_heightAboveFloor, minZ)
 		};
 		mesh.triangles = new int[] { 0, 1, 2, 0, 2, 3 };
 		mesh.RecalculateBounds();

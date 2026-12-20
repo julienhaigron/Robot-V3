@@ -41,12 +41,6 @@ public class SquadUnitFullMicroDisplay : MonoBehaviour
 		RefreshVisual(selectedEntity == null ? null : selectedEntity.ID);
 	}
 
-	private bool AreStatsVisibleOn ( Entity _entity )
-	{
-		return _entity.IsAlliedTo(GameManager.Instance.PlayerID)
-			|| (_entity.IsVisible && _entity.HowIsUnitVisible == NeuronalMembraneEquipmentData.VisionTypes.Thermic);
-	}
-
 	private void RefreshVisual ( int? _entityID )
 	{
 		if (_entityID == null || !_entityID.HasValue)
@@ -59,7 +53,7 @@ public class SquadUnitFullMicroDisplay : MonoBehaviour
 		m_mainFactionPercentageTMP.text = (percentage*100f).ToString() + "%" ;
 		m_mainFactionIconImg.sprite = GameAssets.current.ui.corporationsIcons[mainFaction];
 
-		bool areStatsVisible = AreStatsVisibleOn(entity);
+		bool areStatsVisible = entity.AreStatsVisibleToLocalPlayer;
 		m_statBlock.Init(entity.Data, areStatsVisible);
 		m_abilityView.Bind(entity, areStatsVisible);
 

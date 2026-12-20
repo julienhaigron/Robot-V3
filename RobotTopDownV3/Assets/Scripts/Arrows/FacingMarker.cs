@@ -27,6 +27,9 @@ public class FacingMarker : GroundDisplay
 	[SerializeField, Range(0f, 1f)] private float m_lowestFlankAlpha = .3f;
 	[SerializeField] private float m_aimPulseSpeed = 7f;
 
+	[Header("Target")]
+	[SerializeField] private GroundTargetMarker m_target;
+
 	[Header("Flank labels")]
 	[SerializeField] private TextMeshPro[] m_labels;
 	[SerializeField] private float m_labelRadius = 1.5f;
@@ -91,6 +94,12 @@ public class FacingMarker : GroundDisplay
 		m_aimedSide = -1;
 		m_teamColor = Color.clear;
 		m_drawnKey = -1;
+		m_target.Set(TargetMarker.State.None, false, false);
+	}
+
+	public void SetTarget ( TargetMarker.State _state, bool _isStrict, bool _isAtLimit )
+	{
+		m_target.Set(_state, _isStrict, _isAtLimit);
 	}
 
 	private void Unbind ()
@@ -145,9 +154,10 @@ public class FacingMarker : GroundDisplay
 		else if (m_aimedSide >= 0)
 			Redraw(false);
 
+		Quaternion flat = Quaternion.Euler(90f, BillboardManager.TargetRot.eulerAngles.y, 0f);
+		m_target.transform.rotation = flat;
 		if (m_areLabelsShown)
 		{
-			Quaternion flat = Quaternion.Euler(90f, BillboardManager.TargetRot.eulerAngles.y, 0f);
 			foreach (TextMeshPro label in m_labels)
 				label.transform.rotation = flat;
 		}
@@ -219,6 +229,7 @@ public class FacingMarker : GroundDisplay
 		m_isShown = _isShown;
 		StripRenderer.enabled = _isShown;
 		Head.enabled = _isShown;
+		m_target.SetShown(_isShown);
 		m_drawnKey = -1;
 		if (!_isShown)
 			SetLabelsShown(false);

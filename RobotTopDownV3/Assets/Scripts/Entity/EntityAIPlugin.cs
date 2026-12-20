@@ -1496,7 +1496,7 @@ public class EntityAIPlugin : EntityPlugin
 		_failureReason = null;
 		AEntityAction action = _recordedAction.action;
 		Tile from = m_linkedEntity.Displacement.Coordinates.GetTile();
-		bool isStrict = _recordedAction.entityState != Entity.EntityState.Patroling;
+		bool isStrict = TurnManager.HoldsDesignatedTarget(_recordedAction.entityState);
 
 		List<Entity> targets;
 		Tile structureTarget = null;

@@ -197,9 +197,12 @@ public class ActionButton : BaseButton, IPointerExitHandler
 
 	protected virtual void Activate ()
 	{
+		bool isConfirmingAuto = TurnManager.Instance.IsAimingWith(m_actionType, m_linkedEquipmentData);
 		Select();
-		SelectActionInTurnManager();
-		if (TurnManager.Instance.TryRegisterActionWithoutTarget())
+		if (!isConfirmingAuto)
+			SelectActionInTurnManager();
+
+		if ((isConfirmingAuto || !TurnManager.Instance.IsAiming) && TurnManager.Instance.TryRegisterActionWithoutTarget())
 			DisplayRangePreview(GameAssets.current.game.entityActionsData[m_actionType]);
 	}
 

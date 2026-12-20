@@ -28,7 +28,7 @@ MonoBehaviour:
     lastPlayerSaveSelectedID: 0
   playerSaves:
   - saveName: Julien
-    lastSaveTimeTicks: 639333235071534466
+    lastSaveTimeTicks: 639333654271118587
     allBuiltUnits:
     - name: Enclume
       index: 0
@@ -140,7 +140,7 @@ MonoBehaviour:
       isDamaged: 0
       acquisitionDateTicks: 639333196189098767
     unavailableComponents: []
-    equipmentCounter: 180
+    equipmentCounter: 204
     currencies:
       keys: 01000000020000000300000004000000
       values: 0000000000000000000000000000000000000000000000000000000000000000
@@ -178,6 +178,8 @@ MonoBehaviour:
     - c:Weap_Start_PlasmaCannon
     - c:NeurInt_Start_Thermic
     - c:NeurInt_Start_Radar
+    - s:Stun
+    - c:Occ_Psy_Optic
     ladder:
       division: 0
       playerRank: 0
@@ -672,3 +674,4 @@ MonoBehaviour:
     didStartTuto: 1
     seenGuides:
     - orders
+    - membranes

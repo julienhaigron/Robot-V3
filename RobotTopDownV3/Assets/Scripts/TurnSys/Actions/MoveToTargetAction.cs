@@ -223,12 +223,16 @@ public class MoveToTargetAction : AMovementAction
 		if (positionAtActionEndID == -1)
 			return;
 
-		Tile from = GridManager.Instance.Tiles[TurnManager.Instance.GetPlannedMoveStart(this)];
-		List<Tile> path = GridManager.Instance.GetPath(from, GridManager.Instance.Tiles[positionAtActionEndID], true, false, PerformingEntity, _canTraverseAllies: true);
-		if (path == null)
-			return;
+		List<Tile> path = GetPreviewPath(GridManager.Instance.Tiles[positionAtActionEndID]);
+		if (path != null)
+			ActionDisplayOnTile.ShowGhost(this, path, Data.movementSpeed, _state);
+	}
 
-		path.Reverse();
-		ActionDisplayOnTile.ShowGhost(this, path, Data.movementSpeed, _state);
+	public List<Tile> GetPreviewPath ( Tile _destination )
+	{
+		Tile from = GridManager.Instance.Tiles[TurnManager.Instance.GetPlannedMoveStart(this)];
+		List<Tile> path = GridManager.Instance.GetPath(from, _destination, true, false, PerformingEntity, _canTraverseAllies: true);
+		path?.Reverse();
+		return path;
 	}
 }

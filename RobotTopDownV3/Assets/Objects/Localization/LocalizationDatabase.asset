@@ -1952,8 +1952,8 @@ MonoBehaviour:
     - "\xC9boulis"
   - key: action_desc/designation_hint
     values:
-    - 'Click: queued on auto-target. Then click a ringed enemy to force it.'
-    - "Clic : s'ajoute en cible auto. Cliquez ensuite un ennemi entour\xE9 pour l'imposer."
+    - "Click: aim. Then click a ringed enemy to target it, or click again for auto-target. Right click: cancel."
+    - "Clic : viser. Cliquez ensuite un ennemi entour\xE9 pour le cibler, ou recliquez pour la cible auto. Clic droit : annuler."
   - key: action_desc/designated_target
     values:
     - 'Designated target: {0}'
@@ -5044,8 +5044,10 @@ MonoBehaviour:
       cette fiche."
   - key: compendium/locked_status
     values:
-    - This status unlocks the first time it appears in a match.
-    - "Ce statut se d\xE9bloque la premi\xE8re fois qu'il appara\xEEt en match."
+    - This status unlocks when you get a component that applies it, or when one of
+      your units receives it.
+    - "Ce statut se d\xE9bloque quand vous obtenez un composant qui l'applique, ou
+      quand une de vos unit\xE9s le re\xE7oit."
   - key: compendium/rule
     values:
     - Game rule
@@ -6286,3 +6288,11 @@ MonoBehaviour:
     - "Wheel: travel the station \xB7 Drag: look around \xB7 Click a building: enter"
     - "Molette : parcourir la station \xB7 Glisser : regarder autour \xB7 Clic sur
       un b\xE2timent : entrer"
+  - key: action_desc/designation_rule_strict
+    values:
+    - If the target leaves the range, the unit waits.
+    - "Si la cible sort de port\xE9e, l'unit\xE9 attend."
+  - key: action_desc/designation_rule_fallback
+    values:
+    - If the target leaves the range, the unit aims at the nearest enemy.
+    - "Si la cible sort de port\xE9e, l'unit\xE9 vise l'ennemi le plus proche."

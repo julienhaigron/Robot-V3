@@ -1484,6 +1484,8 @@ public enum LocalizationKey
     hub_arena,
     hub_not_open_yet,
     hub_station_hint,
+    action_desc_designation_rule_strict,
+    action_desc_designation_rule_fallback,
 }
 
 public static class LocalizationKeyExtensions
@@ -2975,6 +2977,8 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.hub_arena: return "hub/arena";
             case LocalizationKey.hub_not_open_yet: return "hub/not_open_yet";
             case LocalizationKey.hub_station_hint: return "hub/station_hint";
+            case LocalizationKey.action_desc_designation_rule_strict: return "action_desc/designation_rule_strict";
+            case LocalizationKey.action_desc_designation_rule_fallback: return "action_desc/designation_rule_fallback";
             default: return string.Empty;
         }
     }

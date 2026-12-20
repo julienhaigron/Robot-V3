@@ -6,6 +6,7 @@ using System;
 using Sirenix.OdinInspector;
 using DG.Tweening;
 using System.Linq;
+using System.Text;
 
 public class PlayerController : Singleton<PlayerController>
 {
@@ -14,6 +15,7 @@ public class PlayerController : Singleton<PlayerController>
 
 	[SerializeField] private TurnManager m_turnManager;
 	[SerializeField] private InputActionAsset m_inputActions;
+	[SerializeField] private Color m_reachLimitColor = new(1f, .3f, .3f, 1f);
 
 	public InputActionAsset InputActions => m_inputActions;
 
@@ -66,6 +68,8 @@ public class PlayerController : Singleton<PlayerController>
 	private SerializableDictionary<int, List<ActionDisplayOnTile>> m_tempActionDisplays = new();
 	private SerializableDictionary<int, List<GroundDisplay>> m_orderDisplays = new();
 	private SerializableDictionary<int, GhostEntity> m_ghostEntities = new();
+	private readonly Dictionary<int, List<GhostEntity>> m_actionGhosts = new();
+	private bool m_isReachShown;
 	private SerializableDictionary<int, GhostItem> m_ghostItems = new();
 
 	public override void Awake ()
@@ -162,6 +166,9 @@ public class PlayerController : Singleton<PlayerController>
 
 	private void Update ()
 	{
+		if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+			m_turnManager.TryCancelAim();
+
 		if (!CanControlCamera())
 			return;
 
@@ -448,7 +455,7 @@ public class PlayerController : Singleton<PlayerController>
 
 	private void OnEmptyRightClick ()
 	{
-		if (m_turnManager.currentPhase != TurnManager.TurnPhase.Recording)
+		if (m_turnManager.currentPhase != TurnManager.TurnPhase.Recording || m_turnManager.TryCancelAim())
 			return;
 
 		SelectEntity(null);
@@ -459,7 +466,7 @@ public class PlayerController : Singleton<PlayerController>
 		if (m_turnManager.currentPhase != TurnManager.TurnPhase.Recording)
 			return;
 
-		if (m_turnManager.TryRemoveDesignatedTarget(_tile))
+		if (m_turnManager.TryRemoveDesignatedTarget(_tile) || m_turnManager.TryCancelAim())
 			return;
 
 		if (m_turnManager.IsFacingPickerOpen)
@@ -580,7 +587,10 @@ public class PlayerController : Singleton<PlayerController>
 		RefreshDesignationHover(_tile, false);
 
 		if (EntityActionDisplay.SelectedDisplay == null && (_tile == null || !_tile.CanInteract))
+		{
 			RangeOverlay.ClearVisionPreview();
+			ClearReachPreview();
+		}
 
 		AEntityAction editedAction = m_turnManager.GetSelectedDisplayAction();
 		bool isEditingTargets = editedAction != null && editedAction == m_turnManager.CurrentActionSelected;
@@ -619,11 +629,42 @@ public class PlayerController : Singleton<PlayerController>
 			m_turnManager.RefreshActionDisplay(m_selectedEntity.ID, false, previewEndTime);
 
 			if (movesItsUnit)
+			{
 				ShowVisionPreview(m_selectedEntity, _tile);
+				ShowReachPreview(currentSelectedAction, _tile);
+			}
 			else
 				RangeOverlay.ClearVisionPreview();
 		}
 
+	}
+
+	private void ShowReachPreview ( AEntityAction _move, Tile _destination )
+	{
+		if (_move.Data.GetMainActionType() != EntityActionData.MainActionType.Movement)
+			return;
+
+		HashSet<Tile> reach = m_selectedEntity.Equipment.GetWeaponConeTilesAt(_destination, m_turnManager.GetPreviewFacing(_move, _destination));
+		if (reach.Count == 0)
+			return;
+
+		RangeOverlay.SetAoEPreview(reach, GameAssets.current.ui.GetActionRangeColor(EntityActionData.MainActionType.Attack, true));
+		m_isReachShown = true;
+		foreach (Entity entity in GetAllEntities())
+		{
+			Tile tile = entity.Displacement.Coordinates.GetTile();
+			if (!entity.IsAlliedTo(PlayerID) && !entity.Equipment.IsDead && entity.IsShownToLocalPlayer && reach.Contains(tile))
+				FacingMarker.Aim(entity, GridManager.Instance.GetIncomingSide(_destination, tile));
+		}
+	}
+
+	private void ClearReachPreview ()
+	{
+		if (!m_isReachShown)
+			return;
+
+		ClearAoEPreviewOutlines();
+		FacingMarker.ClearAim();
 	}
 
 	#region Ghost
@@ -655,10 +696,11 @@ public class PlayerController : Singleton<PlayerController>
 
 	public void ClearGhosts ()
 	{
-		foreach (GhostEntity ghost in m_ghostEntities.Values)
+		foreach (GhostEntity ghost in m_ghostEntities.Values.Concat(m_actionGhosts.Values.SelectMany(_ghosts => _ghosts)))
 			if (ghost != null)
 				Destroy(ghost.gameObject);
 		m_ghostEntities.Clear();
+		m_actionGhosts.Clear();
 
 		foreach (GhostItem ghost in m_ghostItems.Values)
 			if (ghost != null)
@@ -706,6 +748,25 @@ public class PlayerController : Singleton<PlayerController>
 		m_ghostEntities[_entity.ID].ShowAtPositionAndOrientation(_position, _orientation);
 	}
 
+	public void ShowActionGhost ( Entity _entity, int _index, Tile _position, int _orientation, TurnManager.RecordedAction _recordedAction, bool _isDimmed, int _stack )
+	{
+		if (!m_actionGhosts.TryGetValue(_entity.ID, out List<GhostEntity> ghosts))
+			m_actionGhosts.Add(_entity.ID, ghosts = new List<GhostEntity>());
+
+		while (ghosts.Count <= _index)
+		{
+			GhostEntity ghost = Instantiate(GameAssets.current.game.baseGhost);
+			ghost.Init(_entity);
+			ghosts.Add(ghost);
+		}
+
+		GhostEntity shown = ghosts[_index];
+		AEntityAction action = _recordedAction.action;
+		shown.ShowAtPositionAndOrientation(_position, _orientation);
+		shown.ShowBadge(action.Data.icon, action.TimeAtStartPerform + 1, GameAssets.current.ui.entityStateColors[_recordedAction.entityState], _stack);
+		shown.SetLook(_stack == 0 && _position != _entity.Displacement.Coordinates.GetTile(), _isDimmed);
+	}
+
 	public void AddGhostItemAt ( AItemData _itemData, Tile _position, int _orientation, int _id )
 	{
 		if (!m_ghostItems.ContainsKey(_id))
@@ -735,6 +796,10 @@ public class PlayerController : Singleton<PlayerController>
 			else
 				m_ghostItems[itemID].Hide();
 		}
+
+		foreach (GhostEntity ghost in m_actionGhosts.Values.SelectMany(_ghosts => _ghosts))
+			if (ghost != null)
+				ghost.Hide();
 	}
 
 	public void ClearActionOnTileDisplay ()
@@ -782,6 +847,7 @@ public class PlayerController : Singleton<PlayerController>
 	private void OnActionSelected ( AEntityAction _action )
 	{
 		RangeOverlay.ClearVisionPreview();
+		RefreshTargetMarkers();
 
 		if (_action == null || GridManager.Instance == null)
 		{
@@ -933,10 +999,62 @@ public class PlayerController : Singleton<PlayerController>
 			string hint = isDesignated
 				? LocalizationManager.Instance.Get(LocalizationKey.action_desc_undesignate_click)
 				: string.Format(LocalizationManager.Instance.Get(LocalizationKey.action_desc_designate_click), targetName);
+			hint += DescribeDesignationRule(focus, candidate != null ? candidate.Displacement.Coordinates.GetTile() : itemCandidate.CurrentPosition);
+			if (candidate != null && focus is AttackAction attack && attack.Data.aoeType == EntityActionData.AOEType.Noone)
+				hint += DescribeHitOdds(attack, candidate);
 			ToolTipManager.Instance.Show(focus.Data.GetLocalizedName(), hint, GetDesignationHoverOwner());
 		}
 
 		RefreshTargetMarkers();
+	}
+
+	private string DescribeDesignationRule ( AEntityAction _action, Tile _target )
+	{
+		LocalizationManager localization = LocalizationManager.Instance;
+		string text = "\n" + localization.Get(m_turnManager.IsDesignationStrict(_action) ? LocalizationKey.action_desc_designation_rule_strict : LocalizationKey.action_desc_designation_rule_fallback);
+		if (!TurnManager.TryGetReachDistance(_action, _target, out int distance, out int maxRange) || maxRange <= 1)
+			return text;
+
+		string range = distance + " / " + maxRange;
+		if (TurnManager.IsAtReachLimit(_action, _target))
+			range = "<color=#" + ColorUtility.ToHtmlStringRGB(m_reachLimitColor) + ">" + range + "</color>";
+		return text + TextTooltip.Line(localization.Get(LocalizationKey.tooltip_range), range);
+	}
+
+	private static string DescribeHitOdds ( AttackAction _attack, Entity _target )
+	{
+		EntityEquipmentPlugin.HitOdds odds = _attack.PerformingEntity.Equipment.EstimateHitOdds(_attack, _target, out bool isBlocked);
+		LocalizationManager localization = LocalizationManager.Instance;
+		StringBuilder text = new(TextTooltip.ROWS_GAP);
+		if (isBlocked)
+			return text.Append('\n').Append(localization.Get(LocalizationKey.log_card_wall)).ToString();
+
+		bool knowsDefense = _target.AreStatsVisibleToLocalPlayer;
+		string estimate = knowsDefense ? "≈ " + odds.Chance.ToPercentText() : "≤ " + odds.UpperBound.ToPercentText();
+		text.Append("\n<b>").Append(string.Format(localization.Get(LocalizationKey.log_card_chance), estimate)).Append("</b>");
+		text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_base_chance), odds.baseChance.ToPercentText()));
+		text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_accuracy), Signed(odds.aim)));
+		text.Append(TextTooltip.Line(string.Format(localization.Get(LocalizationKey.log_card_flank), odds.side.GetLocalizedTitle()), Signed(odds.flank)));
+		if (odds.previousAction != 0f)
+			text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_previous_action), Signed(odds.previousAction)));
+		if (knowsDefense && odds.perception > 0f)
+			text.Append(TextTooltip.Line(odds.perceptionStat.GetLocalizedTitle(), Signed(odds.perception)));
+		if (odds.radarPenalty > 0f)
+			text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_radar_target), Signed(-odds.radarPenalty)));
+		text.Append(TextTooltip.Line(string.Format(localization.Get(LocalizationKey.log_card_stealth), odds.seenWith.GetLocalizedTitle().ToLower()), knowsDefense ? Signed(-odds.camo) : "?"));
+		text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_evasion), knowsDefense ? Signed(-odds.evasion) : "?"));
+		if (odds.hasCover)
+		{
+			string coverName = GridManager.GetLocalizedCoverName(odds.coverTile);
+			string label = string.IsNullOrEmpty(coverName) ? localization.Get(LocalizationKey.log_card_cover) : string.Format(localization.Get(LocalizationKey.log_card_cover_named), coverName);
+			text.Append(TextTooltip.Line(label, Signed(-odds.cover)));
+		}
+		return text.ToString();
+	}
+
+	private static string Signed ( float _value )
+	{
+		return (_value > 0f ? "+" : _value < 0f ? "-" : "") + Mathf.Abs(_value).ToPercentText();
 	}
 
 	private GameObject GetDesignationHoverOwner ()
@@ -973,7 +1091,7 @@ public class PlayerController : Singleton<PlayerController>
 		AEntityAction focus = null;
 		List<Entity> candidates = null;
 		List<Item> itemCandidates = null;
-		HashSet<int> designated = new();
+		Dictionary<int, AEntityAction> designators = new();
 		HashSet<Item> designatedItems = new();
 		if (m_turnManager.currentPhase == TurnManager.TurnPhase.Recording && m_selectedEntity != null)
 		{
@@ -982,7 +1100,7 @@ public class PlayerController : Singleton<PlayerController>
 			{
 				candidates = m_turnManager.GetDesignableEnemies(focus);
 				itemCandidates = m_turnManager.GetDesignableItems(focus);
-				ShowLasersOf(focus);
+				ShowActionLasers(focus, false);
 				if (m_designationHoveredEnemy != null && !focus.IsDesignated(m_designationHoveredEnemy.ID))
 					TargetLaser.Show(focus, m_designationHoveredEnemy, true);
 				if (m_designationHoveredItem != null && !focus.IsDesignated(m_designationHoveredItem))
@@ -992,16 +1110,21 @@ public class PlayerController : Singleton<PlayerController>
 			{
 				foreach (TurnManager.RecordedAction recordedAction in queue)
 				{
+					if (TurnManager.HasActionGhost(recordedAction.action))
+						ShowActionLasers(recordedAction.action, false);
 					if (!recordedAction.action.HasDesignatedTargets)
 						continue;
 
-					designated.UnionWith(recordedAction.action.designatedEntityIDs);
+					foreach (int designatedID in recordedAction.action.designatedEntityIDs)
+						designators[designatedID] = recordedAction.action;
 					if (recordedAction.action.DesignatedItem != null)
 						designatedItems.Add(recordedAction.action.DesignatedItem);
-					ShowLasersOf(recordedAction.action);
 				}
 			}
 		}
+
+		if (m_turnManager.currentPhase == TurnManager.TurnPhase.Recording)
+			ShowPlanLasersOfOtherUnits();
 
 		foreach (Item item in GameManager.Instance.Items)
 		{
@@ -1021,15 +1144,19 @@ public class PlayerController : Singleton<PlayerController>
 
 		foreach (Entity entity in GetAllEntities())
 		{
+			AEntityAction designator = focus != null ? (focus.IsDesignated(entity.ID) ? focus : null) : designators.GetValueOrDefault(entity.ID);
 			TargetMarker.State state = TargetMarker.State.None;
-			if (focus != null ? focus.IsDesignated(entity.ID) : designated.Contains(entity.ID))
+			if (designator != null)
 				state = TargetMarker.State.Designated;
 			else if (entity == m_designationHoveredEnemy)
 				state = TargetMarker.State.Preview;
 			else if (candidates != null && candidates.Contains(entity))
 				state = TargetMarker.State.Candidate;
 
-			entity.UI.SetTargetMarker(state);
+			AEntityAction aimer = designator ?? focus;
+			bool isAimed = aimer != null && state != TargetMarker.State.None;
+			entity.Displacement.SetTargetMarker(state, isAimed && m_turnManager.IsDesignationStrict(aimer)
+				, isAimed && TurnManager.IsAtReachLimit(aimer, entity.Displacement.Coordinates.GetTile()));
 		}
 	}
 
@@ -1080,11 +1207,37 @@ public class PlayerController : Singleton<PlayerController>
 		}
 	}
 
-	private static void ShowLasersOf ( AEntityAction _action )
+	private void ShowPlanLasersOfOtherUnits ()
 	{
-		foreach (int entityID in _action.designatedEntityIDs)
-			TargetLaser.Show(_action, GameManager.Instance.GetEntityFromID(entityID), false);
-		TargetLaser.Show(_action, _action.DesignatedItem, false);
+		foreach (KeyValuePair<int, Queue<TurnManager.RecordedAction>> pair in m_turnManager.RecordedActions)
+		{
+			Entity entity = GameManager.Instance.GetEntityFromID(pair.Key);
+			if (entity == null || entity == m_selectedEntity || !entity.IsAlliedTo(PlayerID) || pair.Value == null)
+				continue;
+
+			foreach (TurnManager.RecordedAction recordedAction in pair.Value)
+				if (TurnManager.HasActionGhost(recordedAction.action))
+					ShowActionLasers(recordedAction.action, true);
+		}
+	}
+
+	private static void ShowActionLasers ( AEntityAction _action, bool _isPreview )
+	{
+		if (_action.HasDesignatedTargets)
+		{
+			foreach (int entityID in _action.designatedEntityIDs)
+				TargetLaser.Show(_action, GameManager.Instance.GetEntityFromID(entityID), _isPreview);
+			TargetLaser.Show(_action, _action.DesignatedItem, _isPreview);
+			return;
+		}
+
+		if (_action.Data.GetMainActionType() == EntityActionData.MainActionType.Movement || _action.targetTileIDs == null)
+			return;
+
+		Tile[] tiles = GridManager.Instance.Tiles;
+		foreach (int tileID in _action.targetTileIDs)
+			if (tileID >= 0 && tileID < tiles.Length && tileID != _action.supposedPositionAtActionStartID)
+				TargetLaser.Show(_action, tiles[tileID], _isPreview);
 	}
 
 	public void SetRangePreviewOutlines ( IEnumerable<Tile> _tiles, EntityActionData.MainActionType _mainActionType )
@@ -1100,6 +1253,7 @@ public class PlayerController : Singleton<PlayerController>
 	public void ClearAoEPreviewOutlines ()
 	{
 		m_aoePreviewTiles.Clear();
+		m_isReachShown = false;
 		RangeOverlay.ClearAoEPreview();
 	}
 

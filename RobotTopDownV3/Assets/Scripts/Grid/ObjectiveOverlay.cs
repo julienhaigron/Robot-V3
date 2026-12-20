@@ -17,7 +17,6 @@ public class ObjectiveOverlay : MonoBehaviour
 	}
 
 	private const int k_maxAreas = 8;
-	private const float k_heightAboveGround = 0.03f;
 	private const float k_labelHeight = 0.045f;
 	private const float k_flashDuration = 0.8f;
 	private const float k_labelBlinkPeriod = 0.6f;
@@ -116,7 +115,7 @@ public class ObjectiveOverlay : MonoBehaviour
 		m_data.SetPixelData(bytes, 0);
 		m_data.Apply(false, true);
 
-		gameObject.AddComponent<MeshFilter>().sharedMesh = RangeOverlay.BuildGridQuad(width, height, k_heightAboveGround, "ObjectiveOverlayQuad");
+		gameObject.AddComponent<MeshFilter>().sharedMesh = RangeOverlay.BuildGridQuad(width, height, "ObjectiveOverlayQuad");
 		m_renderer = gameObject.AddComponent<MeshRenderer>();
 		m_renderer.sharedMaterial = m_material;
 		m_renderer.shadowCastingMode = ShadowCastingMode.Off;

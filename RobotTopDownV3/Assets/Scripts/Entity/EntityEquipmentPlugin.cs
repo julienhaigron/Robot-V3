@@ -322,44 +322,21 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 		_singleAttackInfo.curveTileID = curveTile == null ? -1 : curveTile.coordinates.ID;
 
-		float coverRatio = 0f;
-		bool isThereCoverBetween = !overWalls && GridManager.Instance.IsThereCoverBeween(strikeTile, targetTile, out _coverTile, out coverRatio, curveTile);
-		string coverName = isThereCoverBetween ? GridManager.GetLocalizedCoverName(_coverTile) : null;
-
-		GridManager.Instance.TryGetDetectionOf(m_linkedEntity.OwnerID, _targetEntity, out NeuronalMembraneEquipmentData.VisionTypes detectedWith);
-		float radarPenalty = detectedWith == NeuronalMembraneEquipmentData.VisionTypes.Radar ? GameConfig.current.game.radarShotPenalty : 0f;
-		NeuronalMembraneEquipmentData.VisionTypes seenWith = detectedWith;
-		NeuronalMembraneEquipmentData.VisionTypes perceivedWith = seenWith;
-		if (_attackAction.IsBoostedBy(EntityStatusEnumID.TacticalScanner))
-		{
-			seenWith = GetWeakestCamoVisionOf(_targetEntity);
-			perceivedWith = GetStrongestPerceptionVision(_attackAction);
+		HitOdds odds = GetHitOdds(_attackAction, _targetEntity, strikeTile, targetTile, _singleAttackInfo.ShotOrigin, curveTile);
+		if (odds.usesScanner)
 			_entry.steps.Add(LogCard.Note(LocalizationKey.log_card_scanner, LogConsole.Unit(_targetEntity)));
-		}
+		_coverTile = odds.coverTile;
+		string coverName = odds.hasCover ? GridManager.GetLocalizedCoverName(_coverTile) : null;
 
-		float targetCamo = GetCamoOf(_targetEntity, seenWith);
-		EntityEquipmentData.SecondaryStat.StatType perceptionStat = NeuronalMembraneEquipmentData.GetPerceptionStat(perceivedWith);
-		float perception = Mathf.Clamp(m_linkedEntity.GetStatBonus(perceptionStat, _attackAction), 0f, Mathf.Max(targetCamo, 0f));
-
-		float evationRatio = _targetEntity.Equipment.GetEvasionAgainst(_attackAction);
-		float targetEvasionScore = targetCamo + evationRatio + coverRatio;
-
-		float baseChance = GameConfig.current.game.baseHitChance;
-		float userAim = GetAimScore(_attackAction);
-		Tile.TileDirectionType side = GridManager.Instance.GetHitTileSide(m_linkedEntity, _targetEntity, targetTile, _singleAttackInfo.ShotOrigin);
-		float flankBonus = GameConfig.current.game.entityFlankRatio[side]
-			+ (side == Tile.TileDirectionType.Front ? 0f : m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.FlankBonus, _attackAction));
-		float modAction = m_linkedEntity.PreviousActionAttackModificator;
-
-		float userHitScore = baseChance + userAim + flankBonus + modAction + perception - radarPenalty;
-
+		float userHitScore = odds.Attack;
+		float targetEvasionScore = odds.Defense;
 		float finalScore = userHitScore - targetEvasionScore;
-		float hitChance = BoundHitChance(finalScore);
+		float hitChance = odds.Chance;
 
 		float roll = Random.Range(0f, 1f);
 		bool isAttackSuccessful = roll < hitChance;
 
-		if (isAttackSuccessful || !isThereCoverBetween || roll < 1f - coverRatio)
+		if (isAttackSuccessful || !odds.hasCover || roll < 1f - odds.cover)
 			_coverTile = null;
 
 		LocalizationManager localization = LocalizationManager.Instance;
@@ -368,26 +345,89 @@ public class EntityEquipmentPlugin : EntityPlugin
 		card.equation = string.Format(localization.Get(LocalizationKey.log_card_hit_equation), userHitScore.ToPercentText(), targetEvasionScore.ToPercentText(), finalScore.ToPercentText());
 
 		LogCard.Column attack = card.AddColumn(LogCard.ColumnKind.Attack, LocalizationKey.log_card_attack, userHitScore);
-		attack.Add(LocalizationKey.log_card_base_chance, baseChance);
-		attack.Add(LocalizationKey.log_card_accuracy, userAim);
-		attack.Add(string.Format(localization.Get(LocalizationKey.log_card_flank), side.GetLocalizedTitle()), flankBonus);
-		attack.Add(LocalizationKey.log_card_previous_action, modAction);
-		if (perception > 0f)
-			attack.Add(perceptionStat.GetLocalizedTitle(), perception);
-		if (radarPenalty > 0f)
-			attack.Add(LocalizationKey.log_card_radar_target, -radarPenalty);
+		attack.Add(LocalizationKey.log_card_base_chance, odds.baseChance);
+		attack.Add(LocalizationKey.log_card_accuracy, odds.aim);
+		attack.Add(string.Format(localization.Get(LocalizationKey.log_card_flank), odds.side.GetLocalizedTitle()), odds.flank);
+		attack.Add(LocalizationKey.log_card_previous_action, odds.previousAction);
+		if (odds.perception > 0f)
+			attack.Add(odds.perceptionStat.GetLocalizedTitle(), odds.perception);
+		if (odds.radarPenalty > 0f)
+			attack.Add(LocalizationKey.log_card_radar_target, -odds.radarPenalty);
 
 		LogCard.Column defense = card.AddColumn(LogCard.ColumnKind.Defense, LocalizationKey.log_card_defense, targetEvasionScore);
-		defense.Add(string.Format(localization.Get(LocalizationKey.log_card_stealth), seenWith.GetLocalizedTitle().ToLower()), -targetCamo);
-		defense.Add(LocalizationKey.log_card_evasion, -evationRatio);
-		defense.Add(string.IsNullOrEmpty(coverName) ? localization.Get(LocalizationKey.log_card_cover) : string.Format(localization.Get(LocalizationKey.log_card_cover_named), coverName), -coverRatio);
-		card.AddFact(LocalizationKey.log_card_detection, detectedWith.GetLocalizedTitle());
-		card.attackSide = side;
-		card.hasCover = isThereCoverBetween;
+		defense.Add(string.Format(localization.Get(LocalizationKey.log_card_stealth), odds.seenWith.GetLocalizedTitle().ToLower()), -odds.camo);
+		defense.Add(LocalizationKey.log_card_evasion, -odds.evasion);
+		defense.Add(string.IsNullOrEmpty(coverName) ? localization.Get(LocalizationKey.log_card_cover) : string.Format(localization.Get(LocalizationKey.log_card_cover_named), coverName), -odds.cover);
+		card.AddFact(LocalizationKey.log_card_detection, odds.detectedWith.GetLocalizedTitle());
+		card.attackSide = odds.side;
+		card.hasCover = odds.hasCover;
 		card.isInterception = _attackAction.Intercepts(_targetEntity);
 
 		_entry.steps.Add(card);
 		return isAttackSuccessful;
+	}
+
+	public struct HitOdds
+	{
+		public float baseChance;
+		public float aim;
+		public float flank;
+		public float previousAction;
+		public float perception;
+		public float radarPenalty;
+		public float camo;
+		public float evasion;
+		public float cover;
+		public bool hasCover;
+		public bool usesScanner;
+		public Tile coverTile;
+		public Tile.TileDirectionType side;
+		public NeuronalMembraneEquipmentData.VisionTypes detectedWith;
+		public NeuronalMembraneEquipmentData.VisionTypes seenWith;
+		public EntityEquipmentData.SecondaryStat.StatType perceptionStat;
+
+		public float Attack => baseChance + aim + flank + previousAction + perception - radarPenalty;
+		public float Defense => camo + evasion + cover;
+		public float Chance => BoundHitChance(Attack - Defense);
+		public float UpperBound => BoundHitChance(baseChance + aim + flank + previousAction - radarPenalty - cover);
+	}
+
+	private HitOdds GetHitOdds ( AttackAction _attackAction, Entity _target, Tile _strikeTile, Tile _targetTile, Tile _shotOrigin, Tile _curveTile )
+	{
+		HitOdds odds = new()
+		{
+			baseChance = GameConfig.current.game.baseHitChance,
+			aim = GetAimScore(_attackAction),
+			previousAction = m_linkedEntity.PreviousActionAttackModificator,
+			usesScanner = _attackAction.IsBoostedBy(EntityStatusEnumID.TacticalScanner)
+		};
+		odds.hasCover = !_attackAction.Data.FiresOverWalls && GridManager.Instance.IsThereCoverBeween(_strikeTile, _targetTile, out odds.coverTile, out odds.cover, _curveTile);
+
+		GridManager.Instance.TryGetDetectionOf(m_linkedEntity.OwnerID, _target, out odds.detectedWith);
+		odds.radarPenalty = odds.detectedWith == NeuronalMembraneEquipmentData.VisionTypes.Radar ? GameConfig.current.game.radarShotPenalty : 0f;
+		odds.seenWith = odds.usesScanner ? GetWeakestCamoVisionOf(_target) : odds.detectedWith;
+		NeuronalMembraneEquipmentData.VisionTypes perceivedWith = odds.usesScanner ? GetStrongestPerceptionVision(_attackAction) : odds.detectedWith;
+
+		odds.camo = GetCamoOf(_target, odds.seenWith);
+		odds.perceptionStat = NeuronalMembraneEquipmentData.GetPerceptionStat(perceivedWith);
+		odds.perception = Mathf.Clamp(m_linkedEntity.GetStatBonus(odds.perceptionStat, _attackAction), 0f, Mathf.Max(odds.camo, 0f));
+		odds.evasion = _target.Equipment.GetEvasionAgainst(_attackAction);
+
+		odds.side = GridManager.Instance.GetHitTileSide(m_linkedEntity, _target, _targetTile, _shotOrigin);
+		odds.flank = GameConfig.current.game.entityFlankRatio[odds.side]
+			+ (odds.side == Tile.TileDirectionType.Front ? 0f : m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.FlankBonus, _attackAction));
+		return odds;
+	}
+
+	public HitOdds EstimateHitOdds ( AttackAction _attackAction, Entity _target, out bool _isBlocked )
+	{
+		Tile from = GridManager.Instance.Tiles[_attackAction.supposedPositionAtActionStartID];
+		Tile targetTile = _target.Displacement.Coordinates.GetTile();
+		Tile strikeTile = _attackAction.GetPlannedStrikeTile(from, targetTile);
+		Tile shotOrigin = GetShotOrigin(_attackAction, from, targetTile);
+		Tile curveTile = shotOrigin != strikeTile ? shotOrigin : null;
+		_isBlocked = !_attackAction.Data.FiresOverWalls && curveTile == null && GridManager.Instance.IsThereBlockingWallBetween(strikeTile, targetTile, true, out _);
+		return GetHitOdds(_attackAction, _target, strikeTile, targetTile, shotOrigin, curveTile);
 	}
 
 	public AttackAction PrepareRiposte ( Entity _target, Tile _origin, Tile _targetTile )

@@ -109,6 +109,12 @@ public class EntityDisplacementPlugin : EntityPlugin
 		tile.SetEntity(m_linkedEntity, _isThisTurn: false);
 	}
 
+	public void SetTargetMarker ( TargetMarker.State _state, bool _isStrict, bool _isAtLimit )
+	{
+		if (m_facingMarker != null)
+			m_facingMarker.SetTarget(_state, _isStrict, _isAtLimit);
+	}
+
 	public void SetSpawn ( EntityAnchor.Spawn _spawn, bool _isMaterialized = true )
 	{
 		Tile spawn = _spawn.coordinates.GetTile();

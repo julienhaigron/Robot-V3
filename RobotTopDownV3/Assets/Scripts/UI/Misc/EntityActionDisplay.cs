@@ -37,6 +37,9 @@ public class EntityActionDisplay :
 	[SerializeField] private Image m_targetBadgeImg;
 	[SerializeField] private Sprite m_autoTargetSprite;
 	[SerializeField] private Sprite m_designatedTargetSprite;
+	[SerializeField] private Image m_targetRuleImg;
+	[SerializeField] private Sprite m_strictTargetSprite;
+	[SerializeField] private Sprite m_fallbackTargetSprite;
 	[SerializeField] private Color m_autoTargetColor = new(.78f, .8f, .84f);
 	[SerializeField] private Color m_designatedTargetColor = new(1f, .66f, .23f);
 	[SerializeField] private Color m_lockedFacingColor = new(.55f, .57f, .6f, .75f);
@@ -352,6 +355,9 @@ public class EntityActionDisplay :
 
 		m_targetBadgeImg.sprite = action.HasDesignatedTargets ? m_designatedTargetSprite : m_autoTargetSprite;
 		m_targetBadgeImg.color = action.HasDesignatedTargets ? m_designatedTargetColor : m_autoTargetColor;
+		m_targetRuleImg.gameObject.SetActive(action.HasDesignatedTargets);
+		m_targetRuleImg.sprite = TurnManager.HoldsDesignatedTarget(m_recordedAction.entityState) ? m_strictTargetSprite : m_fallbackTargetSprite;
+		m_targetRuleImg.color = m_designatedTargetColor;
 	}
 
 	private bool IsLockedFacing ()

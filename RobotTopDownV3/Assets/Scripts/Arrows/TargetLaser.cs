@@ -5,6 +5,7 @@ public class TargetLaser : PoolElement
 {
 	private const float c_fallbackHeight = 1.1f;
 	private const float c_itemHeight = .6f;
+	private const float c_tileHeight = .3f;
 	private static readonly List<TargetLaser> s_shown = new();
 	private static readonly List<TargetLaser> s_shownAITargets = new();
 	private static readonly int s_colorID = Shader.PropertyToID("_Color");
@@ -82,6 +83,12 @@ public class TargetLaser : PoolElement
 
 		Tile to = _target.CurrentPosition;
 		Show(_action, _target, to, to.transform.position + Vector3.up * c_itemHeight, _isPreview);
+	}
+
+	public static void Show ( AEntityAction _action, Tile _target, bool _isPreview )
+	{
+		if (_target != null)
+			Show(_action, _target, _target, _target.transform.position + Vector3.up * c_tileHeight, _isPreview);
 	}
 
 	private static void Show ( AEntityAction _action, Object _target, Tile _to, Vector3 _end, bool _isPreview )

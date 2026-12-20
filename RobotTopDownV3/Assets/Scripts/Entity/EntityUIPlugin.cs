@@ -26,7 +26,6 @@ public class EntityUIPlugin : EntityPlugin
 	[SerializeField] private int m_statusPrefabSpawnAtInitCount;
 	[SerializeField] private List<EntityStatusDisplay> m_statusDisplays;
 	[SerializeField] private GameObject m_kingMarker;
-	[SerializeField] private TargetMarker m_targetMarker;
 	[SerializeField] private TMPro.TextMeshProUGUI m_aiTargetCountTMP;
 	[Title("Detection")]
 	[SerializeField] private Image m_detectionIcon;
@@ -68,7 +67,6 @@ public class EntityUIPlugin : EntityPlugin
 		m_healthBar.Init(m_linkedEntity.IsAlliedTo(GameManager.Instance.PlayerID), m_linkedEntity.Equipment.CurrentHealth, m_linkedEntity.Equipment.MaxHealth);
 		m_actionPhaseIndicator.Init(m_linkedEntity);
 		SetKingMarker(false);
-		m_targetMarker.Set(TargetMarker.State.None, true);
 		SetAITargetCount(0);
 
 		foreach (EntityStatusDisplay display in m_statusDisplays)
@@ -117,11 +115,6 @@ public class EntityUIPlugin : EntityPlugin
 	{
 		if (m_kingMarker != null)
 			m_kingMarker.SetActive(_isKing);
-	}
-
-	public void SetTargetMarker ( TargetMarker.State _state )
-	{
-		m_targetMarker.Set(_state);
 	}
 
 	public void SetAITargetCount ( int _count )

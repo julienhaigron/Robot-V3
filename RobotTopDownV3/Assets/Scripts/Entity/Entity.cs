@@ -106,6 +106,8 @@ public class Entity : MonoBehaviour
 	public NeuronalMembraneEquipmentData.VisionTypes HowIsUnitVisible => m_howIsUnitVisible;
 	public bool IsShownToLocalPlayer => IsAlliedTo(GameManager.Instance.PlayerID)
 		|| (m_isVisible && m_howIsUnitVisible != NeuronalMembraneEquipmentData.VisionTypes.Radar);
+	public bool AreStatsVisibleToLocalPlayer => IsAlliedTo(GameManager.Instance.PlayerID)
+		|| (m_isVisible && m_howIsUnitVisible == NeuronalMembraneEquipmentData.VisionTypes.Thermic);
 
 
 	[Serializable]
