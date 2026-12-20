@@ -12,6 +12,8 @@ public static class StoryScenes
 			save.pendingStoryScenes.RemoveAt(0);
 			DialogueManager.Instance.PlayDialogue(GameConfig.current.game.FindStoryScene(sceneName), PlayPending);
 		}
+		else if (save.IsSponsorSquadDue)
+			UIManager.Instance.OpenPopup<SponsorSquadPopup>()?.Init(PlayPending);
 		else if (save.pendingEnding)
 			UIManager.Instance.OpenPopup<EndingPopup>().ShowCrusher();
 	}

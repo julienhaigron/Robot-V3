@@ -84,10 +84,12 @@ public class UnitPreset : AParsableScriptableObject
     }
 
     [Button]
-    public void AddToUnits (bool _addToSquadIfAble)
+    public void AddToUnits (bool _addToSquadIfAble, string _name = null)
 	{
         GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
         EntitySavedData unit = GetSavedData();
+        if (!string.IsNullOrEmpty(_name))
+            unit.name = _name;
 
         if (!save.IsHangarFull)
             save.AddNewUnit(unit, _addToSquadIfAble);

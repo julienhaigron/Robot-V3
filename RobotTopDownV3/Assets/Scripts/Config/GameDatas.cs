@@ -212,6 +212,7 @@ public partial class GameDatas : ScriptableObject
 		public List<string> pendingStoryScenes = new();
 		public List<GeneratedUnitData> disassembledUnits = new();
 		public bool pendingEnding;
+		public string sponsorSquadId = "";
 
 		public DayData dayData = new();
 		public int cycleCount = 0;
@@ -324,6 +325,17 @@ public partial class GameDatas : ScriptableObject
 		{
 			if (_scene != null)
 				pendingStoryScenes.Add(_scene.name);
+		}
+
+		public bool IsSponsorSquadDue => cycleCount == 0 && dayCount == GameConfig.current.game.rankingFirstDay
+			&& string.IsNullOrEmpty(sponsorSquadId) && GameConfig.current.game.sponsorSquads is { Length: > 0 };
+
+		public void JoinSponsor ( GameConfig.SponsorSquad _squad )
+		{
+			sponsorSquadId = _squad.id;
+			for (int i = 0; i < _squad.units.Length; i++)
+				_squad.units[i].AddToUnits(true, LocalizationManager.Instance.Get(_squad.GetUnitNameKey(i)));
+			AddCurrency(EntityEquipmentData.GetFactionCurrency(_squad.sponsor), (ulong)_squad.corpoCredits);
 		}
 
 		public void MarkChallengerBeaten ( string _challengerId )

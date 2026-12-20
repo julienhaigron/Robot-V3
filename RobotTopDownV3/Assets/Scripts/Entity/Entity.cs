@@ -956,6 +956,7 @@ public class Entity : MonoBehaviour
 			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_ability_activated), LogConsole.Unit(this), LogConsole.ActionName(data.GetLocalizedName()), LogConsole.Value(duration))
 				, LogConsole.LogEventType.ActionResolution, null, this, LogConsole.LogWeight.Important);
 			m_ui.ShowAbilityText(data.GetLocalizedName(), IsAlliedTo(GameManager.Instance.PlayerID));
+			PlayAbilityFeedback(data, data.onPerformVFXPool, data.onPerformSingleAttackSFXID, transform.position);
 		}
 
 		switch (data.abilityEffect)
@@ -965,6 +966,8 @@ public class Entity : MonoBehaviour
 				break;
 			case EntityActionData.SpecialAbilityEffect.Retreat:
 				Retreat(charges);
+				if (IsShownToLocalPlayer)
+					PlayAbilityFeedback(data, data.onSingleAttackHitVFXPool, data.onSingleAttackHitSFXID, transform.position);
 				break;
 			case EntityActionData.SpecialAbilityEffect.Illusion:
 				m_pendingIllusionTicks = charges;
@@ -972,6 +975,12 @@ public class Entity : MonoBehaviour
 				m_pendingIllusionTileID = m_displacement.Coordinates.ID;
 				break;
 		}
+	}
+
+	private void PlayAbilityFeedback ( EntityActionData _data, PoolData _pool, SfxId _sound, Vector3 _position )
+	{
+		Weapon.PlayOrientedVFX(_pool, _position, transform.forward, _data);
+		SoundManager.PlayAtSafe(_sound, _position, _data.FindSoundTweak(_sound));
 	}
 
 	public void Retreat ( int _ticksBack )
@@ -1005,6 +1014,8 @@ public class Entity : MonoBehaviour
 		anchor.SpawnEntityDuringPlay(copy, _illusionID, m_ownerID, tile.coordinates.ID);
 
 		Entity illusion = GameManager.Instance.GetEntityFromID(_illusionID);
+		if (IsShownToLocalPlayer && m_specialAbility != null)
+			PlayAbilityFeedback(m_specialAbility.data, m_specialAbility.data.onSingleAttackHitVFXPool, m_specialAbility.data.onSingleAttackHitSFXID, illusion.transform.position);
 		illusion.BecomeIllusionOf(this, _ticks);
 		m_illusionID = _illusionID;
 		illusion.Equipment.onDeath += OnIllusionDeath;

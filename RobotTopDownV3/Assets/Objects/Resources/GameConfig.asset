@@ -58,12 +58,6 @@ MonoBehaviour:
     radarMotionDuration: 10
     occultedOpticRange: 5
     radarShotPenalty: 0.2
-    distanceTypeSpreadEvaluation:
-      keys: 000000000100000002000000
-      values:
-      - 0.33
-      - 0.33
-      - 0.33
     pushCollisionDamage: 2
     pushCollisionStatus: 3
     pushCollisionStatusDuration: 1
@@ -264,27 +258,40 @@ MonoBehaviour:
     challengerWinBlueprints:
       offered: 5
       picked: 3
+    sponsorSquads:
+    - id: firing_line
+      sponsor: 3
+      units:
+      - {fileID: 11400000, guid: 5acf15fd2fbb4ad4fba5f4bfb20333d9, type: 2}
+      - {fileID: 11400000, guid: 93989db41f05ade4498eff25668ecbe0, type: 2}
+      - {fileID: 11400000, guid: ea13475448aa579418759b772c24a758, type: 2}
+      corpoCredits: 75
+    - id: assault
+      sponsor: 4
+      units:
+      - {fileID: 11400000, guid: f76e49f9866afef4d800cec1662550e1, type: 2}
+      - {fileID: 11400000, guid: 633bccd8db1cc0641bf46586bc0e4036, type: 2}
+      - {fileID: 11400000, guid: bc477a7ffd975ea46aa374f2c468b2e4, type: 2}
+      corpoCredits: 75
+    - id: shadow
+      sponsor: 2
+      units:
+      - {fileID: 11400000, guid: 341296f28d500e443beffb0d69eb0750, type: 2}
+      - {fileID: 11400000, guid: b4528eff17a1a584295d0dc3cdc99b0d, type: 2}
+      - {fileID: 11400000, guid: 7dfda0d40135289428f822580f612e7b, type: 2}
+      corpoCredits: 75
     offerScene: {fileID: 11400000, guid: 7e888b17cab44aa44a372fb7f7c7a9ca, type: 2}
     endingScene: {fileID: 11400000, guid: 6fae4b5c524b9574da994a88d12f8981, type: 2}
     endCards: {fileID: 11400000, guid: 1f976515de1a3ec4f9587789bb090be2, type: 2}
     repairPriceRatio: 0.25
   input:
     interactionRayCastLength: 100
-    uiLayer:
-      serializedVersion: 2
-      m_Bits: 32
     entityLayer:
       serializedVersion: 2
       m_Bits: 64
     interactionRayCastLayer:
       serializedVersion: 2
       m_Bits: 288
-    tileInternRayCastLayer:
-      serializedVersion: 2
-      m_Bits: 128
-    wallRayCastLayer:
-      serializedVersion: 2
-      m_Bits: 4096
   meta:
     colorsPerType:
       keys: 000000000100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c000000
@@ -306,9 +313,6 @@ MonoBehaviour:
       keys: 000000000100000002000000030000000400000005000000060000000d0000000e0000001200000013000000140000001500000016000000170000001e0000001f0000002700000028000000290000002a0000002b0000002c0000002d0000002e0000002f000000300000003100000032000000330000003400000035000000360000003700000038000000390000003a0000003b000000
       values: 0100000001000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000000000000000000000000000000000000030000000300000003000000030000000000000000000000000000000000000001000000010000000000000000000000
   ui:
-    wallLayerMask:
-      serializedVersion: 2
-      m_Bits: 128
     doubleClickDelay: 0.4
     damageStats: 15000000160000001e0000002700000004000000050000000600000039000000
     resistanceStats: 170000000d000000380000003a0000003b000000

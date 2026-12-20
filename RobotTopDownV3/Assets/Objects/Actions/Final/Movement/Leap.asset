@@ -33,8 +33,8 @@ MonoBehaviour:
   shotRecoilStrength: 1
   onPerformSingleAttackSFXID: 0
   onSingleAttackHitSFXID: 0
-  onPreparationSFXID: 0
-  onChargeSFXID: 0
+  onPreparationSFXID: 64
+  onChargeSFXID: 97
   onCooldownSFXID: 0
   onSingleAttackHitVFXPool: {fileID: 11400000, guid: 818ed2359193a9e4b36c3f5ec3e94899, type: 2}
   onPerformVFXPool: {fileID: 11400000, guid: 69f572577d8fff24733ca57e4c17dab4, type: 2}

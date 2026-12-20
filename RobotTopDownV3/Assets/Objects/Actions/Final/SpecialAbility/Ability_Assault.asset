@@ -16,7 +16,6 @@ MonoBehaviour:
   displayName: Assaut
   enumID: 57
   icon: {fileID: 21300000, guid: e94491e9d6636b34b9a9206b4becfb99, type: 3}
-  tileOutlineColor: {r: 0, g: 1, b: 0, a: 1}
   m_tokenPreparationDuration: 0
   m_tokenCooldown: 0
   tokenDuration: 1
@@ -32,10 +31,14 @@ MonoBehaviour:
   recoveryAnimationMode: 0
   recoveryHoldDelay: 0.6
   shotRecoilStrength: 1
-  onPerformSingleAttackSFXID: 32
+  onPerformSingleAttackSFXID: 106
   onSingleAttackHitSFXID: 0
+  onPreparationSFXID: 0
+  onChargeSFXID: 0
+  onCooldownSFXID: 0
   onSingleAttackHitVFXPool: {fileID: 0}
-  onPerformVFXPool: {fileID: 0}
+  onPerformVFXPool: {fileID: 11400000, guid: 4a00e12cbd207e94aa52978506092dbe, type: 2}
+  onPreparationVFXPool: {fileID: 0}
   movementTrailPool: {fileID: 0}
   soundTweaks:
   - sound: 32

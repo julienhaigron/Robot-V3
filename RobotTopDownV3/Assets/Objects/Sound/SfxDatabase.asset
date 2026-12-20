@@ -1542,3 +1542,206 @@ MonoBehaviour:
     MinInterval: 0.1
     Priority: 4
     Ducks: 0
+  - Id: CapaciteIntangibilite
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 743a41b07c7ca3e4581425b7de63fb07, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 887da8e857d44704c87f9e8eb8d058ee, type: 3}
+    - {fileID: 8300000, guid: 6f6f86e0a4210124ab83e1273d75ecdb, type: 3}
+    Volume: 0.42
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteEcho
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 0d272335aa97f7040917e394dcfc734f, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 8f48ff70940cd1c4da7c1ba807eab941, type: 3}
+    - {fileID: 8300000, guid: 864be1f55df1906478511025d691599b, type: 3}
+    - {fileID: 8300000, guid: e2757574c4a212241b57143f62018df6, type: 3}
+    Volume: 0.362
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteRebond
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: e12fc437b9512ec42b8870ddfb5d9ccb, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: ed7956d9a16e1e848a25ecda5c154e8d, type: 3}
+    - {fileID: 8300000, guid: 41e06670483ff7f4a8a32699793ea491, type: 3}
+    - {fileID: 8300000, guid: 4b1e5ee623c7b9342b75fccf762a127d, type: 3}
+    Volume: 0.303
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteRiposte
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: c3fb1a2b2f85e294398f949cd1dec833, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 5a888929fab0c46409b7ae0a85f635d0, type: 3}
+    Volume: 0.297
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteAncrage
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: ffeec254eb709b54b9958ffc047e59d5, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 431a502885e762e46935aa2dc864ef45, type: 3}
+    - {fileID: 8300000, guid: 91228a02a525d2c408b3b78b73b6a07d, type: 3}
+    Volume: 0.275
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteSabotage
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: de54735fe358ff64e9ecc7279a6283a6, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 68962f6030425f3438909a4d0d07f902, type: 3}
+    - {fileID: 8300000, guid: cf4f8fe672b641748b85ae37576afbd7, type: 3}
+    Volume: 0.227
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteSurcharge
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 11352e1d057237a43825070a7013a83f, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 24face3476e039c4fae0977f3f31ca3a, type: 3}
+    - {fileID: 8300000, guid: e57a4a1e365f1784db1b360fe5f265f3, type: 3}
+    - {fileID: 8300000, guid: 9a10e5b2fa26a0340b296e0eaa95b0be, type: 3}
+    Volume: 0.391
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteErosion
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 7e2352bcee20a2744a09d971e36dfbe2, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: e0df60ff24ec7614884906509866cbe0, type: 3}
+    - {fileID: 8300000, guid: 5d3ef10f0f009d44ab8cd2879e90f302, type: 3}
+    - {fileID: 8300000, guid: 157d8e6e16a285e468d86e2109c79f99, type: 3}
+    Volume: 0.293
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteAssaut
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 0b49bb4de00ecc443a2654597c47c085, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: 719da3260b2b63540a1d34082c354ac9, type: 3}
+    - {fileID: 8300000, guid: d5c68495adc3ab14bbc50c3d639c0a75, type: 3}
+    - {fileID: 8300000, guid: 4a6d65da85f07cc428e3d94659ee099f, type: 3}
+    Volume: 0.225
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteScanner
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: e2ca663dde49aed46bc1aca30737f28f, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: bbdbf7640975c4b42917bf78dd324133, type: 3}
+    - {fileID: 8300000, guid: 97292c7ef09638b479202ee451f2ed3e, type: 3}
+    - {fileID: 8300000, guid: bb01812c70ca06e46a48b5300e8d8648, type: 3}
+    Volume: 0.356
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0
+  - Id: CapaciteClone
+    Category: 1
+    Channel: 0
+    Clip: {fileID: 8300000, guid: 7ed47de9df8deeb45a97cb0ffe4e0eda, type: 3}
+    Variants:
+    - {fileID: 8300000, guid: de0ea4c80432a794ea72fa4de457cf1e, type: 3}
+    - {fileID: 8300000, guid: 3daae2d8c61e4094ab0d8d8e5c5434f9, type: 3}
+    Volume: 0.352
+    Pitch: 1
+    ClipStart: 0
+    ClipDuration: 0
+    FadeOut: 0
+    PitchJitter: 0.02
+    VolumeJitter: 0.05
+    MaxVoices: 2
+    MinInterval: 0.1
+    Priority: 4
+    Ducks: 0

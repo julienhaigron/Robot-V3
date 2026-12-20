@@ -61,6 +61,13 @@ public class EntitySkinPlugin : EntityPlugin
 
 	private DeathCollapse m_deathCollapse;
 	private LegsAnimator m_legs;
+	private const float c_flightHeight = .9f;
+	private const float c_flightRiseSpeed = 1.5f;
+	private const float c_flightBob = .06f;
+	private const float c_flightBobSpeed = 4f;
+	private float m_flightHeight;
+	private float m_visualRootBaseY;
+	private bool m_isAirborne;
 	private bool m_hasLookedForLegs;
 	private Tween m_shoveEnd;
 
@@ -127,8 +134,33 @@ public class EntitySkinPlugin : EntityPlugin
 		LocomotionPlayer.Set(m_isMoving, m_moveStyle, IsFlying);
 		LocomotionPlayer.Update();
 		StandbyPlayer.Update();
+		UpdateFlight(Time.deltaTime);
 		if (m_humanoidEntityIK != null)
 			m_humanoidEntityIK.IsStriking = !m_isAiming && m_attackPlayer != null && m_attackPlayer.IsTopStriking();
+	}
+
+	private void UpdateFlight ( float _deltaTime )
+	{
+		if (m_visualRoot == null || m_linkedEntity.Equipment.IsDead)
+			return;
+
+		bool isFlying = IsFlying;
+		if (isFlying != m_isAirborne)
+		{
+			m_isAirborne = isFlying;
+			if (Legs != null)
+				Legs.User_SetIsGrounded(!isFlying);
+		}
+
+		if (!isFlying && m_flightHeight <= 0f)
+			return;
+
+		Transform root = m_visualRoot.transform;
+		if (m_flightHeight <= 0f)
+			m_visualRootBaseY = root.localPosition.y;
+		m_flightHeight = Mathf.MoveTowards(m_flightHeight, isFlying ? c_flightHeight : 0f, c_flightRiseSpeed * _deltaTime);
+		float bob = Mathf.Sin(Time.time * c_flightBobSpeed) * c_flightBob * m_flightHeight / c_flightHeight;
+		root.localPosition = new Vector3(root.localPosition.x, m_visualRootBaseY + m_flightHeight + bob, root.localPosition.z);
 	}
 
 	public Transform GetEquipmentMount ( Component _equipment, int _armIndex )

@@ -22,7 +22,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   color: {r: 0.35, g: 0.85, b: 0.55, a: 1}
   groundPrefab: {fileID: 0}
-  entityPrefab: {fileID: 0}
-  entityVisualAnchor: 0
+  entityPrefab: {fileID: 4080824739103649228, guid: 3bf854f442d135f4f90d7204b11076c8, type: 3}
+  entityVisualAnchor: 1
   appliedStatus: 10
   appliedCharges: 1

@@ -6323,3 +6323,85 @@ MonoBehaviour:
     values:
     - Rank {0} for the AI when it chooses on its own. Drag the button to change it.
     - Rang {0} pour l'IA quand elle choisit seule. Glissez le bouton pour le changer.
+  - key: sponsor_squad/title
+    values:
+    - Choose your sponsor
+    - Choisissez votre sponsor
+  - key: sponsor_squad/intro
+    values:
+    - For the league, a sponsor entrusts you with three robots and credits from its
+      corpo. This choice is final.
+    - "Pour la ligue, un sponsor vous confie trois robots et des cr\xE9dits de sa
+      corpo. Ce choix est d\xE9finitif."
+  - key: sponsor_squad/sponsor
+    values:
+    - "Sponsor: {0} \xB7 +{1} corpo credits"
+    - "Sponsor : {0} \xB7 +{1} cr\xE9dits de corpo"
+  - key: sponsor_squad/energy
+    values:
+    - 'Total energy: {0}'
+    - "\xC9nergie totale : {0}"
+  - key: sponsor_squad/confirm
+    values:
+    - Sign
+    - Signer
+  - key: sponsor_squad/firing_line
+    values:
+    - Firing Line
+    - Ligne de feu
+  - key: sponsor_squad/firing_line_desc
+    values:
+    - Long-range fire, shielded by an armoured robot.
+    - "Des tirs \xE0 distance, prot\xE9g\xE9s par un blind\xE9."
+  - key: sponsor_squad/assault
+    values:
+    - Assault
+    - Assaut
+  - key: sponsor_squad/assault_desc
+    values:
+    - Up close, backed by grenades.
+    - "Au contact, appuy\xE9s \xE0 la grenade."
+  - key: sponsor_squad/shadow
+    values:
+    - Shadow
+    - Ombre
+  - key: sponsor_squad/shadow_desc
+    values:
+    - Spot the enemy by radar, strike unseen.
+    - "Rep\xE9rer l'ennemi au radar, frapper sans \xEAtre vu."
+  - key: sponsor_squad/firing_line_unit1
+    values:
+    - Salvo
+    - Salve
+  - key: sponsor_squad/firing_line_unit2
+    values:
+    - Portcullis
+    - Herse
+  - key: sponsor_squad/firing_line_unit3
+    values:
+    - Lookout
+    - Vigie
+  - key: sponsor_squad/assault_unit1
+    values:
+    - Firecracker
+    - "P\xE9tard"
+  - key: sponsor_squad/assault_unit2
+    values:
+    - Ferret
+    - Furet
+  - key: sponsor_squad/assault_unit3
+    values:
+    - Ram
+    - "B\xE9lier"
+  - key: sponsor_squad/shadow_unit1
+    values:
+    - Needle
+    - Aiguille
+  - key: sponsor_squad/shadow_unit2
+    values:
+    - Whisper
+    - Murmure
+  - key: sponsor_squad/shadow_unit3
+    values:
+    - Mole
+    - Taupe

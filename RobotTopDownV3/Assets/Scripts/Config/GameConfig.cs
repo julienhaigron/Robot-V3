@@ -121,6 +121,8 @@ public partial class GameConfig : ScriptableObject
 		public BlueprintChoice classicWinBlueprints = new() { offered = 2, picked = 1 };
 		public BlueprintChoice rankingWinBlueprints = new() { offered = 3, picked = 1 };
 		public BlueprintChoice challengerWinBlueprints = new() { offered = 5, picked = 3 };
+		[Tooltip("Offered once to every player on the first ranking day of the first cycle, on top of the tutorial squad.")]
+		public SponsorSquad[] sponsorSquads;
 
 		[Title("Story")]
 		[Tooltip("Played once the first cycle is over.")]
@@ -220,6 +222,28 @@ public partial class GameConfig : ScriptableObject
 	{
 		[Min(0)] public int offered;
 		[Min(0)] public int picked;
+	}
+
+	[System.Serializable]
+	public class SponsorSquad
+	{
+		public string id;
+		public EntityEquipmentData.EntityFaction sponsor;
+		public UnitPreset[] units;
+		[Min(0)] public int corpoCredits = 75;
+
+		public string NameKey => "sponsor_squad/" + id;
+		public string DescriptionKey => "sponsor_squad/" + id + "_desc";
+
+		public string GetUnitNameKey ( int _index )
+		{
+			return NameKey + "_unit" + (_index + 1);
+		}
+
+		public int GetEnergyCost ()
+		{
+			return units.Sum(_unit => _unit.GetEnergyCost());
+		}
 	}
 
 	[System.Serializable]

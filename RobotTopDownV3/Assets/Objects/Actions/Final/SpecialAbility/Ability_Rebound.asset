@@ -16,7 +16,6 @@ MonoBehaviour:
   displayName: Rebond
   enumID: 59
   icon: {fileID: 21300000, guid: e94491e9d6636b34b9a9206b4becfb99, type: 3}
-  tileOutlineColor: {r: 0, g: 1, b: 0, a: 1}
   m_tokenPreparationDuration: 0
   m_tokenCooldown: 0
   tokenDuration: 1
@@ -32,11 +31,16 @@ MonoBehaviour:
   recoveryAnimationMode: 0
   recoveryHoldDelay: 0.6
   shotRecoilStrength: 1
-  onPerformSingleAttackSFXID: 0
+  onPerformSingleAttackSFXID: 100
   onSingleAttackHitSFXID: 0
+  onPreparationSFXID: 0
+  onChargeSFXID: 0
+  onCooldownSFXID: 0
   onSingleAttackHitVFXPool: {fileID: 0}
-  onPerformVFXPool: {fileID: 0}
+  onPerformVFXPool: {fileID: 11400000, guid: 4984aa6084c250d44b145280c1a57d2b, type: 2}
+  onPreparationVFXPool: {fileID: 0}
   movementTrailPool: {fileID: 0}
+  soundTweaks: []
   visualEffectType: 2
   visualEffectDuration: 0.3
   projectilePool: {fileID: 0}
@@ -47,6 +51,7 @@ MonoBehaviour:
   attackProjectilePool: {fileID: 0}
   attackProjectileSpeed: 20
   doesAttackProjectileReturn: 0
+  doesThrowWeapon: 0
   attackProjectileSprayCount: 10
   attackProjectileSprayInterval: 0.04
   doesSprayRepeatPerformVFX: 1

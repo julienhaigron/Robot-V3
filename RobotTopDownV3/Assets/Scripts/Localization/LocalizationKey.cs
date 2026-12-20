@@ -1492,6 +1492,26 @@ public enum LocalizationKey
     end_turn_no_orders,
     end_turn_empty_ticks,
     tooltip_ai_rank,
+    sponsor_squad_title,
+    sponsor_squad_intro,
+    sponsor_squad_sponsor,
+    sponsor_squad_energy,
+    sponsor_squad_confirm,
+    sponsor_squad_firing_line,
+    sponsor_squad_firing_line_desc,
+    sponsor_squad_assault,
+    sponsor_squad_assault_desc,
+    sponsor_squad_shadow,
+    sponsor_squad_shadow_desc,
+    sponsor_squad_firing_line_unit1,
+    sponsor_squad_firing_line_unit2,
+    sponsor_squad_firing_line_unit3,
+    sponsor_squad_assault_unit1,
+    sponsor_squad_assault_unit2,
+    sponsor_squad_assault_unit3,
+    sponsor_squad_shadow_unit1,
+    sponsor_squad_shadow_unit2,
+    sponsor_squad_shadow_unit3,
 }
 
 public static class LocalizationKeyExtensions
@@ -2991,6 +3011,26 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.end_turn_no_orders: return "end_turn/no_orders";
             case LocalizationKey.end_turn_empty_ticks: return "end_turn/empty_ticks";
             case LocalizationKey.tooltip_ai_rank: return "tooltip/ai_rank";
+            case LocalizationKey.sponsor_squad_title: return "sponsor_squad/title";
+            case LocalizationKey.sponsor_squad_intro: return "sponsor_squad/intro";
+            case LocalizationKey.sponsor_squad_sponsor: return "sponsor_squad/sponsor";
+            case LocalizationKey.sponsor_squad_energy: return "sponsor_squad/energy";
+            case LocalizationKey.sponsor_squad_confirm: return "sponsor_squad/confirm";
+            case LocalizationKey.sponsor_squad_firing_line: return "sponsor_squad/firing_line";
+            case LocalizationKey.sponsor_squad_firing_line_desc: return "sponsor_squad/firing_line_desc";
+            case LocalizationKey.sponsor_squad_assault: return "sponsor_squad/assault";
+            case LocalizationKey.sponsor_squad_assault_desc: return "sponsor_squad/assault_desc";
+            case LocalizationKey.sponsor_squad_shadow: return "sponsor_squad/shadow";
+            case LocalizationKey.sponsor_squad_shadow_desc: return "sponsor_squad/shadow_desc";
+            case LocalizationKey.sponsor_squad_firing_line_unit1: return "sponsor_squad/firing_line_unit1";
+            case LocalizationKey.sponsor_squad_firing_line_unit2: return "sponsor_squad/firing_line_unit2";
+            case LocalizationKey.sponsor_squad_firing_line_unit3: return "sponsor_squad/firing_line_unit3";
+            case LocalizationKey.sponsor_squad_assault_unit1: return "sponsor_squad/assault_unit1";
+            case LocalizationKey.sponsor_squad_assault_unit2: return "sponsor_squad/assault_unit2";
+            case LocalizationKey.sponsor_squad_assault_unit3: return "sponsor_squad/assault_unit3";
+            case LocalizationKey.sponsor_squad_shadow_unit1: return "sponsor_squad/shadow_unit1";
+            case LocalizationKey.sponsor_squad_shadow_unit2: return "sponsor_squad/shadow_unit2";
+            case LocalizationKey.sponsor_squad_shadow_unit3: return "sponsor_squad/shadow_unit3";
             default: return string.Empty;
         }
     }
