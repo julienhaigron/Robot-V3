@@ -13,6 +13,7 @@ public class ModActionButton : ActionButton
 	private static Entity SelectedEntity => PlayerController.Instance == null ? null : PlayerController.Instance.SelectedEntity;
 
 	private bool IsSpecialAbility => GameAssets.current.game.entityActionsData.TryGetValue(m_actionType, out EntityActionData data) && data.IsSpecialAbility;
+	private bool IsRotation => GameAssets.current.game.entityActionsData.TryGetValue(m_actionType, out EntityActionData data) && data.IsRotation;
 
 	private void OnEnable ()
 	{
@@ -61,6 +62,13 @@ public class ModActionButton : ActionButton
 
 	protected override void Activate ()
 	{
+		if (IsRotation)
+		{
+			if (SelectedEntity != null)
+				TurnManager.Instance.ToggleFacingPickerOf(SelectedEntity);
+			return;
+		}
+
 		if (!IsSpecialAbility)
 		{
 			base.Activate();
@@ -87,6 +95,8 @@ public class ModActionButton : ActionButton
 		if (!IsSpecialAbility)
 		{
 			base.RefreshVisual();
+			if (IsRotation && SelectedEntity != null && TurnManager.Instance != null)
+				SetInteractability(TurnManager.Instance.CanPlanFacingOf(SelectedEntity));
 			return;
 		}
 

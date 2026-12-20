@@ -908,7 +908,7 @@ public class TurnManager : Singleton<TurnManager>
 		get
 		{
 			Entity selectedEntity = PlayerController.Instance == null ? null : PlayerController.Instance.SelectedEntity;
-			return currentPhase == TurnPhase.Recording && selectedEntity != null && !hasModActionSelected && EntityActionDisplay.SelectedDisplay == null
+			return currentPhase == TurnPhase.Recording && selectedEntity != null && !hasModActionSelected && EntityActionDisplay.SelectedDisplay == null && m_facingPicker == null
 				&& CanDesignateTargetsOf(m_currentEntityAction) && m_currentEntityAction.performingEntityID == selectedEntity.ID && !IsQueued(m_currentEntityAction);
 		}
 	}
@@ -1136,10 +1136,23 @@ public class TurnManager : Singleton<TurnManager>
 		public RotateEntityAction probe;
 		public int hoveredOrientation = -1;
 		public bool isDrawn;
-		public readonly Dictionary<int, HashSet<Tile>> coneTilesPerOrientation = new();
+		public bool isDragged;
+		public HashSet<Tile> reachTiles;
+	}
+
+	public sealed class ActionGhostGroup
+	{
+		public RecordedAction first;
+		public RecordedAction last;
+		public Tile tile;
+		public int orientation;
+		public int count = 1;
+		public int slot;
+		public int slotCount = 1;
 	}
 
 	public bool IsFacingPickerOpen => m_facingPicker != null;
+	public bool IsFacingPickerDragged => m_facingPicker is { isDragged: true };
 
 	public static bool CanHostFacingOrder ( RecordedAction _recordedAction )
 	{
@@ -1153,15 +1166,40 @@ public class TurnManager : Singleton<TurnManager>
 
 	public bool TryOpenFacingPickerAt ( Entity _entity, Tile _tile )
 	{
-		if (_tile == null || _entity == null || EntityActionDisplay.SelectedDisplay != null
-			|| _tile.coordinates.ID != GetLastRegisteredPositionOfEntity(_entity.ID))
+		return _tile != null && _entity != null && EntityActionDisplay.SelectedDisplay == null
+			&& _tile.coordinates.ID == GetLastRegisteredPositionOfEntity(_entity.ID) && CanPlanFacingOf(_entity) && TryOpenFacingPicker(_entity, null);
+	}
+
+	public bool CanPlanFacingOf ( Entity _entity )
+	{
+		RecordedAction lastRecordedAction = GetLastRecordedAction(_entity.ID);
+		return (lastRecordedAction != null && CanHostFacingOrder(lastRecordedAction))
+			|| (m_remainingActionToken.TryGetValue(_entity.ID, out int remainingTokens) && remainingTokens > 0);
+	}
+
+	public void ToggleFacingPickerOf ( Entity _entity )
+	{
+		if (IsFacingPickerOpen)
+		{
+			CloseFacingPicker();
+			return;
+		}
+
+		if (EntityActionDisplay.SelectedDisplay != null)
+			EntityActionDisplay.SelectedDisplay.Deselect();
+		TryOpenFacingPickerAt(_entity, GridManager.Instance.Tiles[GetLastRegisteredPositionOfEntity(_entity.ID)]);
+	}
+
+	public bool TryStartFacingDrag ( Entity _entity, Tile _pivot )
+	{
+		if (m_facingPicker == null && !TryOpenFacingPickerAt(_entity, _pivot))
 			return false;
 
-		RecordedAction lastRecordedAction = GetLastRecordedAction(_entity.ID);
-		bool hasHost = lastRecordedAction != null && CanHostFacingOrder(lastRecordedAction);
-		bool canAddWait = m_remainingActionToken.TryGetValue(_entity.ID, out int remainingTokens) && remainingTokens > 0;
+		if (m_facingPicker.pivot != _pivot)
+			return false;
 
-		return (hasHost || canAddWait) && TryOpenFacingPicker(_entity, null);
+		m_facingPicker.isDragged = true;
+		return true;
 	}
 
 	private bool TryOpenFacingPicker ( Entity _entity, RecordedAction _host )
@@ -1190,7 +1228,7 @@ public class TurnManager : Singleton<TurnManager>
 
 	public bool IsFacingPickerOption ( Tile _tile )
 	{
-		return m_facingPicker != null && m_facingPicker.probe.TileInteractPredicate(_tile);
+		return m_facingPicker != null && (m_facingPicker.isDragged ? _tile != null && _tile != m_facingPicker.pivot : m_facingPicker.probe.TileInteractPredicate(_tile));
 	}
 
 	public void RefreshFacingPicker ( Tile _hoveredTile )
@@ -1227,7 +1265,8 @@ public class TurnManager : Singleton<TurnManager>
 		int fromOrientation = host != null ? GetOrientationBeforeFreeRotation(host) : plannedOrientation;
 		int shownOrientation = m_facingPicker.hoveredOrientation >= 0 ? m_facingPicker.hoveredOrientation : plannedOrientation;
 
-		PlayerController.Instance.ShowFacingPicker(entity, m_facingPicker.pivot, fromOrientation, shownOrientation, GetFacingConeTiles(entity, shownOrientation));
+		m_facingPicker.reachTiles ??= entity.Equipment.GetWeaponReachAt(m_facingPicker.pivot);
+		PlayerController.Instance.ShowFacingPicker(entity, m_facingPicker.pivot, fromOrientation, shownOrientation, m_facingPicker.reachTiles);
 	}
 
 	private RecordedAction GetFacingPickerHost ()
@@ -1239,17 +1278,6 @@ public class TurnManager : Singleton<TurnManager>
 	public bool IsEditingFacingOf ( RecordedAction _host )
 	{
 		return m_facingPicker != null && _host != null && _host == GetFacingPickerHost();
-	}
-
-	private HashSet<Tile> GetFacingConeTiles ( Entity _entity, int _orientation )
-	{
-		if (!m_facingPicker.coneTilesPerOrientation.TryGetValue(_orientation, out HashSet<Tile> coneTiles))
-		{
-			coneTiles = _entity.Equipment.GetWeaponConeTilesAt(m_facingPicker.pivot, _orientation);
-			m_facingPicker.coneTilesPerOrientation.Add(_orientation, coneTiles);
-		}
-
-		return coneTiles;
 	}
 
 	public bool TryValidateFacing ( Tile _tile )
@@ -1454,6 +1482,24 @@ public class TurnManager : Singleton<TurnManager>
 			&& _action.targetTileIDs[0] != _action.supposedPositionAtActionStartID ? GridManager.Instance.Tiles[_action.targetTileIDs[0]] : null;
 	}
 
+	private static void AddToActionGhostGroups ( List<ActionGhostGroup> _groups, RecordedAction _recordedAction, RecordedAction _previousAction, Tile _tile, int _orientation )
+	{
+		ActionGhostGroup lastGroup = _groups.Count > 0 ? _groups[^1] : null;
+		if (lastGroup != null && lastGroup.last == _previousAction && lastGroup.tile == _tile && IsSameOrder(lastGroup.first, _recordedAction))
+		{
+			lastGroup.last = _recordedAction;
+			lastGroup.count++;
+			return;
+		}
+
+		_groups.Add(new ActionGhostGroup { first = _recordedAction, last = _recordedAction, tile = _tile, orientation = _orientation, slot = _groups.Count(_group => _group.tile == _tile) });
+	}
+
+	private static bool IsSameOrder ( RecordedAction _first, RecordedAction _second )
+	{
+		return _first.action.enumID == _second.action.enumID && _first.action.linkedEquipmentId == _second.action.linkedEquipmentId && _first.entityState == _second.entityState;
+	}
+
 	private static bool TryGetActionGhostPose ( AEntityAction _action, int _plannedOrientation, out Tile _tile, out int _orientation )
 	{
 		int tileID = _action.Data.MovesItsUnit ? _action.positionAtActionEndID : _action.supposedPositionAtActionStartID;
@@ -1466,15 +1512,6 @@ public class TurnManager : Singleton<TurnManager>
 		if (target != null && target != _tile)
 			_orientation = GridManager.Instance.GetClosestOrientation(_tile, target);
 		return true;
-	}
-
-	public int GetPreviewFacing ( AEntityAction _move, Tile _destination )
-	{
-		Tile start = GridManager.Instance.Tiles[GetPlannedMoveStart(_move)];
-		List<Tile> path = _move is MoveToTargetAction walk ? walk.GetPreviewPath(_destination) : new List<Tile> { start, _destination };
-		return path != null && path.Count >= 2 && path[^2] != path[^1]
-			? GridManager.Instance.GetClosestOrientation(path[^2], path[^1])
-			: GetPlannedOrientationOf(_move.performingEntityID, _move.timeAtStart);
 	}
 
 	public AEntityAction GetAction ( EntityActionEnumID _actionType, int _performingEntityID, string _linkedEquipmentID, int _timeAtStart )
@@ -1798,8 +1835,8 @@ public class TurnManager : Singleton<TurnManager>
 			int ghostTokenCount = _specificTokenCount == -1 && entityID == _selectedEntityID && EntityActionDisplay.SelectedDisplay == null
 				? int.MaxValue : _specificTokenCount;
 			bool showsActionGhosts = currentPhase == TurnPhase.Recording && entity.IsAlliedTo(GameManager.Instance.PlayerID);
-			Dictionary<Tile, int> actionGhostsPerTile = new();
-			int actionGhostCount = 0;
+			List<ActionGhostGroup> ghostGroups = new();
+			RecordedAction previousAction = null;
 
 			foreach (RecordedAction recordedAction in m_recordedActionInput[entityID])
 			{
@@ -1815,11 +1852,8 @@ public class TurnManager : Singleton<TurnManager>
 
 				plannedOrientation = GetPlannedOrientationAfter(recordedAction, plannedOrientation);
 				if (showsActionGhosts && HasActionGhost(recordedAction.action) && TryGetActionGhostPose(recordedAction.action, plannedOrientation, out Tile ghostTile, out int ghostOrientation))
-				{
-					int stack = actionGhostsPerTile.TryGetValue(ghostTile, out int count) ? count : 0;
-					actionGhostsPerTile[ghostTile] = stack + 1;
-					PlayerController.Instance.ShowActionGhost(entity, actionGhostCount++, ghostTile, ghostOrientation, recordedAction, entityID != _selectedEntityID, stack);
-				}
+					AddToActionGhostGroups(ghostGroups, recordedAction, previousAction, ghostTile, ghostOrientation);
+				previousAction = recordedAction;
 
 				if (ghostTokenCount != -1 && totalCost <= ghostTokenCount)
 				{
@@ -1828,13 +1862,19 @@ public class TurnManager : Singleton<TurnManager>
 				}
 			}
 
+			for (int i = 0; i < ghostGroups.Count; i++)
+			{
+				ghostGroups[i].slotCount = ghostGroups.Count(_group => _group.tile == ghostGroups[i].tile);
+				PlayerController.Instance.ShowActionGhost(entity, i, ghostGroups[i], entityID != _selectedEntityID);
+			}
+
 			if (_selectedEntityID.HasValue)
 			{
 				Tile ghostPosition = EntityActionDisplay.SelectedDisplay != null && entityID == _selectedEntityID.Value
 					? GridManager.Instance.Tiles[EntityActionDisplay.SelectedDisplay.RecordedAction.action.positionAtActionEndID]
 					: lastRecordedPosition;
 
-				if (!actionGhostsPerTile.ContainsKey(ghostPosition))
+				if (!ghostGroups.Exists(_group => _group.tile == ghostPosition))
 					PlayerController.Instance.AddGhostEntityAt(entity, ghostPosition, lastRecordedOrientation);
 			}
 		}

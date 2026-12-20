@@ -163,7 +163,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		{
 			foreach (Tile tile in GridManager.Instance.GetTilesInCurvedShotReach(_from, minDistance, maxDistance))
 			{
-				if (GridManager.Instance.IsInVisionCone(_from, tile, (HexDirection)_orientation))
+				if (GridManager.Instance.IsInVisionCone(_from, tile, _orientation))
 					tilesInRange.Add(tile);
 			}
 
@@ -239,11 +239,11 @@ public class EntityEquipmentPlugin : EntityPlugin
 		return GridManager.Instance.IsThereBlockingWallBetween(strikeTile, _to, true, out _) && TryCurveShot(_action, strikeTile, _to, out Tile curveTile) ? curveTile : strikeTile;
 	}
 
-	public HashSet<Tile> GetWeaponConeTilesAt ( Tile _from, int _orientation )
+	public HashSet<Tile> GetWeaponReachAt ( Tile _from )
 	{
-		HashSet<Tile> coneTiles = new();
-		if (_from == null || _orientation < 0 || m_linkedEntity.ComponentLinkedToAction == null)
-			return coneTiles;
+		HashSet<Tile> reachTiles = new();
+		if (_from == null || m_linkedEntity.ComponentLinkedToAction == null)
+			return reachTiles;
 
 		foreach (KeyValuePair<EntityActionEnumID, List<string>> pair in m_linkedEntity.ComponentLinkedToAction)
 		{
@@ -254,10 +254,10 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 			AEntityAction action = TurnManager.Instance.GetAction(data, m_linkedEntity.ID, pair.Value[0], TurnManager.currentTick);
 			if (action != null)
-				coneTiles.UnionWith(GetTilesInWeaponRange(action, false, _from, _orientation, true));
+				reachTiles.UnionWith(GetTilesInReach(action, _from, false, true));
 		}
 
-		return coneTiles;
+		return reachTiles;
 	}
 
 	public HashSet<Tile> GetTilesInReach ( AEntityAction _action, Tile _from, bool _isThisTurn = true, bool _ignoreVisibility = false )
@@ -275,6 +275,12 @@ public class EntityEquipmentPlugin : EntityPlugin
 			return tilesInReach;
 		}
 
+		if (!HasSelfCentredCone(_action))
+		{
+			tilesInReach.UnionWith(GetTilesInWeaponRange(_action, _isThisTurn, _from, -1, _ignoreVisibility));
+			return tilesInReach;
+		}
+
 		for (int orientation = 0; orientation < 6; orientation++)
 		{
 			foreach (Tile tile in GetTilesInWeaponRange(_action, _isThisTurn, _from, orientation, _ignoreVisibility))
@@ -282,6 +288,12 @@ public class EntityEquipmentPlugin : EntityPlugin
 		}
 
 		return tilesInReach;
+	}
+
+	private static bool HasSelfCentredCone ( AEntityAction _action )
+	{
+		return _action.Data.aoECenterType == EntityActionData.AOECenterType.Self
+			&& (_action.Data.aoeType == EntityActionData.AOEType.LargeCone || _action.Data.aoeType == EntityActionData.AOEType.ThinCone);
 	}
 
 	public List<Tile> GetTilesInAoERange ( AEntityAction _action, Tile _targetTile, bool _isThisTurn = false, bool _usePlannedPose = false, System.Func<Tile, Entity> _entityOnTile = null )

@@ -197,6 +197,8 @@ public class Entity : MonoBehaviour
 
 		if (!actionsPerComponents.ContainsKey(EntityActionEnumID.Wait))
 			actionsPerComponents.Add(EntityActionEnumID.Wait, new() { null });
+		if (!actionsPerComponents.ContainsKey(EntityActionEnumID.RotateEntity))
+			actionsPerComponents.Add(EntityActionEnumID.RotateEntity, new() { null });
 
 		return actionsPerComponents;
 	}

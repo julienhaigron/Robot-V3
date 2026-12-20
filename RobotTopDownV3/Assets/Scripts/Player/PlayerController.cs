@@ -70,12 +70,14 @@ public class PlayerController : Singleton<PlayerController>
 	private SerializableDictionary<int, GhostEntity> m_ghostEntities = new();
 	private readonly Dictionary<int, List<GhostEntity>> m_actionGhosts = new();
 	private bool m_isReachShown;
+	private Tile m_facingDragPivot;
 	private SerializableDictionary<int, GhostItem> m_ghostItems = new();
 
 	public override void Awake ()
 	{
 		base.Awake();
 		InputManager.onTileleftClick += OnTileLeftClick;
+		InputManager.onTileLeftRelease += OnTileLeftRelease;
 		InputManager.onTileRightClick += OnTileRightClick;
 		InputManager.onEmptyRightClick += OnEmptyRightClick;
 		InputManager.onTileHovered += OnTileHovered;
@@ -141,6 +143,7 @@ public class PlayerController : Singleton<PlayerController>
 	private void OnDestroy ()
 	{
 		InputManager.onTileleftClick -= OnTileLeftClick;
+		InputManager.onTileLeftRelease -= OnTileLeftRelease;
 		InputManager.onTileRightClick -= OnTileRightClick;
 		InputManager.onEmptyRightClick -= OnEmptyRightClick;
 		InputManager.onTileHovered -= OnTileHovered;
@@ -371,15 +374,37 @@ public class PlayerController : Singleton<PlayerController>
 		if (m_turnManager.currentPhase != TurnManager.TurnPhase.Recording)
 			return;
 
-		if (m_turnManager.TryToggleDesignatedTarget(_tile))
+		HandleTileLeftClick(_tile);
+		m_facingDragPivot = m_selectedEntity != null && _tile.coordinates.ID == m_turnManager.GetLastRegisteredPositionOfEntity(m_selectedEntity.ID) ? _tile : null;
+	}
+
+	private void OnTileLeftRelease ( Tile _tile )
+	{
+		m_facingDragPivot = null;
+		if (m_turnManager.IsFacingPickerDragged && !m_turnManager.TryValidateFacing(_tile))
+			m_turnManager.CloseFacingPicker();
+	}
+
+	private void TryStartFacingDrag ( Tile _tile )
+	{
+		if (m_facingDragPivot == null || _tile == null || _tile == m_facingDragPivot || m_turnManager.IsFacingPickerDragged)
 			return;
 
+		if (!InputManager.IsLeftHeld || m_selectedEntity == null || !m_turnManager.TryStartFacingDrag(m_selectedEntity, m_facingDragPivot))
+			m_facingDragPivot = null;
+	}
+
+	private void HandleTileLeftClick ( Tile _tile )
+	{
 		if (m_turnManager.IsFacingPickerOpen)
 		{
 			if (!m_turnManager.TryValidateFacing(_tile))
 				m_turnManager.CloseFacingPicker();
 			return;
 		}
+
+		if (m_turnManager.TryToggleDesignatedTarget(_tile))
+			return;
 
 		if (m_selectedEntity != null && !_tile.CanInteract && m_turnManager.TryOpenFacingPickerAt(m_selectedEntity, _tile))
 			return;
@@ -573,6 +598,7 @@ public class PlayerController : Singleton<PlayerController>
 	private void OnTileHovered ( Tile _tile )
 	{
 		RefreshHoveredEntity(_tile);
+		TryStartFacingDrag(_tile);
 
 		if (m_turnManager.IsFacingPickerOpen)
 		{
@@ -644,7 +670,7 @@ public class PlayerController : Singleton<PlayerController>
 		if (_move.Data.GetMainActionType() != EntityActionData.MainActionType.Movement)
 			return;
 
-		HashSet<Tile> reach = m_selectedEntity.Equipment.GetWeaponConeTilesAt(_destination, m_turnManager.GetPreviewFacing(_move, _destination));
+		HashSet<Tile> reach = m_selectedEntity.Equipment.GetWeaponReachAt(_destination);
 		if (reach.Count == 0)
 			return;
 
@@ -748,7 +774,7 @@ public class PlayerController : Singleton<PlayerController>
 		m_ghostEntities[_entity.ID].ShowAtPositionAndOrientation(_position, _orientation);
 	}
 
-	public void ShowActionGhost ( Entity _entity, int _index, Tile _position, int _orientation, TurnManager.RecordedAction _recordedAction, bool _isDimmed, int _stack )
+	public void ShowActionGhost ( Entity _entity, int _index, TurnManager.ActionGhostGroup _group, bool _isDimmed )
 	{
 		if (!m_actionGhosts.TryGetValue(_entity.ID, out List<GhostEntity> ghosts))
 			m_actionGhosts.Add(_entity.ID, ghosts = new List<GhostEntity>());
@@ -761,10 +787,10 @@ public class PlayerController : Singleton<PlayerController>
 		}
 
 		GhostEntity shown = ghosts[_index];
-		AEntityAction action = _recordedAction.action;
-		shown.ShowAtPositionAndOrientation(_position, _orientation);
-		shown.ShowBadge(action.Data.icon, action.TimeAtStartPerform + 1, GameAssets.current.ui.entityStateColors[_recordedAction.entityState], _stack);
-		shown.SetLook(_stack == 0 && _position != _entity.Displacement.Coordinates.GetTile(), _isDimmed);
+		AEntityAction action = _group.first.action;
+		shown.ShowAtPositionAndOrientation(_group.tile, _group.orientation);
+		shown.ShowBadge(action.Data.icon, action.TimeAtStartPerform + 1, GameAssets.current.ui.entityStateColors[_group.first.entityState], _group.slot, _group.slotCount, _group.count);
+		shown.SetLook(_group.slot == 0 && _group.tile != _entity.Displacement.Coordinates.GetTile(), _isDimmed);
 	}
 
 	public void AddGhostItemAt ( AItemData _itemData, Tile _position, int _orientation, int _id )
@@ -864,7 +890,7 @@ public class PlayerController : Singleton<PlayerController>
 		RangeOverlay.SetRange(rangeTiles, GameAssets.current.ui.GetActionRangeColor(colorType, false));
 	}
 
-	public void ShowFacingPicker ( Entity _entity, Tile _pivot, int _fromOrientation, int _shownOrientation, HashSet<Tile> _coneTiles = null )
+	public void ShowFacingPicker ( Entity _entity, Tile _pivot, int _fromOrientation, int _shownOrientation, HashSet<Tile> _reachTiles )
 	{
 		AddGhostEntityAt(_entity, _pivot, _shownOrientation);
 
@@ -875,19 +901,19 @@ public class PlayerController : Singleton<PlayerController>
 				RotationActionDisplay.Show(_entity.ID, _pivot, orientation, orientation, true);
 		}
 
-		ShowFacingConePreview(_entity, _pivot, _shownOrientation, _coneTiles);
+		ShowWeaponReachPreview(_entity, _pivot, _reachTiles);
 	}
 
-	public void ShowFacingConePreview ( Entity _entity, Tile _pivot, int _orientation, HashSet<Tile> _coneTiles = null )
+	public void ShowWeaponReachPreview ( Entity _entity, Tile _pivot, HashSet<Tile> _reachTiles = null )
 	{
-		HashSet<Tile> coneTiles = _coneTiles ?? (_entity == null ? null : _entity.Equipment.GetWeaponConeTilesAt(_pivot, _orientation));
-		if (coneTiles == null || coneTiles.Count == 0)
+		HashSet<Tile> reachTiles = _reachTiles ?? (_entity == null ? null : _entity.Equipment.GetWeaponReachAt(_pivot));
+		if (reachTiles == null || reachTiles.Count == 0)
 		{
 			RangeOverlay.ClearPreview();
 			return;
 		}
 
-		RangeOverlay.SetPreview(coneTiles, GameAssets.current.ui.GetActionRangeColor(EntityActionData.MainActionType.Attack, true));
+		RangeOverlay.SetPreview(reachTiles, GameAssets.current.ui.GetActionRangeColor(EntityActionData.MainActionType.Attack, true));
 	}
 
 	private void OnActionAddedOrRemoved ( TurnManager.RecordedAction _recordedAction )

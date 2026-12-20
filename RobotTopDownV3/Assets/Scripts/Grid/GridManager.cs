@@ -762,11 +762,16 @@ public class GridManager : Singleton<GridManager>
 
 		foreach (Tile tile in candidates)
 		{
-			if (IsInVisionCone(_from, tile, (HexDirection)_orientation))
+			if (IsInVisionCone(_from, tile, _orientation))
 				result.Add(tile);
 		}
 
 		return result;
+	}
+
+	public bool IsInVisionCone ( Tile _origin, Tile _target, int _orientation )
+	{
+		return _orientation < 0 ? _target != _origin : IsInVisionCone(_origin, _target, (HexDirection)_orientation);
 	}
 
 	public bool IsInVisionCone ( Tile _origin, Tile _target, HexDirection _facing )

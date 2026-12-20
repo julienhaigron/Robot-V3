@@ -191,7 +191,7 @@ public class EntityActionDisplay :
 		TurnManager.Instance.RefreshActionDisplay(m_recordedAction.action.performingEntityID, false, m_recordedAction.action.TimeAtEnd);
 
 		if (!TurnManager.Instance.IsFacingPickerOpen && GetDisplayedFreeAction() is RotateEntityAction rotation && rotation.FacingOrientation >= 0)
-			PlayerController.Instance.ShowFacingConePreview(m_recordedAction.action.PerformingEntity, rotation.GetPivotOn(m_recordedAction), rotation.FacingOrientation);
+			PlayerController.Instance.ShowWeaponReachPreview(m_recordedAction.action.PerformingEntity, rotation.GetPivotOn(m_recordedAction));
 	}
 
 	public void OnPointerExit ( PointerEventData eventData )

@@ -11,6 +11,7 @@ using TMPro;
 public class InputManager : MonoBehaviour
 {
 	public static Action<Tile> onTileleftClick;
+	public static Action<Tile> onTileLeftRelease;
 	public static Action<Tile> onTileRightClick;
 	public static Action onEmptyRightClick;
 	public static Action<Tile> onTileHovered;
@@ -29,6 +30,8 @@ public class InputManager : MonoBehaviour
 
 	private int m_lastHoveredTMPLink = -1;
 	private TMP_Text m_lastTMPText;
+
+	public static bool IsLeftHeld { get; private set; }
 
 	public static bool IsPointerOverBlockingUI ()
 	{
@@ -54,6 +57,16 @@ public class InputManager : MonoBehaviour
 
 	public void OnInteract ( InputAction.CallbackContext context )
 	{
+		if (string.Equals(context.control.name, "leftButton") && context.canceled)
+		{
+			if (!IsLeftHeld)
+				return;
+
+			IsLeftHeld = false;
+			onTileLeftRelease?.Invoke(IsPointerOverBlockingUI() ? null : GetTileUnderPointer());
+			return;
+		}
+
 		if (string.Equals(context.control.name, "rightButton"))
 		{
 			if (context.started)
@@ -96,22 +109,27 @@ public class InputManager : MonoBehaviour
 			if (IsPointerOverBlockingUI())
 				return;
 
-			Ray ray = CameraManager.Instance.Camera.ScreenPointToRay(Input.mousePosition);
-
-			Tile clickedTile = null;
-			if (Physics.Raycast(ray, out RaycastHit hitInfo, GameConfig.current.input.interactionRayCastLength, GameConfig.current.input.interactionRayCastLayer))
-				hitInfo.transform.parent.TryGetComponent(out clickedTile);
-
+			Tile clickedTile = GetTileUnderPointer();
 			if (clickedTile != null)
 			{
 				if (string.Equals(context.control.name, "leftButton"))
+				{
+					IsLeftHeld = true;
 					onTileleftClick?.Invoke(clickedTile);
+				}
 				else if (string.Equals(context.control.name, "rightButton"))
 					onTileRightClick?.Invoke(clickedTile);
 			}
 			else if (string.Equals(context.control.name, "rightButton"))
 				onEmptyRightClick?.Invoke();
 		}
+	}
+
+	private static Tile GetTileUnderPointer ()
+	{
+		Ray ray = CameraManager.Instance.Camera.ScreenPointToRay(Input.mousePosition);
+		return Physics.Raycast(ray, out RaycastHit hitInfo, GameConfig.current.input.interactionRayCastLength, GameConfig.current.input.interactionRayCastLayer)
+			&& hitInfo.transform.parent.TryGetComponent(out Tile tile) ? tile : null;
 	}
 
 	private void Update ()
@@ -196,13 +214,7 @@ public class InputManager : MonoBehaviour
 
 	private void HandleTileHover ()
 	{
-		Ray ray = CameraManager.Instance.Camera.ScreenPointToRay(m_mousePosition);
-
-		Tile hoveredTile = null;
-		if (!MatchIntro.IsPlaying && Physics.Raycast(ray, out RaycastHit hitInfo, GameConfig.current.input.interactionRayCastLength, GameConfig.current.input.interactionRayCastLayer)
-			&& hitInfo.transform.parent.TryGetComponent(out Tile tile))
-			hoveredTile = tile;
-
+		Tile hoveredTile = MatchIntro.IsPlaying ? null : GetTileUnderPointer();
 		if (hoveredTile == m_lastHoveredTile)
 			return;
 

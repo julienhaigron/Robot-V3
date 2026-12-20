@@ -228,7 +228,7 @@ public class MoveToTargetAction : AMovementAction
 			ActionDisplayOnTile.ShowGhost(this, path, Data.movementSpeed, _state);
 	}
 
-	public List<Tile> GetPreviewPath ( Tile _destination )
+	private List<Tile> GetPreviewPath ( Tile _destination )
 	{
 		Tile from = GridManager.Instance.Tiles[TurnManager.Instance.GetPlannedMoveStart(this)];
 		List<Tile> path = GridManager.Instance.GetPath(from, _destination, true, false, PerformingEntity, _canTraverseAllies: true);

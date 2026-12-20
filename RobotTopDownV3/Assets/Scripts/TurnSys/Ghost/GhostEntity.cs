@@ -11,12 +11,16 @@ public class GhostEntity : AGhost
 
 	[Header("Action badge")]
 	[SerializeField] private GameObject m_badge;
+	[SerializeField] private Transform m_badgeSlot;
 	[SerializeField] private SpriteRenderer m_badgeIcon;
 	[SerializeField] private SpriteRenderer m_badgeRing;
 	[SerializeField] private TextMeshPro m_badgeTick;
+	[SerializeField] private GameObject m_badgeCount;
+	[SerializeField] private TextMeshPro m_badgeCountText;
 	[SerializeField] private SpriteRenderer[] m_badgeSprites;
 	[SerializeField] private float m_badgeHeight = 3.35f;
-	[SerializeField] private float m_badgeStackSpacing = 1.1f;
+	[SerializeField] private float m_badgeSlotSpacing = .95f;
+	[SerializeField] private float m_badgeLift = 1.1f;
 	[SerializeField] private float m_iconSize = .44f;
 	[SerializeField, Range(0f, 1f)] private float m_dimmedOpacity = .5f;
 
@@ -49,15 +53,18 @@ public class GhostEntity : AGhost
 		}
 	}
 
-	public void ShowBadge ( Sprite _icon, int _tick, Color _ringColor, int _stack )
+	public void ShowBadge ( Sprite _icon, int _tick, Color _ringColor, int _slot, int _slotCount, int _count )
 	{
-		m_badge.transform.localPosition = Vector3.up * (m_badgeHeight + _stack * m_badgeStackSpacing);
+		m_badge.transform.localPosition = Vector3.up * m_badgeHeight;
+		m_badgeSlot.localPosition = new Vector3((_slot - (_slotCount - 1) * .5f) * m_badgeSlotSpacing, m_badgeLift, 0f);
 		m_badge.SetActive(true);
 		m_badgeIcon.sprite = _icon;
 		if (_icon != null)
 			m_badgeIcon.transform.localScale = Vector3.one * (m_iconSize / Mathf.Max(_icon.bounds.size.x, _icon.bounds.size.y, .01f));
 		m_badgeRing.color = _ringColor;
 		m_badgeTick.SetText("{0}", _tick);
+		m_badgeCount.SetActive(_count > 1);
+		m_badgeCountText.SetText("x{0}", _count);
 	}
 
 	public void SetLook ( bool _showsHologram, bool _isDimmed )
@@ -87,5 +94,6 @@ public class GhostEntity : AGhost
 			sprite.color = color;
 		}
 		m_badgeTick.alpha = _factor;
+		m_badgeCountText.alpha = _factor;
 	}
 }
