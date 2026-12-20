@@ -7,6 +7,7 @@ using UnityEngine.UI;
 using DG.Tweening;
 using System;
 using Sirenix.OdinInspector;
+using UnityEngine.InputSystem;
 
 public sealed class InGamePanel : AUIPanel
 {
@@ -18,6 +19,7 @@ public sealed class InGamePanel : AUIPanel
 	public UIEntityActionList EntityActionList => m_entityActionList;
 
 	[SerializeField] private BaseButton m_endPhaseButton;
+	private InputAction m_endTurnAction;
 	[SerializeField] private BaseButton m_followUnitsButton;
 	[SerializeField] private BaseButton m_optionsButton;
 	[SerializeField] private BaseButton m_visionLayersButton;
@@ -308,18 +310,38 @@ public sealed class InGamePanel : AUIPanel
 			, LocalizationManager.Instance.Get(LocalizationKey.ingame_vision_layers_tip), m_visionLayersIcon.sprite, m_visionLayersOnColor);
 	}
 
+	private void Update ()
+	{
+		m_endTurnAction ??= PlayerController.Instance == null ? null : PlayerController.Instance.InputActions.FindAction("EndTurn");
+		if (m_endTurnAction != null && m_endTurnAction.WasPressedThisFrame() && PlayerController.Instance.CanUseOrderShortcuts)
+			m_endPhaseButton.TryPress();
+	}
+
 	private void OnClickEndPhaseBtn ()
 	{
 		if (TurnManager.Instance.currentPhase != TurnManager.TurnPhase.Recording)
 			return;
 
-		if (TurnManager.Instance.TryGetFirstEntityWithMissingTarget(out Entity entityMissingTarget))
+		if (EndTurnRecapPopup.TryBuildRecap(out string recap, out Entity missingTargetUnit))
 		{
-			if (PlayerController.Instance.SelectedEntity != entityMissingTarget)
-				PlayerController.Instance.SelectEntity(entityMissingTarget);
-
+			if (UIManager.Instance.OpenPopup<EndTurnRecapPopup>() is EndTurnRecapPopup recapPopup)
+				recapPopup.Init(recap, missingTargetUnit == null ? EndInputPhase : null, () => SelectUnit(missingTargetUnit));
 			return;
 		}
+
+		EndInputPhase();
+	}
+
+	private static void SelectUnit ( Entity _unit )
+	{
+		if (_unit != null && PlayerController.Instance.SelectedEntity != _unit)
+			PlayerController.Instance.SelectEntity(_unit);
+	}
+
+	private void EndInputPhase ()
+	{
+		if (TurnManager.Instance.currentPhase != TurnManager.TurnPhase.Recording)
+			return;
 
 		foreach (Entity entity in GameManager.Instance.PlayersEntityAnchor[GameManager.Instance.PlayerID].Entities)
 		{

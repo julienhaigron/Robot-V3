@@ -260,9 +260,13 @@ MonoBehaviour:
   m_thermicRoot: {fileID: 5966343636891035040}
   m_thermicMaterial: {fileID: 2100000, guid: 9fb8ee400cbe5e2cc00d44fd49c85965, type: 2}
   m_radarMaterial: {fileID: 2100000, guid: f191260fdf308bd4cb0d629eaacc4e39, type: 2}
+  m_revealMaterial: {fileID: 2100000, guid: 5d798d6df5bd03d448bc8c9e97ecb61d, type: 2}
+  m_revealDuration: 0.75
+  m_revealHeight: 2.6
   m_center: {fileID: 0}
   m_animator: {fileID: 0}
   m_humanoidEntityIK: {fileID: 0}
+  m_equipmentMounts: {fileID: 0}
   m_animationKeyPerActionDictionary:
     keys: 01000000
     values:

@@ -56,6 +56,15 @@ public class BaseButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         onClick?.Invoke();
     }
 
+    public bool TryPress ()
+    {
+        if (!m_isVisible || m_button == null || !m_button.interactable || !gameObject.activeInHierarchy)
+            return false;
+
+        m_button.onClick.Invoke();
+        return true;
+    }
+
     public virtual void OnPointerEnter ( PointerEventData eventData )
     {
         onHoverChanged?.Invoke(true);

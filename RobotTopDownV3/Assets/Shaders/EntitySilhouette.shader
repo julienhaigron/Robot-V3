@@ -17,6 +17,8 @@ Shader "Custom/EntitySilhouette"
         _FlickerAmount ("Flicker", Range(0, 1)) = 0
         _FlickerSpeed ("Flicker Speed", Range(0, 40)) = 14
         _OccludedOpacity ("Occluded Opacity", Range(0, 1)) = 0.35
+        _RevealFront ("Reveal Front (world Y)", Float) = 100000
+        _RevealEdge ("Reveal Edge (m)", Range(0.01, 1)) = 0.18
     }
 
     SubShader
@@ -41,6 +43,8 @@ Shader "Custom/EntitySilhouette"
         float _FlickerAmount;
         float _FlickerSpeed;
         float _OccludedOpacity;
+        float _RevealFront;
+        float _RevealEdge;
 
         struct appdata
         {
@@ -88,6 +92,12 @@ Shader "Custom/EntitySilhouette"
             return pow(1.0 - saturate(abs(dot(normal, viewDirection))), _RimPower);
         }
 
+        float GetRevealEdge (float _worldY)
+        {
+            clip(_RevealFront - _worldY);
+            return saturate(1.0 - (_RevealFront - _worldY) / _RevealEdge);
+        }
+
         float GetFlicker ()
         {
             return 1.0 - _FlickerAmount * Hash(float2(floor(_Time.y * _FlickerSpeed), 7.0));
@@ -95,13 +105,15 @@ Shader "Custom/EntitySilhouette"
 
         float4 fragDepth (v2f i) : SV_Target
         {
+            GetRevealEdge(i.worldPos.y);
             return float4(0.0, 0.0, 0.0, 0.0);
         }
 
         float4 fragOccluded (v2f i) : SV_Target
         {
+            float edge = GetRevealEdge(i.worldPos.y);
             float rim = GetRim(i);
-            float alpha = _OccludedOpacity * (0.35 + 0.65 * rim) * GetFlicker();
+            float alpha = max(_OccludedOpacity * (0.35 + 0.65 * rim) * GetFlicker(), edge * 0.8);
             if (alpha < 0.002)
                 discard;
 
@@ -110,6 +122,7 @@ Shader "Custom/EntitySilhouette"
 
         float4 fragVisible (v2f i) : SV_Target
         {
+            float edge = GetRevealEdge(i.worldPos.y);
             float3 normal = normalize(i.worldNormal);
             float rim = GetRim(i);
             float light = saturate(dot(normal, normalize(float3(0.35, 1.0, -0.25))) * 0.5 + 0.5);
@@ -127,7 +140,7 @@ Shader "Custom/EntitySilhouette"
             float3 color = lerp(body, _RimColor.rgb, rimMask) + _RimColor.rgb * scanline;
             float alpha = saturate(_Opacity + (rimMask + scanline) * (1.0 - _Opacity));
             float flicker = GetFlicker();
-            return float4(color * flicker, alpha * flicker);
+            return float4(color * flicker + _RimColor.rgb * edge * 1.5, saturate(max(alpha * flicker, edge)));
         }
         ENDCG
 

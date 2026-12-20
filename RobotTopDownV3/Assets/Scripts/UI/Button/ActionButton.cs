@@ -13,13 +13,18 @@ public class ActionButton : BaseButton, IPointerExitHandler
 	[SerializeField] protected Image m_icon;
 	[SerializeField] protected GameObject m_selectionOutline;
 	[SerializeField] private TutorialHighlightZone m_zone;
-	[SerializeField] private GameObject m_ticksRoot;
-	[SerializeField] private TextMeshProUGUI m_ticksTMP;
+	[SerializeField] private GameObject m_costRoot;
+	[SerializeField] private GameObject[] m_costPips = System.Array.Empty<GameObject>();
 	[SerializeField] private GameObject m_invocationCountRoot;
 	[SerializeField] private TextMeshProUGUI m_invocationCountTMP;
 	[SerializeField] private Color m_invocationCountColor = Color.white;
 	[SerializeField] private Color m_invocationPlannedColor = new(.45f, .82f, 1f, 1f);
 	[SerializeField] private Color m_invocationFullColor = new(1f, .42f, .35f, 1f);
+	[SerializeField] private GameObject m_autoHint;
+	[SerializeField] private GameObject m_keyHint;
+	[SerializeField] private TextMeshProUGUI m_keyHintTMP;
+	[SerializeField] private Image m_groupMark;
+	[SerializeField] private GameObject m_firstChoiceMark;
 
 	protected EntityActionEnumID m_actionType;
 	public EntityActionEnumID ActionEnumID => m_actionType;
@@ -28,6 +33,7 @@ public class ActionButton : BaseButton, IPointerExitHandler
 	protected string m_linkedEquipmentData;
 	private bool m_isOnlyVisual = false;
 	private EntitySavedData m_unitData;
+	private int m_aiRank;
 
 	protected void Awake ()
 	{
@@ -70,9 +76,13 @@ public class ActionButton : BaseButton, IPointerExitHandler
 		if (m_selectedBtn == this)
 			m_selectedBtn = null;
 		m_selectionOutline.SetActive(false);
+		SetKeyHint(null);
+		SetGroupLayout(null, false, 0);
+		if (m_autoHint != null)
+			m_autoHint.SetActive(false);
 		SetInvocationCountVisible(false);
-		if (m_ticksRoot != null)
-			m_ticksRoot.SetActive(false);
+		if (m_costRoot != null)
+			m_costRoot.SetActive(false);
 		SetInteractability(true);
 	}
 
@@ -106,8 +116,8 @@ public class ActionButton : BaseButton, IPointerExitHandler
 		bool hasEnoughToken = TurnManager.Instance.RemainingActionToken.TryGetValue(entityID, out int remainingToken) && remainingToken >= tickCost;
 		bool canInvoke = action.Data.CanInvokeMore(PlayerController.Instance.SelectedEntity, m_linkedEquipmentData);
 
-		if (m_ticksTMP != null)
-			m_ticksTMP.text = tickCost.ToString();
+		for (int i = 0; i < m_costPips.Length; i++)
+			m_costPips[i].SetActive(i < tickCost);
 		RefreshInvocationCount(action.Data, PlayerController.Instance.SelectedEntity);
 		SetInteractability(hasEnoughToken && canInvoke && Condition.UseConditionPredicate(action, PlayerController.Instance.SelectedEntity, null, action.Data.conditionType));
 	}
@@ -146,6 +156,30 @@ public class ActionButton : BaseButton, IPointerExitHandler
 		RefreshInteractability();
 
 		m_selectionOutline.SetActive(m_selectedBtn == this);
+		if (m_autoHint != null)
+			m_autoHint.SetActive(m_selectedBtn == this && TurnManager.Instance != null && TurnManager.Instance.IsAimingWith(m_actionType, m_linkedEquipmentData));
+	}
+
+	public void SetGroupLayout ( Sprite _groupIcon, bool _isFirstChoice, int _aiRank )
+	{
+		if (m_groupMark != null)
+		{
+			m_groupMark.sprite = _groupIcon;
+			m_groupMark.gameObject.SetActive(_groupIcon != null);
+		}
+
+		if (m_firstChoiceMark != null)
+			m_firstChoiceMark.SetActive(_isFirstChoice);
+		m_aiRank = _aiRank;
+	}
+
+	public void SetKeyHint ( string _key )
+	{
+		if (m_keyHint == null)
+			return;
+
+		m_keyHint.SetActive(!string.IsNullOrEmpty(_key));
+		m_keyHintTMP.text = _key;
 	}
 
 	public override void SetInteractability ( bool _isInteractable )
@@ -274,7 +308,7 @@ public class ActionButton : BaseButton, IPointerExitHandler
 
 	protected virtual string GetTooltipHint ( ActionTooltipContent _content )
 	{
-		return _content.Hint;
+		return m_aiRank <= 0 ? _content.Hint : _content.Hint + "\n" + string.Format(LocalizationManager.Instance.Get(LocalizationKey.tooltip_ai_rank), m_aiRank);
 	}
 
 	private void DisplayRangePreview ( EntityActionData _data )

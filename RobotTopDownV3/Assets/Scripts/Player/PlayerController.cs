@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using System;
 using Sirenix.OdinInspector;
 using DG.Tweening;
@@ -24,6 +25,8 @@ public class PlayerController : Singleton<PlayerController>
 	private InputAction m_rotateCCWAction;
 	private InputAction m_zoomAction;
 	private InputAction m_panAction;
+	private InputAction m_nextUnitAction;
+	private InputAction m_cancelOrderAction;
 
 	private bool m_isPanning;
 	private Vector2 m_lastPanScreenPosition;
@@ -71,6 +74,8 @@ public class PlayerController : Singleton<PlayerController>
 	private readonly Dictionary<int, List<GhostEntity>> m_actionGhosts = new();
 	private bool m_isReachShown;
 	private Tile m_facingDragPivot;
+	private TurnManager.RecordedAction m_focusedOrder;
+	private GameObject m_attackHoverOwner;
 	private SerializableDictionary<int, GhostItem> m_ghostItems = new();
 
 	public override void Awake ()
@@ -121,6 +126,8 @@ public class PlayerController : Singleton<PlayerController>
 		m_rotateCCWAction = playerMap.FindAction("RotateCameraCCW");
 		m_zoomAction = playerMap.FindAction("ZoomCamera");
 		m_panAction = playerMap.FindAction("PanCamera");
+		m_nextUnitAction = playerMap.FindAction("NextUnit");
+		m_cancelOrderAction = playerMap.FindAction("CancelOrder");
 
 		playerMap.Enable();
 	}
@@ -169,8 +176,13 @@ public class PlayerController : Singleton<PlayerController>
 
 	private void Update ()
 	{
-		if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-			m_turnManager.TryCancelAim();
+		if (CanUseOrderShortcuts)
+		{
+			if (m_cancelOrderAction.WasPressedThisFrame())
+				CancelCurrentOrder();
+			if (m_nextUnitAction.WasPressedThisFrame())
+				SelectNextUnit(Keyboard.current != null && Keyboard.current.shiftKey.isPressed ? -1 : 1);
+		}
 
 		if (!CanControlCamera())
 			return;
@@ -195,6 +207,37 @@ public class PlayerController : Singleton<PlayerController>
 		return m_turnManager.currentPhase != TurnManager.TurnPhase.Off
 			&& UIManager.Instance.currentPanel is InGamePanel
 			&& !UIManager.Instance.HaveAnActivePopup();
+	}
+
+	public bool CanUseOrderShortcuts => m_turnManager.currentPhase == TurnManager.TurnPhase.Recording && CanControlCamera() && !IsTypingText();
+
+	private static bool IsTypingText ()
+	{
+		GameObject selected = EventSystem.current == null ? null : EventSystem.current.currentSelectedGameObject;
+		return selected != null && selected.TryGetComponent(out TMPro.TMP_InputField inputField) && inputField.isFocused;
+	}
+
+	public bool IsTargeting => m_selectedEntity != null && m_turnManager.currentPhase == TurnManager.TurnPhase.Recording
+		&& m_turnManager.CurrentActionSelected != null && m_turnManager.CurrentActionSelected.Data.GetMainActionType() != EntityActionData.MainActionType.Movement;
+
+	private void CancelCurrentOrder ()
+	{
+		if (m_turnManager.IsFacingPickerOpen)
+			m_turnManager.CloseFacingPicker();
+		else if (!m_turnManager.TryCancelSelectedAction() && EntityActionDisplay.SelectedDisplay != null)
+			EntityActionDisplay.SelectedDisplay.Deselect();
+	}
+
+	private void SelectNextUnit ( int _direction )
+	{
+		List<Entity> units = GameManager.Instance.PlayersEntityAnchor[PlayerID].Entities.Where(_unit => _unit != null && !_unit.Equipment.IsDead).ToList();
+		if (units.Count == 0)
+			return;
+
+		int index = m_selectedEntity == null ? (_direction > 0 ? -1 : 0) : units.IndexOf(m_selectedEntity);
+		Entity next = units[((index + _direction) % units.Count + units.Count) % units.Count];
+		if (next != m_selectedEntity)
+			SelectEntity(next);
 	}
 
 	private void HandleCameraMovement ()
@@ -593,6 +636,14 @@ public class PlayerController : Singleton<PlayerController>
 
 		m_hoveredEntity = hoveredEntity;
 		onEntityHovered?.Invoke(hoveredEntity == null ? null : hoveredEntity.ID);
+		EntityActionDisplay.LinkTo(hoveredEntity);
+	}
+
+	public TurnManager.RecordedAction FocusedOrder => m_focusedOrder;
+
+	public void FocusOrder ( TurnManager.RecordedAction _order )
+	{
+		m_focusedOrder = _order;
 	}
 
 	private void OnTileHovered ( Tile _tile )
@@ -616,6 +667,7 @@ public class PlayerController : Singleton<PlayerController>
 		{
 			RangeOverlay.ClearVisionPreview();
 			ClearReachPreview();
+			HideAttackHover();
 		}
 
 		AEntityAction editedAction = m_turnManager.GetSelectedDisplayAction();
@@ -787,10 +839,12 @@ public class PlayerController : Singleton<PlayerController>
 		}
 
 		GhostEntity shown = ghosts[_index];
-		AEntityAction action = _group.first.action;
+		TurnManager.RecordedAction firstOrder = _group.orders[0];
+		AEntityAction action = firstOrder.action;
+		bool isOverUnit = _group.tile == _entity.Displacement.Coordinates.GetTile();
 		shown.ShowAtPositionAndOrientation(_group.tile, _group.orientation);
-		shown.ShowBadge(action.Data.icon, action.TimeAtStartPerform + 1, GameAssets.current.ui.entityStateColors[_group.first.entityState], _group.slot, _group.slotCount, _group.count);
-		shown.SetLook(_group.slot == 0 && _group.tile != _entity.Displacement.Coordinates.GetTile(), _isDimmed);
+		shown.ShowBadge(action.Data.icon, action.TimeAtStartPerform + 1, GameAssets.current.ui.entityStateColors[firstOrder.entityState], _group.slot, _group.slotCount, _group.orders.Count, isOverUnit);
+		shown.SetLook(_group.slot == 0 && !isOverUnit, _isDimmed);
 	}
 
 	public void AddGhostItemAt ( AItemData _itemData, Tile _position, int _orientation, int _id )
@@ -960,12 +1014,14 @@ public class PlayerController : Singleton<PlayerController>
 		ShieldMarker.ClearAim();
 		FacingMarker.ClearAim();
 		TargetLaser.HideAll();
+		HideAttackHover();
 	}
 
 	public void RefreshAimedTargets ( AEntityAction _hoveredAction )
 	{
 		ShieldMarker.ClearAim();
 		FacingMarker.ClearAim();
+		HideAttackHover();
 		if (_hoveredAction == null || m_hoveredTile == null || GridManager.Instance == null
 			|| _hoveredAction.Data.GetMainActionType() != EntityActionData.MainActionType.Attack)
 			return;
@@ -983,6 +1039,59 @@ public class PlayerController : Singleton<PlayerController>
 			foreach (Tile tile in m_aoePreviewTiles)
 				AimOn(tile, shotOrigin);
 		}
+
+		if (_hoveredAction is AttackAction attack && !attack.Data.DoesResolveItsOwnTarget() && m_hoveredTile.CanInteract)
+			ShowAttackHover(attack, shooterTile);
+	}
+
+	private void ShowAttackHover ( AttackAction _attack, Tile _shooterTile )
+	{
+		Entity anchor = null;
+		StringBuilder text = new();
+		if (_attack.Data.aoeType != EntityActionData.AOEType.Noone)
+			AppendAreaEvasion(text, _attack, _shooterTile, out anchor);
+		else if (IsAttackHoverTarget(anchor = m_hoveredTile.GetCurrentEntity()))
+			AppendHitOdds(text, _attack, anchor, null);
+		if (text.Length == 0 || anchor == null)
+			return;
+
+		m_attackHoverOwner = anchor.UI.gameObject;
+		ToolTipManager.Instance.Show(_attack.Data.GetLocalizedName(), text.ToString().TrimStart('\n'), m_attackHoverOwner);
+	}
+
+	private bool IsAttackHoverTarget ( Entity _entity )
+	{
+		return _entity != null && !_entity.Equipment.IsDead && _entity.IsShownToLocalPlayer && _entity.UI != null && _entity.ID != m_selectedEntity?.ID;
+	}
+
+	private void AppendAreaEvasion ( StringBuilder _text, AttackAction _attack, Tile _shooterTile, out Entity _anchor )
+	{
+		_anchor = null;
+		LocalizationManager localization = LocalizationManager.Instance;
+		Tile blastOrigin = _attack.Data.aoECenterType == EntityActionData.AOECenterType.Self ? _attack.GetPlannedStrikeTile(_shooterTile, m_hoveredTile) : m_hoveredTile;
+		string evasion = localization.Get(LocalizationKey.log_card_evasion);
+		foreach (Tile tile in m_aoePreviewTiles)
+		{
+			Entity victim = tile.GetCurrentEntity();
+			if (!IsAttackHoverTarget(victim))
+				continue;
+
+			_anchor ??= victim;
+			string chance = victim.AreStatsVisibleToLocalPlayer ? "≈ " + victim.Equipment.GetAreaEvadeChance(_attack, blastOrigin, tile).ToPercentText() : c_unknownColor + "?</color>";
+			_text.Append('\n').Append("<b>").Append(victim.Data.name).Append("</b>  ").Append(c_softColor).Append(evasion).Append(" ").Append(chance).Append("</color>");
+		}
+
+		if (_anchor != null)
+			_text.Append("\n<size=88%>").Append(c_softColor).Append(localization.Get(LocalizationKey.tooltip_area_evade_note)).Append("</color></size>");
+	}
+
+	private void HideAttackHover ()
+	{
+		if (m_attackHoverOwner == null)
+			return;
+
+		ToolTipManager.Instance.HideFor(m_attackHoverOwner);
+		m_attackHoverOwner = null;
 	}
 
 	private static void AimOn ( Tile _tile, Tile _shotOrigin )
@@ -1020,67 +1129,99 @@ public class PlayerController : Singleton<PlayerController>
 			m_isShowingDesignationPreview = true;
 			SetRangePreviewOutlines(m_turnManager.GetDesignationReach(focus), focus.Data.GetMainActionType());
 
+			LocalizationManager localization = LocalizationManager.Instance;
 			bool isDesignated = candidate != null ? focus.IsDesignated(candidate.ID) : focus.IsDesignated(itemCandidate);
 			string targetName = candidate != null ? candidate.Data.name : itemCandidate.Data.GetLocalizedName();
-			string hint = isDesignated
-				? LocalizationManager.Instance.Get(LocalizationKey.action_desc_undesignate_click)
-				: string.Format(LocalizationManager.Instance.Get(LocalizationKey.action_desc_designate_click), targetName);
-			hint += DescribeDesignationRule(focus, candidate != null ? candidate.Displacement.Coordinates.GetTile() : itemCandidate.CurrentPosition);
+			string reach = DescribeReach(focus, candidate != null ? candidate.Displacement.Coordinates.GetTile() : itemCandidate.CurrentPosition);
+			StringBuilder hint = new();
 			if (candidate != null && focus is AttackAction attack && attack.Data.aoeType == EntityActionData.AOEType.Noone)
-				hint += DescribeHitOdds(attack, candidate);
-			ToolTipManager.Instance.Show(focus.Data.GetLocalizedName(), hint, GetDesignationHoverOwner());
+				AppendHitOdds(hint, attack, candidate, reach);
+			else if (reach != null)
+				hint.Append(reach);
+			hint.Append('\n').Append(isDesignated ? localization.Get(LocalizationKey.action_desc_undesignate_click)
+				: string.Format(localization.Get(LocalizationKey.action_desc_designate_click), targetName));
+			hint.Append('\n').Append(c_softColor).Append(localization.Get(m_turnManager.IsDesignationStrict(focus)
+				? LocalizationKey.action_desc_designation_rule_strict : LocalizationKey.action_desc_designation_rule_fallback)).Append("</color>");
+			if (m_turnManager.IsAiming)
+				hint.Append('\n').Append(c_softColor).Append(localization.Get(LocalizationKey.action_desc_aim_auto_hint)).Append("</color>");
+			ToolTipManager.Instance.Show(focus.Data.GetLocalizedName(), hint.ToString().TrimStart('\n'), GetDesignationHoverOwner());
 		}
 
 		RefreshTargetMarkers();
 	}
 
-	private string DescribeDesignationRule ( AEntityAction _action, Tile _target )
+	private string DescribeReach ( AEntityAction _action, Tile _target )
 	{
-		LocalizationManager localization = LocalizationManager.Instance;
-		string text = "\n" + localization.Get(m_turnManager.IsDesignationStrict(_action) ? LocalizationKey.action_desc_designation_rule_strict : LocalizationKey.action_desc_designation_rule_fallback);
 		if (!TurnManager.TryGetReachDistance(_action, _target, out int distance, out int maxRange) || maxRange <= 1)
-			return text;
+			return null;
 
 		string range = distance + " / " + maxRange;
-		if (TurnManager.IsAtReachLimit(_action, _target))
-			range = "<color=#" + ColorUtility.ToHtmlStringRGB(m_reachLimitColor) + ">" + range + "</color>";
-		return text + TextTooltip.Line(localization.Get(LocalizationKey.tooltip_range), range);
+		return LocalizationManager.Instance.Get(LocalizationKey.tooltip_range) + " " + (TurnManager.IsAtReachLimit(_action, _target) ? Colored(range, m_reachLimitColor) : range);
 	}
 
-	private static string DescribeHitOdds ( AttackAction _attack, Entity _target )
+	private static void AppendHitOdds ( StringBuilder _text, AttackAction _attack, Entity _target, string _reach )
 	{
 		EntityEquipmentPlugin.HitOdds odds = _attack.PerformingEntity.Equipment.EstimateHitOdds(_attack, _target, out bool isBlocked);
 		LocalizationManager localization = LocalizationManager.Instance;
-		StringBuilder text = new(TextTooltip.ROWS_GAP);
-		if (isBlocked)
-			return text.Append('\n').Append(localization.Get(LocalizationKey.log_card_wall)).ToString();
-
 		bool knowsDefense = _target.AreStatsVisibleToLocalPlayer;
-		string estimate = knowsDefense ? "≈ " + odds.Chance.ToPercentText() : "≤ " + odds.UpperBound.ToPercentText();
-		text.Append("\n<b>").Append(string.Format(localization.Get(LocalizationKey.log_card_chance), estimate)).Append("</b>");
-		text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_base_chance), odds.baseChance.ToPercentText()));
-		text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_accuracy), Signed(odds.aim)));
-		text.Append(TextTooltip.Line(string.Format(localization.Get(LocalizationKey.log_card_flank), odds.side.GetLocalizedTitle()), Signed(odds.flank)));
-		if (odds.previousAction != 0f)
-			text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_previous_action), Signed(odds.previousAction)));
-		if (knowsDefense && odds.perception > 0f)
-			text.Append(TextTooltip.Line(odds.perceptionStat.GetLocalizedTitle(), Signed(odds.perception)));
-		if (odds.radarPenalty > 0f)
-			text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_radar_target), Signed(-odds.radarPenalty)));
-		text.Append(TextTooltip.Line(string.Format(localization.Get(LocalizationKey.log_card_stealth), odds.seenWith.GetLocalizedTitle().ToLower()), knowsDefense ? Signed(-odds.camo) : "?"));
-		text.Append(TextTooltip.Line(localization.Get(LocalizationKey.log_card_evasion), knowsDefense ? Signed(-odds.evasion) : "?"));
+		float chance = knowsDefense ? odds.Chance : odds.UpperBound;
+		string headline = isBlocked ? localization.Get(LocalizationKey.log_card_wall)
+			: Colored(string.Format(localization.Get(LocalizationKey.log_card_chance), (knowsDefense ? "≈ " : "≤ ") + chance.ToPercentText()), GetChanceColor(chance));
+		_text.Append("<size=118%><b>").Append(headline).Append("</b></size>");
+		if (_reach != null)
+			_text.Append(c_softColor).Append("   ").Append(_reach).Append("</color>");
+		if (isBlocked)
+			return;
+
+		List<string> factors = new();
+		AddFactor(factors, localization.Get(LocalizationKey.log_card_accuracy), odds.aim);
+		AddFactor(factors, string.Format(localization.Get(LocalizationKey.log_card_flank), odds.side.GetLocalizedTitle()), odds.flank);
+		AddFactor(factors, localization.Get(LocalizationKey.log_card_previous_action), odds.previousAction);
+		AddFactor(factors, localization.Get(LocalizationKey.log_card_radar_target), -odds.radarPenalty);
+		string stealth = string.Format(localization.Get(LocalizationKey.log_card_stealth), odds.seenWith.GetLocalizedTitle().ToLower());
+		string evasion = localization.Get(LocalizationKey.log_card_evasion);
+		if (knowsDefense)
+		{
+			AddFactor(factors, odds.perceptionStat.GetLocalizedTitle(), odds.perception);
+			AddFactor(factors, stealth, -odds.camo);
+			AddFactor(factors, evasion, -odds.evasion);
+		}
+		else
+		{
+			factors.Add(stealth + " " + c_unknownColor + "?</color>");
+			factors.Add(evasion + " " + c_unknownColor + "?</color>");
+		}
+
 		if (odds.hasCover)
 		{
 			string coverName = GridManager.GetLocalizedCoverName(odds.coverTile);
-			string label = string.IsNullOrEmpty(coverName) ? localization.Get(LocalizationKey.log_card_cover) : string.Format(localization.Get(LocalizationKey.log_card_cover_named), coverName);
-			text.Append(TextTooltip.Line(label, Signed(-odds.cover)));
+			AddFactor(factors, string.IsNullOrEmpty(coverName) ? localization.Get(LocalizationKey.log_card_cover) : string.Format(localization.Get(LocalizationKey.log_card_cover_named), coverName), -odds.cover);
 		}
-		return text.ToString();
+
+		if (factors.Count > 0)
+			_text.Append("\n<size=88%>").Append(c_softColor).Append(string.Join(" · ", factors)).Append("</color></size>");
 	}
 
-	private static string Signed ( float _value )
+	private const string c_softColor = "<color=#C8D0E0>";
+	private const string c_unknownColor = "<color=#9AA3B8>";
+	private static readonly Color s_gainColor = new(.49f, .88f, .54f);
+	private static readonly Color s_lossColor = new(1f, .54f, .48f);
+	private static readonly Color s_middleColor = new(.96f, .76f, .17f);
+
+	private static void AddFactor ( List<string> _factors, string _label, float _value )
 	{
-		return (_value > 0f ? "+" : _value < 0f ? "-" : "") + Mathf.Abs(_value).ToPercentText();
+		if (Mathf.Abs(_value) >= .005f)
+			_factors.Add(_label + " " + Colored((_value > 0f ? "+" : "-") + Mathf.Abs(_value).ToPercentText(), _value > 0f ? s_gainColor : s_lossColor));
+	}
+
+	private static Color GetChanceColor ( float _chance )
+	{
+		return _chance >= .7f ? s_gainColor : _chance >= .4f ? s_middleColor : s_lossColor;
+	}
+
+	private static string Colored ( string _text, Color _color )
+	{
+		return "<color=#" + ColorUtility.ToHtmlStringRGB(_color) + ">" + _text + "</color>";
 	}
 
 	private GameObject GetDesignationHoverOwner ()
@@ -1247,13 +1388,14 @@ public class PlayerController : Singleton<PlayerController>
 		}
 	}
 
-	private static void ShowActionLasers ( AEntityAction _action, bool _isPreview )
+	private void ShowActionLasers ( AEntityAction _action, bool _isPreview )
 	{
+		bool isDimmed = m_focusedOrder != null && m_focusedOrder.action != _action;
 		if (_action.HasDesignatedTargets)
 		{
 			foreach (int entityID in _action.designatedEntityIDs)
-				TargetLaser.Show(_action, GameManager.Instance.GetEntityFromID(entityID), _isPreview);
-			TargetLaser.Show(_action, _action.DesignatedItem, _isPreview);
+				TargetLaser.Show(_action, GameManager.Instance.GetEntityFromID(entityID), _isPreview, isDimmed);
+			TargetLaser.Show(_action, _action.DesignatedItem, _isPreview, isDimmed);
 			return;
 		}
 
@@ -1263,7 +1405,7 @@ public class PlayerController : Singleton<PlayerController>
 		Tile[] tiles = GridManager.Instance.Tiles;
 		foreach (int tileID in _action.targetTileIDs)
 			if (tileID >= 0 && tileID < tiles.Length && tileID != _action.supposedPositionAtActionStartID)
-				TargetLaser.Show(_action, tiles[tileID], _isPreview);
+				TargetLaser.Show(_action, tiles[tileID], _isPreview, isDimmed);
 	}
 
 	public void SetRangePreviewOutlines ( IEnumerable<Tile> _tiles, EntityActionData.MainActionType _mainActionType )

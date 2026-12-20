@@ -12,6 +12,7 @@ public class EntityActionDisplay :
 	IPointerExitHandler
 {
 	public static System.Action<EntityActionDisplay, bool> onSelect;
+	private static readonly System.Collections.Generic.List<EntityActionDisplay> s_activeDisplays = new();
 	private static EntityActionDisplay m_selectedDisplay;
 	public static EntityActionDisplay SelectedDisplay => m_selectedDisplay;
 
@@ -43,6 +44,7 @@ public class EntityActionDisplay :
 	[SerializeField] private Color m_autoTargetColor = new(.78f, .8f, .84f);
 	[SerializeField] private Color m_designatedTargetColor = new(1f, .66f, .23f);
 	[SerializeField] private Color m_lockedFacingColor = new(.55f, .57f, .6f, .75f);
+	[SerializeField] private float m_linkedIconScale = 1.25f;
 
 	private TurnManager.RecordedAction m_recordedAction;
 	public TurnManager.RecordedAction RecordedAction => m_recordedAction;
@@ -74,14 +76,37 @@ public class EntityActionDisplay :
 
 	private void OnEnable ()
 	{
+		s_activeDisplays.Add(this);
 		TurnManager.onDesignatedTargetsChanged += OnDesignatedTargetsChanged;
 		TurnManager.onActionModChanged += OnActionModChanged;
 	}
 
 	private void OnDisable ()
 	{
+		s_activeDisplays.Remove(this);
+		SetLinked(false);
 		TurnManager.onDesignatedTargetsChanged -= OnDesignatedTargetsChanged;
 		TurnManager.onActionModChanged -= OnActionModChanged;
+	}
+
+	public static void LinkTo ( Entity _target )
+	{
+		foreach (EntityActionDisplay display in s_activeDisplays)
+			display.SetLinked(display.Targets(_target));
+	}
+
+	private bool Targets ( Entity _target )
+	{
+		AEntityAction action = m_recordedAction == null ? null : m_recordedAction.action;
+		if (_target == null || action == null || action.Data.GetMainActionType() == EntityActionData.MainActionType.Movement)
+			return false;
+
+		return action.IsDesignated(_target.ID) || (action.targetTileIDs != null && System.Array.IndexOf(action.targetTileIDs, _target.Displacement.Coordinates.ID) >= 0);
+	}
+
+	private void SetLinked ( bool _isLinked )
+	{
+		m_actionIconPivot.localScale = Vector3.one * (_isLinked ? m_linkedIconScale : 1f);
 	}
 
 	private void OnActionModChanged ( TurnManager.RecordedAction _host )
@@ -108,6 +133,7 @@ public class EntityActionDisplay :
 		if (displayedFreeAction != null)
 			m_modActionIconImg.sprite = displayedFreeAction.Data.icon;
 		RefreshVisual(m_recordedAction.action.timeAtStart, m_recordedAction.action.TotalDuration, m_recordedAction.action.preparationDuration, m_recordedAction.action.cooldownDuration, _isLeftAngleRectangle);
+		SetLinked(PlayerController.Instance != null && Targets(PlayerController.Instance.HoveredEntity));
 
 		Show(false);
 	}
@@ -188,6 +214,7 @@ public class EntityActionDisplay :
 		if (m_selectedDisplay == this || TurnManager.Instance.currentPhase != TurnManager.TurnPhase.Recording)
 			return;
 
+		PlayerController.Instance.FocusOrder(m_recordedAction);
 		TurnManager.Instance.RefreshActionDisplay(m_recordedAction.action.performingEntityID, false, m_recordedAction.action.TimeAtEnd);
 
 		if (!TurnManager.Instance.IsFacingPickerOpen && GetDisplayedFreeAction() is RotateEntityAction rotation && rotation.FacingOrientation >= 0)
@@ -197,6 +224,8 @@ public class EntityActionDisplay :
 	public void OnPointerExit ( PointerEventData eventData )
 	{
 		ToolTipManager.Instance.Hide();
+		if (m_recordedAction != null && PlayerController.Instance.FocusedOrder == m_recordedAction)
+			PlayerController.Instance.FocusOrder(null);
 
 		if (!TurnManager.Instance.IsFacingPickerOpen && m_recordedAction != null && GetDisplayedFreeAction() is RotateEntityAction)
 			PlayerController.Instance.ClearRangePreviewOutlines();
@@ -213,6 +242,7 @@ public class EntityActionDisplay :
 
 	public void SelectAction ()
 	{
+		PlayerController.Instance.FocusOrder(null);
 		if (m_selectedDisplay != null)
 			m_selectedDisplay.Deselect();
 
@@ -224,6 +254,7 @@ public class EntityActionDisplay :
 
 	public void SelectModAction ()
 	{
+		PlayerController.Instance.FocusOrder(null);
 		if (m_selectedDisplay != null)
 			m_selectedDisplay.Deselect();
 

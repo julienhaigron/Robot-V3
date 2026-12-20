@@ -133,7 +133,7 @@ public sealed class ActionTooltipContent
 			if (data.targetType == EntityActionData.TargetType.Self || data.codeType == EntityActionData.ActionCodeType.Wait)
 				return localization.Get(LocalizationKey.tooltip_hint_queue);
 			if (m_mainType == EntityActionData.MainActionType.Movement)
-				return localization.Get(LocalizationKey.tooltip_hint_destination);
+				return localization.Get(LocalizationKey.tooltip_hint_destination) + "\n" + localization.Get(LocalizationKey.tooltip_hint_facing_drag);
 			return targets > 1 ? string.Format(localization.Get(LocalizationKey.tooltip_hint_tiles), targets) : localization.Get(LocalizationKey.tooltip_hint_tile);
 		}
 	}

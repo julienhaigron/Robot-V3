@@ -1486,6 +1486,14 @@ public enum LocalizationKey
     hub_station_hint,
     action_desc_designation_rule_strict,
     action_desc_designation_rule_fallback,
+    tooltip_hint_facing_drag,
+    action_desc_aim_auto_hint,
+    tooltip_area_evade_note,
+    end_turn_missing_target,
+    end_turn_missing_target_block,
+    end_turn_no_orders,
+    end_turn_empty_ticks,
+    tooltip_ai_rank,
 }
 
 public static class LocalizationKeyExtensions
@@ -2979,6 +2987,14 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.hub_station_hint: return "hub/station_hint";
             case LocalizationKey.action_desc_designation_rule_strict: return "action_desc/designation_rule_strict";
             case LocalizationKey.action_desc_designation_rule_fallback: return "action_desc/designation_rule_fallback";
+            case LocalizationKey.tooltip_hint_facing_drag: return "tooltip/hint_facing_drag";
+            case LocalizationKey.action_desc_aim_auto_hint: return "action_desc/aim_auto_hint";
+            case LocalizationKey.tooltip_area_evade_note: return "tooltip/area_evade_note";
+            case LocalizationKey.end_turn_missing_target: return "end_turn/missing_target";
+            case LocalizationKey.end_turn_missing_target_block: return "end_turn/missing_target_block";
+            case LocalizationKey.end_turn_no_orders: return "end_turn/no_orders";
+            case LocalizationKey.end_turn_empty_ticks: return "end_turn/empty_ticks";
+            case LocalizationKey.tooltip_ai_rank: return "tooltip/ai_rank";
             default: return string.Empty;
         }
     }

@@ -32,15 +32,16 @@ Shader "Custom/RangeOverlay"
         [IntRange] _RadarWaveCount ("Radar Wave Count", Range(1, 4)) = 2
         _RadarWaveWidth ("Radar Wave Width", Range(0.05, 3)) = 0.35
         _RadarWaveOpacity ("Radar Wave Opacity", Range(0, 1)) = 0.75
-        _ThermicGradientOpacity ("Thermic Gradient Opacity", Range(0, 1)) = 0.5
-        _ThermicShimmer ("Thermic Shimmer", Range(0, 0.5)) = 0.14
-        _ThermicShimmerScale ("Thermic Shimmer Scale", Range(0.05, 4)) = 1.1
-        _ThermicShimmerSpeed ("Thermic Shimmer Speed", Range(0, 3)) = 0.35
-        _ThermicCold ("Thermic Cold", Color) = (0.118, 0.031, 0.235, 1)
-        _ThermicCool ("Thermic Cool", Color) = (0.471, 0.078, 0.431, 1)
-        _ThermicWarm ("Thermic Warm", Color) = (0.863, 0.235, 0.157, 1)
-        _ThermicHot ("Thermic Hot", Color) = (1, 0.627, 0.118, 1)
-        _ThermicCore ("Thermic Core", Color) = (1, 0.961, 0.784, 1)
+        _ThermicGradientOpacity ("Thermic Gradient Opacity", Range(0, 1)) = 0.34
+        _ThermicEdgeOpacity ("Thermic Edge Opacity (share)", Range(0, 1)) = 0.35
+        _ThermicShimmer ("Thermic Shimmer", Range(0, 0.5)) = 0.05
+        _ThermicShimmerScale ("Thermic Shimmer Scale", Range(0.05, 4)) = 0.45
+        _ThermicShimmerSpeed ("Thermic Shimmer Speed", Range(0, 3)) = 0.12
+        _ThermicCold ("Thermic Cold", Color) = (0.2, 0.04, 0.08, 1)
+        _ThermicCool ("Thermic Cool", Color) = (0.48, 0.07, 0.1, 1)
+        _ThermicWarm ("Thermic Warm", Color) = (0.86, 0.24, 0.12, 1)
+        _ThermicHot ("Thermic Hot", Color) = (0.98, 0.52, 0.14, 1)
+        _ThermicCore ("Thermic Core", Color) = (1, 0.8, 0.5, 1)
         _WallEffectOpacity ("Wall Effect Opacity", Range(0, 1)) = 1
         _WallMinHeight ("Wall Effect Min Height", Range(0, 0.5)) = 0.05
         _WallEdgeTolerance ("Wall Edge Tolerance", Range(0, 0.3)) = 0.06
@@ -102,6 +103,7 @@ Shader "Custom/RangeOverlay"
             float _WallMinHeight;
             float _WallEdgeTolerance;
             float _ThermicGradientOpacity;
+            float _ThermicEdgeOpacity;
             float _ThermicShimmer;
             float _ThermicShimmerScale;
             float _ThermicShimmerSpeed;
@@ -230,11 +232,6 @@ Shader "Custom/RangeOverlay"
                 return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
             }
 
-            float Fbm (float2 _p)
-            {
-                return 0.55 * ValueNoise(_p) + 0.3 * ValueNoise(_p * 2.1 + float2(5.2, 1.3)) + 0.15 * ValueNoise(_p * 4.3 + float2(9.1, 3.7));
-            }
-
             float3 ThermicPalette (float _heat)
             {
                 float heat = saturate(_heat);
@@ -248,8 +245,8 @@ Shader "Custom/RangeOverlay"
             {
                 float normalizedDistance = saturate(length(_offset) / max(_VisionCenter.z, 0.001));
                 float2 noisePosition = _offset * _ThermicShimmerScale + float2(_Time.y, -_Time.y * 0.57) * _ThermicShimmerSpeed;
-                float heat = 1.0 - normalizedDistance + _ThermicShimmer * (Fbm(noisePosition) - 0.5);
-                return Over(_below, ThermicPalette(heat), _ThermicGradientOpacity);
+                float heat = 1.0 - normalizedDistance + _ThermicShimmer * (ValueNoise(noisePosition) - 0.5);
+                return Over(_below, ThermicPalette(heat), _ThermicGradientOpacity * lerp(_ThermicEdgeOpacity, 1.0, saturate(heat)));
             }
 
             float4 DrawRadarWaves (float4 _below, float3 _color, float2 _offset)

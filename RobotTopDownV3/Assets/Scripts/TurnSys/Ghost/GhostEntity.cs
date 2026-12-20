@@ -21,6 +21,7 @@ public class GhostEntity : AGhost
 	[SerializeField] private float m_badgeHeight = 3.35f;
 	[SerializeField] private float m_badgeSlotSpacing = .95f;
 	[SerializeField] private float m_badgeLift = 1.1f;
+	[SerializeField] private float m_badgeHeightOverGhost = 2.9f;
 	[SerializeField] private float m_iconSize = .44f;
 	[SerializeField, Range(0f, 1f)] private float m_dimmedOpacity = .5f;
 
@@ -53,10 +54,10 @@ public class GhostEntity : AGhost
 		}
 	}
 
-	public void ShowBadge ( Sprite _icon, int _tick, Color _ringColor, int _slot, int _slotCount, int _count )
+	public void ShowBadge ( Sprite _icon, int _tick, Color _ringColor, int _slot, int _slotCount, int _count, bool _isOverUnit )
 	{
-		m_badge.transform.localPosition = Vector3.up * m_badgeHeight;
-		m_badgeSlot.localPosition = new Vector3((_slot - (_slotCount - 1) * .5f) * m_badgeSlotSpacing, m_badgeLift, 0f);
+		m_badge.transform.localPosition = Vector3.up * (_isOverUnit ? m_badgeHeight : m_badgeHeightOverGhost);
+		m_badgeSlot.localPosition = new Vector3((_slot - (_slotCount - 1) * .5f) * m_badgeSlotSpacing, _isOverUnit ? m_badgeLift : 0f, 0f);
 		m_badge.SetActive(true);
 		m_badgeIcon.sprite = _icon;
 		if (_icon != null)

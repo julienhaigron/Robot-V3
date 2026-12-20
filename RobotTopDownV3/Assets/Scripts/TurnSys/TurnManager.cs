@@ -920,9 +920,19 @@ public class TurnManager : Singleton<TurnManager>
 
 	public bool TryCancelAim ()
 	{
-		if (!IsAiming)
-			return false;
+		return IsAiming && CancelToDefaultMovement();
+	}
 
+	public bool TryCancelSelectedAction ()
+	{
+		Entity selectedEntity = PlayerController.Instance == null ? null : PlayerController.Instance.SelectedEntity;
+		return currentPhase == TurnPhase.Recording && selectedEntity != null && !hasModActionSelected && EntityActionDisplay.SelectedDisplay == null
+			&& m_currentEntityAction != null && m_currentEntityAction.performingEntityID == selectedEntity.ID
+			&& m_currentEntityAction.Data.GetMainActionType() != EntityActionData.MainActionType.Movement && CancelToDefaultMovement();
+	}
+
+	private bool CancelToDefaultMovement ()
+	{
 		Entity selectedEntity = PlayerController.Instance.SelectedEntity;
 		SelectDefaultMovementOf(selectedEntity);
 		RefreshActionDisplay(selectedEntity.ID, false);
@@ -1142,11 +1152,9 @@ public class TurnManager : Singleton<TurnManager>
 
 	public sealed class ActionGhostGroup
 	{
-		public RecordedAction first;
-		public RecordedAction last;
+		public readonly List<RecordedAction> orders = new();
 		public Tile tile;
 		public int orientation;
-		public int count = 1;
 		public int slot;
 		public int slotCount = 1;
 	}
@@ -1485,14 +1493,21 @@ public class TurnManager : Singleton<TurnManager>
 	private static void AddToActionGhostGroups ( List<ActionGhostGroup> _groups, RecordedAction _recordedAction, RecordedAction _previousAction, Tile _tile, int _orientation )
 	{
 		ActionGhostGroup lastGroup = _groups.Count > 0 ? _groups[^1] : null;
-		if (lastGroup != null && lastGroup.last == _previousAction && lastGroup.tile == _tile && IsSameOrder(lastGroup.first, _recordedAction))
+		if (lastGroup != null && lastGroup.orders[^1] == _previousAction && lastGroup.tile == _tile && IsSameOrder(lastGroup.orders[0], _recordedAction))
 		{
-			lastGroup.last = _recordedAction;
-			lastGroup.count++;
+			lastGroup.orders.Add(_recordedAction);
 			return;
 		}
 
-		_groups.Add(new ActionGhostGroup { first = _recordedAction, last = _recordedAction, tile = _tile, orientation = _orientation, slot = _groups.Count(_group => _group.tile == _tile) });
+		ActionGhostGroup group = new() { tile = _tile, orientation = _orientation, slot = _groups.Count(_group => _group.tile == _tile) };
+		group.orders.Add(_recordedAction);
+		_groups.Add(group);
+	}
+
+	private static bool IsOutOfFocus ( ActionGhostGroup _group )
+	{
+		RecordedAction focusedOrder = PlayerController.Instance.FocusedOrder;
+		return focusedOrder != null && !_group.orders.Contains(focusedOrder);
 	}
 
 	private static bool IsSameOrder ( RecordedAction _first, RecordedAction _second )
@@ -1865,7 +1880,7 @@ public class TurnManager : Singleton<TurnManager>
 			for (int i = 0; i < ghostGroups.Count; i++)
 			{
 				ghostGroups[i].slotCount = ghostGroups.Count(_group => _group.tile == ghostGroups[i].tile);
-				PlayerController.Instance.ShowActionGhost(entity, i, ghostGroups[i], entityID != _selectedEntityID);
+				PlayerController.Instance.ShowActionGhost(entity, i, ghostGroups[i], entityID != _selectedEntityID || IsOutOfFocus(ghostGroups[i]));
 			}
 
 			if (_selectedEntityID.HasValue)

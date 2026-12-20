@@ -1,10 +1,6 @@
 using UnityEngine;
-using UnityEngine.UI;
-using System.Collections;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
-using System.Linq;
-using System;
 
 public class EntityActionQueue : MonoBehaviour
 {
@@ -19,20 +15,7 @@ public class EntityActionQueue : MonoBehaviour
 	[SerializeField] private SerializableDictionary<Entity.EntityState, StateLine> m_stateLines;
 	[SerializeField] private SerializableDictionary<Entity.EntityState, StateButton> m_stateSelectionBtns;
 
-	[Title("PriorityQueue")]
-	[SerializeField] private Transform m_actionPriorityQueueTfm;
-	[SerializeField] private Image m_selectedActionIcon;
-	[SerializeField] private BaseButton m_leftActionTypeBtn;
-	[SerializeField] private BaseButton m_rightActionTypeBtn;
-	[SerializeField] private PriorityQueueActionSlot[] m_priorityQueueActionSlots;
-
-	[SerializeField] private PriorityQueueActionDisplay[] m_priorityQueueActionDisplays;
-
-	[SerializeField] private float m_baseActionPriorityQueueHeight = 93f;
-	[SerializeField] private float m_baseActionPriorityQueueElementHeight = 54.5f;
-
 	private int? m_currentEntitySelected;
-	private EntityActionData.MainActionType m_currentMainType;
 
 	[System.Serializable]
 	public class StateLine
@@ -43,13 +26,10 @@ public class EntityActionQueue : MonoBehaviour
 	private void Awake ()
 	{
 		PlayerController.onEntitySelected += OnEntitySelected;
-		TurnManager.onActionSelected += OnActionSelected;
 		TurnManager.onActionAdded += OnActionAdded;
 		TurnManager.onActionRemoved += OnActionRemoved;
 		TurnManager.onEndInputPhase += OnEndInputPhase;
 		TurnManager.onStateSelected += OnStateSelected;
-		m_leftActionTypeBtn.onClick += OnClickLeftActionTypeBtn;
-		m_rightActionTypeBtn.onClick += OnClickRightActionTypeBtn;
 
 		foreach (Entity.EntityState state in m_stateLines.Keys)
 		{
@@ -57,11 +37,6 @@ public class EntityActionQueue : MonoBehaviour
 			{
 				m_stateLines[state].slots[i].Init(state, i);
 			}
-		}
-
-		for (int i = 0; i < m_priorityQueueActionSlots.Length; i++)
-		{
-			m_priorityQueueActionSlots[i].Init(m_priorityQueueActionDisplays[i]);
 		}
 
 		RefreshVisual(null);
@@ -73,10 +48,7 @@ public class EntityActionQueue : MonoBehaviour
 		TurnManager.onActionAdded -= OnActionAdded;
 		TurnManager.onActionRemoved -= OnActionRemoved;
 		TurnManager.onEndInputPhase -= OnEndInputPhase;
-		TurnManager.onActionSelected -= OnActionSelected;
 		TurnManager.onStateSelected -= OnStateSelected;
-		m_leftActionTypeBtn.onClick -= OnClickLeftActionTypeBtn;
-		m_rightActionTypeBtn.onClick -= OnClickRightActionTypeBtn;
 	}
 
 	private void OnEndInputPhase ()
@@ -90,11 +62,6 @@ public class EntityActionQueue : MonoBehaviour
 		RefreshVisual(_entityID);
 	}
 
-	private void OnActionSelected ( AEntityAction _selectedAction )
-	{
-		RefreshPriorityQueue(m_currentEntitySelected, TurnManager.Instance.CurrentActionSelected.Data.GetMainActionType());
-	}
-
 	private void OnActionAdded ( TurnManager.RecordedAction _newRecordedAction )
 	{
 		RefreshVisual(m_currentEntitySelected);
@@ -103,37 +70,6 @@ public class EntityActionQueue : MonoBehaviour
 	private void OnActionRemoved ( TurnManager.RecordedAction _removedRecordedAction )
 	{
 		RefreshVisual(_removedRecordedAction.performingEntityID);
-	}
-
-	private void OnClickLeftActionTypeBtn ()
-	{
-		RefreshPriorityQueue(m_currentEntitySelected, GetNextFilledActionType(-1));
-	}
-
-	private void OnClickRightActionTypeBtn ()
-	{
-		RefreshPriorityQueue(m_currentEntitySelected, GetNextFilledActionType(1));
-	}
-
-	private EntityActionData.MainActionType GetNextFilledActionType ( int _step )
-	{
-		Entity selectedEntity = PlayerController.Instance.SelectedEntity;
-
-		if (selectedEntity == null)
-			return m_currentMainType;
-
-		int typeCount = Enum.GetValues(typeof(EntityActionData.MainActionType)).Length;
-
-		for (int i = 1; i < typeCount; i++)
-		{
-			int index = (((int)m_currentMainType + _step * i) % typeCount + typeCount) % typeCount;
-			EntityActionData.MainActionType type = (EntityActionData.MainActionType)index;
-
-			if (selectedEntity.AI.ActionPriorityQueues.TryGetValue(type, out EntityAIPlugin.ActionReplacements queue) && queue.priorityQueue.Count > 0)
-				return type;
-		}
-
-		return m_currentMainType;
 	}
 
 	private void OnStateSelected(Entity.EntityState _state )
@@ -157,13 +93,7 @@ public class EntityActionQueue : MonoBehaviour
 	private void RefreshVisual ( int? _entityID )
 	{
 		if (_entityID == null || !GameManager.Instance.GetEntityFromID(out Entity entity, _entityID.Value) || !entity.IsAlliedTo(GameManager.Instance.PlayerID))
-		{
-			RefreshPriorityQueue(null, m_currentMainType);
-			//gameObject.SetActive(false);
-			return;//780.5f//1123f
-				   //-770.35f
-
-		}
+			return;
 
 		//gameObject.SetActive(true);
 
@@ -172,8 +102,6 @@ public class EntityActionQueue : MonoBehaviour
 
 		//states
 		RefreshStateQueue();
-
-		RefreshPriorityQueue(_entityID, TurnManager.Instance.CurrentActionSelected.Data.GetMainActionType());
 
 		/*m_actionTokenDisplay.UpdateValue(m_turnManager.RemainingActionToken[_entityID.Value]
 			, _suffix: "/" + GameConfig.current.game.actionTokenPerRound);*/
@@ -253,100 +181,6 @@ public class EntityActionQueue : MonoBehaviour
 
 			}
 		}
-	}
-
-	private void RefreshPriorityQueue ( int? _entityID, EntityActionData.MainActionType _mainType )
-	{
-		Entity selectedEntity = _entityID == null || PlayerController.Instance == null ? null : PlayerController.Instance.SelectedEntity;
-		if (selectedEntity == null || !selectedEntity.IsAlliedTo(GameManager.Instance.PlayerID))
-		{
-			foreach (PriorityQueueActionSlot display in m_priorityQueueActionSlots)
-				display.Hide(true);
-
-			m_actionPriorityQueueTfm.gameObject.SetActive(false);
-			return;
-		}
-		m_currentMainType = _mainType;
-		m_actionPriorityQueueTfm.gameObject.SetActive(true);
-		m_selectedActionIcon.sprite = GameAssets.current.ui.mainActionTypeIcons[_mainType];
-
-		if (!selectedEntity.AI.ActionPriorityQueues.ContainsKey(_mainType))
-		{
-			Vector2 newSize2 = (m_actionPriorityQueueTfm.transform as RectTransform).sizeDelta;
-			newSize2.y = m_baseActionPriorityQueueHeight;
-			(m_actionPriorityQueueTfm.transform as RectTransform).sizeDelta = newSize2;
-			foreach (PriorityQueueActionSlot display in m_priorityQueueActionSlots)
-				display.Hide(true);
-			return;
-		}
-
-		List<EntityActionEnumID> actionPriorityQueue = new(selectedEntity.AI.ActionPriorityQueues[_mainType].priorityQueue);
-		//actionPriorityQueue.Remove(TurnManager.Instance.CurrentActionTypeSelected);
-
-		Vector2 newSize = (m_actionPriorityQueueTfm.transform as RectTransform).sizeDelta;
-		newSize.y = m_baseActionPriorityQueueHeight + (m_baseActionPriorityQueueElementHeight * actionPriorityQueue.Count);
-		(m_actionPriorityQueueTfm.transform as RectTransform).sizeDelta = newSize;
-
-		for (int i = 0; i < m_priorityQueueActionDisplays.Length; i++)
-		{
-			if (actionPriorityQueue.Count > i)
-			{
-				m_priorityQueueActionSlots[i].Show(true);
-				m_priorityQueueActionDisplays[i].Init(actionPriorityQueue[i], m_priorityQueueActionSlots[i], this);
-			}
-			else
-				m_priorityQueueActionSlots[i].Hide(true);
-		}
-	}
-
-	public void RegisterActionPriorityOrder ()
-	{
-		Entity selectedEntity = PlayerController.Instance.SelectedEntity;
-		if (selectedEntity == null || !selectedEntity.AI.ActionPriorityQueues.TryGetValue(m_currentMainType, out EntityAIPlugin.ActionReplacements currentQueue))
-			return;
-
-		List<EntityActionEnumID> actionsInOrder = new();
-		foreach (PriorityQueueActionSlot slot in m_priorityQueueActionSlots)
-		{
-			if (!slot.gameObject.activeSelf || slot.Display == null)
-				continue;
-
-			actionsInOrder.Add(slot.Display.ActionEnumId);
-		}
-
-		foreach (EntityActionEnumID actionID in currentQueue.priorityQueue)
-		{
-			if (!actionsInOrder.Contains(actionID))
-				actionsInOrder.Add(actionID);
-		}
-
-		selectedEntity.AI.SetActionPriorityQueue(m_currentMainType, actionsInOrder);
-	}
-
-	public void Move ( PriorityQueueActionDisplay display, PriorityQueueActionSlot target )
-	{
-		int from = Array.IndexOf(m_priorityQueueActionSlots, display.OriginalSlot);
-		int to = Array.IndexOf(m_priorityQueueActionSlots, target);
-
-		if (from < 0 || to < 0 || from == to)
-			return;
-
-		if (from < to)
-		{
-			for (int i = from; i < to; i++)
-			{
-				m_priorityQueueActionSlots[i].SetDisplay(m_priorityQueueActionSlots[i + 1].Display);
-			}
-		}
-		else
-		{
-			for (int i = from; i > to; i--)
-			{
-				m_priorityQueueActionSlots[i].SetDisplay(m_priorityQueueActionSlots[i - 1].Display);
-			}
-		}
-
-		target.SetDisplay(display);
 	}
 
 #if UNITY_EDITOR

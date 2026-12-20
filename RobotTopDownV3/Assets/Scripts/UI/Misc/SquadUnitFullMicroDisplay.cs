@@ -5,10 +5,10 @@ using TMPro;
 public class SquadUnitFullMicroDisplay : MonoBehaviour
 {
 	[SerializeField] private TextMeshProUGUI m_nameTMP;
-	[SerializeField] private TextMeshProUGUI m_hpValueTMP;
+	[SerializeField] private HealthBar m_healthBar;
 	[SerializeField] private Image m_mainFactionIconImg;
 	[SerializeField] private TextMeshProUGUI m_mainFactionPercentageTMP;
-	[SerializeField] private StatusDisplay[] m_statusDisplays;
+	[SerializeField] private EntityStatusDisplay[] m_statusDisplays;
 	[SerializeField] private UnitStatBlock m_statBlock;
 	[SerializeField] private SpecialAbilityGaugeView m_abilityView;
 
@@ -31,14 +31,9 @@ public class SquadUnitFullMicroDisplay : MonoBehaviour
 
 	private void OnEntityHovered ( int? _entityID )
 	{
-		if (_entityID.HasValue)
-		{
-			RefreshVisual(_entityID);
-			return;
-		}
-
-		Entity selectedEntity = PlayerController.Instance == null ? null : PlayerController.Instance.SelectedEntity;
-		RefreshVisual(selectedEntity == null ? null : selectedEntity.ID);
+		PlayerController player = PlayerController.Instance;
+		Entity selectedEntity = player == null ? null : player.SelectedEntity;
+		RefreshVisual(_entityID.HasValue && (player == null || !player.IsTargeting) ? _entityID : selectedEntity == null ? null : selectedEntity.ID);
 	}
 
 	private void RefreshVisual ( int? _entityID )
@@ -48,7 +43,8 @@ public class SquadUnitFullMicroDisplay : MonoBehaviour
 
 		Entity entity = GameManager.Instance.GetEntityFromID(_entityID.Value);
 		m_nameTMP.text = entity.Data.name;
-		m_hpValueTMP.text = entity.Equipment.CurrentHealth + " / " + entity.Equipment.MaxHealth;
+		m_healthBar.Init(entity.IsAlliedTo(GameManager.Instance.PlayerID), entity.Equipment.CurrentHealth, entity.Equipment.MaxHealth);
+		m_healthBar.ShowValue(true);
 		FrameEquipmentData.EntityFaction mainFaction = entity.Data.GetDominentFaction(out float percentage);
 		m_mainFactionPercentageTMP.text = (percentage*100f).ToString() + "%" ;
 		m_mainFactionIconImg.sprite = GameAssets.current.ui.corporationsIcons[mainFaction];
@@ -63,8 +59,8 @@ public class SquadUnitFullMicroDisplay : MonoBehaviour
 				m_statusDisplays[i].Hide();
 			else
 			{
-				m_statusDisplays[i].Init(GameAssets.current.game.entityStatus[entity.Status[i]]);
-				m_statusDisplays[i].Show();
+				m_statusDisplays[i].SetStatus(entity.Status[i]);
+				m_statusDisplays[i].SetDuration(entity.GetRemainingStatusDuration(entity.Status[i]));
 			}
 		}
 	}

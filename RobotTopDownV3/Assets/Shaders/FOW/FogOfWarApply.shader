@@ -14,6 +14,7 @@ Shader "Custom/FogOfWar_Apply"
         _RadarTint ("Radar Layer Tint", Color) = (0.5, 0.82, 0.62, 1)
         _BlindDarken ("Blind Layer Extra Darken", Range(0, 1)) = 0.25
         _RadarScan ("Radar Layer Scan", Range(0, 1)) = 0.08
+        _ThermalNoise ("Thermal Layer Noise", Range(0, 1)) = 0.15
     }
 
     SubShader
@@ -56,6 +57,7 @@ Shader "Custom/FogOfWar_Apply"
             float4 _RadarTint;
             float _BlindDarken;
             float _RadarScan;
+            float _ThermalNoise;
 
             struct appdata
             {
@@ -92,20 +94,21 @@ Shader "Custom/FogOfWar_Apply"
                 float2 maskUV = (worldPos.xz - _FogGridOrigin) / _FogGridSize;
                 float3 mask = lerp(tex2D(_FogSoftMaskPrevious, maskUV).rgb, tex2D(_FogSoftMask, maskUV).rgb, _FogMaskBlend);
 
-                float t = _Time.y;
-                float noise = tex2D(_NoiseTex, worldPos.xz * _NoiseScale + _NoiseDrift.xy * t).r;
-                float fog = smoothstep(0.08, 0.92, mask.r + (noise - 0.5) * _EdgeNoise);
-
                 float coverage = 1.0 / max(mask.r, 0.001);
                 float thermal = saturate(mask.g * coverage);
                 float radar = (1.0 - thermal) * saturate(mask.b * coverage);
                 float blind = 1.0 - thermal - radar;
                 float layers = _FogVisionLayers;
 
+                float t = _Time.y;
+                float noiseAmount = lerp(1.0, _ThermalNoise, thermal * layers);
+                float noise = (tex2D(_NoiseTex, worldPos.xz * _NoiseScale + _NoiseDrift.xy * t).r - 0.5) * noiseAmount;
+                float fog = smoothstep(0.08, 0.92, mask.r + noise * _EdgeNoise);
+
                 float3 tint = lerp(_Tint.rgb, _ThermalTint.rgb * thermal + _RadarTint.rgb * radar + _Tint.rgb * blind, layers);
                 float darken = saturate(_Darken + _BlindDarken * blind * layers);
                 float lum = dot(scene, float3(0.299, 0.587, 0.114));
-                float3 veil = lerp(scene, lum.xxx, _Desaturation) * (1.0 - darken) * tint * (0.85 + noise * 0.3);
+                float3 veil = lerp(scene, lum.xxx, _Desaturation) * (1.0 - darken) * tint * (1.0 + noise * 0.3);
 
                 float scan = pow(saturate(0.5 + 0.5 * sin(worldPos.z * 5.0 - t * 2.5)), 12.0);
                 veil += _RadarTint.rgb * scan * _RadarScan * radar * layers;
