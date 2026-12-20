@@ -1130,16 +1130,12 @@ public class PlayerController : Singleton<PlayerController>
 			SetRangePreviewOutlines(m_turnManager.GetDesignationReach(focus), focus.Data.GetMainActionType());
 
 			LocalizationManager localization = LocalizationManager.Instance;
-			bool isDesignated = candidate != null ? focus.IsDesignated(candidate.ID) : focus.IsDesignated(itemCandidate);
-			string targetName = candidate != null ? candidate.Data.name : itemCandidate.Data.GetLocalizedName();
 			string reach = DescribeReach(focus, candidate != null ? candidate.Displacement.Coordinates.GetTile() : itemCandidate.CurrentPosition);
 			StringBuilder hint = new();
 			if (candidate != null && focus is AttackAction attack && attack.Data.aoeType == EntityActionData.AOEType.Noone)
 				AppendHitOdds(hint, attack, candidate, reach);
 			else if (reach != null)
 				hint.Append(reach);
-			hint.Append('\n').Append(isDesignated ? localization.Get(LocalizationKey.action_desc_undesignate_click)
-				: string.Format(localization.Get(LocalizationKey.action_desc_designate_click), targetName));
 			hint.Append('\n').Append(c_softColor).Append(localization.Get(m_turnManager.IsDesignationStrict(focus)
 				? LocalizationKey.action_desc_designation_rule_strict : LocalizationKey.action_desc_designation_rule_fallback)).Append("</color>");
 			if (m_turnManager.IsAiming)

@@ -23,7 +23,11 @@ public class EntitySkinPlugin : EntityPlugin
 	[SerializeField] private Material m_radarMaterial;
 	[SerializeField] private Material m_revealMaterial;
 	[SerializeField] private float m_revealDuration = .75f;
+	[SerializeField] private float m_concealDuration = .6f;
 	[SerializeField] private float m_revealHeight = 2.6f;
+	public float RevealDuration => m_revealDuration;
+	public float ConcealDuration => m_concealDuration;
+	public float RevealHeight => m_revealHeight;
 	[SerializeField] private Transform m_center;
 	public Transform Center => m_center;
 	public Transform StatusVisualParent => m_visualRoot != null ? m_visualRoot.transform : transform;
@@ -68,13 +72,12 @@ public class EntitySkinPlugin : EntityPlugin
 	private Weapon m_guardWeapon;
 
 	public System.Action onLookChanging;
-	private static readonly int s_revealFrontID = Shader.PropertyToID("_RevealFront");
-	private const float c_noRevealFront = 100000f;
 	private Material m_visionLook;
 	private Material m_forcedLook;
 	private Material m_revealLook;
-	private Tween m_revealTween;
-	private MaterialPropertyBlock m_revealBlock;
+	private RevealSweep m_revealSweep;
+	private bool IsConcealing => m_revealSweep != null && m_revealSweep.IsConcealing;
+	private bool IsBodyShown => m_visualRoot != null && m_visualRoot.activeInHierarchy && !IsConcealing;
 	private Material m_appliedLook;
 	public bool HasLook => m_appliedLook != null;
 	private readonly List<Renderer> m_lookRenderers = new();
@@ -412,7 +415,7 @@ public class EntitySkinPlugin : EntityPlugin
 	private void OnDamaged ( EntityEquipmentPlugin.TakeDamageCallback _damageInfo )
 	{
 		EntityEquipmentPlugin equipment = m_linkedEntity.Equipment;
-		if (_damageInfo.damage <= 0 || equipment.CurrentHealth <= 0 || m_humanoidEntityIK == null || m_visualRoot == null || !m_visualRoot.activeInHierarchy)
+		if (_damageInfo.damage <= 0 || equipment.CurrentHealth <= 0 || m_humanoidEntityIK == null || !IsBodyShown)
 			return;
 
 		float share = Mathf.Clamp01(_damageInfo.damage * c_hitDamageScale / Mathf.Max(1, equipment.MaxHealth));
@@ -477,72 +480,72 @@ public class EntitySkinPlugin : EntityPlugin
 
 	private void PlayShoveDust ( PoolData _dust, Vector3 _direction )
 	{
-		if (_dust != null && m_visualRoot != null && m_visualRoot.activeInHierarchy)
+		if (_dust != null && IsBodyShown)
 			_dust.Get(m_linkedEntity.Displacement.FeetPosition, Quaternion.LookRotation(-_direction));
 	}
 
-	public bool Show ( NeuronalMembraneEquipmentData.VisionTypes _type, bool _isInTheOpen )
+	public void Show ( NeuronalMembraneEquipmentData.VisionTypes _type, bool _isInTheOpen, bool _isAnimated )
 	{
-		bool wasBodyShown = m_visualRoot != null && m_visualRoot.activeSelf;
 		RestoreFromDeath();
 		bool isThermic = _type == NeuronalMembraneEquipmentData.VisionTypes.Thermic;
 		bool isRadar = _type == NeuronalMembraneEquipmentData.VisionTypes.Radar;
 
 		m_visionLook = m_visualRoot == null ? null : isThermic ? m_thermicMaterial : isRadar && _isInTheOpen ? m_radarMaterial : null;
 		RefreshLook();
-		SetRootActive(m_visualRoot, _type == NeuronalMembraneEquipmentData.VisionTypes.Optic || m_visionLook != null);
+		SetBodyShown(_type == NeuronalMembraneEquipmentData.VisionTypes.Optic || m_visionLook != null, _isAnimated);
 		SetRootActive(m_thermicRoot, isThermic && m_visionLook == null);
 		SetRootActive(m_radarRoot, isRadar);
-		return !wasBodyShown && m_visualRoot != null && m_visualRoot.activeSelf;
-	}
-
-	public void PlayReveal ()
-	{
-		StopReveal();
-		if (m_revealMaterial == null || m_visualRoot == null || !m_visualRoot.activeInHierarchy)
-			return;
-
-		m_revealLook = m_revealMaterial;
-		RefreshLook();
-		float baseY = transform.position.y;
-		SetRevealFront(baseY);
-		m_revealTween = DOVirtual.Float(0f, 1f, m_revealDuration, _progress => SetRevealFront(baseY + _progress * m_revealHeight))
-			.SetEase(Ease.InOutSine).OnComplete(StopReveal);
-	}
-
-	private void StopReveal ()
-	{
-		m_revealTween?.Kill();
-		m_revealTween = null;
-		if (m_revealLook == null)
-			return;
-
-		SetRevealFront(c_noRevealFront);
-		m_revealLook = null;
-		RefreshLook();
-	}
-
-	private void SetRevealFront ( float _front )
-	{
-		m_revealBlock ??= new MaterialPropertyBlock();
-		foreach (Renderer renderer in m_lookRenderers)
-		{
-			if (renderer == null)
-				continue;
-
-			renderer.GetPropertyBlock(m_revealBlock);
-			m_revealBlock.SetFloat(s_revealFrontID, _front);
-			renderer.SetPropertyBlock(m_revealBlock);
-		}
 	}
 
 	public void Hide ()
 	{
-		StopReveal();
+		Hide(false);
+	}
+
+	public void Hide ( bool _isAnimated )
+	{
 		RestoreFromDeath();
-		SetRootActive(m_visualRoot, false);
+		SetBodyShown(false, _isAnimated);
 		SetRootActive(m_thermicRoot, false);
 		SetRootActive(m_radarRoot, false);
+	}
+
+	private void SetBodyShown ( bool _isShown, bool _isAnimated )
+	{
+		if (m_visualRoot == null)
+			return;
+
+		if (!_isAnimated || m_revealMaterial == null)
+		{
+			m_revealSweep?.Stop();
+			ClearRevealLook();
+			m_visualRoot.SetActive(_isShown);
+			return;
+		}
+
+		if (_isShown == (m_visualRoot.activeSelf && !IsConcealing))
+			return;
+
+		m_visualRoot.SetActive(true);
+		m_revealLook = m_revealMaterial;
+		RefreshLook();
+		m_revealSweep ??= new RevealSweep(m_lookRenderers, transform, EndSweep);
+		m_revealSweep.Play(_isShown, _isShown ? m_revealDuration : m_concealDuration, m_revealHeight);
+	}
+
+	private void EndSweep ( bool _isShown )
+	{
+		ClearRevealLook();
+		m_visualRoot.SetActive(_isShown);
+	}
+
+	private void ClearRevealLook ()
+	{
+		if (m_revealLook == null)
+			return;
+
+		m_revealLook = null;
+		RefreshLook();
 	}
 
 	private static void SetRootActive ( GameObject _root, bool _isActive )

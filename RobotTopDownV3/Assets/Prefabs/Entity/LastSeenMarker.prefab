@@ -348,6 +348,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: RTD::LastSeenMarker
   m_ghost: {fileID: 7839904307103858393}
+  m_labelRoot: {fileID: 8366687850364355102}
   m_label: {fileID: 2463698548774380889}
 --- !u!1 &8366687850364355102
 GameObject:

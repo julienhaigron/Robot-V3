@@ -514,7 +514,7 @@ public class Entity : MonoBehaviour
 	public void SetVisibility ( bool _isVisible, NeuronalMembraneEquipmentData.VisionTypes _visionType, bool _isInTheOpen )
 	{
 		bool wasVisible = m_isVisible;
-		bool canReveal = m_isVisibilityApplied && !IsAlliedTo(GameManager.Instance.PlayerID) && !MatchIntro.IsPlaying;
+		bool isAnimated = m_isVisibilityApplied && !IsAlliedTo(GameManager.Instance.PlayerID) && !MatchIntro.IsPlaying;
 		if (!m_isVisibilityApplied || _isVisible != m_isVisible || _isInTheOpen != m_isInTheOpen || (_isVisible && _visionType != m_howIsUnitVisible))
 		{
 			m_isVisibilityApplied = true;
@@ -523,10 +523,10 @@ public class Entity : MonoBehaviour
 			if (_isVisible)
 				m_howIsUnitVisible = _visionType;
 			m_ui.ShowDetection(m_isVisible, m_howIsUnitVisible);
-			if (!m_isVisible)
-				m_skin.Hide();
-			else if (m_skin.Show(m_howIsUnitVisible, m_isInTheOpen) && canReveal)
-				m_skin.PlayReveal();
+			if (m_isVisible)
+				m_skin.Show(m_howIsUnitVisible, m_isInTheOpen, isAnimated);
+			else
+				m_skin.Hide(isAnimated);
 		}
 
 		LastSeenMarkers.Instance.OnVisibilityChanged(this, wasVisible);

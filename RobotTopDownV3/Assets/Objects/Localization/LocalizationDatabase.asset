@@ -1952,20 +1952,14 @@ MonoBehaviour:
     - "\xC9boulis"
   - key: action_desc/designation_hint
     values:
-    - "Click: aim. Then click a ringed enemy to target it, or click again for auto-target. Right click: cancel."
-    - "Clic : viser. Cliquez ensuite un ennemi entour\xE9 pour le cibler, ou recliquez pour la cible auto. Clic droit : annuler."
+    - 'Click: aim. Then click a ringed enemy to target it, or click again for auto-target.
+      Right click: cancel.'
+    - "Clic : viser. Cliquez ensuite un ennemi entour\xE9 pour le cibler, ou recliquez
+      pour la cible auto. Clic droit : annuler."
   - key: action_desc/designated_target
     values:
     - 'Designated target: {0}'
     - "Cible d\xE9sign\xE9e : {0}"
-  - key: action_desc/designate_click
-    values:
-    - 'Click: make {0} the target'
-    - 'Clic : faire de {0} la cible'
-  - key: action_desc/undesignate_click
-    values:
-    - 'Click: back to automatic targeting'
-    - 'Clic : revenir au ciblage automatique'
   - key: log/designated_target_lost
     values:
     - '{0} cancels <i>{1}</i>: {2} is out of reach'
@@ -6298,33 +6292,34 @@ MonoBehaviour:
     - "Si la cible sort de port\xE9e, l'unit\xE9 vise l'ennemi le plus proche."
   - key: tooltip/hint_facing_drag
     values:
-    - "Hold the click on the destination and drag to choose the facing on arrival."
-    - "Maintenez le clic sur la destination et glissez pour choisir l'orientation \xE0 l'arriv\xE9e."
+    - Hold the click on the destination and drag to choose the facing on arrival.
+    - "Maintenez le clic sur la destination et glissez pour choisir l'orientation
+      \xE0 l'arriv\xE9e."
   - key: action_desc/aim_auto_hint
     values:
-    - "No target chosen: click the weapon again for auto-target."
-    - "Sans cible choisie : recliquez l'arme pour la cible auto."
+    - 'No target chosen: click the weapon again for auto-target.'
+    - 'Sans cible choisie : recliquez l''arme pour la cible auto.'
   - key: tooltip/area_evade_note
     values:
-    - "An area evade halves the damage."
+    - An area evade halves the damage.
     - "Une esquive de zone divise les d\xE9g\xE2ts par deux."
   - key: end_turn/missing_target
     values:
-    - "Missing target: {0}"
-    - "Cible manquante : {0}"
+    - 'Missing target: {0}'
+    - 'Cible manquante : {0}'
   - key: end_turn/missing_target_block
     values:
-    - "Choose these targets before ending the turn."
-    - "Choisissez ces cibles avant de finir le tour."
+    - Choose these targets before ending the turn.
+    - Choisissez ces cibles avant de finir le tour.
   - key: end_turn/no_orders
     values:
-    - "No orders, will wait the whole turn: {0}"
-    - "Sans ordre, attendra tout le tour : {0}"
+    - 'No orders, will wait the whole turn: {0}'
+    - 'Sans ordre, attendra tout le tour : {0}'
   - key: end_turn/empty_ticks
     values:
-    - "Empty ticks, filled with waits: {0}"
-    - "Ticks vides, remplis par des attentes : {0}"
+    - 'Empty ticks, filled with waits: {0}'
+    - 'Ticks vides, remplis par des attentes : {0}'
   - key: tooltip/ai_rank
     values:
-    - "Rank {0} for the AI when it chooses on its own. Drag the button to change it."
-    - "Rang {0} pour l'IA quand elle choisit seule. Glissez le bouton pour le changer."
+    - Rank {0} for the AI when it chooses on its own. Drag the button to change it.
+    - Rang {0} pour l'IA quand elle choisit seule. Glissez le bouton pour le changer.

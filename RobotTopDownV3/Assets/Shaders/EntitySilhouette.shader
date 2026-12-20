@@ -19,6 +19,7 @@ Shader "Custom/EntitySilhouette"
         _OccludedOpacity ("Occluded Opacity", Range(0, 1)) = 0.35
         _RevealFront ("Reveal Front (world Y)", Float) = 100000
         _RevealEdge ("Reveal Edge (m)", Range(0.01, 1)) = 0.18
+        _RevealSide ("Reveal Side (1 below, -1 above)", Float) = 1
     }
 
     SubShader
@@ -45,6 +46,7 @@ Shader "Custom/EntitySilhouette"
         float _OccludedOpacity;
         float _RevealFront;
         float _RevealEdge;
+        float _RevealSide;
 
         struct appdata
         {
@@ -94,8 +96,9 @@ Shader "Custom/EntitySilhouette"
 
         float GetRevealEdge (float _worldY)
         {
-            clip(_RevealFront - _worldY);
-            return saturate(1.0 - (_RevealFront - _worldY) / _RevealEdge);
+            float distance = (_RevealFront - _worldY) * _RevealSide;
+            clip(distance);
+            return saturate(1.0 - distance / _RevealEdge);
         }
 
         float GetFlicker ()

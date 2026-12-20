@@ -27,6 +27,7 @@ public class GhostEntity : AGhost
 
 	private readonly List<Renderer> m_hologramRenderers = new();
 	private MaterialPropertyBlock m_block;
+	private RevealSweep m_sweep;
 
 	public static Material DefaultHologram => GameAssets.current.game.baseGhost != null ? GameAssets.current.game.baseGhost.m_hologramMaterial : null;
 
@@ -66,6 +67,23 @@ public class GhostEntity : AGhost
 		m_badgeTick.SetText("{0}", _tick);
 		m_badgeCount.SetActive(_count > 1);
 		m_badgeCountText.SetText("x{0}", _count);
+	}
+
+	public void PlaySweep ( bool _isShowing, float _duration, float _height )
+	{
+		m_sweep ??= new RevealSweep(m_hologramRenderers, transform, EndSweep);
+		m_sweep.Play(_isShowing, _duration, _height);
+	}
+
+	public void StopSweep ()
+	{
+		m_sweep?.Stop();
+	}
+
+	private void EndSweep ( bool _isShown )
+	{
+		if (!_isShown)
+			Hide();
 	}
 
 	public void SetLook ( bool _showsHologram, bool _isDimmed )

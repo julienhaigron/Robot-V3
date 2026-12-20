@@ -31,7 +31,7 @@ public class LastSeenMarkers : Singleton<LastSeenMarkers>
 		if (_entity.IsVisible)
 		{
 			m_lastSeenTiles[_entity] = _entity.Displacement.Coordinates.GetTile();
-			HideMarkerOf(_entity);
+			HideMarkerOf(_entity, true);
 		}
 		else if (_wasVisible && m_lastSeenTiles.TryGetValue(_entity, out Tile lastSeenTile))
 		{
@@ -42,7 +42,7 @@ public class LastSeenMarkers : Singleton<LastSeenMarkers>
 	public void Forget ( Entity _entity )
 	{
 		m_lastSeenTiles.Remove(_entity);
-		HideMarkerOf(_entity);
+		HideMarkerOf(_entity, false);
 	}
 
 	public void ForgetMarkersOn ( Tile _tile )
@@ -50,7 +50,7 @@ public class LastSeenMarkers : Singleton<LastSeenMarkers>
 		foreach (LastSeenMarker marker in m_markers.Values)
 		{
 			if (marker.Tile == _tile)
-				marker.Hide();
+				marker.Hide(true);
 		}
 	}
 
@@ -66,10 +66,10 @@ public class LastSeenMarkers : Singleton<LastSeenMarkers>
 		return marker;
 	}
 
-	private void HideMarkerOf ( Entity _entity )
+	private void HideMarkerOf ( Entity _entity, bool _isAnimated )
 	{
 		if (m_markers.TryGetValue(_entity, out LastSeenMarker marker) && marker.Tile != null)
-			marker.Hide();
+			marker.Hide(_isAnimated);
 	}
 
 	private void OnActiveSceneChanged ( Scene _previous, Scene _next )
