@@ -16,7 +16,7 @@ MonoBehaviour:
   faction: 2
   icon: {fileID: 194265416, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Prep Chipset
-  energyCost: 5
+  energyCost: 1
   knownedActions: 
   passiveEffects: []
   creditCost: 50
@@ -28,4 +28,4 @@ MonoBehaviour:
   - conditionType: 7
     bonus:
       type: 23
-      value: 0.25
+      value: 0.05

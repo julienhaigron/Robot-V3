@@ -334,7 +334,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 
 		_singleAttackInfo.curveTileID = curveTile == null ? -1 : curveTile.coordinates.ID;
 
-		HitOdds odds = GetHitOdds(_attackAction, _targetEntity, strikeTile, targetTile, _singleAttackInfo.ShotOrigin, curveTile);
+		HitOdds odds = GetHitOdds(_attackAction, _targetEntity, strikeTile, targetTile, _singleAttackInfo.ShotOrigin, curveTile, true);
 		if (odds.usesScanner)
 			_entry.steps.Add(LogCard.Note(LocalizationKey.log_card_scanner, LogConsole.Unit(_targetEntity)));
 		_coverTile = odds.coverTile;
@@ -369,6 +369,8 @@ public class EntityEquipmentPlugin : EntityPlugin
 		LogCard.Column defense = card.AddColumn(LogCard.ColumnKind.Defense, LocalizationKey.log_card_defense, targetEvasionScore);
 		defense.Add(string.Format(localization.Get(LocalizationKey.log_card_stealth), odds.seenWith.GetLocalizedTitle().ToLower()), -odds.camo);
 		defense.Add(LocalizationKey.log_card_evasion, -odds.evasion);
+		if (odds.moving > 0f)
+			defense.Add(LocalizationKey.log_card_moving, -odds.moving);
 		defense.Add(string.IsNullOrEmpty(coverName) ? localization.Get(LocalizationKey.log_card_cover) : string.Format(localization.Get(LocalizationKey.log_card_cover_named), coverName), -odds.cover);
 		card.AddFact(LocalizationKey.log_card_detection, odds.detectedWith.GetLocalizedTitle());
 		card.attackSide = odds.side;
@@ -389,6 +391,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		public float radarPenalty;
 		public float camo;
 		public float evasion;
+		public float moving;
 		public float cover;
 		public bool hasCover;
 		public bool usesScanner;
@@ -399,12 +402,12 @@ public class EntityEquipmentPlugin : EntityPlugin
 		public EntityEquipmentData.SecondaryStat.StatType perceptionStat;
 
 		public float Attack => baseChance + aim + flank + previousAction + perception - radarPenalty;
-		public float Defense => camo + evasion + cover;
+		public float Defense => camo + evasion + moving + cover;
 		public float Chance => BoundHitChance(Attack - Defense);
 		public float UpperBound => BoundHitChance(baseChance + aim + flank + previousAction - radarPenalty - cover);
 	}
 
-	private HitOdds GetHitOdds ( AttackAction _attackAction, Entity _target, Tile _strikeTile, Tile _targetTile, Tile _shotOrigin, Tile _curveTile )
+	private HitOdds GetHitOdds ( AttackAction _attackAction, Entity _target, Tile _strikeTile, Tile _targetTile, Tile _shotOrigin, Tile _curveTile, bool _isResolution )
 	{
 		HitOdds odds = new()
 		{
@@ -424,6 +427,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		odds.perceptionStat = NeuronalMembraneEquipmentData.GetPerceptionStat(perceivedWith);
 		odds.perception = Mathf.Clamp(m_linkedEntity.GetStatBonus(odds.perceptionStat, _attackAction), 0f, Mathf.Max(odds.camo, 0f));
 		odds.evasion = _target.Equipment.GetEvasionAgainst(_attackAction);
+		odds.moving = _isResolution ? _target.Equipment.GetMovingEvasionAgainst(_attackAction) : 0f;
 
 		odds.side = GridManager.Instance.GetHitTileSide(m_linkedEntity, _target, _targetTile, _shotOrigin);
 		odds.flank = GameConfig.current.game.entityFlankRatio[odds.side]
@@ -439,7 +443,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		Tile shotOrigin = GetShotOrigin(_attackAction, from, targetTile);
 		Tile curveTile = shotOrigin != strikeTile ? shotOrigin : null;
 		_isBlocked = !_attackAction.Data.FiresOverWalls && curveTile == null && GridManager.Instance.IsThereBlockingWallBetween(strikeTile, targetTile, true, out _);
-		return GetHitOdds(_attackAction, _target, strikeTile, targetTile, shotOrigin, curveTile);
+		return GetHitOdds(_attackAction, _target, strikeTile, targetTile, shotOrigin, curveTile, false);
 	}
 
 	public AttackAction PrepareRiposte ( Entity _target, Tile _origin, Tile _targetTile )
@@ -549,7 +553,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 			: m_linkedEntity.Data.BrainData.meleeEvasion + m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.MeleeEvasion);
 	}
 
-	public float GetAreaEvadeChance ( AttackAction _attackAction, Tile _origin, Tile _hitTile )
+	public float GetAreaEvadeChance ( AttackAction _attackAction, Tile _origin, Tile _hitTile, bool _isResolution )
 	{
 		if (_attackAction.IsBoostedBy(EntityStatusEnumID.TacticalScanner))
 			return 0f;
@@ -558,7 +562,16 @@ public class EntityEquipmentPlugin : EntityPlugin
 		if (_origin != null && _hitTile != null && _origin != _hitTile && !_attackAction.Data.FiresOverWalls)
 			GridManager.Instance.IsThereCoverBeween(_origin, _hitTile, out _, out cover);
 
-		return Mathf.Clamp01(GameConfig.current.game.aoeDefenseFactor * (GetEvasionAgainst(_attackAction) + cover));
+		float moving = _isResolution ? GetMovingEvasionAgainst(_attackAction) : 0f;
+		return Mathf.Clamp01(GameConfig.current.game.aoeDefenseFactor * (GetEvasionAgainst(_attackAction) + moving + cover));
+	}
+
+	public float GetMovingEvasionAgainst ( AttackAction _attackAction )
+	{
+		return _attackAction.Data.type == EntityActionData.ActionType.DistanceAttack
+			&& TurnManager.Instance.GetActionPerformedAtTick(m_linkedEntity.ID) is { Data: { type: EntityActionData.ActionType.Movement } }
+			? GameConfig.current.game.movingEvasion
+			: 0f;
 	}
 
 	private float GetAimScore ( AttackAction _attackAction )
@@ -687,8 +700,7 @@ public class EntityEquipmentPlugin : EntityPlugin
 		onHealthChangeDamage?.Invoke(_damageInfo);
 		onAnyEntityDamaged?.Invoke(_damageInfo);
 
-		float reflection = Mathf.Min(m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.DamageReflection)
-			, GameConfig.current.game.maxDamageReflection);
+		float reflection = m_linkedEntity.GetStatBonus(EntityEquipmentData.SecondaryStat.StatType.DamageReflection);
 		if (reflection > 0f)
 			ReflectDamage(_damageInfo, reflection);
 

@@ -377,12 +377,10 @@ public static class Compendium
 		{
 			new RuleEntry(LocalizationKey.compendium_rule_rounds, () => Format(LocalizationKey.compendium_rule_rounds_body, Rules.actionTokenPerRound)),
 			new RuleEntry(LocalizationKey.compendium_rule_interception, () => Get(LocalizationKey.compendium_rule_interception_body)),
-			new RuleEntry(LocalizationKey.compendium_rule_hit, () => Format(LocalizationKey.compendium_rule_hit_body, Rules.baseHitChance.ToPercentText()
-				, Flank(Tile.TileDirectionType.ForwardSide), Flank(Tile.TileDirectionType.BackSide), Flank(Tile.TileDirectionType.Back)
-				, Rules.radarShotPenalty.ToPercentText(), Rules.hitChanceBounds.x.ToPercentText(), Rules.hitChanceBounds.y.ToPercentText())),
+			new RuleEntry(LocalizationKey.compendium_rule_hit, HitBody),
 			new RuleEntry(LocalizationKey.compendium_rule_area, () => Format(LocalizationKey.compendium_rule_area_body, Rules.aoeEvadedDamageRatio.ToPercentText())),
-			new RuleEntry(LocalizationKey.compendium_rule_damage, () => Format(LocalizationKey.compendium_rule_damage_body, Rules.maxDamageResistance.ToPercentText()
-				, Flank(Tile.TileDirectionType.ForwardSide), Flank(Tile.TileDirectionType.BackSide), Flank(Tile.TileDirectionType.Back), Rules.maxDamageReflection.ToPercentText())),
+			new RuleEntry(LocalizationKey.compendium_rule_damage, () => Format(LocalizationKey.compendium_rule_damage_body
+				, Flank(Tile.TileDirectionType.ForwardSide), Flank(Tile.TileDirectionType.BackSide), Flank(Tile.TileDirectionType.Back))),
 			new RuleEntry(LocalizationKey.compendium_rule_detection, DetectionBody),
 			new RuleEntry(LocalizationKey.compendium_rule_stealth, () => Format(LocalizationKey.compendium_rule_stealth_body, Rules.occultedOpticRange)),
 			new RuleEntry(LocalizationKey.compendium_rule_items, () => Get(LocalizationKey.compendium_rule_items_body)),
@@ -409,11 +407,22 @@ public static class Compendium
 		return text.ToString();
 	}
 
+	private static string HitBody ()
+	{
+		StringBuilder text = new(Format(LocalizationKey.compendium_rule_hit_body, Rules.baseHitChance.ToPercentText()
+			, Flank(Tile.TileDirectionType.ForwardSide), Flank(Tile.TileDirectionType.BackSide), Flank(Tile.TileDirectionType.Back)
+			, Rules.radarShotPenalty.ToPercentText(), Rules.hitChanceBounds.x.ToPercentText(), Rules.hitChanceBounds.y.ToPercentText()));
+		AppendParagraph(text, Get(LocalizationKey.compendium_rule_moving), Format(LocalizationKey.compendium_rule_moving_body, Rules.movingEvasion.ToPercentText()));
+		return text.ToString();
+	}
+
 	private static string GoalsBody ()
 	{
 		StringBuilder text = new(Get(LocalizationKey.compendium_rule_goals_body));
 		foreach (MissionData.MissionType type in Enum.GetValues(typeof(MissionData.MissionType)))
 			AppendParagraph(text, type.GetLocalizedTitle(), type.GetLocalizedGoal());
+		if (Rules.stalemateRounds > 0)
+			AppendParagraph(text, Get(LocalizationKey.compendium_rule_stalemate), Format(LocalizationKey.compendium_rule_stalemate_body, Rules.stalemateRounds));
 		return text.ToString();
 	}
 

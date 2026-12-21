@@ -4872,15 +4872,12 @@ MonoBehaviour:
     - "UNIT\xC9S"
   - key: stat_tip/front_resistance
     values:
-    - Added to the resistance against hits taken from the front. The total is capped
-      at {0}.
-    - "S'ajoute \xE0 la r\xE9sistance contre les coups re\xE7us de face. Le total
-      est plafonn\xE9 \xE0 {0}."
+    - "Added to the resistance against hits taken from the front."
+    - "S'ajoute \xE0 la r\xE9sistance contre les coups re\xE7us de face."
   - key: stat_tip/damage_reflection
     values:
-    - Share of the damage taken that is sent back to the attacker, capped at {0}.
-    - "Part des d\xE9g\xE2ts subis renvoy\xE9e \xE0 l'attaquant, plafonn\xE9e \xE0
-      {0}."
+    - "Share of the damage taken that is sent back to the attacker."
+    - "Part des d\xE9g\xE2ts subis renvoy\xE9e \xE0 l'attaquant."
   - key: stat_tip/ablative_armor
     values:
     - Damage absorbed each round, after shields. It refills at the start of every
@@ -5162,19 +5159,8 @@ MonoBehaviour:
     - "D\xE9g\xE2ts"
   - key: compendium/rule_damage_body
     values:
-    - Damage starts from the action's base damage. The attacker's damage bonuses
-      are added and the target's resistance is taken off (at most {0}); front resistance
-      only counts against hits from the front. The angle adds {1} from the front
-      side, {2} from the rear side and {3} from the back. Ablative armour is a pool
-      of points, refilled every round, that absorbs damage before the hull. Reflection
-      sends part of the damage taken back to the attacker (at most {4}).
-    - "Les d\xE9g\xE2ts partent des d\xE9g\xE2ts de base de l'action. Les bonus de
-      d\xE9g\xE2ts de l'attaquant s'ajoutent et la r\xE9sistance de la cible se retranche
-      (au plus {0}) ; la r\xE9sistance de face ne compte que contre les coups re\xE7us
-      de face. L'angle ajoute {1} par le c\xF4t\xE9 avant, {2} par le c\xF4t\xE9
-      arri\xE8re et {3} de dos. Le blindage ablatif est une r\xE9serve de points,
-      remplie \xE0 chaque tour, qui absorbe les d\xE9g\xE2ts avant la coque. Le renvoi
-      retourne une part des d\xE9g\xE2ts subis \xE0 l'attaquant (au plus {4})."
+    - "Damage starts from the action's base damage. The attacker's damage bonuses are added and the target's resistance is taken off; front resistance only counts against hits from the front. The angle adds {0} from the front side, {1} from the rear side and {2} from the back. Ablative armour is a pool of points, refilled every round, that absorbs damage before the hull. Reflection sends part of the damage taken back to the attacker."
+    - "Les d\xE9g\xE2ts partent des d\xE9g\xE2ts de base de l'action. Les bonus de d\xE9g\xE2ts de l'attaquant s'ajoutent et la r\xE9sistance de la cible se retranche ; la r\xE9sistance de face ne compte que contre les coups re\xE7us de face. L'angle ajoute {0} par le c\xF4t\xE9 avant, {1} par le c\xF4t\xE9 arri\xE8re et {2} de dos. Le blindage ablatif est une r\xE9serve de points, remplie \xE0 chaque tour, qui absorbe les d\xE9g\xE2ts avant la coque. Le renvoi retourne une part des d\xE9g\xE2ts subis \xE0 l'attaquant."
   - key: compendium/rule_detection
     values:
     - Detection
@@ -6405,3 +6391,43 @@ MonoBehaviour:
     values:
     - Mole
     - Taupe
+  - key: log/stalemate
+    values:
+    - "Draw: no damage for {0} rounds."
+    - "Match nul : aucun d\xE9g\xE2t pendant {0} tours."
+  - key: ingame/stalemate_count
+    values:
+    - "No damage: {0}/{1} rounds"
+    - "Sans d\xE9g\xE2ts : {0}/{1} tours"
+  - key: ingame/stalemate_warning
+    values:
+    - "No damage: {0}/{1} rounds \xB7 draw if no one is hit this round"
+    - "Sans d\xE9g\xE2ts : {0}/{1} tours \xB7 nul si personne n'est touch\xE9 ce tour"
+  - key: endlevel/stalemate
+    values:
+    - "No damage for {0} rounds"
+    - "Aucun d\xE9g\xE2t pendant {0} tours"
+  - key: compendium/rule_stalemate
+    values:
+    - "Draw"
+    - "Match nul"
+  - key: compendium/rule_stalemate_body
+    values:
+    - "If no robot, drone or sabotage point takes damage for {0} rounds in a row, the match ends in a draw."
+    - "Si aucun robot, drone ou point de sabotage ne subit de d\xE9g\xE2ts pendant {0} tours d'affil\xE9e, le match s'arr\xEAte sur un nul."
+  - key: log_card/moving
+    values:
+    - "Moving target"
+    - "Cible en mouvement"
+  - key: tooltip/if_target_moves
+    values:
+    - "If it moves"
+    - "Si elle bouge"
+  - key: compendium/rule_moving
+    values:
+    - "Moving targets"
+    - "Cibles en mouvement"
+  - key: compendium/rule_moving_body
+    values:
+    - "A robot that moves during a tick is harder to hit: ranged attacks against it lose {0}, and it evades their area blasts more easily."
+    - "Un robot qui se d\xE9place pendant un tick est plus dur \xE0 toucher : les tirs \xE0 distance perdent {0} de chances contre lui, et il esquive plus facilement leurs zones."

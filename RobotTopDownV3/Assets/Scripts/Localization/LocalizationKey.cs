@@ -1512,6 +1512,16 @@ public enum LocalizationKey
     sponsor_squad_shadow_unit1,
     sponsor_squad_shadow_unit2,
     sponsor_squad_shadow_unit3,
+    log_stalemate,
+    ingame_stalemate_count,
+    ingame_stalemate_warning,
+    endlevel_stalemate,
+    compendium_rule_stalemate,
+    compendium_rule_stalemate_body,
+    log_card_moving,
+    tooltip_if_target_moves,
+    compendium_rule_moving,
+    compendium_rule_moving_body,
 }
 
 public static class LocalizationKeyExtensions
@@ -3031,6 +3041,16 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.sponsor_squad_shadow_unit1: return "sponsor_squad/shadow_unit1";
             case LocalizationKey.sponsor_squad_shadow_unit2: return "sponsor_squad/shadow_unit2";
             case LocalizationKey.sponsor_squad_shadow_unit3: return "sponsor_squad/shadow_unit3";
+            case LocalizationKey.log_stalemate: return "log/stalemate";
+            case LocalizationKey.ingame_stalemate_count: return "ingame/stalemate_count";
+            case LocalizationKey.ingame_stalemate_warning: return "ingame/stalemate_warning";
+            case LocalizationKey.endlevel_stalemate: return "endlevel/stalemate";
+            case LocalizationKey.compendium_rule_stalemate: return "compendium/rule_stalemate";
+            case LocalizationKey.compendium_rule_stalemate_body: return "compendium/rule_stalemate_body";
+            case LocalizationKey.log_card_moving: return "log_card/moving";
+            case LocalizationKey.tooltip_if_target_moves: return "tooltip/if_target_moves";
+            case LocalizationKey.compendium_rule_moving: return "compendium/rule_moving";
+            case LocalizationKey.compendium_rule_moving_body: return "compendium/rule_moving_body";
             default: return string.Empty;
         }
     }

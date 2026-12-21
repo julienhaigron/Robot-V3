@@ -20,8 +20,10 @@ MonoBehaviour:
   range: 7
   givenStatus: {fileID: 11400000, guid: 3b43fd75a7bed1d409bae48e0a88fa7c, type: 2}
   givenStatusDuration: 1
+  isSingleUse: 0
+  triggerVFXPool: {fileID: 0}
   givenStatBonus:
     statBonus:
       type: 23
-      value: 0.1
+      value: 0.05
     duration: 1

@@ -20,6 +20,8 @@ public class MissionData : ScriptableEnum<MissionDataEnumID>
     public UnitPreset[] enemies;
     [Tooltip("The match is lost when this round ends. 0: no limit.")]
     [Min(0)] public int roundLimit;
+    [Tooltip("Rounds in a row without damage end the match in a draw (GameConfig stalemateRounds). Off for scripted matches.")]
+    public bool endsOnStalemate = true;
     public MissionType type;
     public enum MissionType
 	{

@@ -78,6 +78,7 @@ public class EndLevelPopup : AUIPopup
 
 	private GameResult m_gameResult;
 	private MissionData m_missionData;
+	private bool m_isStalemate;
 
 	private void RefreshLabels ()
 	{
@@ -85,6 +86,8 @@ public class EndLevelPopup : AUIPopup
 			m_unitDisplay.Count(display => display.gameObject.activeSelf && display.Info.parts.Count > 0));
 		m_texte.text = LocalizationManager.Instance.Get(m_gameResult == GameResult.Win ? LocalizationKey.endlevel_victory
 			: m_gameResult == GameResult.Draw ? LocalizationKey.endlevel_draw : LocalizationKey.endlevel_defeat);
+		if (m_isStalemate)
+			m_texte.text += "\n<size=40%>" + string.Format(LocalizationManager.Instance.Get(LocalizationKey.endlevel_stalemate), GameConfig.current.game.stalemateRounds) + "</size>";
 
 		string ladderResult = GameDatas.current.currentPlayerSave.ladder.GetResultText(m_gameResult == GameResult.Win);
 		m_ladderResultRoot.SetActive(!string.IsNullOrEmpty(ladderResult));
@@ -95,6 +98,7 @@ public class EndLevelPopup : AUIPopup
 	{
 		m_gameResult = _gameResult;
 		m_missionData = _missionData;
+		m_isStalemate = _gameResult == GameResult.Draw && TurnManager.Instance != null && TurnManager.Instance.HasStalled;
 		InitSquad();
 		LocalizationManager.onLanguageChanged -= RefreshLabels;
 		LocalizationManager.onLanguageChanged += RefreshLabels;

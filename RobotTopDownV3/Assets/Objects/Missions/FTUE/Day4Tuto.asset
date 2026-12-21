@@ -16,7 +16,6 @@ MonoBehaviour:
   missionName: Day4Tuto
   icon: {fileID: 21300000, guid: 03da9b037a0d27b4db02f45130a6cb28, type: 3}
   preMissionDialogue: {fileID: 0}
-  afterMissionDialogue: {fileID: 0}
   map: {fileID: 11400000, guid: 31e2cc2e353214cf5b2dbd45f897f010, type: 2}
   shakeOnWallRise: 0
   enemies:
@@ -24,6 +23,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 49acfc273de4dd9183a65e141cbed98a, type: 2}
   - {fileID: 11400000, guid: 016e3dbe9fbdc654f93f35de3a592597, type: 2}
   roundLimit: 0
+  endsOnStalemate: 0
   type: 1
   allies: []
   currencyRewards:

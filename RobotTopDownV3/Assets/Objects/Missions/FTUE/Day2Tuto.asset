@@ -16,13 +16,13 @@ MonoBehaviour:
   missionName: Day2Tuto
   icon: {fileID: 21300000, guid: 03da9b037a0d27b4db02f45130a6cb28, type: 3}
   preMissionDialogue: {fileID: 0}
-  afterMissionDialogue: {fileID: 0}
   map: {fileID: 11400000, guid: f4d673935d3e09edc65817c9de0f0370, type: 2}
   shakeOnWallRise: 0
   enemies:
   - {fileID: 11400000, guid: 431df730656ab82d5dd486aaac1d9812, type: 2}
   - {fileID: 11400000, guid: 7d60e13efe80dd3c5687cfb51aba3488, type: 2}
   roundLimit: 0
+  endsOnStalemate: 0
   type: 0
   allies: []
   currencyRewards: []

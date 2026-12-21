@@ -363,7 +363,7 @@ public class AttackAction : AEntityAction
 		foreach (Entity victim in GetEntitiesCaughtIn(zone))
 		{
 			Tile tile = GetExchangeTileOf(victim);
-			float evadeChance = victim.Equipment.GetAreaEvadeChance(this, blastOrigin, tile);
+			float evadeChance = victim.Equipment.GetAreaEvadeChance(this, blastOrigin, tile, true);
 			bool didEvade = Random.value < evadeChance;
 			int damage = performer.Equipment.Weapons[linkedEquipmentId].GetDamage(performer, victim, this, tile, out _, _info.ShotOrigin);
 			hits.Add(new()

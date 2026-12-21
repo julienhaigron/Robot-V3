@@ -18,14 +18,13 @@ MonoBehaviour:
   m_prefix: 
   m_useEngineeringNotation: 0
   m_sprite: {fileID: 0}
-  m_outlineSprite: {fileID: 0}
   m_baseValue: 0
   m_displayedValueOffset: 0
-  m_price: 4b0000000000000096000000000000002c01000000000000
+  m_price: 4b0000000000000096000000000000002c010000000000005802000000000000
   m_currencyType: 1
   m_isInfinite: 0
-  m_maxLevel: 3
-  maxHangarUnitAmountPerLevel: 080000000a0000000c0000000e000000
-  maxComponentCapacityPerLevel: 14000000190000002300000028000000
-  maxSquadUnitAmountPerLevel: 04000000050000000600000007000000
-  maxSquadEnergyAmountPerLevel: f40100008a02000020030000e8030000
+  m_maxLevel: 4
+  maxHangarUnitAmountPerLevel: 080000000a0000000c0000000e00000010000000
+  maxComponentCapacityPerLevel: 140000001900000023000000280000002d000000
+  maxSquadUnitAmountPerLevel: 0400000005000000060000000700000008000000
+  maxSquadEnergyAmountPerLevel: f4010000ee020000e8030000e204000040060000

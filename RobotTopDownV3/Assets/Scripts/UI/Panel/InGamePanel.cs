@@ -118,6 +118,24 @@ public sealed class InGamePanel : AUIPanel
 
 	private string GetObjectiveText ()
 	{
+		string score = GetScoreText();
+		string stalemate = GetStalemateText();
+		return score == null ? stalemate : stalemate == null ? score : score + "\n" + stalemate;
+	}
+
+	private static string GetStalemateText ()
+	{
+		TurnManager turnManager = TurnManager.Instance;
+		if (turnManager == null || !turnManager.IsStalemateRuleOn || turnManager.QuietRounds == 0)
+			return null;
+
+		int limit = GameConfig.current.game.stalemateRounds;
+		LocalizationKey key = turnManager.QuietRounds >= limit - 1 ? LocalizationKey.ingame_stalemate_warning : LocalizationKey.ingame_stalemate_count;
+		return string.Format(LocalizationManager.Instance.Get(key), turnManager.QuietRounds, limit);
+	}
+
+	private string GetScoreText ()
+	{
 		GameManager gameManager = GameManager.Instance;
 		MissionData mission = gameManager != null ? gameManager.CurrentMission : null;
 		if (mission == null)

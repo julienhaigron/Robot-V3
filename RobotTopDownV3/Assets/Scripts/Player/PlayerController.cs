@@ -1077,7 +1077,7 @@ public class PlayerController : Singleton<PlayerController>
 				continue;
 
 			_anchor ??= victim;
-			string chance = victim.AreStatsVisibleToLocalPlayer ? "≈ " + victim.Equipment.GetAreaEvadeChance(_attack, blastOrigin, tile).ToPercentText() : c_unknownColor + "?</color>";
+			string chance = victim.AreStatsVisibleToLocalPlayer ? "≈ " + victim.Equipment.GetAreaEvadeChance(_attack, blastOrigin, tile, false).ToPercentText() : c_unknownColor + "?</color>";
 			_text.Append('\n').Append("<b>").Append(victim.Data.name).Append("</b>  ").Append(c_softColor).Append(evasion).Append(" ").Append(chance).Append("</color>");
 		}
 
@@ -1193,6 +1193,9 @@ public class PlayerController : Singleton<PlayerController>
 			string coverName = GridManager.GetLocalizedCoverName(odds.coverTile);
 			AddFactor(factors, string.IsNullOrEmpty(coverName) ? localization.Get(LocalizationKey.log_card_cover) : string.Format(localization.Get(LocalizationKey.log_card_cover_named), coverName), -odds.cover);
 		}
+
+		if (_attack.Data.type == EntityActionData.ActionType.DistanceAttack)
+			AddFactor(factors, localization.Get(LocalizationKey.tooltip_if_target_moves), -GameConfig.current.game.movingEvasion);
 
 		if (factors.Count > 0)
 			_text.Append("\n<size=88%>").Append(c_softColor).Append(string.Join(" · ", factors)).Append("</color></size>");

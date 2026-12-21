@@ -52,6 +52,8 @@ public partial class GameConfig : ScriptableObject
 		[Min(1)] public int breakableWallHealth = 45;
 		[Tooltip("Health of the covers a map marks as breakable.")]
 		[Min(1)] public int coverHealth = 30;
+		[Tooltip("Rounds in a row without any damage after which a match ends in a draw. 0 turns the rule off.")]
+		[Min(0)] public int stalemateRounds = 3;
 
 		[Title("Actions")]
 		public EntityActionData defaultStartAction;
@@ -71,6 +73,8 @@ public partial class GameConfig : ScriptableObject
 		[Title("Entity")]
 		[Range(0f, 1f)] public float baseHitChance = .4f;
 		[MinMaxSlider(0f, 1f, true)] public Vector2 hitChanceBounds = new(.05f, .95f);
+		[Tooltip("Evasion added against ranged attacks when the target moves during the tick of the attack.")]
+		[Range(0f, 1f)] public float movingEvasion = .15f;
 		[Range(0f, 2f)] public float aoeDefenseFactor = 1f;
 		[Range(0f, 1f)] public float aoeEvadedDamageRatio = .5f;
 		public SerializableDictionary<Tile.TileDirectionType, float> entityFlankRatio = new();
@@ -88,8 +92,6 @@ public partial class GameConfig : ScriptableObject
 		public int pushCollisionDamage = 2;
 		public EntityStatusEnumID pushCollisionStatus = EntityStatusEnumID.Marked;
 		[Min(0)] public int pushCollisionStatusDuration = 1;
-		[Range(0f, 1f)] public float maxDamageResistance = .6f;
-		[Range(0f, 1f)] public float maxDamageReflection = .6f;
 		[Range(0f, 1f)] public float maxStatusDurationReduction = .5f;
 
 		[Title("Hub")]

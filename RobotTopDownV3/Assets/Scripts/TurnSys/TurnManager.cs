@@ -19,6 +19,10 @@ public class TurnManager : Singleton<TurnManager>
 	public static Action onNewRoundStart;
 	private int m_roundCount = 0;
 	public int RoundCount => m_roundCount;
+	private int m_lastDamageRound = 0;
+	public int QuietRounds => Mathf.Max(0, m_roundCount - 1 - m_lastDamageRound);
+	public bool IsStalemateRuleOn => GameConfig.current.game.stalemateRounds > 0 && GameManager.Instance.CurrentMission is { endsOnStalemate: true };
+	public bool HasStalled => IsStalemateRuleOn && m_roundCount - m_lastDamageRound >= GameConfig.current.game.stalemateRounds;
 	public static Action onEndLevel;
 	public static Action<EndLevelPopup.GameResult> onLevelResult;
 	public static Action onActionTargetsChanged;
@@ -266,6 +270,8 @@ public class TurnManager : Singleton<TurnManager>
 		EntityAnchor.onEntityAdded += OnEntityAdded;
 		PlayerController.onEntitySelected += OnEntitySelected;
 		EntityActionDisplay.onSelect += OnActionDisplaySelected;
+		EntityEquipmentPlugin.onAnyEntityDamaged += OnAnyEntityDamaged;
+		SabotagePoints.onAnyChanged += MarkDamageThisRound;
 	}
 
 	private void OnDestroy ()
@@ -273,9 +279,22 @@ public class TurnManager : Singleton<TurnManager>
 		EntityAnchor.onEntityAdded -= OnEntityAdded;
 		PlayerController.onEntitySelected -= OnEntitySelected;
 		EntityActionDisplay.onSelect -= OnActionDisplaySelected;
+		EntityEquipmentPlugin.onAnyEntityDamaged -= OnAnyEntityDamaged;
+		SabotagePoints.onAnyChanged -= MarkDamageThisRound;
 	}
 
 	#region Callbacks
+
+	private void OnAnyEntityDamaged ( EntityEquipmentPlugin.TakeDamageCallback _damageInfo )
+	{
+		if (_damageInfo.damage + _damageInfo.absorbedDamage + _damageInfo.ablatedDamage > 0)
+			MarkDamageThisRound();
+	}
+
+	private void MarkDamageThisRound ()
+	{
+		m_lastDamageRound = m_roundCount;
+	}
 
 	private void OnEntitySelected ( int? _selectedEntity )
 	{
@@ -376,6 +395,7 @@ public class TurnManager : Singleton<TurnManager>
 		currentPhase = TurnPhase.Off;
 		currentTick = 0;
 		m_roundCount = 0;
+		m_lastDamageRound = 0;
 		m_trackedEventsPerEntity.Clear();
 		m_entireGameTrackedEventsPerEntity.Clear();
 		m_stateOfLastPlayedAction.Clear();
@@ -2566,6 +2586,11 @@ public class TurnManager : Singleton<TurnManager>
 		bool isGameFinished = IsGameFinished(out bool _playerOneWin, out bool _playerTwoWin);
 		if (!isGameFinished && isRoundOver && HasReachedRoundLimit)
 			isGameFinished = _playerTwoWin = true;
+		if (!isGameFinished && isRoundOver && HasStalled)
+		{
+			isGameFinished = _playerOneWin = _playerTwoWin = true;
+			LogConsole.AddLog(string.Format(LocalizationManager.Instance.Get(LocalizationKey.log_stalemate), GameConfig.current.game.stalemateRounds), LogConsole.LogEventType.Round);
+		}
 
 		if (isGameFinished)
 			EndTurn(true, _playerOneWin, _playerTwoWin);

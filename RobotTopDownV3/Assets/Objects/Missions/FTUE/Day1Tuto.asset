@@ -16,13 +16,13 @@ MonoBehaviour:
   missionName: Day1Tuto
   icon: {fileID: 21300000, guid: 03da9b037a0d27b4db02f45130a6cb28, type: 3}
   preMissionDialogue: {fileID: 0}
-  afterMissionDialogue: {fileID: 0}
   map: {fileID: 11400000, guid: 5a951f3a273fa72b831a188613b2d22d, type: 2}
   shakeOnWallRise: 0
   enemies:
   - {fileID: 11400000, guid: 267f660e62f8f8446565ba14be844ae2, type: 2}
   - {fileID: 11400000, guid: 49acfc273de4dd9183a65e141cbed98a, type: 2}
   roundLimit: 0
+  endsOnStalemate: 0
   type: 0
   allies: []
   currencyRewards: []
