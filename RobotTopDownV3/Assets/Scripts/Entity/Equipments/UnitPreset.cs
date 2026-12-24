@@ -37,7 +37,7 @@ public class UnitPreset : AParsableScriptableObject
     [Button]
     private void RefreshTotalEnergyCostRemaining ()
 	{
-        m_totalEnergyCostRemaining = (frame != null ? frame.energyCapacity : 0) - GetEnergyCost();
+        m_totalEnergyCostRemaining = FrameEquipmentData.GetEnergyCapacity(frame, reactor) - GetEnergyCost();
     }
 
     public int GetEnergyCost ()

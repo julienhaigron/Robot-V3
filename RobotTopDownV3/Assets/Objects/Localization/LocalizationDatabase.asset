@@ -6431,3 +6431,35 @@ MonoBehaviour:
     values:
     - "A robot that moves during a tick is harder to hit: ranged attacks against it lose {0}, and it evades their area blasts more easily."
     - "Un robot qui se d\xE9place pendant un tick est plus dur \xE0 toucher : les tirs \xE0 distance perdent {0} de chances contre lui, et il esquive plus facilement leurs zones."
+  - key: map/veines_piliers
+    values:
+    - "Rooms and Pillars"
+    - "Chambres et piliers"
+  - key: map/veines_filon
+    values:
+    - "The Lode"
+    - "Le Filon"
+  - key: map/veines_recoupes
+    values:
+    - "Crosscuts"
+    - "Recoupes"
+  - key: map/veines_sinueuse
+    values:
+    - "Winding Vein"
+    - "Veine sinueuse"
+  - key: map/veines_etoile
+    values:
+    - "The Star"
+    - "L'\xC9toile"
+  - key: map/descente_galerie3
+    values:
+    - "Gallery 3"
+    - "Galerie 3"
+  - key: map/descente_eboulis
+    values:
+    - "\xC9boulis' Faces"
+    - "Fronts d'\xC9boulis"
+  - key: map/descente_broyeur
+    values:
+    - "The Crusher"
+    - "Le Broyeur"

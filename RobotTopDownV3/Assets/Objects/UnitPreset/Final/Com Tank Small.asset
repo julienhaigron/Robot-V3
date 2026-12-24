@@ -15,7 +15,7 @@ MonoBehaviour:
   spreadsheetId: https://docs.google.com/spreadsheets/d/1VPTLW1OzGi5roeEoKv5m_Snyd7L1KLC6NpavAElOX9g/export?format=csv&gid=0
   displayName: Com Tank Small
   frame: {fileID: 11400000, guid: 7682b7a54cde6fd44b4e4927f8febe2c, type: 2}
-  reactor: {fileID: 11400000, guid: 536872fd66327c545a44a12d3bdf592c, type: 2}
+  reactor: {fileID: 11400000, guid: bba42464362d2dd40b90ff19ee0fe28d, type: 2}
   brain: {fileID: 11400000, guid: 246f5c41b0229ed42af562c847a5ad62, type: 2}
   neuronalMembrane: {fileID: 11400000, guid: 1c7cab2865629574087379467c2a9e2b, type: 2}
   arms:
@@ -25,8 +25,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4284609624bc57e48a7c0ed3269d930c, type: 2}
   chipsets: []
   icon: {fileID: 0}
-  isInvocation: 0
-  isTangible: 1
   aiRole: 2
   archetype: 1
   m_totalEnergyCostRemaining: 0

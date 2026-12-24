@@ -15,6 +15,8 @@ public class LogConsolePopup : AUIPopup
 	[SerializeField] private BaseButton m_forceDraw;
 	[SerializeField] private BaseButton m_forceLoose;
 	[SerializeField] private BaseButton m_repairEverything;
+	[SerializeField] private BaseButton m_unlockCompendium;
+	[SerializeField] private BaseButton m_addWeaponsAndTools;
 
 	private List<LogConsole.LogEventType> m_visibleEventType = new();
 
@@ -30,6 +32,8 @@ public class LogConsolePopup : AUIPopup
 		m_forceDraw.onClick += OnClickForceDraw;
 		m_forceLoose.onClick += OnClickForceLoose;
 		m_repairEverything.onClick += OnClickRepairEverything;
+		m_unlockCompendium.onClick += OnClickUnlockCompendium;
+		m_addWeaponsAndTools.onClick += OnClickAddWeaponsAndTools;
 	}
 
 	protected override void OnShowFinished ()
@@ -69,5 +73,29 @@ public class LogConsolePopup : AUIPopup
 	{
 		GameDatas.current.currentPlayerSave.RepairEverything();
 		LogConsole.AddLog("Repaired every unit and every inventory component", LogConsole.LogEventType.DebugSys);
+	}
+
+	private void OnClickUnlockCompendium ()
+	{
+		Compendium.DiscoverAllComponents();
+		LogConsole.AddLog("Unlocked every component of the compendium", LogConsole.LogEventType.DebugSys);
+	}
+
+	private void OnClickAddWeaponsAndTools ()
+	{
+		GameDatas.PlayerSave save = GameDatas.current.currentPlayerSave;
+		if (save == null)
+			return;
+
+		int added = 0;
+		foreach (EntityEquipmentData data in GameAssets.current.equipments.Values)
+		{
+			if (!Compendium.IsListed(data) || data.GetEquipmentType() is not (EntityEquipmentData.EquipmentType.Weapon or EntityEquipmentData.EquipmentType.Tool))
+				continue;
+
+			save.AddComponentToInventory(data);
+			added++;
+		}
+		LogConsole.AddLog("Added " + added + " weapons and tools to the inventory", LogConsole.LogEventType.DebugSys);
 	}
 }

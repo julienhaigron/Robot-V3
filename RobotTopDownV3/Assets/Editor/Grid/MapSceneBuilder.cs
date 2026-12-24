@@ -28,9 +28,10 @@ public static class MapSceneBuilder
 			return;
 
 		string previousScene = SceneManager.GetActiveScene().path;
+		HashSet<string> storyMapPaths = new(FindAsset<GameConfig>()?.game.GetStoryMaps().Select(AssetDatabase.GetAssetPath) ?? Enumerable.Empty<string>());
 		List<string> mapPaths = AssetDatabase.FindAssets("t:GridData")
 			.Select(AssetDatabase.GUIDToAssetPath)
-			.Where(path => HasMatchTypes(LoadMap(path)))
+			.Where(path => HasMatchTypes(LoadMap(path)) || storyMapPaths.Contains(path))
 			.OrderBy(Path.GetFileNameWithoutExtension)
 			.ToList();
 
@@ -65,6 +66,10 @@ public static class MapSceneBuilder
 	}
 
 	private static GridData LoadMap ( string _path ) => AssetDatabase.LoadAssetAtPath<GridData>(_path);
+
+	private static T FindAsset<T> () where T : UnityEngine.Object => AssetDatabase.FindAssets("t:" + typeof(T).Name)
+		.Select(guid => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)))
+		.FirstOrDefault(asset => asset != null);
 
 	private static bool HasMatchTypes ( GridData _map ) => _map != null && _map.matchTypes != null && _map.matchTypes.Count > 0;
 
@@ -109,9 +114,7 @@ public static class MapSceneBuilder
 
 	private static void RegisterMatchTypes ( List<GridData> _maps )
 	{
-		GameAssets assets = AssetDatabase.FindAssets("t:GameAssets")
-			.Select(guid => AssetDatabase.LoadAssetAtPath<GameAssets>(AssetDatabase.GUIDToAssetPath(guid)))
-			.FirstOrDefault(asset => asset != null);
+		GameAssets assets = FindAsset<GameAssets>();
 		if (assets == null)
 		{
 			Debug.LogError("LD : GameAssets introuvable, le tirage des matchs n'a pas été mis à jour.");

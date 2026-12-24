@@ -16,13 +16,14 @@ MonoBehaviour:
   faction: 4
   icon: {fileID: 1294142865, guid: b61920d2917644949a125f8a6af0e45c, type: 3}
   displayName: Ero_En
-  energyCost: 1
-  knownedActions: 3c000000
+  energyCost: 0
+  knownedActions: 
   passiveEffects: []
   creditCost: 75
   recyclingDurationAmount: 1
-  reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
-  abilityCharges: 3
-  abilityRatio: 4
+  blueprintTier: 1
+  abilityCharges: 0
+  abilityRatio: 0
+  energyCapacityBonus: 20

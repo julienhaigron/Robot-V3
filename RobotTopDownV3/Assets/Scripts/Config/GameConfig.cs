@@ -147,9 +147,21 @@ public partial class GameConfig : ScriptableObject
 				yield return division.arrivalScene;
 				yield return division.promotionScene;
 				yield return division.thirdPlaceScene;
-				yield return division.exhibition?.briefing;
+			}
+			foreach (ZenithMatchRules match in GetZenithMatches())
+				yield return match.briefing;
+		}
+
+		public IEnumerable<GridData> GetStoryMaps () => GetZenithMatches().Select(match => match.map).Where(map => map != null);
+
+		private IEnumerable<ZenithMatchRules> GetZenithMatches ()
+		{
+			foreach (DivisionRules division in divisions ?? new DivisionRules[0])
+			{
+				if (division.exhibition != null)
+					yield return division.exhibition;
 				foreach (ZenithMatchRules rung in division.descentRungs ?? new List<ZenithMatchRules>())
-					yield return rung.briefing;
+					yield return rung;
 			}
 		}
 

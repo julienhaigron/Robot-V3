@@ -223,6 +223,8 @@ public class ComponentFullDisplay : MonoBehaviour
 				note = membrane.GetSenseSummary();
 				break;
 			case ReactorEquipmentData reactor:
+				if (reactor.energyCapacityBonus > 0)
+					AddStatPill(m_energyIcon, m_energyColor, "+" + reactor.energyCapacityBonus, LocalizationKey.component_card_capacity, StatType.EnergyProduced);
 				note = reactor.SpecialAbility == null ? Localization.Get(LocalizationKey.component_card_no_ability) : null;
 				break;
 			case OccultorEquipmentData occultor:

@@ -129,12 +129,12 @@ public static class ProceduralMatchGenerator
 	private static GameDatas.ProceduralMatchData Generate ( GameConfig.DivisionRules _rules, int _unitCount, int _maxEnergy, EntityEquipmentData.EntityFaction _favouredFaction, float _favouredShare, DayEventState _dayEvent = null )
 	{
 		List<GridData.MapSize> sizes = _rules.mapSizes;
-		List<MissionData.MissionType> types = GetTypesWithMaps(sizes);
+		List<MissionData.MissionType> types = GetTypesWithMaps(sizes, _rules.phase);
 		if (types.Count == 0 && sizes != null && sizes.Count > 0)
 		{
 			Debug.LogWarning("No map fits the " + _rules.phase + " division sizes: any size is allowed for this match.");
 			sizes = null;
-			types = GetTypesWithMaps(sizes);
+			types = GetTypesWithMaps(sizes, _rules.phase);
 		}
 		if (_dayEvent != null && _dayEvent.TryGetForcedMatchType(out MissionData.MissionType forcedType) && types.Contains(forcedType))
 			types = new() { forcedType };
@@ -148,7 +148,7 @@ public static class ProceduralMatchGenerator
 		match.phase = _rules.phase;
 		match.type = types[UnityEngine.Random.Range(0, types.Count)];
 
-		List<GridData> maps = GetMaps(match.type, sizes);
+		List<GridData> maps = GetMaps(match.type, sizes, _rules.phase);
 		match.mapName = maps[UnityEngine.Random.Range(0, maps.Count)].name;
 
 		Array strategies = Enum.GetValues(typeof(MatchStrategy));
@@ -211,17 +211,14 @@ public static class ProceduralMatchGenerator
 		return strategyArchetypes?.archetypes ?? Array.Empty<Archetype>();
 	}
 
-	public static List<GridData> GetMaps ( MissionData.MissionType _type, List<GridData.MapSize> _sizes = null )
+	public static List<GridData> GetMaps ( MissionData.MissionType _type, List<GridData.MapSize> _sizes, PlaythroughPhase _phase )
 	{
-		if (!GameAssets.current.game.mapsPerMissionType.TryGetValue(_type, out MapList mapList) || mapList == null)
-			return new();
-
-		return mapList.maps.Where(map => map != null && (_sizes == null || _sizes.Count == 0 || _sizes.Contains(map.size))).ToList();
+		return GetMaps(_type).Where(map => map.earliestPhase <= _phase && (_sizes == null || _sizes.Count == 0 || _sizes.Contains(map.size))).ToList();
 	}
 
-	private static List<MissionData.MissionType> GetTypesWithMaps ( List<GridData.MapSize> _sizes )
+	private static List<MissionData.MissionType> GetTypesWithMaps ( List<GridData.MapSize> _sizes, PlaythroughPhase _phase )
 	{
-		return GameAssets.current.game.mapsPerMissionType.Select(pair => pair.Key).Where(type => GetMaps(type, _sizes).Count > 0).ToList();
+		return GameAssets.current.game.mapsPerMissionType.Select(pair => pair.Key).Where(type => GetMaps(type, _sizes, _phase).Count > 0).ToList();
 	}
 
 	public static string GetMapDisplayName ( string _mapName )
@@ -238,7 +235,7 @@ public static class ProceduralMatchGenerator
 				return map;
 		}
 
-		return null;
+		return GameConfig.current.game.GetStoryMaps().FirstOrDefault(map => map.name == _mapName);
 	}
 
 	public static UnitPreset FindEnemyPreset ( string _presetName )

@@ -24,6 +24,8 @@ public class GridData : ScriptableObject
 	public MapSize size = MapSize.M;
 	[Tooltip("Match types this map is drawn for. Tools > LD > Construire les maps rebuilds GameAssets.mapsPerMissionType from it.")]
 	public List<MissionData.MissionType> matchTypes = new();
+	[Tooltip("First division phase whose matches draw this map.")]
+	public PlaythroughPhase earliestPhase = PlaythroughPhase.Early;
 
 	[System.Serializable]
 	public class TileData

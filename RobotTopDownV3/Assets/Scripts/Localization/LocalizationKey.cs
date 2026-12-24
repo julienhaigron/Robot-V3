@@ -1522,6 +1522,14 @@ public enum LocalizationKey
     tooltip_if_target_moves,
     compendium_rule_moving,
     compendium_rule_moving_body,
+    map_veines_piliers,
+    map_veines_filon,
+    map_veines_recoupes,
+    map_veines_sinueuse,
+    map_veines_etoile,
+    map_descente_galerie3,
+    map_descente_eboulis,
+    map_descente_broyeur,
 }
 
 public static class LocalizationKeyExtensions
@@ -3051,6 +3059,14 @@ public static class LocalizationKeyExtensions
             case LocalizationKey.tooltip_if_target_moves: return "tooltip/if_target_moves";
             case LocalizationKey.compendium_rule_moving: return "compendium/rule_moving";
             case LocalizationKey.compendium_rule_moving_body: return "compendium/rule_moving_body";
+            case LocalizationKey.map_veines_piliers: return "map/veines_piliers";
+            case LocalizationKey.map_veines_filon: return "map/veines_filon";
+            case LocalizationKey.map_veines_recoupes: return "map/veines_recoupes";
+            case LocalizationKey.map_veines_sinueuse: return "map/veines_sinueuse";
+            case LocalizationKey.map_veines_etoile: return "map/veines_etoile";
+            case LocalizationKey.map_descente_galerie3: return "map/descente_galerie3";
+            case LocalizationKey.map_descente_eboulis: return "map/descente_eboulis";
+            case LocalizationKey.map_descente_broyeur: return "map/descente_broyeur";
             default: return string.Empty;
         }
     }

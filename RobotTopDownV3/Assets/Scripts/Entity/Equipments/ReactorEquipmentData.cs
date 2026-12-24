@@ -10,6 +10,8 @@ public class ReactorEquipmentData : EntityEquipmentData
 	public int abilityCharges;
 	[BoxGroup(GroupID = "Stat"), Parsing("Ratio (pts/charge)"), Min(0)]
 	public int abilityRatio;
+	[BoxGroup(GroupID = "Stat"), Parsing("Energy Capacity"), Min(0)]
+	public int energyCapacityBonus;
 
 	public bool HasAbilityCharges => abilityCharges > 0 && abilityRatio > 0;
 
@@ -39,6 +41,8 @@ public class ReactorEquipmentData : EntityEquipmentData
 	public override StatDescription[] GetDesciption ()
 	{
 		List<StatDescription> description = base.GetDesciption().ToList();
+		if (energyCapacityBonus > 0)
+			description.Add(new() { ID = SecondaryStat.StatType.EnergyProduced, floatValue = energyCapacityBonus, stringValue = "+" + energyCapacityBonus });
 		if (SpecialAbility != null)
 		{
 			LocalizationManager localization = LocalizationManager.Instance;

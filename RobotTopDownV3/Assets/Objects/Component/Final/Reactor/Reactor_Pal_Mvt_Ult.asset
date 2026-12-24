@@ -21,9 +21,9 @@ MonoBehaviour:
   passiveEffects: []
   creditCost: 75
   recyclingDurationAmount: 1
-  reparingDurationAmount: 1
   canDropRandomly: 1
   requiresBlueprint: 1
   blueprintTier: 2
   abilityCharges: 8
   abilityRatio: 2
+  energyCapacityBonus: 0

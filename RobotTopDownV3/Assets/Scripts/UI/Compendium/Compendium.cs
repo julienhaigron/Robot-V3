@@ -202,11 +202,20 @@ public static class Compendium
 			.Concat(save.allBuiltUnits.SelectMany(ComponentsOf))
 			.Concat(save.ownedBlueprints.Concat(save.unlockedBlueprints).Select(_name => GameAssets.current.equipments.TryGetValue(_name, out EntityEquipmentData data) ? data : null));
 		foreach (EntityEquipmentData data in owned.Where(_data => _data != null))
-		{
-			DiscoverComponent(data);
-			foreach (EntityStatusEnumID status in data.GetKnownActions().SelectMany(AppliedStatuses))
-				DiscoverStatus(status);
-		}
+			DiscoverWithStatuses(data);
+	}
+
+	public static void DiscoverAllComponents ()
+	{
+		foreach (EntityEquipmentData data in GameAssets.current.equipments.Values.Where(IsListed))
+			DiscoverWithStatuses(data);
+	}
+
+	private static void DiscoverWithStatuses ( EntityEquipmentData _data )
+	{
+		DiscoverComponent(_data);
+		foreach (EntityStatusEnumID status in _data.GetKnownActions().SelectMany(AppliedStatuses))
+			DiscoverStatus(status);
 	}
 
 	private static IEnumerable<EntityEquipmentData> ComponentsOf ( EntitySavedData _unit )
@@ -263,7 +272,7 @@ public static class Compendium
 		}
 	}
 
-	private static bool IsListed ( EntityEquipmentData _data )
+	public static bool IsListed ( EntityEquipmentData _data )
 	{
 		return _data != null && _data.faction != EntityEquipmentData.EntityFaction.Dummy && !_data.name.Contains("Cheat") && !_data.name.EndsWith("_Broken");
 	}

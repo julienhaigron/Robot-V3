@@ -22,6 +22,7 @@ MonoBehaviour:
     demolisherSabotageHitBonus: 1
     breakableWallHealth: 45
     coverHealth: 30
+    stalemateRounds: 3
     defaultStartAction: {fileID: 0}
     actionDuration: 1
     entityRotationDuration: 0.5
@@ -35,6 +36,7 @@ MonoBehaviour:
     cameraPanSpeed: 0.05
     baseHitChance: 0.4
     hitChanceBounds: {x: 0, y: 1}
+    movingEvasion: 0.15
     aoeDefenseFactor: 1
     aoeEvadedDamageRatio: 0.5
     entityFlankRatio:
@@ -61,8 +63,6 @@ MonoBehaviour:
     pushCollisionDamage: 2
     pushCollisionStatus: 3
     pushCollisionStatusDuration: 1
-    maxDamageResistance: 0.6
-    maxDamageReflection: 0.6
     maxStatusDurationReduction: 0.5
     hubSceneName: HubScene
     startScreenSceneName: MainScene
@@ -200,7 +200,7 @@ MonoBehaviour:
       descentRungs:
       - nameKey: descent/gallery3
         type: 0
-        map: {fileID: 11400000, guid: 6341c2f1b4390fd9a8f8fd87a12c5543, type: 2}
+        map: {fileID: 11400000, guid: 430f631910056bb8a5bf7eac85ad3758, type: 2}
         units: 6
         energy: 1250
         challengerStarIds: []
@@ -209,7 +209,7 @@ MonoBehaviour:
         launchLabelKey: 
       - nameKey: descent/rockfall_faces
         type: 1
-        map: {fileID: 11400000, guid: 76c073831fb390c209e02c04bbb59afb, type: 2}
+        map: {fileID: 11400000, guid: d7ae66ff82fe49bc623f2210fe2a11d9, type: 2}
         units: 7
         energy: 1350
         challengerStarIds: []
@@ -218,7 +218,7 @@ MonoBehaviour:
         launchLabelKey: 
       - nameKey: zenith/name
         type: 0
-        map: {fileID: 11400000, guid: 61f067d1ce71c000730eb6520e29830e, type: 2}
+        map: {fileID: 11400000, guid: d1ce73b697ae48b00b73503f118926ed, type: 2}
         units: 8
         energy: 1550
         challengerStarIds:

@@ -74,7 +74,7 @@ public partial class GameDatas
 			if (map != null)
 				return map;
 
-			List<GridData> maps = ProceduralMatchGenerator.GetMaps(type, ProceduralMatchGenerator.GetMapSizes(phase));
+			List<GridData> maps = ProceduralMatchGenerator.GetMaps(type, ProceduralMatchGenerator.GetMapSizes(phase), phase);
 			if (maps.Count == 0)
 				maps = ProceduralMatchGenerator.GetMaps(type);
 			if (maps.Count == 0)

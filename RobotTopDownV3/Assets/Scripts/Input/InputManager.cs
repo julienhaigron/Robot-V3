@@ -134,7 +134,7 @@ public class InputManager : MonoBehaviour
 
 	private void Update ()
 	{
-		if (Input.GetKeyDown(KeyCode.C))
+		if (Keyboard.current != null && Keyboard.current.backquoteKey.wasPressedThisFrame)
 		{
 			if (m_isLogConsoleOpen)
 				UIManager.Instance.ClosePopup<LogConsolePopup>();

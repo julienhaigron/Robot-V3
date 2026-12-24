@@ -35,8 +35,9 @@ public static class EnemyUnitGenerator
 		public readonly List<EntityEquipmentData>[] slotComponents = { new(), new(), new(), new() };
 
 		public List<EntityEquipmentData> Weapons => slotComponents[c_armsSlot].Where(data => data is WeaponEquipmentData).ToList();
+		public List<ReactorEquipmentData> MainReactors => reactors.Any(HasAbility) ? reactors.Where(HasAbility).ToList() : reactors;
 		public bool IsComplete => frames.Count > 0 && reactors.Count > 0 && brains.Count > 0 && membranes.Count > 0 && Weapons.Count > 0;
-		public int MinimumUnitCost => frames.Min(data => data.energyCost) + reactors.Min(data => data.energyCost) + brains.Min(data => data.energyCost)
+		public int MinimumUnitCost => frames.Min(data => data.energyCost) + MainReactors.Min(data => data.energyCost) + brains.Min(data => data.energyCost)
 			+ membranes.Min(data => data.energyCost) + Weapons.Min(data => data.energyCost);
 	}
 
@@ -61,7 +62,7 @@ public static class EnemyUnitGenerator
 
 		public int GetEnergyCap ( int _maxEnergy )
 		{
-			return Mathf.Min(_maxEnergy, frame.energyCapacity);
+			return Mathf.Min(_maxEnergy, FrameEquipmentData.GetEnergyCapacity(frame, reactor));
 		}
 
 		public int GetUsableEnergy ( int _maxEnergy, int[] _maxSlotCosts )
@@ -228,7 +229,14 @@ public static class EnemyUnitGenerator
 			return _main.reactor;
 
 		List<ReactorEquipmentData> fedReactors = _pool.reactors.Where(reactor => reactor.energyCost <= _main.reactor.energyCost && reactor.IsFedBy(components)).ToList();
-		return fedReactors.Count > 0 ? PickRandom(fedReactors) : _main.reactor;
+		List<ReactorEquipmentData> fedAbilities = fedReactors.Where(HasAbility).ToList();
+		List<ReactorEquipmentData> candidates = fedAbilities.Count > 0 ? fedAbilities : fedReactors;
+		return candidates.Count > 0 ? PickRandom(candidates) : _main.reactor;
+	}
+
+	private static bool HasAbility ( ReactorEquipmentData _reactor )
+	{
+		return _reactor.SpecialAbility != null;
 	}
 
 	private static MainComponents PickMainComponents ( FactionPool _pool, int _maxEnergy, int _energyToExceed )
@@ -236,7 +244,7 @@ public static class EnemyUnitGenerator
 		int cheapestWeapon = _pool.Weapons.Min(data => data.energyCost);
 		int[] maxSlotCosts = _pool.slotComponents.Select(components => components.Count == 0 ? 0 : components.Max(data => data.energyCost)).ToArray();
 		List<MainComponents> candidates = _pool.frames
-			.SelectMany(frame => _pool.reactors.SelectMany(reactor => _pool.brains.SelectMany(brain => _pool.membranes.Select(membrane => new MainComponents(frame, reactor, brain, membrane)))))
+			.SelectMany(frame => _pool.MainReactors.SelectMany(reactor => _pool.brains.SelectMany(brain => _pool.membranes.Select(membrane => new MainComponents(frame, reactor, brain, membrane)))))
 			.Where(main => main.slotCounts[c_armsSlot] > 0 && main.fixedCost + cheapestWeapon <= main.GetEnergyCap(_maxEnergy))
 			.ToList();
 		if (candidates.Count == 0)

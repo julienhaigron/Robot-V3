@@ -98,6 +98,30 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Maps/Cour_Essai.unity
     guid: 645c935bdea614d49853e7ba89c5ae07
+  - enabled: 1
+    path: Assets/Scenes/Maps/Descente_Broyeur.unity
+    guid: 3d15931a7b042b04882fa62130b327df
+  - enabled: 1
+    path: Assets/Scenes/Maps/Descente_Eboulis.unity
+    guid: da2ed1cf456d1dc4a94875babcd06d2d
+  - enabled: 1
+    path: Assets/Scenes/Maps/Descente_Galerie3.unity
+    guid: 74addacc6720b6c4dae45776c81977d4
+  - enabled: 1
+    path: Assets/Scenes/Maps/Veines_Etoile.unity
+    guid: 4b7c97c658df9f54cbac18617b6d67c0
+  - enabled: 1
+    path: Assets/Scenes/Maps/Veines_Filon.unity
+    guid: 84b9ea674648562478e73c0a5e902d37
+  - enabled: 1
+    path: Assets/Scenes/Maps/Veines_Piliers.unity
+    guid: 5b12fba00c224e84c9aa6620e0ff6af3
+  - enabled: 1
+    path: Assets/Scenes/Maps/Veines_Recoupes.unity
+    guid: 01a85b75fb9061a41b796bb9ea261e29
+  - enabled: 1
+    path: Assets/Scenes/Maps/Veines_Sinueuse.unity
+    guid: 931e476f06afd2849a4de003ba6108c4
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2da90cdffd3702b458769b7a7a8aaf67, type: 3}

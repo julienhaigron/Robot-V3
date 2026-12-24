@@ -24,6 +24,11 @@ public class FrameEquipmentData : EntityEquipmentData
 	[Parsing("Is immortal")]
 	public bool isImmortal;
 
+	public static int GetEnergyCapacity ( FrameEquipmentData _frame, ReactorEquipmentData _reactor )
+	{
+		return _frame == null ? 0 : _frame.energyCapacity + (_reactor != null ? _reactor.energyCapacityBonus : 0);
+	}
+
 	public override StatDescription[] GetDesciption ()
 	{
 		List<StatDescription> description = base.GetDesciption().ToList();
@@ -70,7 +75,7 @@ public class EntitySavedData : INetworkSerializable
 	public ReactorEquipmentData ReactorData => reactor == null ? null : reactor.GetData<ReactorEquipmentData>();
 	public NeuronalMembraneEquipmentData NeuronalMembraneData => neuronalMembrane == null ? null : neuronalMembrane.GetData<NeuronalMembraneEquipmentData>();
 	public BrainEquipmentData BrainData => brain == null ? null : brain.GetData<BrainEquipmentData>();
-	public int EnergyCapacity => FrameData == null ? 0 : FrameData.energyCapacity;
+	public int EnergyCapacity => FrameEquipmentData.GetEnergyCapacity(FrameData, ReactorData);
 
 	public EntitySavedData ShallowCopy () => (EntitySavedData)MemberwiseClone();
 
